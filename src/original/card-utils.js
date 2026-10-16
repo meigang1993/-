@@ -1,7 +1,7 @@
 window.CardUtils = (() => {
   const cardTypes = Object.freeze(["slash", "response", "tactic", "consume", "obstacle"]);
   let entityIndex = null;
-  const runtimeKeys = new Set(["_pendingDraw", "_countAsPlayed", "_playedFromHand", "_playedFlightDone", "_playedTargetUid", "_playedDamageSkipped", "_slashTextShown", "_attackAnimQueued", "_attackAnimDamagePending", "_extraSlashResolution", "_extraSlashTextQueued", "_targetUids", "_costCard", "_tempBiteKillBase", "_tempIgnoreResponse", "_tempIgnoreBlock", "_tempHoly", "_tempFire", "_tempSweep", "_edisSwordExtra", "_whiteLolitaTargetUids", "lastHpLoss", "totalHpLoss", "headshotDone", "headshotQueued", "headshotMultiplier", "chargeMultiplier", "gatlingRepeats", "targetUids", "nextTargetIndex", "mannyDouble", "greenGatlingQueue", "lockSuitApplied", "lockSuitResponse", "shockHandCannonDouble", "withererSpeedResponse", "withererBerserkUse", "withererBerserkKill", "beastReloadTrigger", "bakarTalentSkip", "skipMvpCardCount", "_lukaChecked"]);
+  const runtimeKeys = new Set(["_pendingDraw", "_countAsPlayed", "_playedFromHand", "_playedFlightDone", "_playedTargetUid", "_playedDamageSkipped", "_slashTextShown", "_attackAnimQueued", "_attackAnimDamagePending", "_extraSlashResolution", "_extraSlashTextQueued", "_targetUids", "_costCard", "_tempBiteKillBase", "_tempIgnoreResponse", "_tempIgnoreBlock", "_tempHoly", "_tempFire", "_tempSweep", "_edisSwordExtra", "_whiteLolitaTargetUids", "lastHpLoss", "totalHpLoss", "headshotDone", "headshotQueued", "headshotMultiplier", "chargeMultiplier", "gatlingRepeats", "targetUids", "nextTargetIndex", "mannyDouble", "greenGatlingQueue", "lockSuitApplied", "lockSuitResponse", "shockHandCannonDouble", "withererSpeedResponse", "withererBerserkUse", "withererBerserkKill", "bakarTalentSkip", "skipMvpCardCount", "_lukaChecked"]);
   function clean(card, extra = {}) {
     const out = {};
     Object.keys(card || {}).forEach(k => { if (!runtimeKeys.has(k) && !k.startsWith("_")) out[k] = card[k]; });
@@ -58,6 +58,10 @@ window.CardUtils = (() => {
     && !actor?.extractMagicAttack;
   const isEntityKillCard = card => isKillCard(card) && !card.virtual;
   const isEntitySingleKill = card => isEntityKillCard(card) && isSingleTargetCard(card);
+  // 基础杀：仅【杀（普攻）】本身，不含火杀/雷杀/魔杀/毒杀等衍生单体杀。
+  // 供「只有【杀（普攻）】才触发」的机制复用（兽人【火力压制】）。
+  const isPlainSlash = card => !!card && card?.name === "杀（普攻）"
+    && !card?.virtual && !card?._pendingDraw;
   // 实体牌：非技能伤害、非技能生成、非虚拟牌。
   // 判定集中在此，供所有「只有实体牌才触发」的机制复用（凋零者【外神之眼】/
   // 【魅魔吸精术】、普雷希【女王威压】伤害翻倍），此前凋零者侧各写一份，容易漂移。
@@ -132,7 +136,7 @@ window.CardUtils = (() => {
     revertConvertedCopy,
     isKillCard, isEntityKillCard, isEntityCard, isEntityOrVirtualCard, isGroupTargetCard, isSingleTargetCard,
     targetScope, isGroupKillCard, isSingleKill, isPhysicalSingleKill,
-    isEntitySingleKill,
+    isEntitySingleKill, isPlainSlash,
     isSingleKillCard, isCounterableTactic, canRespondTo, generatedSource,
     isSkillPlay, playVerb,
     canMagicBulletDisplay, magicBulletCards, battleView, damageStatKey,
