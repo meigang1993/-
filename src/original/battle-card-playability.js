@@ -53,6 +53,17 @@ window.BattleCardPlayability = deps => {
   const canMagicBullet = (battle, actor, card) => !card?.magicBullet || !!(battle
     && opposingUnits(battle, actor).some(unit =>
       unit.hp > 0 && window.CardUtils.magicBulletCards(unit).length));
+  // 【窃取】需要「有牌可偷的敌人」+「另一个存活的同阵营接收者」两个条件同时成立。
+  // 缺任一条件时 handleSpecialCard 会直接 return false（点了没反应），
+  // 故在置灰阶段就判掉，避免玩家点了毫无反馈。
+  // 与 skill-once-per-turn.js 的 usedCatherineSteal 置灰互不冲突：那是「已用过」。
+  const canCatherineSteal = (battle, actor, card) => !card?.catherineSteal || !!(battle
+    && opposingUnits(battle, actor).some(unit => unit.hp > 0 && hasVisibleHand(unit))
+    && sameSideUnits(battle, actor).some(unit => unit.uid !== actor?.uid && unit.hp > 0));
+  // 【狙击目标】需要「有手牌可展示的存活敌人」。目标空手牌时 revealSnipe
+  // 会在取不到牌时直接 return false（点了没反应），故同样在置灰阶段判掉。
+  const canArtinaSniper = (battle, actor, card) => !card?.artinaSniper || !!(battle
+    && opposingUnits(battle, actor).some(unit => unit.hp > 0 && hasVisibleHand(unit)));
   const activeRelicOf = card => card?.demonPoker ? "鬼王扑克"
     : card?.succubusFork ? "魅魔钢叉"
     : card?.assassinLatex ? "刺客胶衣"
@@ -83,6 +94,16 @@ window.BattleCardPlayability = deps => {
   const blockedByUsage = (actor, card, battle) =>
     oncePerTurnRegistry().blocked(actor, card, battle);
 
+  // 时停标记表同样不允许静默放行：缺了它，被时停的角色仍能用技能、仍能响应。
+  const timeStopTable = () => {
+    const table = window.MieryulaTimeStop;
+    if (!table?.isSkillDisabled) {
+      throw new Error("[mieryula-time-stop] 时停模块未装配："
+        + "mieryula-time-stop.js 必须先于 battle-card-playability.js 加载");
+    }
+    return table;
+  };
+
   function blockedByHand(actor, card, hasHand) {
     if ((card.bloodPact || card.elranaBag || card.ailengBet || card.elranaHeal)
       && !hasHand) return true;
@@ -99,6 +120,9 @@ window.BattleCardPlayability = deps => {
 
   function blockedByBattle(actor, card, battle) {
     if (!battle) return false;
+    // 时停：技能失效。无谋霸姬：无法使用战术牌（技能牌除外）。
+    if (timeStopTable().isSkillDisabled(actor)) return true;
+    if (window.MieryulaSkills?.blocksTactic?.(actor, card)) return true;
     const livingPartner = () => sameSideUnits(battle, actor).some(unit => unit.uid !== actor?.uid && unit.hp > 0);
     const livingFemale = () => sameSideUnits(battle, actor).some(unit => unit.gender === "female" && unit.hp > 0);
     const livingMale = () => sameSideUnits(battle, actor).some(unit => unit.gender === "male" && unit.hp > 0);
@@ -111,6 +135,7 @@ window.BattleCardPlayability = deps => {
     if (card.bertisWhip && !livingPartner()) return true;
     if (card.extract && !livingMale()) return true;
     if (card.preshiDrain && !livingMale()) return true;
+    if (card.mieryulaBloodthirst && !livingMale()) return true;
     if ((card.speedAssault || card.withererPeek || card.crazySlaughter
       || card.crimsonRampage || card.bestaEndSlash) && !livingEnemy()) return true;
     if (card.arsenal && !sameSideUnits(battle, actor).some(unit => unit.uid !== actor.uid && unit.hp > 0)) return true;
@@ -118,6 +143,8 @@ window.BattleCardPlayability = deps => {
     if (card.comboAttack && !canComboAttack(battle, actor, card)) return true;
     if (card.borrowSlash && !canBorrowSlash(battle, actor, card)) return true;
     if ((card.discardTarget || card.stealCard) && !handTarget()) return true;
+    if (card.catherineSteal && !canCatherineSteal(battle, actor, card)) return true;
+    if (card.artinaSniper && !canArtinaSniper(battle, actor, card)) return true;
     if (card.statusKey && !opposingUnits(battle, actor)
       .some(unit => unit.hp > 0
         && !window.BattleStatusCards?.has?.(unit, card.statusKey))) return true;
