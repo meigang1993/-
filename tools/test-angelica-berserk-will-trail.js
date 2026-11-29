@@ -1,5 +1,5 @@
 // 【狂战意志】合并【猩红暴走】后的表现层严格检查：
-//   A 卡图：技能牌图已全部删除，技能卡/出牌区快照都不再解析任何卡图；card-art 卡牌图案 59 张保留
+//   A 卡图：技能牌图已全部删除，技能卡/出牌区快照都不再解析任何卡图；card-art 卡牌图案 61 张保留
 //   B 出牌区：数据快照仍保留 skillName / 「发动了」，但视觉轨迹不再渲染技能牌
 //   C 皮肤特效：原独立主动技的 8 段特效、CSS、音效在合并后仍由 berserkWill 触发
 //   D 原技能口径：运行时源码无「猩红暴走」判定残留，台词/技能表/登记表同步
@@ -116,8 +116,8 @@ T("A2 狂战意志专属技能图文件已删除，全库无 skill-art 引用",
     f.endsWith(".js") && /skill-art-[a-z0-9.-]+\.webp/.test(src(f))));
 const cardsDir = path.join(ROOT, "publish/assets/generated/cards");
 const artFiles = fs.readdirSync(cardsDir);
-T("A3 59 张卡牌图案（card-art-*.webp）全部保留，未误删",
-  artFiles.filter(f => f.startsWith("card-art-")).length === 59
+T("A3 61 张卡牌图案（card-art-*.webp）全部保留，未误删",
+  artFiles.filter(f => f.startsWith("card-art-")).length === 61
   && artFiles.filter(f => f.startsWith("skill-art-")).length === 0,
   `card-art=${artFiles.filter(f => f.startsWith("card-art-")).length} skill-art=${artFiles.filter(f => f.startsWith("skill-art-")).length}`);
 T("A4 旧「猩红暴走」图仍无残留",

@@ -1,6 +1,7 @@
 function bindCardDrag(card) {
   card.onpointerdown = e => {
-    if (state.battle?.locked || state.battle?.newMoonShare || state.battle?.millerShare || state.battle?.phase !== 4 || BattleEffects.animating || state.battle?.selectedSkillCard?.elranaBag || state.battle?.selectedSkillCard?.elranaHeal || card.classList.contains("disabled")) return;
+    if (state.battle?.locked || state.battle?.newMoonShare || state.battle?.millerShare
+      || state.battle?.supportHandoff || state.battle?.phase !== 4 || BattleEffects.animating || state.battle?.selectedSkillCard?.elranaBag || state.battle?.selectedSkillCard?.elranaHeal || card.classList.contains("disabled")) return;
     const start = { x: e.clientX, y: e.clientY }, index = Number(card.dataset.cardIndex); let ghost = null, dragging = false, target = null;
     const move = ev => {
       const dist = Math.hypot(ev.clientX - start.x, ev.clientY - start.y);

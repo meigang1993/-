@@ -201,7 +201,7 @@ function coreCtx() {
     baseDeck: [], eliteCards: [], protectedBaseDeck: [], initialShopCardNames: [] };
   ctx.GameRandom = { snapshot: () => ({}), sample: () => null, int: () => 0, create: () => ({}) };
   ctx.GameEconomy = { shop: { refreshCost: 500 }, relic: { smeltGold: 180 }, startingGold: 0 };
-  ["character-progression.js", "character-enhance.js", "store-state-factory.js",
+  ["character-progression.js", "character-enhance.js", "save-epoch.js", "store-state-factory.js",
     "local-core-utils.js", "local-core-character.js", "local-core.js",
     "server-core-apply.js", "server-core.js", "store-compact.js"].forEach(load);
   ctx.GameStore = { baseStats: () => ({ attack: 0, magic: 0, speed: 0, maxHp: 10, bloodlust: 1, handLimit: 0, drawPerTurn: 0, initialDraw: 2 }) };

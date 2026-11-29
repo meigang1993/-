@@ -16,6 +16,7 @@ window.GameUIHandState = (() => {
         ? battle.cadicisResponsibility.cadicisUid : null)
       || battle.newMoonShare?.unitUid
       || battle.millerShare?.unitUid
+      || battle.supportHandoff?.unitUid
       || battle.ailengDrillPicker?.actorUid
       || battle.catherineStealPicker?.actorUid
       || battle.wendyTutorPicker?.uid
@@ -33,6 +34,7 @@ window.GameUIHandState = (() => {
       cadicisShare: showCadicisResponsibility
         && battle.cadicisResponsibility?.cadicisUid === actor.uid,
       millerShare: battle.millerShare?.unitUid === actor.uid,
+      supportHandoff: battle.supportHandoff?.unitUid === actor.uid,
       ailengDrill: battle.ailengDrillPicker?.actorUid === actor.uid,
       catherineSteal: battle.catherineStealPicker?.actorUid === actor.uid,
       wendyTutor: !!battle.wendyTutorPicker?.cardName
@@ -59,7 +61,8 @@ window.GameUIHandState = (() => {
       && !modes.share && !modes.cadicisShare || modes.hammer;
     modes.playable = battle.phase === 4 || modes.extractStart || modes.mimicStart
       || modes.speedStart || modes.dimensionTransfer || modes.share || modes.kaiichiShare
-      || modes.cadicisShare || modes.millerShare || modes.borrowChoice;
+      || modes.cadicisShare || modes.millerShare || modes.borrowChoice
+      || modes.supportHandoff;
 
     const canDiscardInPhase = card => !card._pendingDraw
       && (window.GuestCharacterSkills?.countsForLimit?.(actor, card) ?? true)
@@ -112,11 +115,16 @@ window.GameUIHandState = (() => {
         || (battle.millerShare.indexes || [])
           .filter(index => canDiscardInPhase(actor.hand[index]))
       : [];
+    // 【支援】第二步选中的「要交出的那张牌」也高亮，和交牌类模式同口径。
+    const supportIdx = battle.supportCardIndex;
+    const support = supportIdx != null && actor.hand[supportIdx]
+      && !actor.hand[supportIdx]._pendingDraw ? [supportIdx] : [];
     return {
       discard, discardSet: new Set(discard),
       share, shareSet: new Set(share),
       kaiichi, kaiichiSet: new Set(kaiichi),
       miller, millerSet: new Set(miller),
+      support, supportSet: new Set(support),
     };
   }
 

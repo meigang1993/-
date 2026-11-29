@@ -52,6 +52,13 @@ window.GameUIHandControls = ({ selectionTip }) => {
     if (modes.discard) {
       return `<span class="discard-prompt">${context.discardTip} 已选${picks.discard.length}/${needDiscard}</span><button data-confirm-discard="1" ${picks.discard.length >= needDiscard && needDiscard > 0 ? "" : "disabled"}>确认弃置</button>`;
     }
+    // 【支援】仁德式分牌：牌已使用离手，只做「选 1 张手牌 → 点队友」两步，
+    // 点队友即交出，不再有「选中出牌源 + 确定 / 取消」的确认界面。
+    if (modes.supportHandoff) {
+      const chosen = battle.supportCardIndex != null
+        ? `已选【${U.esc(actor.hand[battle.supportCardIndex]?.name || "手牌")}】，` : "先从手牌区选任意1张要交出的牌，";
+      return `<span class="discard-prompt">支援（已使用）：${chosen}再点击一名其他友方角色交给TA；两步即完成，无需「确定」。</span><button class="ghost" data-support-handoff-skip="1">不交</button>`;
+    }
     if (picked) {
       const label = pickedCard?.targetless || context.handChoice || pickedCard?.comboAttack ? "使用" : "确定";
       return `<button data-confirm-target="1" ${ready && !battle.locked ? "" : "disabled"}>${label}</button><button class="ghost" data-cancel-target="1" ${disabled}>取消</button><span class="muted">${selectionTip(context)}</span>`;

@@ -30,7 +30,8 @@ window.BattleReactionQueueStore = (() => {
   }
 
   function pending(battle) {
-    return !!(battle?.reactionQueue?.length || battle?.kaiichiShare || battle?.kaiichiShareQueue?.length);
+    return !!(battle?.reactionQueue?.length || battle?.kaiichiShare || battle?.kaiichiShareQueue?.length
+      || battle?.supportHandoff);
   }
   return { current, enqueue, prepend, damageAction, directDamageAction, resolvedHitAction, pending };
 })();

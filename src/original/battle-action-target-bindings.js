@@ -5,7 +5,7 @@ window.BattleActionTargetBindings = (() => {
       return ["dimensionTransfer", battle.dimensionTransfer];
     }
     const key = ["millerShare", "newMoonShare", "kaiichiShare", "gerdaComfort",
-      "ailengDrillPicker", "catherineStealPicker"]
+      "ailengDrillPicker", "catherineStealPicker", "supportHandoff"]
       .find(name => battle?.[name]);
     if (key) return [key, battle[key]];
     // 解答迷惑：选牌名阶段仍需要弹窗（从牌库选，不在手牌区），

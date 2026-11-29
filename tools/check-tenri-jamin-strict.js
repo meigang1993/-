@@ -68,7 +68,7 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
   check("A", "A3 登场台词 / 性别男 / 副本归属 / aiLogic 五段齐备",
     d.includes('gender: "male"') && /ai: "tenri_jamin"/.test(d)
     && /潜能爆发：淫气耗尽.*离子导弹：蓄力点满4立即发动.*卫星射线：第一个出牌阶段.*常规出牌优先蓄力/.test(d));
-  check("A", "A4 全库统一「淫气」，无「杀意」旧称字面", !d.includes("杀意"));
+  check("A", "A4 全库统一「淫气」，无出牌资源旧称字面", !d.includes("\u6740\u610f"));
 }
 
 // ---------- B 技能实现 ----------
@@ -172,11 +172,12 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
 // ---------- F 掉落牌 + 讨伐任务 + 管家手册 ----------
 {
   const c = patched("src/original/data-tenri-jamin-content.js");
-  check("F", "F1 嘲讽 2000 / 支援 1400 两张战术牌描述原稿",
+  check("F", "F1 嘲讽 2000 / 支援 1400 两张战术牌描述（309 支援仁德式分牌口径）",
     /\{ name: "嘲讽", enemy: "tenri_jamin", price: 2000, type: "tactic"/.test(c)
-    && /令其对你使用一张实体单体【杀】。若其没有【杀】牌，则改为你弃置该角色1张手牌/.test(c)
-    && /\{ name: "支援", enemy: "tenri_jamin", price: 1400, type: "tactic"/.test(c)
-    && /你可以将任意1张手牌交给我方一名角色/.test(c));
+    && /指定一名有手牌的敌方角色，令其对你使用一张实体单体【杀】/.test(c)
+    && /\{ name: "支援", enemy: "tenri_jamin", price: 1400, type: "tactic", support: true, supportChoice: true, allyTarget: true, excludeSelf: true/.test(c)
+    && /使用后，从手牌区选择任意1张牌交给我方一名其他角色/.test(c)
+    && /选牌并点击该角色即完成，无需再次确认/.test(c));
   check("F", "F2 注册进 eliteCards / cardCodex / eliteUnlocks（讨伐任务 hasHuntDrop 可命中）",
     /G\.eliteCards\.push\(\.\.\.cards\)/.test(c) && /G\.cardCodex\.push/.test(c)
     && /G\.eliteUnlocks\.tenri_jamin \|\|= \[\]/.test(c));

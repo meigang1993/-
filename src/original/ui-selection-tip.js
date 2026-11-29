@@ -15,6 +15,7 @@ window.UISelectionTip = (() => {
     if (card?.armyOrder) return `选择2张花色完全相同的手牌当【魔王军入侵】使用；当前已选${(battle.selectedBagIndexes || []).length}张`;
     if (card?.elranaBag) return `选择任意张手牌弃置后摸等量牌；当前已选${(battle.selectedBagIndexes || []).length}张`;
     if (card?.mariaHonorBlessing) return `选择1至4张花色各不相同的手牌弃置；当前已选${(battle.selectedBagIndexes || []).length}张`;
+    if (card?.taunt) return "选择一名有手牌的敌方角色令其对你出杀；空手敌人不可指定";
     if (handChoice) return "选择一张手牌作为转化或消耗，再点击使用";
     if (card?.comboAttack) return battle.comboPartnerUid
       ? battle.pendingTargetUid

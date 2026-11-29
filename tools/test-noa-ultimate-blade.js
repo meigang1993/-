@@ -356,7 +356,7 @@ const tactic = () => ({ name: "蓄力", type: "tactic", suit: "" });
     !/"终极刀魔":\s*"\.\/assets\/generated\/cards\//.test(art)
     && /if \(isSkill\(card\)\) return "";/.test(art)
     && !fs.readdirSync(cardsDir).some(f => f.startsWith("skill-art-"))
-    && fs.readdirSync(cardsDir).filter(f => f.startsWith("card-art-")).length === 59);
+    && fs.readdirSync(cardsDir).filter(f => f.startsWith("card-art-")).length === 61);
 }
 
 console.log(`终极刀魔严格检查：${pass} PASS / ${reds.length} FAIL`);

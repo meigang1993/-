@@ -38,6 +38,16 @@ window.BattleCombatCardEffects = api => {
     // 掉落战术牌【嘲讽】【支援】。
     if (card.taunt) return run(() => window.TenriJaminSkills?.useTaunt?.(state, actor, target, { useCard }),
       () => specials.repeatTactic(state, actor, target, card));
+    // 【支援】玩家链路：使用牌后进入「选牌 → 指定队友」挂起模式（仁德式分牌）。
+    // 牌此时已由 resolveCard 离手、进弃牌堆、写使用战报并过看破响应，这里只拦住
+    // 交牌结算，不弹「选中出牌源 + 确定」界面；额外结算 / AI / 敌方仍即时结算。
+    if (card.support && card._supportHandoff && actor.side === "ally") {
+      state.battle.supportHandoff = { unitUid: actor.uid };
+      // 与 run(..., () => repeatTactic) 同口径：挂起态由 repeatTactic 自行暂存到
+      // krowRepeatResume，解除挂起后补跑；否则【支援】会把克罗研究记录整段吞掉。
+      specials.repeatTactic(state, actor, target, card);
+      return true;
+    }
     if (card.support) return run(() => window.TenriJaminSkills?.useSupport?.(state, actor, target, { card }),
       () => specials.repeatTactic(state, actor, target, card));
     if (card.radar) return run(() => window.EnemySkills?.useRadar(state, actor, target), () => specials.repeatTactic(state, actor, target, card));
