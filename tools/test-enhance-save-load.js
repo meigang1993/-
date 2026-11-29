@@ -97,7 +97,7 @@ function coreCtx() {
   };
   ctx.StoreMigrationsUnlocks = () => ({ runUnlockMigrations: () => {} });
   [
-    "character-progression.js", "character-enhance.js", "store-state-factory.js",
+    "character-progression.js", "character-enhance.js", "save-epoch.js", "store-state-factory.js",
     "local-core-utils.js", "local-core-character.js", "local-core.js",
     "server-core-apply.js", "server-core.js", "store-compact.js",
     "store-migration-characters.js", "store-migrations-characters.js", "store-migrations.js",

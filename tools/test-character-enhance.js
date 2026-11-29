@@ -72,6 +72,7 @@ function coreCtx() {
   ctx.GameEconomy = { shop: { refreshCost: 500 }, relic: { smeltGold: 180 }, startingGold: 0 };
   load(ctx, "character-progression.js");
   load(ctx, "character-enhance.js");
+  load(ctx, "save-epoch.js");
   load(ctx, "store-state-factory.js");
   load(ctx, "local-core-utils.js");
   load(ctx, "local-core-character.js");

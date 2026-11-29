@@ -18,6 +18,26 @@ window.BattleAITactics = (() => {
     const { alive, hpPct, visible, handLimit, healTarget, lowHandAllies, withHand, hasDodge, keyCount, stat, slashScore, slashTarget, magicBulletTarget, borrowPartner, otherAlly, comboPartner } = ctx;
     if (!["tactic", "consume", "obstacle"].includes(card.type)) return 0;
     if (card.statusKey) return statusTarget(aliveFoes, card) ? 86 : 0;
+    // 【嘲讽】只认「有手牌」的敌人：空手目标既逼不出杀也无牌可弃，
+    // 必须给 0 分让整步放弃，不能像以前那样退化到"弃 1 张牌"的 48 分。
+    if (card.taunt) {
+      const holder = aliveFoes.find(unit => (unit.hand || []).some(item =>
+        item && !item._pendingDraw));
+      if (!holder) return 0;
+      const armed = aliveFoes.find(unit => (unit.hand || []).some(item =>
+        item && !item._pendingDraw && window.CardUtils?.isEntitySingleKill?.(item)));
+      return armed ? 92 : 72;
+    }
+    // 【支援】把最不值钱的一张牌交给缺手牌的队友；没有队友或没牌可交直接 0 分。
+    // 基础分 72 必须踩过 battle-ai.js 主流程 tacticMove 的 70 门槛，否则
+    // 只在杀牌/技能全用尽后的 fallback 里才可能出，等于"补了分支却不会用"。
+    if (card.support) {
+      const partner = otherAlly(actor, team);
+      if (!partner) return 0;
+      const spare = (actor.hand || []).filter(item => item && !item._pendingDraw && item !== card);
+      if (!spare.length) return 0;
+      return 72 + Math.max(0, handLimit(partner) - visible(partner)) * 6;
+    }
     if (card.teamHealPct) { const hurt = alive(team).filter(u => hpPct(u) < HEAL_THRESHOLD); if (!hurt.length) return 0; const critical = hurt.some(u => hpPct(u) < .3), lowest = Math.min(...hurt.map(hpPct)); return hurt.length >= 2 || critical ? 88 + hurt.length * 8 + (critical ? 18 : 0) : lowest < .55 ? 72 : 0; }
     if (card.heal || card.healPct) { const low = healTarget(team); return low ? (low.uid === actor.uid ? 76 : 88) : 0; }
     if (card.drawTeam) { const low = lowHandAllies(team); return low.length ? 74 + low.length * 10 : 24; }
@@ -49,9 +69,31 @@ window.BattleAITactics = (() => {
     if (card.soulChain) { const fresh = aliveFoes.filter(u => !u.soulChain), first = ctx.targetByPolicy(fresh) || fresh[0], list = [first, ...fresh.filter(u => u.uid !== first?.uid)].filter(Boolean).slice(0, 2); card._targetUids = list.map(u => u.uid); return list.length ? { card, target: list[0] } : null; }
     if (card.borrowSlash) { const partner = ctx.borrowPartner(actor, team), t = ctx.targetByPolicy(foes); return partner && t ? { card, target: t, partnerUid: partner.uid } : null; }
     if (card.comboAttack) { const partner = (ctx.comboPartner || ctx.otherAlly)(actor, team), t = ctx.targetByPolicy(foes); return partner && t ? { card, target: t, partnerUid: partner.uid } : null; }
+    // 【支援】AI 也要遵守「任意 1 张」：优先交非杀牌、其次低威力牌，
+    // 挂到牌对象上，结算时 TenriJaminCombat.useSupport 直接取。
+    if (card.support) {
+      const spare = (actor.hand || []).filter(item => item && !item._pendingDraw && item !== card);
+      if (!spare.length) return null;
+      const weak = spare.slice().sort((a, b) =>
+        (window.CardUtils?.isKillCard?.(a) ? 1 : 0) - (window.CardUtils?.isKillCard?.(b) ? 1 : 0)
+        || (a.power || 0) - (b.power || 0))[0];
+      card._supportCard = weak;
+      card._aiSupport = true;
+    }
     return target ? { card, target, score: best.score } : null;
   }
   function tacticTarget(ctx, actor, card, team, foes) {
+    if (card.taunt) {
+      const aliveFoes = ctx.alive(foes);
+      const armed = aliveFoes.find(unit => (unit.hand || []).some(item =>
+        item && !item._pendingDraw && window.CardUtils?.isEntitySingleKill?.(item)));
+      const holder = aliveFoes.find(unit => (unit.hand || []).some(item =>
+        item && !item._pendingDraw));
+      // 绝不 fallback 到空手敌人或自己：没有有牌敌人时返回 null，整步放弃。
+      return armed || holder || null;
+    }
+    // 【支援】必须交给「其他」存活队友，没有就返回 null（整步放弃，不退化给自己）。
+    if (card.support) return ctx.otherAlly(actor, team) || null;
     if (card.allyTarget && card.excludeSelf) return ctx.otherAlly(actor, team) || actor;
     if (card.heal || card.healPct || card.teamHealPct || card.drawTeam || card.drawCards || card.charge || card.bloodletting || card.armSelf || card.warHorn || card.demonInvasion) return (card.heal || card.healPct) ? (ctx.healTarget(team) || actor) : actor;
     if (card.statusKey) return statusTarget(ctx.alive(foes), card);

@@ -14,7 +14,8 @@ window.BattleEnemyTurn = ({ wait, autoEnemy }) => {
     const ownsTurn = () => current() && state.battle === turnBattle
       && state.battle?.activeUid === unit.uid;
     const interrupted = () => window.BattleReactionQueue?.pending?.(state.battle)
-      ?? !!(state.battle?.kaiichiShare || state.battle?.kaiichiShareQueue?.length);
+      ?? !!(state.battle?.kaiichiShare || state.battle?.kaiichiShareQueue?.length
+        || state.battle?.supportHandoff);
     const canAct = () => unit.hp > 0 || window.SakuraRisaSkills?.pendingRevival?.(unit);
     if (!ownsTurn() || interrupted() || actingBattles.has(turnBattle)) return false;
     const task = ++thinkingSequence;

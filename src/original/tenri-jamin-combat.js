@@ -74,14 +74,27 @@ window.TenriJaminCombat = (() => {
     log(state, `${actor.name} 的战地功勋生效：击倒${target.name}，本场战斗基础攻击力+${atk}、基础魔力+${mag}（可叠加）。`);
   }
   function useTaunt(state, actor, target, api) {
-    const victim = alive(target) && target.side !== actor.side ? target : topHp(foesOf(state, actor));
-    if (!victim) return true;
-    const slash = visibleHand(victim).find(card => U()?.isEntitySingleKill?.(card));
+    // 硬约束：只有「有手牌」的敌方角色才能当嘲讽目标，且与 canPlay /
+    // chooseTarget 的 hasVisibleHand 完全同口径（只看 _pendingDraw）。
+    // 传入空手目标时直接失败，不再悄悄改挑另一名有牌敌人——那样等于
+    // 玩家点 A、实际结算到 B，战报与操作不一致。
+    const handCards = unit => (unit?.hand || []).filter(card => card && !card._pendingDraw);
+    const candidates = foesOf(state, actor).filter(unit => alive(unit) && handCards(unit).length);
+    const victim = candidates.includes(target) ? target : (target ? null : topHp(candidates));
+    if (!victim) {
+      log(state, `${actor.name} 使用嘲讽失败：目标没有手牌，空手敌人不可指定。`);
+      return true;
+    }
+    const slash = handCards(victim).find(card => U()?.isEntitySingleKill?.(card));
     if (slash) {
+      // 「令其使用」是强制结算，不是该角色的主动出牌：被嘲讽者可能不是当前回合、
+      // 淫气也可能为 0。免淫气标记让 canPlay 不再把这张杀拦在门外，
+      // 否则日志写了「令其使用【杀】」而杀实际没打出，战报与结果不一致。
+      slash.noIntentCost = true;
       log(state, `${actor.name} 使用嘲讽，令${victim.name}对其使用一张实体单体【杀】（${slash.name}）。`);
       api?.useCard?.(state, victim, actor, slash);
     } else {
-      const discard = visibleHand(victim)[0];
+      const discard = handCards(victim)[0];
       if (discard) {
         const i = victim.hand.indexOf(discard);
         if (i >= 0) victim.hand.splice(i, 1);
@@ -92,18 +105,32 @@ window.TenriJaminCombat = (() => {
     return true;
   }
   function useSupport(state, actor, target, api) {
-    const receiver = alive(target) && target.side === actor.side ? target
-      : (state.battle.allies || []).filter(alive).find(unit => unit.uid !== actor.uid) || actor;
-    const card = api?.card?._supportCard && visibleHand(actor).includes(api.card._supportCard)
-      ? api.card._supportCard : visibleHand(actor)[0];
+    const b = state.battle;
+    const receiver = alive(target) && target.side === actor.side && target.uid !== actor.uid
+      ? target : null;
+    // excludeSelf 是硬约束：没有其他存活队友时不移动牌、不白消耗战术牌。
+    if (!receiver) { log(state, `${actor.name} 使用支援失败：没有其他存活的友方角色。`); return true; }
+    const chosen = api?.card?._supportCard;
+    // 玩家链路必须先从手牌区选牌（playActiveCard 挂 _supportCard）；
+    // 仅 AI 自动出牌与【克罗研究记录】额外结算允许按最弱牌兜底。
+    const fallback = api?.card?._repeat || api?.card?._aiSupport ? visibleHand(actor)[0] : null;
+    const card = chosen && visibleHand(actor).includes(chosen) ? chosen : fallback;
     if (!card) { log(state, `${actor.name} 使用支援失败：没有可交出的手牌。`); return true; }
     const i = actor.hand.indexOf(card);
     if (i >= 0) actor.hand.splice(i, 1);
+    // 与米勒 / 艾斯 / 温蒂等 7 个既有交牌来源完全同口径：待定标记 + 归属 +
+    // 获得牌被动 + 状态牌同步 + 失去手牌钩子 + 标准的 giveCards 字段。
+    // 此前这里写的是 uid/side（动画处理器读 fromUid/fromSide），飞牌起点会
+    // 静默退化到公共区、敌方接收样式也不生效。
+    card._pendingDraw = true;
+    if (!card.stolenFromUid) card.stolenFromUid = actor.uid;
     (receiver.hand ||= []).push(card);
+    window.NoaCharmSkills?.onHandGained?.(window.state, receiver);
     window.BattleCards?.syncStatusCards?.(receiver);
-    state.battle.animQueue?.push({ type: "giveCards", uid: actor.uid, side: actor.side,
-      toUid: receiver.uid, count: 1, cards: [card], stagger: 0 });
-    log(state, `${actor.name} 使用支援，将1张手牌交给${receiver.name}。`);
+    window.BattleCards?.afterHandLost?.(b, actor);
+    b?.animQueue?.push({ type: "giveCards", fromUid: actor.uid, fromSide: actor.side,
+      toUid: receiver.uid, toSide: receiver.side, count: 1, cards: [card] });
+    log(state, `支援：${actor.name} 将1张手牌交给${receiver.name}。`);
     return true;
   }
   return { prepare, transferRay, afterDamage, useTaunt, useSupport };

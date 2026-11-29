@@ -17,6 +17,7 @@ window.BattleActionHandVisibility = (() => {
       || (responsibilityVisible(battle) ? battle.cadicisResponsibility.cadicisUid : null)
       || battle?.newMoonShare?.unitUid
       || battle?.millerShare?.unitUid
+      || battle?.supportHandoff?.unitUid
       || BattleSystem.active(battle)?.uid
       || "";
   }

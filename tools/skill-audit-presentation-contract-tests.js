@@ -90,7 +90,7 @@ module.exports = ({ assert, unit }) => {
     `skill artwork audit must cover all 50 named active skills (实际 ${namedActiveSkills.size})`);
   // 2026-11-25：技能牌图（skill-art-*.webp）全部删除，出牌区不再显示技能牌。
   // 审计口径反转：50 个具名主动技不再解析出任何卡图，CardArt.url/fallbackUrl
-  // 对技能牌一律返回空串；卡牌图案（card-art-*.webp）59 张必须全部保留。
+  // 对技能牌一律返回空串；卡牌图案（card-art-*.webp）61 张必须全部保留。
   namedActiveSkills.forEach((skill, name) => {
     const runtimeCard = {
       ...(skill.card || { name, type: "tactic" }),
@@ -110,8 +110,8 @@ module.exports = ({ assert, unit }) => {
   const allArt = fs.readdirSync(cardsDir);
   assert(allArt.filter(f => f.startsWith("skill-art-")).length === 0,
     "all skill-art-*.webp must be deleted");
-  assert(allArt.filter(f => f.startsWith("card-art-")).length === 59,
-    "all 59 card-art-*.webp (real card artwork) must be kept");
+  assert(allArt.filter(f => f.startsWith("card-art-")).length === 61,
+    "all 61 card-art-*.webp (real card artwork) must be kept");
   const trailSrc = fs.readFileSync(path.resolve("src/original/ui-battle-trail.js"), "utf8");
   assert(/isSkillCard/.test(trailSrc) && /filter\(card => !isSkillCard\(card\)\)/.test(trailSrc),
     "public play-area must filter skill cards out of the visual trail");

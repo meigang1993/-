@@ -72,7 +72,7 @@ function buildCtx() {
     domeSuitMark: () => "", jokerSuitMark: () => "", artinaSuitMark: () => "", deathWaveSuitMark: () => "",
     mariaNumberMark: () => "", mariaBlessingMark: () => "",
   });
-  ["character-progression.js", "character-enhance.js", "store-state-factory.js",
+  ["character-progression.js", "character-enhance.js", "save-epoch.js", "store-state-factory.js",
     "battle-setup.js", "ui-common.js", "ui-info.js", "battle-runtime-helpers.js",
     "battle-combat-attack-values.js"].forEach(f => vm.runInContext(src(f), ctx, { filename: f }));
   return ctx;

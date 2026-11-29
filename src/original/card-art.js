@@ -60,6 +60,9 @@ window.CardArt = (() => {
     "吸魔杀": "./assets/generated/cards/card-art-mana-steal.8cec64c9.webp",
     "物资私分": "./assets/generated/cards/card-art-supply-sharing.b5524d4c.webp",
     "枪林弹雨": "./assets/generated/cards/card-art-bullet-storm.1f9c87b3.webp",
+    // 309：两张掉落战术牌专属卡图（暗黑厚涂、384×384、与既有 59 张同画风）。
+    "嘲讽": "./assets/generated/cards/card-art-taunt.644e8837.webp",
+    "支援": "./assets/generated/cards/card-art-support.5c145717.webp",
   });
   const fallback = Object.freeze({
     slash: "杀（普攻）",

@@ -67,13 +67,13 @@ check("B4", "CSS 翻转到背面，且 .card-flight-back 使用真实牌背图",
 check("B5", "叠层同样是牌背 + 背面补紫色光晕（对应原正面 seal 光晕）",
   /\.stored-place-layer \{[^}]*succubus-card-back[^}]*webp/.test(css)
   && css.includes(".card-flight.stored-card-place.is-back .card-flight-back"));
-check("B6", "资源区分：牌背图保留、skill-art 0 张、card-art 卡牌图案 59 张全保留",
+check("B6", "资源区分：牌背图保留、skill-art 0 张、card-art 卡牌图案 61 张全保留",
   (() => {
     const dir = path.join(ROOT, "publish/assets/generated/cards");
     if (!fs.existsSync(dir)) return false;
     const all = fs.readdirSync(dir);
     return all.filter(f => /^skill-art-.*\.webp$/.test(f)).length === 0
-      && all.filter(f => /^card-art-.*\.webp$/.test(f)).length === 59;
+      && all.filter(f => /^card-art-.*\.webp$/.test(f)).length === 61;
   })());
 check("B7", "返还动画仍走既有 transfer 链（拿到手里才按 revealFace 翻面），本轮未误改",
   transfers.includes('event.fromZone === "characterCard"')

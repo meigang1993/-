@@ -66,6 +66,7 @@ window.GameUIHandView = (() => {
         || modes.dimensionTransfer && battle.dimensionTransfer.costIndex === index
         || picks.discardSet.has(index) || picks.shareSet.has(index)
         || picks.kaiichiSet.has(index) || picks.millerSet.has(index)
+        || picks.supportSet.has(index)
         || (battle.selectedSkillCard?.elranaBag || battle.selectedSkillCard?.armyOrder
           || battle.selectedSkillCard?.mariaHonorBlessing)
           && (battle.selectedBagIndexes || []).includes(index);
@@ -86,6 +87,7 @@ window.GameUIHandView = (() => {
       const normalLocked = !rpsClickable
         && !modes.dimensionTransfer && !modes.share && !modes.kaiichiShare
         && !modes.cadicisShare && !modes.borrowChoice && !modes.discard
+        && !modes.supportHandoff
         && (!modes.playable || modes.extractStart || modes.mimicStart || modes.speedStart
           || costLocked
           || !handChoice && !BattleSystem.canPlay(actor, card));

@@ -10,7 +10,7 @@ window.BattleSaveCheckpointValidation = (() => {
     "recklessPrompt", "risaEyePrompt", "landmineRpsPrompt", "thunderHammer",
     "greenGatlingResume", "crazySlaughterResume", "demonInvasionResume", "groupHealResume",
     "comboAttackResume", "dimensionTransfer", "newMoonShare", "gerdaComfort",
-    "millerShare", "kaiichiShare", "kaiichiShareQueue", "reactionQueue",
+    "millerShare", "kaiichiShare", "kaiichiShareQueue", "supportHandoff", "reactionQueue",
     "cardResumeQueue", "awaitingExtractUid", "awaitingMimicUid",
     "awaitingSpeedAssaultUid", "prepareUnitUid", "endPhaseUnitUid",
     "pendingVictory", "pendingDefeat", "victoryScreen",

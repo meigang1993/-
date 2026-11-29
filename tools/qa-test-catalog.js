@@ -710,6 +710,11 @@ const groups = Object.freeze({
     "test-apollo-handcount-matrix-live.js",
     "check-stored-card-face.js",
     "test-stored-card-face-live.js",
+    // 309 杰明两张掉落牌：支援真选牌 / 专属卡图 / giveCards 契约 / AI 评分
+    // 309 补充：全库 54 张卡牌 AI 覆盖（8 组战况 / 1 分与 70 分双门槛）
+    "check-jamin-drop-cards.js",
+    "test-jamin-drop-cards-live.js",
+    "check-ai-card-coverage.js",
     "test-nonlocked-caption-live.js",
     "check-ophelia-guard-optional.js",
     "test-ophelia-guard-skip-live.js",

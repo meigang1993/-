@@ -98,7 +98,7 @@ window.BattleCounterTriggers = (() => {
       || battle.thunderHammer || battle.dimensionTransfer
       || battle.recklessPrompt || battle.risaEyePrompt || battle.landmineRpsPrompt
       || battle.gerdaComfort || battle.kaiichiShare
-      || battle.millerShare || battle.newMoonShare
+      || battle.millerShare || battle.newMoonShare || battle.supportHandoff
       || battle.handReveal || battle.manualCounter
       || battle.mannyArmoryPicker || battle.wendyTutorPicker
       || battle.ailengDrillPicker || battle.cadicisResponsibility

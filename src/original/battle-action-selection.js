@@ -3,6 +3,8 @@ function battleCardView(actor, card) {
     || window.WithererSkills?.displayCard?.(actor, card) || card;
 }
 async function selectBattleTarget(targetUid) {
+  // 【支援】挂起分牌：点队友直接交出，点自己 / 敌人 / 未选牌都不推进挂起态。
+  if (await resolveSupportHandoff(targetUid) || state.battle?.supportHandoff) return;
   if (await resolveAilengDrill(targetUid) || state.battle?.ailengDrillPicker) return;
   if (await resolveCatherineSteal(targetUid) || state.battle?.catherineStealPicker) return;
   if (await resolveMieryulaBloodthirst(targetUid) || state.battle?.mieryulaBloodthirstPicker?.cardName) return;
@@ -58,10 +60,12 @@ async function confirmBattleCard() {
       && (battle.awaitingExtractUid || battle.awaitingMimicUid || battle.awaitingSpeedAssaultUid);
     const endSpeedPhase = battle?.phase === 6 && battle.awaitingSpeedAssaultUid;
     if (battle?.locked || battle?.newMoonShare || battle?.millerShare
+      || battle?.supportHandoff
       || (battle?.phase !== 4 && !preparePhase && !endSpeedPhase)
       || BattleEffects.animating) return;
     const actor = BattleSystem.active(battle);
     const card = battleCardView(actor, battle?.selectedSkillCard || actor?.hand[battle?.selectedCardIndex]);
+    // 【支援】不能套用「费用卡默认目标=自己」：它必须指定另一名存活队友。
     if (needsHandChoice(card) && !battle.pendingTargetUid) {
       battle.pendingTargetUid = actor?.uid;
     }
@@ -105,6 +109,8 @@ async function quickPlayTargetless(index) {
     const card = battleCardView(actor, source);
     if (battle?.locked || BattleEffects.animating || battle?.phase !== 4
       || actor?.side !== "ally" || !BattleSystem.canPlay(actor, source)) return;
+    // 【支援】点击即使用并挂起分牌态；双击 / 拖出手牌区的快速通道不适用。
+    if (card.supportChoice) return render();
     if (battle.selectedCardIndex !== index || battle.selectedSkillCard) BattleSystem.selectCard(state, index);
     if (card.allyTarget) {
       const rules = window.BattleHealTargetRules;

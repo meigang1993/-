@@ -254,7 +254,7 @@ check("G", "G9 bundle 清单含 7 个研究所模块 + 4 个杰明模块 + 数�
     "tenri-jamin-charge-icon.js", "tenri-jamin-skills.js"].every(f => all.includes(f)));
 check("G", "G10 公告写入本期怪物设计",
   patched("update-notice-recent.js").includes("【天日国鹰7研究所】怪物设计落地（4 只普通怪）"));
-// 全库统一「淫气」；用户稿「杀意」旧称已在落库时归一（含精英技能文案）。
+// 全库统一「淫气」；用户稿中的出牌资源旧称已在落库时归一（含精英技能文案）。
 const OLD_TERM = ["杀", "意"].join("");
 check("G", "G11 新增文案无资源旧称字面", !(patched("data-tenri-institute-enemies.js")
   + patched("update-notice-recent.js")).includes(OLD_TERM));

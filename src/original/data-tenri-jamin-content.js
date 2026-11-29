@@ -5,8 +5,8 @@
 // BGM 与立绘取自并行提交的「研究所素材」压缩包，纯字节复制未做任何压缩或转码。
 window.GameDataTenriJaminContent = {
   cards: [
-    { name: "嘲讽", enemy: "tenri_jamin", price: 2000, type: "tactic", taunt: true, suits: { "♠": 1, "♥": 1, "♣": 1, "♦": 1 }, text: "指定敌方一名角色，令其对你使用一张实体单体【杀】。若其没有【杀】牌，则改为你弃置该角色1张手牌。" },
-    { name: "支援", enemy: "tenri_jamin", price: 1400, type: "tactic", support: true, allyTarget: true, excludeSelf: true, suits: { "♠": 1, "♥": 1, "♣": 1, "♦": 1 }, text: "使用后，你可以将任意1张手牌交给我方一名角色。" },
+    { name: "嘲讽", enemy: "tenri_jamin", price: 2000, type: "tactic", taunt: true, suits: { "♠": 1, "♥": 1, "♣": 1, "♦": 1 }, text: "指定一名有手牌的敌方角色，令其对你使用一张实体单体【杀】。若其没有【杀】牌，则改为你弃置该角色1张手牌。" },
+    { name: "支援", enemy: "tenri_jamin", price: 1400, type: "tactic", support: true, supportChoice: true, allyTarget: true, excludeSelf: true, suits: { "♠": 1, "♥": 1, "♣": 1, "♦": 1 }, text: "使用后，从手牌区选择任意1张牌交给我方一名其他角色；选牌并点击该角色即完成，无需再次确认。" },
   ],
   relics: {
     "火龙火箭筒": {

@@ -53,6 +53,13 @@ window.BattleActionPromptBindings = (() => {
         () => resolveNewMoonShare(null),
       ),
     );
+    document.querySelector("[data-support-handoff-skip]")?.addEventListener(
+      "click",
+      event => queuePrompt(
+        event, "支援交牌失败", "supportHandoff",
+        () => resolveSupportHandoff(null),
+      ),
+    );
     bindGerdaComfortActions();
     document.querySelector("[data-kaiichi-share-skip]")?.addEventListener(
       "click",

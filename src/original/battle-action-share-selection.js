@@ -123,6 +123,54 @@ async function resolveMieryulaBloodthirst(targetUid) {
   return true;
 }
 
+// 【支援】按刘备【仁德】口径「使用后选牌 → 指定角色」：与半魅魔血 / 新月之歌 /
+// 战斗演练交牌同构，提示条 + 点队友直接交出，没有「确定 / 取消」确认界面。
+// 点自己 / 敌人 / 还没选牌都保持挂起；「不交」只结束挂起，牌已按使用消耗。
+async function resolveSupportHandoff(targetUid) {
+  const actionState = state;
+  const battle = actionState.battle;
+  const prompt = battle?.supportHandoff;
+  if (!prompt) return false;
+  const actor = battle.allies.find(unit => unit.uid === prompt.unitUid && unit.hp > 0);
+  const chosen = battle.supportCardIndex != null
+    ? actor?.hand?.[battle.supportCardIndex] : null;
+  const valid = !!targetUid && !!actor && !!chosen && !chosen._pendingDraw
+    && battle.allies.some(unit => unit.uid === targetUid
+      && unit.uid !== prompt.unitUid && unit.hp > 0);
+  if (targetUid && !valid) return false;
+  if (!shareCurrent(actionState, battle, "supportHandoff", prompt)) return false;
+  // 挂起解除收尾：交牌成功才补跑【克罗研究记录】（与 repeatAfterUnlocked 的
+  // completed 口径一致，「不交」不补跑）；补跑目标须改成其他队友，否则 excludeSelf 会失败。
+  const finish = (completed, receiverUid = null) => {
+    battle.supportHandoff = null;
+    battle.supportCardIndex = null;
+    const pending = actionState.battle?.krowRepeatResume;
+    if (pending) {
+      if (completed) {
+        const mate = battle.allies.find(unit => unit.uid === receiverUid && unit.hp > 0)
+          || battle.allies.find(unit => unit.uid !== prompt.unitUid && unit.hp > 0);
+        if (mate) pending.targetUid = mate.uid;
+      } else actionState.battle.krowRepeatResume = null;
+    }
+    if (completed) window.BattleSystem?.resumeKrowRepeat?.(actionState);
+    BattleSystem.checkEnd(actionState);
+    render();
+    persist({ battleOperation: true });
+  };
+  if (!targetUid) {
+    window.BattleLog?.add?.(actionState,
+      `${actor?.name || "角色"} 未交出手牌，【支援】已使用。`);
+    finish(false);
+    return true;
+  }
+  const receiver = battle.allies.find(unit => unit.uid === targetUid);
+  const ok = window.TenriJaminSkills?.useSupport?.(actionState, actor, receiver,
+    { card: { _supportCard: chosen } });
+  if (!ok || window.state !== actionState || actionState.battle !== battle) return false;
+  finish(true, receiver.uid);
+  return true;
+}
+
 async function resolveWendyTutor(targetUid) {
   const actionState = state;
   const battle = actionState.battle;

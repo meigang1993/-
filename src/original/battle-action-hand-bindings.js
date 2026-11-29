@@ -20,6 +20,21 @@ window.BattleActionHandBindings = (() => {
       render();
       return;
     }
+    // 【支援】挂起分牌态：牌已使用离手，手牌区点任意 1 张 = 选要交出的牌，
+    // 不落到猜拳 / 弃牌 / 选中出牌源等既有分支；再点一次取消选择。
+    if (battle?.supportHandoff) {
+      return queuePromptCard(
+        "支援选牌失败", "supportHandoff", cardNode,
+        () => {
+          const actor = BattleSystem.active(state.battle);
+          const card = actor?.hand[index];
+          if (!card || card._pendingDraw) return;
+          const b = state.battle;
+          b.supportCardIndex = b.supportCardIndex === index ? null : index;
+          render();
+        },
+      );
+    }
     if (["borrowSlashChoice", "borrowGainChoice"].includes(battle?.handReveal?.mode)) {
       return BattleActionGuard.run("借刀杀人选牌失败", async ({ state: actionState, isCurrent }) => {
         await BattleSystem.resolveHandReveal(actionState, index, render);
@@ -132,6 +147,7 @@ window.BattleActionHandBindings = (() => {
     const battle = state.battle;
     if (!cardMatchesHandOwner(cardNode, battle) || battle?.dimensionTransfer || battle?.kaiichiShare
       || battle?.cadicisResponsibility || battle?.newMoonShare || battle?.millerShare
+      || battle?.supportHandoff
       || ["borrowSlashChoice", "borrowGainChoice"].includes(battle?.handReveal?.mode)) return;
     const index = Number(cardNode.dataset.cardIndex);
     const skillCard = battle?.selectedSkillCard;

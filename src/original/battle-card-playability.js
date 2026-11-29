@@ -14,6 +14,8 @@ window.BattleCardPlayability = deps => {
     || card?.crazyShooting || card?.demonPoker
     || card?.succubusFork || card?.assassinLatex
     || card?.elranaHeal);
+  // 【支援】点击即使用并进入 supportHandoff 挂起分牌态，不占用费用卡选牌态，
+  // 也不设 selectedCardIndex；因此不能进 needsHandChoice / needsSingleHand。
   const needsHandChoice = card => needsSingleHand(card) || !!card?.elranaBag || card?.armyOrder || card?.ailengBet || !!card?.mariaHonorBlessing;
   const standardSuits = new Set(["♥", "♦", "♠", "♣"]);
   function canSelectHandCost(actor, skillCard, candidate, battle, cardIndex) {
@@ -98,6 +100,8 @@ window.BattleCardPlayability = deps => {
     if (card.armyOrder && !window.BakarSkills?.armyOrderIndexes?.(actor).length) return true;
     if (card.bestaEndSlash && !actor.hand.some(item => !item._pendingDraw && ["♠", "♣"].includes(item.suit))) return true;
     if (card.idolKiss && !actor.hand.some(item => item.suit === "♥" && !item._pendingDraw)) return true;
+    // 【支援】：除自身外至少要还有 1 张可见手牌能交出去，否则整张牌置灰。
+    if (card.supportChoice && (actor.hand || []).filter(item => !item._pendingDraw).length < 2) return true;
     return false;
   }
 
@@ -119,6 +123,12 @@ window.BattleCardPlayability = deps => {
     if (card.extract && !livingMale()) return true;
     if (card.preshiDrain && !livingMale()) return true;
     if (card.mieryulaBloodthirst && !livingMale()) return true;
+    // 【支援】：没有其他存活队友时整张牌置灰，避免选了牌却点谁都没反应。
+    if (card.supportChoice && !livingPartner()) return true;
+    // 【嘲讽】：目标必须「有手牌」——空手敌人既逼不出实体单体杀、也无牌可弃，
+    // 指定他等于白消耗一张战术牌。没有合法目标时整张牌置灰。
+    if (card.taunt && !opposingUnits(battle, actor)
+      .some(unit => unit.hp > 0 && hasVisibleHand(unit))) return true;
     // 【狂战意志】合并后是 self 目标、效果不依赖敌方存活，敌人全灭也不该置灰；
     // 其余几项仍需「有存活敌方」才可发动。
     if ((card.speedAssault || card.withererPeek || card.crazySlaughter
