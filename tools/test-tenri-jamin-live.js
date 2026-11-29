@@ -167,33 +167,40 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
     rocket.storedFinal === 0 && rocket.dmg.length === 1 && rocket.dmg[0][1] === 20,
     JSON.stringify(rocket));
 
-  // 战地功勋：两次独立实体牌击杀叠加、对尸体重复结算不叠加、虚拟牌不触发
+  // 战地功勋：两次独立实体牌击杀叠加、对尸体不重复、虚拟牌不触发，
+  // 且加成落在基础 stats 上，跨 resetBeginTurn / cleanupTurn 不蒸发（310 修真）。
   const merit = await page.evaluate(() => {
     const S = window.TenriJaminSkills;
-    const state = { battle: { allies: [], enemies: [] }, log: [] };
+    const state = { battle: { allies: [], enemies: [], turn: 1 }, log: [] };
     window.BattleLog = { add: () => {} };
-    window.RelicSystem = { hasEquipped: (_s, _u, n) => n === "战地功勋" };
-    const actor = { uid: "a1", stats: { attack: 30, magic: 25 }, tempAttack: 0, tempMagic: 0 };
+    const actor = { uid: "a1", stats: { attack: 30, magic: 25 },
+      tempAttack: 0, tempMagic: 0, battleRelics: ["战地功勋"] };
     const entity = { name: "杀（普攻）", type: "slash", virtual: false };
     const virtual = { name: "杀（普攻）", type: "slash", virtual: true };
-    // 击杀 1：100 血被打掉 100 → hp 0；击杀 2：60 血被打掉 60 → hp 0
-    const d1 = { hp: 0, name: "X1" }, d2 = { hp: 0, name: "X2" };
+    const snap = () => [actor.stats.attack, actor.stats.magic,
+      actor.jaminMeritStacks || 0, actor.tempAttack, actor.tempMagic];
+    const d1 = { hp: 0, name: "X1" }, d2 = { hp: 0, name: "X2" }, d3 = { hp: 0, name: "X3" };
     S.afterDamage(state, actor, d1, entity, 100);
-    const one = [actor.tempAttack, actor.tempMagic];
+    const one = snap();
     S.afterDamage(state, actor, d2, entity, 60);
-    const two = [actor.tempAttack, actor.tempMagic];
-    // 多段伤害落在已死目标上：hp=-30、hpLoss=30 → 伤害前已非存活，不重复叠加
+    const two = snap();
     d2.hp = -30;
     S.afterDamage(state, actor, d2, entity, 30);
-    const afterRepeat = [actor.tempAttack, actor.tempMagic];
-    const d3 = { hp: 0, name: "X3" };
+    const afterRepeat = snap();
     S.afterDamage(state, actor, d3, virtual, 50);
-    return { one, two, afterRepeat, afterVirtual: [actor.tempAttack, actor.tempMagic] };
+    const afterVirtual = snap();
+    window.BattleTurnState.resetBeginTurn(actor, state.battle, 1);
+    const afterReset = snap();
+    window.BattleTurnState.cleanupTurn(state.battle, actor, true, [actor]);
+    const afterCleanup = snap();
+    return { one, two, afterRepeat, afterVirtual, afterReset, afterCleanup };
   });
-  check("15 战地功勋两次实体牌击杀叠加 +100%、对尸体不重复、虚拟牌不触发",
-    JSON.stringify(merit.one) === "[30,25]" && JSON.stringify(merit.two) === "[60,50]"
-    && JSON.stringify(merit.afterRepeat) === "[60,50]"
-    && JSON.stringify(merit.afterVirtual) === "[60,50]", JSON.stringify(merit));
+  check("15 战地功勋 +100% 落基础 stats：两次击杀 ×3、跨回合不蒸发、尸体/虚拟牌不叠加",
+    JSON.stringify(merit.one) === "[60,50,1,0,0]" && JSON.stringify(merit.two) === "[90,75,2,0,0]"
+    && JSON.stringify(merit.afterRepeat) === "[90,75,2,0,0]"
+    && JSON.stringify(merit.afterVirtual) === "[90,75,2,0,0]"
+    && JSON.stringify(merit.afterReset) === "[90,75,2,0,0]"
+    && JSON.stringify(merit.afterCleanup) === "[90,75,2,0,0]", JSON.stringify(merit));
 
   // AI 四级优先
   const ai = await page.evaluate(() => {
@@ -216,7 +223,159 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
     ai.a2 === "离子导弹" && ai.a3 === "潜能爆发");
   check("18 AI 四级：常规优先蓄力后集中出杀", ai.a4 === "蓄力", JSON.stringify(ai));
 
-  check("19 全程零 JS 错误", errors.length === 0, errors.slice(0, 2).join(" | "));
+  // 19 研究所怪池：4 普通 + 1 精英（只有杰明），两饰品只挂 tenri_jamin
+  const pool = await page.evaluate(() => {
+    const list = window.GameData?.enemies?.tenri_institute || [];
+    return { total: list.length, types: list.map(e => e.type),
+      elites: list.filter(e => e.type === "elite").map(e => e.id),
+      relics: window.RelicSystem?.enemyRelics?.("tenri_jamin") || [] };
+  });
+  check("19 研究所怪池 4 普通 + 1 精英（仅杰明）、两件饰品按 enemy 字段只挂杰明",
+    pool.total === 5 && pool.types.filter(t => t === "normal").length === 4
+    && pool.types.filter(t => t === "elite").length === 1
+    && JSON.stringify(pool.elites) === '["tenri_jamin"]'
+    && pool.relics.includes("火龙火箭筒") && pool.relics.includes("战地功勋"),
+    JSON.stringify(pool));
+
+  // 310 严格复查：真实浏览器里的徽章 / 元素属性 / 实时伤害 / 勾玉 / 敌方饰品 / 转移后徽章
+  const deep = await page.evaluate(() => {
+    const W = window, S = W.TenriJaminSkills, U = { esc: s => String(s ?? "") };
+    W.BattleLog = { add: () => {} };
+    const out = {};
+
+    // 20 卫星射线专属标记徽章（真实 UI 模块 + 真实 CSS）
+    const marked = { uid: "v", side: "ally", name: "目标", statuses: ["射线"],
+      jaminRay: { sourceUid: "j", attack: 53 }, hand: [], skills: [] };
+    const badgeHtml = W.GameUIBattleUnitStatus(U).statusIcons(marked);
+    const holder = document.createElement("div");
+    holder.innerHTML = badgeHtml; document.body.appendChild(holder);
+    const el = holder.querySelector(".status-icon.ray-mark");
+    out.badge = el ? { text: el.textContent, title: el.title,
+      bg: getComputedStyle(el).backgroundImage, cls: el.className } : null;
+    holder.remove();
+
+    // 21 离子导弹真实载荷：雷属性 + 感电 + 蓄力清零
+    const j = { uid: "j", side: "enemy", name: "杰明", hp: 700,
+      ai: "tenri_jamin", jaminCharge: 4, stats: { attack: 53, magic: 50, bloodlust: 1 },
+      skills: [{ name: "离子导弹" }, { name: "卫星射线" }], hand: [], statuses: [] };
+    const a1 = { uid: "a1", side: "ally", hp: 300, stats: { attack: 10 }, hand: [], statuses: [], skills: [] };
+    const a2 = { uid: "a2", side: "ally", hp: 200, stats: { attack: 10 }, hand: [], statuses: [], skills: [] };
+    const st = { battle: { allies: [a1, a2], enemies: [j], turn: 1 }, log: [] };
+    const missileCards = [], missileAmounts = [];
+    S.useSkillCard(st, j, j, { name: "离子导弹", jaminMissile: true, _jaminMissile: true },
+      { damage: { directDamage: (s, t, amount, source, actor, delay, card) => {
+        missileCards.push(card); missileAmounts.push(amount); return { hpLoss: amount }; } } });
+    out.missile = { cards: missileCards.map(c => W.BattleDamageAttributes.resolve(c, "离子导弹", null)),
+      amounts: missileAmounts, shocks: [a1.shock || 0, a2.shock || 0], charge: j.jaminCharge };
+
+    // 22 卫星射线：限定技 / 标记 / 每回合伤害跟随实时攻击力 / 雷属性 / 来源为施加者
+    S.useSkillCard(st, j, a2, { name: "卫星射线", jaminSatellite: true });
+    const victim = st.battle.allies.find(u => u.jaminRay);
+    S.useSkillCard(st, j, a1, { name: "卫星射线", jaminSatellite: true });
+    const rayHits = [];
+    const fake = { directDamage: (s, t, amount, source, actor, delay, card) => {
+      rayHits.push({ amount, card, actorUid: actor?.uid ?? null }); return { hpLoss: amount }; } };
+    S.prepare(st, victim, fake);
+    j.stats.attack = 106;
+    S.prepare(st, victim, fake);
+    out.ray = { marked: victim?.uid, status: victim?.statuses.includes("射线"),
+      rayCount: st.battle.allies.filter(u => u.jaminRay).length,
+      amounts: rayHits.map(x => x.amount),
+      types: rayHits.map(x => W.BattleDamageAttributes.resolve(x.card, "卫星射线", null)),
+      actorUids: rayHits.map(x => x.actorUid) };
+
+    // 23 勾玉：敌方纯展示 span、玩家侧满点可点 button
+    out.charge = {
+      enemy: W.TenriJaminChargeIcon.badge(
+        { ai: "tenri_jamin", side: "enemy", jaminCharge: 4, skills: [{ name: "离子导弹" }] }, U),
+      ally: W.TenriJaminChargeIcon.badge(
+        { ai: "tenri_jamin", side: "ally", jaminCharge: 4, skills: [{ name: "离子导弹" }] }, U),
+      bindFn: typeof W.BattleActionHandBindings?.bindSkills,
+    };
+
+    // 24 敌方饰品挂载（地狱难度 enemyRelics=true 时由 dungeon-enemies 挂两件）
+    out.relics = { list: W.RelicSystem?.enemyRelics?.("tenri_jamin") || [],
+      hell: !!W.GameData?.difficulties?.hell?.enemyRelics,
+      normal: !!W.GameData?.difficulties?.normal?.enemyRelics };
+
+    // 25 射线死亡转移后，新目标仍有「射线」statuses 且能渲染出专属徽章
+    victim.hp = 0;
+    S.transferRay(st, victim);
+    const next = st.battle.allies.find(u => u.jaminRay && u.hp > 0);
+    out.transfer = { deadStatuses: victim.statuses.slice(),
+      nextUid: next?.uid || null, nextStatus: next?.statuses.includes("射线") || false,
+      nextBadge: next ? /ray-mark/.test(W.GameUIBattleUnitStatus(U).statusIcons(next)) : false };
+    return out;
+  });
+  check("20 卫星射线有专属标记徽章（真实 DOM：双字 + ray-mark + 说明 + 蓝色渐变）",
+    deep.badge && deep.badge.text === "射线" && /ray-mark/.test(deep.badge.cls)
+    && /每回合准备阶段/.test(deep.badge.title) && /linear-gradient/.test(deep.badge.bg),
+    JSON.stringify(deep.badge));
+  check("21 离子导弹载荷显式雷属性、全体 53 点、各 1 层感电、蓄力清零",
+    JSON.stringify(deep.missile.cards) === '[["thunder"],["thunder"]]'
+    && JSON.stringify(deep.missile.amounts) === "[53,53]"
+    && JSON.stringify(deep.missile.shocks) === "[1,1]" && deep.missile.charge === 0,
+    JSON.stringify(deep.missile));
+  check("22 卫星射线限定技只一次、标记在位、伤害 53→106 实时跟随、雷属性、来源为施加者",
+    deep.ray.marked === "a2" && deep.ray.status === true && deep.ray.rayCount === 1
+    && JSON.stringify(deep.ray.amounts) === "[53,106]"
+    && JSON.stringify(deep.ray.types) === '[["thunder"],["thunder"]]'
+    && deep.ray.actorUids.every(u => u === "j"), JSON.stringify(deep.ray));
+  check("23 勾玉满 4：敌方纯展示 span（无 button）、玩家侧 button 带 fire 绑定入口",
+    /^<span /.test(deep.charge.enemy) && !/<button/.test(deep.charge.enemy)
+    && /jamin-charge-skill ready/.test(deep.charge.enemy)
+    && /^<button /.test(deep.charge.ally) && /data-jamin-charge-fire="1"/.test(deep.charge.ally)
+    && deep.charge.bindFn === "function", JSON.stringify(deep.charge).slice(0, 300));
+  check("24 两件饰品按 enemy 字段挂给杰明（地狱难度开关；普通难度不挂是既有难度机制）",
+    deep.relics.list.includes("火龙火箭筒") && deep.relics.list.includes("战地功勋")
+    && deep.relics.hell === true && deep.relics.normal === false,
+    JSON.stringify(deep.relics));
+  check("25 射线死亡转移后，新目标仍带「射线」标记且渲染出专属徽章",
+    deep.transfer.deadStatuses.indexOf("射线") === -1
+    && deep.transfer.nextUid === "a1" && deep.transfer.nextStatus === true
+    && deep.transfer.nextBadge === true, JSON.stringify(deep.transfer));
+
+  // 26/27 310 二轮复查：施加者阵亡/离场时来源不丢、非法目标不消耗限定技
+  const deep2 = await page.evaluate(() => {
+    const W = window, S = W.TenriJaminSkills;
+    W.BattleLog = { add: () => {} };
+    const mk = (uid, side, extra) => Object.assign({ uid, side, name: uid, ref: uid,
+      hp: 300, maxHp: 300, stats: { attack: 53, magic: 50, bloodlust: 1 },
+      skills: [{ name: "卫星射线" }], hand: [], statuses: [], battleRelics: [] }, extra || {});
+    const out = {};
+    const run = remove => {
+      const c = mk("c", "enemy", { name: "杰明", hp: 0, stats: { attack: 88, magic: 50, bloodlust: 1 } });
+      const v = mk("v", "ally", { statuses: ["射线"],
+        jaminRay: { sourceUid: "c", sourceSide: "enemy", sourceName: "杰明", attack: 53 } });
+      const st = { battle: { allies: [v], enemies: remove ? [] : [c], turn: 9 }, log: [] };
+      const hits = [];
+      S.prepare(st, v, { directDamage: (s, t, amount, source, actor) => {
+        hits.push({ amount, uid: actor?.uid ?? null, name: actor?.name ?? null,
+          side: actor?.side ?? null, self: actor === v }); return { hpLoss: amount }; } });
+      return hits[0] || null;
+    };
+    out.dead = run(false); out.removed = run(true);
+    const j = mk("j", "enemy", { ai: "tenri_jamin" });
+    const friend = mk("fr", "enemy", {}), foe = mk("fo", "ally", {});
+    const st2 = { battle: { allies: [foe], enemies: [j, friend], turn: 11 }, log: [] };
+    S.useSkillCard(st2, j, friend, { name: "卫星射线", jaminSatellite: true });
+    out.illegal = { used: !!j.usedSatellite, ray: !!foe.jaminRay };
+    S.useSkillCard(st2, j, foe, { name: "卫星射线", jaminSatellite: true });
+    out.legal = { used: !!j.usedSatellite, ray: foe.jaminRay };
+    return out;
+  });
+  check("26 施加者阵亡/离场：射线伤害仍有主（名字/阵营/uid），不伪造自己，88→53 快照回退正确",
+    deep2.dead && deep2.dead.amount === 88 && deep2.dead.name === "杰明"
+    && deep2.dead.side === "enemy" && !deep2.dead.self
+    && deep2.removed && deep2.removed.amount === 53 && deep2.removed.name === "杰明"
+    && !deep2.removed.self, JSON.stringify(deep2));
+  check("27 卫星射线指定友方直接失败、限定技不消耗；再指定合法敌人才落标记并存施加者信息",
+    deep2.illegal.used === false && deep2.illegal.ray === false
+    && deep2.legal.used === true && !!deep2.legal.ray
+    && deep2.legal.ray.sourceSide === "enemy" && deep2.legal.ray.sourceName === "j",
+    JSON.stringify(deep2));
+
+  check("28 全程零 JS 错误", errors.length === 0, errors.slice(0, 2).join(" | "));
   await browser.close();
   const failed = results.filter(r => !r.ok);
   console.log(`魔王军枪炮师杰明 · 实机矩阵  通过 ${results.length - failed.length} / ${results.length}`);

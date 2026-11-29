@@ -75,6 +75,8 @@
 .status-icon { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: #e35a9a; font-size: 9px; }
 .status-icon.lock-suit { background: #151923; border: 1px solid #ffd88d; color: #ffd88d; font-weight: 800; }
 .status-icon.shock { width: auto; min-width: 18px; padding: 0 3px; background: #33d7ff; color: #102033; font-weight: 900; }
+/* 【卫星射线】标记：此前只走默认粉色单字「射」，玩家几乎看不到；给独立蓝色高亮双字徽章。 */
+.status-icon.ray-mark { width: auto; min-width: 26px; padding: 0 4px; border-radius: 6px; background: linear-gradient(180deg, #2f63c8, #122a63); color: #e3efff; border: 1px solid #8fbcff; font-size: 9px; font-weight: 900; letter-spacing: .5px; box-shadow: 0 0 9px rgba(90, 160, 255, .85); }
 .status-icon.burning-hand { background: #ff642e; color: #fff3d1; border-color: #ffbf4d; box-shadow: 0 0 10px rgba(255,86,28,.9); }
 .status-icon.timer { width: auto; min-width: 20px; padding: 0 3px; background: #2c2333; border: 1px solid #ffcc66; color: #ffdd8a; font-weight: 900; }
 /* 时停（米尔尤拉限定技【神奇怀表】）：冷蓝发光，与「计时」的金底明确区分 */
