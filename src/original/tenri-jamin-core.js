@@ -17,7 +17,10 @@ window.TenriJaminCore = (() => {
   const intentMax = unit => Math.min(99, Math.max(1, (unit?.stats?.bloodlust || 1) + (unit?.intentMaxBonus || 0)));
   const markStatus = (unit, name) => { unit.statuses ||= []; if (!unit.statuses.includes(name)) unit.statuses.push(name); };
   const unmarkStatus = (unit, name) => { if (Array.isArray(unit?.statuses)) unit.statuses = unit.statuses.filter(x => x !== name); };
-  const missileCard = () => ({ name: "离子导弹", type: "skill", magicDamage: true, skipDamageModify: true, skipCriticalFx: true });
+  // damageTypes 必须显式给：属性判定只认牌名字样 / 雷杀·感电等关键词，
+  // 「离子导弹」不在兜底正则里，此前被判成物理属性，雷属性克制与特效全丢。
+  const missileCard = () => ({ name: "离子导弹", type: "skill", magicDamage: true,
+    damageTypes: ["thunder"], skipDamageModify: true, skipCriticalFx: true });
   function afterCardPlayed(state, actor, target, card) {
     if (!isJamin(actor) || !hasSkill(actor, "离子导弹")) return;
     if (!U()?.isKillCard?.(card) || card?._jaminMissile) return;
@@ -56,10 +59,21 @@ window.TenriJaminCore = (() => {
   }
   function useSatellite(state, actor, target) {
     if (actor.usedSatellite) return true;
-    const victim = alive(target) && target.side !== actor.side ? target : topHp(foesOf(state, actor));
-    if (!victim) return true;
+    // 与【嘲讽】同口径：传了非法目标（友方 / 已阵亡 / 空目标）直接失败，
+    // 且**不消耗限定技**——悄悄改挑最高血敌人会把「限定技」白用掉，
+    // 玩家点 A 却结算到 B。只有完全没给目标时（无目标技能卡兼容）才自动选。
+    const victim = target
+      ? (alive(target) && target.side !== actor.side ? target : null)
+      : topHp(foesOf(state, actor));
+    if (!victim) {
+      log(state, `${actor.name} 发动卫星射线失败：没有合法的敌方目标，限定技未消耗。`);
+      return true;
+    }
     actor.usedSatellite = true;
-    victim.jaminRay = { sourceUid: actor.uid, attack: stat(actor, "attack") };
+    // 存下施加者阵营与名字：施加者离场后射线每回合伤害仍需有主，
+    // 不能变成无名伤害，也不能把来源伪造成被标记者自己。
+    victim.jaminRay = { sourceUid: actor.uid, sourceSide: actor.side,
+      sourceName: actor.name, attack: stat(actor, "attack") };
     markStatus(victim, "射线");
     line(state, actor, "卫星射线", victim);
     log(state, `${actor.name} 发动卫星射线，指定${victim.name}施加“射线”标记（每回合受到${victim.jaminRay.attack}点雷属性伤害）。`);
@@ -79,12 +93,20 @@ window.TenriJaminCore = (() => {
     window.BattleCards?.syncStatusCards?.(unit);
   }
   function endTurn(state, unit) {
-    if (!equipped(state, unit, "火龙火箭筒") || unit.hp <= 0) return;
+    if (!equipped(state, unit, "火龙火箭筒") || unit.hp <= 0) return true;
     const cards = killCards(unit);
-    if (!cards.length) return;
-    if (unit.side !== "ally") { if (cards.length >= 3) storeRocket(state, unit, cards); return; }
-    window.BattleCounterTriggers?.open?.(state,
+    if (!cards.length) return true;
+    // 敌方 AI：手牌里【杀】≥3 张才自动存储（不足 3 张不发动，与 aiLogic 同口径）。
+    if (unit.side !== "ally") { if (cards.length >= 3) storeRocket(state, unit, cards); return true; }
+    // 玩家侧走「发动 / 跳过」面板。open 会把 battle.locked 置起并挂 counterTrigger，
+    // 此时结束阶段必须**返回 false 挂起**：battle-end-phase 的 steps 约定返回 false
+    // 就暂停后续步骤，等面板解决后由 finishTurnAndAdvance 重入 endPhase.run 从
+    // endPhaseStep 续跑。此前这一层被包成 `return true`，导致玩家还没点选就先把
+    // BattleCharacterCardStorage.endTurn 与 cleanupTurn 跑完（turn 提前 +1、
+    // 临时数值清空、endPhaseUnitUid 删除），回合清理发生在决策之前，状态错乱。
+    const opened = window.BattleCounterTriggers?.open?.(state,
       { skill: "火龙火箭筒", unitUid: unit.uid, sourceUid: unit.uid });
+    return opened === true ? false : true;
   }
   function resolveRocket(state, unit) {
     const cards = killCards(unit);

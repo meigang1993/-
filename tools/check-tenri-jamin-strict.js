@@ -18,6 +18,11 @@ const EXPECT = {
   card: ["F"], bgm: ["G"], wire: ["H"], ai: ["I"], doc: ["J"], runtime: ["K"],
   // 308 实机三项红的回归护栏（都是真 BUG，不是夹具问题）
   ray: ["B"], rocket: ["B"], merit: ["B"],
+  // 310 严格复查五组 REVERT（各自只打红 L 组对应断言）
+  rayBadge: ["L"], elemAttr: ["L"], meritTemp: ["B", "L"], chargeFire: ["L"], rayRealtime: ["L"],
+  casterProxy: ["L"], satTarget: ["L"],
+  // 310 四轮：英雄级实测 / 饰品冲突 / 描述修订
+  descSkill: ["A", "M"], descRelic: ["E", "M"], endPhasePause: ["M"], descDocs: ["M"],
 };
 const REPL = {
   data: ["src/original/data-tenri-institute-enemies.js", 'type: "elite", role: "蓄力导弹与卫星压制精英"', 'type: "normal", role: "蓄力导弹与卫星压制精英"'],
@@ -39,6 +44,39 @@ const REPL = {
   merit: ["src/original/tenri-jamin-combat.js",
     "    if (!(hpLoss > 0) || target?.hp > 0 || target.hp + hpLoss <= 0) return;",
     "    if (!alive(target) || !(hpLoss > 0)) return;"],
+  rayBadge: ["src/original/ui-battle-units-status.js",
+    '        : status === "射线" ? "射线"',
+    '        : status === "射线" ? "射"'],
+  elemAttr: ["src/original/tenri-jamin-core.js",
+    '    damageTypes: ["thunder"], skipDamageModify: true, skipCriticalFx: true });',
+    '    skipDamageModify: true, skipCriticalFx: true });'],
+  meritTemp: ["src/original/tenri-jamin-combat.js",
+    '    actor.stats.attack = base.attack * times;',
+    '    actor.tempAttack = (actor.tempAttack || 0) + base.attack;'],
+  chargeFire: ["src/original/battle-action-jamin-charge.js",
+    'querySelectorAll("[data-jamin-charge-fire]")',
+    'querySelectorAll("[data-jamin-charge-fire-none]")'],
+  rayRealtime: ["src/original/tenri-jamin-combat.js",
+    '    const amount = Math.max(0, stat(caster, "attack"));',
+    '    const amount = Math.max(0, Number(ray.attack) || 0);'],
+  casterProxy: ["src/original/tenri-jamin-combat.js",
+    '    const caster = source || {',
+    '    const caster = source;'],
+  satTarget: ["src/original/tenri-jamin-core.js",
+    '      ? (alive(target) && target.side !== actor.side ? target : null)',
+    '      ? (alive(target) && target.side !== actor.side ? target : topHp(foesOf(state, actor)))'],
+  descSkill: ["src/original/data-tenri-institute-enemies.js",
+    '每回合准备阶段受到等同于施加者当前攻击力的雷属性伤害',
+    '每回合受到等同于你攻击力的雷属性伤害'],
+  descRelic: ["src/original/data-tenri-jamin-content.js",
+    '按发动时的基础数值线性叠加，每次+100%，不复合计算',
+    '（可叠加）'],
+  endPhasePause: ["src/original/battle-end-phase.js",
+    '      () => window.TenriJaminSkills?.endTurn?.(state, unit),',
+    '      () => { window.TenriJaminSkills?.endTurn?.(state, unit); return true; },'],
+  descDocs: ["docs/05-怪物与怪物技能与饰品.txt",
+    '每回合准备阶段受到等同于施加者当前攻击力的雷属性伤害',
+    '每回合受到等同于你攻击力的雷属性伤害'],
 };
 const patched = rel => {
   let s = raw(rel);
@@ -59,12 +97,16 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
   check("A", "A1 精英条目 type=elite / 数值八项为用户原稿",
     /id: "tenri_jamin", name: "魔王军枪炮师杰明", type: "elite"/.test(d)
     && /hp: 700, attack: 53, magic: 50, speed: 46, bloodlust: 1, handLimit: 4, drawPerTurn: 2, initialDraw: 1/.test(d));
-  check("A", "A2 三条技能文案与用户稿一致（潜能爆发/离子导弹/卫星射线）",
+  // 310 四轮按用户要求修正描述：补实时攻击力 / 准备阶段 / 蓄力清零 /
+  // 非法目标不消耗限定技 / 发动失败不消耗限一次，护栏与修订稿对齐。
+  check("A", "A2 三条技能文案与 310 修订稿一致（潜能爆发/离子导弹/卫星射线）",
     /潜能爆发", type: "active", icon: "⚔️"/.test(d)
-    && /重置你的淫气（X为你手牌中【杀】牌的数量）/.test(d)
-    && /蓄力技 0\/4，每次你使用【杀】牌后，你获得1点蓄力点/.test(d)
-    && /“射线”标记。拥有“射线”标记的角色每回合受到等同于你攻击力的雷属性伤害/.test(d)
-    && /若该角色死亡，此标记自动转移至另一名存活的敌方角色/.test(d));
+    && /将淫气重置至上限（X为你手牌中【杀】牌的数量）/.test(d)
+    && /蓄力技 0\/4，每次你使用【杀】牌后，你获得1点蓄力点（离子导弹自身不再累计）/.test(d)
+    && /发动后蓄力点清零/.test(d)
+    && /每回合准备阶段受到等同于施加者当前攻击力的雷属性伤害/.test(d)
+    && /若该角色死亡，标记自动转移至另一名存活的施加者敌方角色/.test(d)
+    && /指定友方或已阵亡目标时发动失败，限定技不消耗/.test(d));
   check("A", "A3 登场台词 / 性别男 / 副本归属 / aiLogic 五段齐备",
     d.includes('gender: "male"') && /ai: "tenri_jamin"/.test(d)
     && /潜能爆发：淫气耗尽.*离子导弹：蓄力点满4立即发动.*卫星射线：第一个出牌阶段.*常规出牌优先蓄力/.test(d));
@@ -87,22 +129,30 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
   check("B", "B3 离子导弹满 4 全体雷伤 + 感电，蓄力清零",
     /jaminCharge = 0/.test(core) && /addShock\?\.\(state, unit, 1, actor\)/.test(core));
   check("B", "B4 卫星射线限定技 + 每回合雷伤 + 死亡转移",
-    /actor.usedSatellite/.test(core) && /jaminRay = \{ sourceUid: actor.uid, attack: stat\(actor, "attack"\) \}/.test(core)
+    /actor.usedSatellite/.test(core) && /jaminRay = \{ sourceUid: actor.uid, sourceSide: actor.side,/.test(core)
     && /function transferRay/.test(combat) && /function rayTick/.test(combat));
   check("B", "B5 火龙火箭筒复用存储牌模块 release=manual，准备阶段弃置齐射",
     /BattleCharacterCardStorage\?\.store\?\./.test(core) && /release: "manual"/.test(core)
     && /entry => entry.source === "火龙火箭筒"/.test(combat) && /putMany\?\./.test(combat));
-  check("B", "B6 战地功勋实体牌击杀 +100% 攻魔可叠加",
+  // 310 修真：tempAttack/tempMagic 会被 resetBeginTurn / cleanupTurn 每回合清零，
+  // 「本场战斗 +100%（可叠加）」必须落在 stats 基础值上并按首次快照线性叠加。
+  check("B", "B6 战地功勋实体牌击杀 +100% 攻魔可叠加（落在基础 stats，跨回合持久）",
     /equipped\(state, actor, "战地功勋"\)/.test(combat) && /isEntityCard\?\.\(card\)/.test(combat)
-    && /actor.tempAttack = \(actor.tempAttack \|\| 0\) \+ atk/.test(combat)
-    && /actor.tempMagic = \(actor.tempMagic \|\| 0\) \+ mag/.test(combat));
+    && /actor\.jaminMeritBase \|\|=/.test(combat)
+    && /actor\.stats\.attack = base\.attack \* times/.test(combat)
+    && /actor\.stats\.magic = base\.magic \* times/.test(combat)
+    && !/actor\.tempAttack = \(actor\.tempAttack/.test(combat));
   check("B", "B7 聚合层显式抛错守卫（子模块缺失不静默）", /throw new Error\("\[tenri-jamin-skills\]/.test(main));
   // 必须走 patched：REVERT=rocket 撤掉 take 导出后要在此打红。
   const storage = patched("src/original/battle-character-card-storage.js");
+  // 只看 transferRay 函数体：310 起 rayTick 也用了同形的 units.find，
+  // 全文件宽泛正则会让「撤掉转移里的施加者」漏检。
+  const transferFn = combat.slice(combat.indexOf("function transferRay"),
+    combat.indexOf("function afterDamage"));
   check("B", "B8 射线转移以施加者为基准、排除死者自身（实机 BUG 1 回归护栏）",
-    /units\.find\(item => item\?\.uid === ray\.sourceUid\)/.test(combat)
-    && /pool\.filter\(item => item\?\.uid !== dead\.uid\)/.test(combat)
-    && !/const next = topHp\(foesOf\(state, dead\)\)/.test(combat));
+    /units\.find\(item => item\?\.uid === ray\.sourceUid\)/.test(transferFn)
+    && /pool\.filter\(item => item\?\.uid !== dead\.uid\)/.test(transferFn)
+    && !/const pool = foesOf\(state, dead\)/.test(transferFn));
   check("B", "B9 存储模块导出 take 且火箭筒准备阶段按 source 取出（实机 BUG 2 回归护栏）",
     /take, store, release, endTurn/.test(storage)
     && /BattleCharacterCardStorage\?\.take\?\.\(unit/.test(combat));
@@ -141,8 +191,11 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
   check("D", "D1 勾玉（magatama）SVG：逗号形 path + 头部圆孔",
     /const PATH = "M20 3C11 3 4 10 4 19C4 26 9 32 16 33C12 30 10 26 10 21"/.test(ic)
     && /jamin-magatama-hole/.test(ic) && /viewBox="0 0 40 40"/.test(ic));
-  check("D", "D2 未满置灰 disabled / 满 4 点亮可点击 / 图标上显示 N/4",
-    /ready \? "ready" : "dim"/.test(ic) && /ready \? "" : " disabled"/.test(ic)
+  check("D", "D2 未满置灰 disabled / 满 4 点亮可点击 / 敌方纯展示 / 图标上显示 N/4",
+    /ready \? "ready" : "dim"/.test(ic)
+    && /ready \? 'data-jamin-charge-fire="1"' : "disabled"/.test(ic)
+    && /const enemy = unit\.side === "enemy";/.test(ic)
+    && /if \(enemy\) return `<span /.test(ic)
     && /jamin-charge-num">\$\{cur\}\/\$\{MAX\}/.test(ic) && /data-jamin-charge="\$\{cur\}"/.test(ic));
   check("D", "D3 CSS 置灰/发光/勾玉尺寸/孔色齐备，UI 挂点调用 chargeBadge",
     /\.jamin-charge-skill\.dim \{ opacity: \.5; filter: grayscale\(1\)/.test(css)
@@ -154,13 +207,18 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
 // ---------- E 饰品（含背景原稿） ----------
 {
   const c = patched("src/original/data-tenri-jamin-content.js");
-  check("E", "E1 火龙火箭筒 🔵 非锁定技 + 描述原稿 + AI ≥3 张",
+  check("E", "E1 火龙火箭筒 🔵 非锁定技 + 310 修订描述 + AI ≥3 张",
     /"火龙火箭筒": \{[\s\S]{0,400}skillType: "trigger"/.test(c)
-    && /结束阶段，你可以将所有【杀】牌置于你的角色牌上（存储牌）/.test(c)
-    && /下一个回合准备阶段，你弃置所有以此法存储的【杀】牌，对所有敌方角色造成等同于你攻击力的火属性伤害/.test(c)
-    && /存储的【杀】牌达到3张及以上时，才选择发动此技能/.test(c));
-  check("E", "E2 战地功勋 ⭐ 锁定技 + 描述原稿",
-    /"战地功勋": \{[\s\S]{0,200}锁定技，当你使用实体牌杀死敌方角色后，本场战斗你的基础攻击力和魔力各\+100%（可叠加）/.test(c));
+    && /你可以将手牌中所有【杀】牌置于你的角色牌上（存储牌：移出游戏/.test(c)
+    && /造成等同于你当前攻击力的火属性伤害/.test(c)
+    && /若在此之前阵亡，这些牌直接置入弃牌堆、不触发齐射/.test(c)
+    && /敌方仅在手牌【杀】≥3 张时自动发动/.test(c)
+    && /手牌中的【杀】牌达到3张及以上时自动发动；不足3张不发动/.test(c));
+  check("E", "E2 战地功勋 ⭐ 锁定技 + 310 修订描述（线性叠加 / 跨回合 / 同步放大）",
+    /"战地功勋": \{[\s\S]{0,300}锁定技，当你使用实体牌造成伤害并击倒敌方角色后/.test(c)
+    && /按发动时的基础数值线性叠加，每次\+100%，不复合计算/.test(c)
+    && /加成跨回合保留/.test(c)
+    && /虚拟牌与技能牌均不触发/.test(c));
   check("E", "E3 两件饰品背景均为用户原稿（独角兽村庄 / 帕琦琦无零）",
     /伊迪斯为了躲避天使追杀，和儿子杰明生活在对魔物友好的人类村庄，但某人背叛她们母子俩，惨遭魔物猎人抓捕，将其高价出售。/.test(c)
     && /杰明为了协助帕琦琦解救食尸鬼女王无零而潜入研究所，帕琦琦信任杰明的能力。/.test(c));
@@ -321,9 +379,125 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
   }
 }
 
+// ---------- L 310 严格复查：射线徽章 / 元素属性 / 战地功勋持久 / 勾玉点击 / 射线实时 ----------
+{
+  const status = patched("src/original/ui-battle-units-status.js");
+  const css = raw("publish/battle-units.css");
+  const core = patched("src/original/tenri-jamin-core.js");
+  const combat = patched("src/original/tenri-jamin-combat.js");
+  const icon = patched("src/original/tenri-jamin-charge-icon.js");
+  const binds = patched("src/original/battle-action-jamin-charge.js");
+  check("L", "L1 卫星射线有专属标记徽章（双字 + 完整说明 + 独立蓝色样式）",
+    /: status === "射线" \? "射线"/.test(status)
+    && /射线：每回合准备阶段受到施加者攻击力的雷属性伤害/.test(status)
+    && /status === "射线" \? "ray-mark"|\$\{status === "射线" \? "ray-mark"/.test(status)
+    && /\.status-icon\.ray-mark/.test(css)
+    && /linear-gradient\(180deg, #2f63c8/.test(css));
+  check("L", "L2 离子导弹/卫星射线/火龙火箭筒伤害显式标注雷/雷/火属性",
+    /damageTypes: \["thunder"\]/.test(core)
+    && /const rayCard = \(\) => \(\{[\s\S]{0,180}damageTypes: \["thunder"\]/.test(combat)
+    && /const rocketCard = \(\) => \(\{[\s\S]{0,180}damageTypes: \["fire"\]/.test(combat));
+  check("L", "L3 战地功勋加成落基础 stats、按首次快照线性叠加、不写会被每回合清零的 temp 字段",
+    /actor\.jaminMeritBase \|\|=/.test(combat)
+    && /actor\.stats\.attack = base\.attack \* times/.test(combat)
+    && /actor\.stats\.magic = base\.magic \* times/.test(combat)
+    && !/actor\.tempAttack = \(actor\.tempAttack/.test(combat)
+    && /unit\.tempAttack = 0/.test(raw("src/original/battle-turn-state.js")));
+  check("L", "L4 勾玉满点：敌方纯展示 span、玩家侧真实可点且绑定技能卡结算链",
+    /const enemy = unit\.side === "enemy";/.test(icon)
+    && /if \(enemy\) return `<span /.test(icon)
+    && /data-jamin-charge-fire="1"/.test(icon)
+    && /querySelectorAll\("\[data-jamin-charge-fire\]"\)/.test(binds)
+    && /jaminMissile: true/.test(binds)
+    && /BattleSystem\.useCard\(state, actor, actor, card\)/.test(binds));
+  check("L", "L5 射线每回合伤害取施加者实时攻击力（战地功勋加成同步放大）",
+    /const amount = Math\.max\(0, stat\(caster, "attack"\)\)/.test(combat)
+    && /施加者攻击力翻倍，射线伤害必须同步放大/.test(combat)
+    && /units\.find\(item => item\?\.uid === ray\.sourceUid\) \|\| null/.test(combat));
+  check("L", "L6 施加者阵亡/离场时射线伤害保留来源：安全代理、不伪造自己、不无名",
+    /const caster = source \|\| \{/.test(combat)
+    && /name: ray\.sourceName \|\| "卫星射线"/.test(combat)
+    && /side: ray\.sourceSide \|\|/.test(combat)
+    && /stats: \{ attack: ray\.attack, magic: 0 \}/.test(combat)
+    && /不把来源伪造成被标记者自己/.test(combat)
+    && /damage\?\.directDamage\?\.\(state, unit, amount, "卫星射线", caster, 0, rayCard\(\)\)/.test(combat));
+  check("L", "L7 卫星射线非法目标直接失败且不消耗限定技、不再偷偷改挑别人",
+    /const victim = target/.test(core)
+    && /\? \(alive\(target\) && target\.side !== actor\.side \? target : null\)/.test(core)
+    && /没有合法的敌方目标，限定技未消耗/.test(core)
+    && /sourceSide: actor\.side/.test(core)
+    && /sourceName: actor\.name/.test(core));
+}
+
+// ---------- M 310 四轮：英雄级 / 饰品冲突 / 描述修订 / 结束阶段挂起 ----------
+{
+  const skillData = patched("src/original/data-tenri-institute-enemies.js");
+  const relicData = patched("src/original/data-tenri-jamin-content.js");
+  const d05 = patched("docs/05-怪物与怪物技能与饰品.txt");
+  const d12 = raw("docs/12-新副本素材-废墟沙城.txt");
+  const en = raw("docs/original/game-settings.md");
+  const world = raw("src/original/data-world.js");
+  const dungeon = raw("src/original/dungeon-enemies.js");
+  const core = patched("src/original/tenri-jamin-core.js");
+  const endPhase = patched("src/original/battle-end-phase.js");
+  const storage = raw("src/original/battle-character-card-storage.js");
+  const combat = raw("src/original/tenri-jamin-combat.js");
+  const future = raw("src/original/data-future-relics.js");
+  const legacy = raw("src/original/data-relics.js");
+  const ruins = raw("src/original/data-ruins-content.js");
+
+  check("M", "M1 三技能描述补全实际行为（准备阶段/实时攻击力/蓄力清零/非法目标不消耗/失败不消耗限一次）",
+    /每回合准备阶段受到等同于施加者当前攻击力的雷属性伤害/.test(skillData)
+    && /本场攻击力加成同步生效/.test(skillData)
+    && /施加者离场后按发动时数值继续结算并保留来源/.test(skillData)
+    && /没有存活目标则消失/.test(skillData)
+    && /发动后蓄力点清零/.test(skillData)
+    && /手中没有【杀】时发动失败，不消耗本回合限一次/.test(skillData));
+  check("M", "M2 两饰品描述补全实际行为（存储牌语义/阵亡不齐射/≥3 张/线性叠加/同步放大）",
+    /存储牌：移出游戏、不计手牌上限、不能使用\/打出\/弃置/.test(relicData)
+    && /若在此之前阵亡，这些牌直接置入弃牌堆、不触发齐射/.test(relicData)
+    && /敌方仅在手牌【杀】≥3 张时自动发动/.test(relicData)
+    && /按发动时的基础数值线性叠加，每次\+100%，不复合计算/.test(relicData)
+    && /射线\/离子导弹\/火箭筒齐射等按攻击力结算的伤害同步放大/.test(relicData));
+  check("M", "M3 三处文档副本与数据源同步（docs/05 / docs/12 / game-settings 英文）",
+    /每回合准备阶段受到等同于施加者当前攻击力的雷属性伤害/.test(d05)
+    && /每回合准备阶段受到等同于施加者当前攻击力的雷属性伤害/.test(d12)
+    && /each prepare phase that unit takes lightning damage equal to the caster/.test(en)
+    && /removed from game, not counted toward hand limit/.test(en)
+    && /stacking linearly rather than compounding/.test(en)
+    && /按发动时的基础数值线性叠加/.test(d05)
+    && /按发动时的基础数值线性叠加/.test(d12));
+  check("M", "M4 英雄级（difficultyId=hell）确为「英雄级」且 enemyRelics=true、按 enemy id 挂两饰品",
+    /hell: \{ name: "英雄级"/.test(world)
+    && /hell: \{[\s\S]{0,260}enemyRelics: true/.test(world)
+    && /生命300%\/输出300%\/速度300%\/精英与BOSS携带掉落饰品技能/.test(world)
+    && /diff\.enemyRelics && \["elite", "boss"\]\.includes\(base\?\.type\)/.test(dungeon)
+    && /enemy\.battleRelics = window\.RelicSystem\?\.enemyRelics\?\.\(base\.id\)/.test(dungeon)
+    && (relicData.match(/enemy: "tenri_jamin"/g) || []).length === 4);
+  check("M", "M5 玩家侧火箭筒面板挂起整个结束阶段（310 四轮实查真 BUG 修复）",
+    /return opened === true \? false : true;/.test(core)
+    && /结束阶段必须\*\*返回 false 挂起\*\*/.test(core)
+    && /\(\) => window\.TenriJaminSkills\?\.endTurn\?\.\(state, unit\),/.test(endPhase)
+    && /吞掉 false 会让 cleanupTurn 在玩家决策前跑完/.test(endPhase));
+  check("M", "M6 火箭筒存储牌 release=manual 不与魔刀阿波罗 anyTurnEnd 存储牌互相干扰",
+    /release: "manual"/.test(core)
+    && /entry => entry\.source === "火龙火箭筒"/.test(combat)
+    && /entry\.release === "anyTurnEnd"/.test(storage)
+    && /function discardForDead/.test(storage)
+    && /const matched = take\(unit\);/.test(storage));
+  // 全库其余饰品 stats 均为空：战地功勋的 base 取 stats（已含饰品加成），
+  // 当前不会把别件饰品的数值加成重复放大；若以后新增带 stats 的饰品需复核此口径。
+  const allRelicSrc = future + legacy + ruins;
+  const statFields = allRelicSrc.match(/stats:\s*\{[^}]+\}/g) || [];
+  check("M", "M7 战地功勋 base 口径：全库其余饰品无 stats 数值加成，当前不存在属性叠加冲突",
+    /actor\.jaminMeritBase \|\|=/.test(combat)
+    && /actor\.stats\.attack = base\.attack \* times/.test(combat)
+    && statFields.length === 0, `statFields=${statFields.length}`);
+}
+
 const failed = results.filter(r => !r.ok);
 const flat = results.reduce((m, r) => (m[r.g] = (m[r.g] || 0) + 1, m), {});
-console.log(`魔王军枪炮师杰明 · 308 严格检查  通过 ${results.length - failed.length} / ${results.length}（${Object.keys(flat).length} 组）`);
+console.log(`魔王军枪炮师杰明 · 308/310/311 严格检查  通过 ${results.length - failed.length} / ${results.length}（${Object.keys(flat).length} 组）`);
 failed.forEach(r => console.log(`  ❌ ${r.g} ${r.n}${r.d ? " — " + r.d : ""}`));
 if (REVERT) {
   const want = EXPECT[REVERT] || [];

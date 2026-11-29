@@ -5,7 +5,8 @@ window.GameUIBattleUnitStatus = (U) => {
     const timerCount = status => /^计时(\d+)$/.exec(status)?.[1] || "";
     const statusTip = status => status === "毒" ? `毒：${unitData.poison || 0}层；回合开始时每枚标记造成施加者攻击力30%的毒属性伤害（至少1点，按施加时快照叠加）`
       : status === "感电" ? `感电：${unitData.shock || 0}层，每层按施加者攻击力30%追加伤害`
-        : status === "歼灭" ? "歼灭模式"
+        : status === "射线" ? `射线：每回合准备阶段受到施加者攻击力的雷属性伤害；若该角色死亡，标记自动转移至另一名存活的敌方角色（施加者攻击力变化会同步生效）`
+          : status === "歼灭" ? "歼灭模式"
           // 时停是米尔尤拉限定技【神奇怀表】的状态，说明写全三个负面效果，
           // 避免玩家只看到一个字却不知道发生了什么。
           : status === "时停" ? "时停：跳过其回合、不可响应且技能失效，跳过一次回合后标记消失"
@@ -15,10 +16,12 @@ window.GameUIBattleUnitStatus = (U) => {
     // 同为单字且同样走默认粉色圆点样式，混在一起根本分不清，等于没有徽章。
     const statusText = status => status === "毒" ? `毒${unitData.poison || 0}`
       : status === "感电" ? `电${unitData.shock || 0}`
-        : status === "锁魂" ? "锁"
+        : status === "射线" ? "射线"
+          : status === "锁魂" ? "锁"
           : status === "时停" ? "停"
             : timerCount(status) ? `计${timerCount(status)}` : status[0];
     const statusClass = status => `${status === "感电" ? "shock" : ""}`
+      + ` ${status === "射线" ? "ray-mark" : ""}`
       + ` ${status === "时停" ? "time-stop" : ""}`
       + ` ${timerCount(status) ? "timer" : ""}`;
     const burning = (unitData.hand || []).some(card => card.burning && !card._pendingDraw)

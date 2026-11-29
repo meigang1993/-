@@ -17,16 +17,33 @@ window.TenriJaminCombat = (() => {
   const intentMax = unit => Math.min(99, Math.max(1, (unit?.stats?.bloodlust || 1) + (unit?.intentMaxBonus || 0)));
   const markStatus = (unit, name) => { unit.statuses ||= []; if (!unit.statuses.includes(name)) unit.statuses.push(name); };
   const unmarkStatus = (unit, name) => { if (Array.isArray(unit?.statuses)) unit.statuses = unit.statuses.filter(x => x !== name); };
-  const rayCard = () => ({ name: "卫星射线", type: "skill", magicDamage: true, skipDamageModify: true, skipCriticalFx: true });
-  const rocketCard = () => ({ name: "火龙火箭筒", type: "skill", magicDamage: true, skipDamageModify: true, skipCriticalFx: true });
+  // 显示雷/火属性：牌名「卫星射线」「火龙火箭筒」不在属性判定的兜底正则里，
+  // 不显式给 damageTypes 会被判成物理，火伤翻倍 / 雷伤克制等全都不生效。
+  const rayCard = () => ({ name: "卫星射线", type: "skill", magicDamage: true,
+    damageTypes: ["thunder"], skipDamageModify: true, skipCriticalFx: true });
+  const rocketCard = () => ({ name: "火龙火箭筒", type: "skill", magicDamage: true,
+    damageTypes: ["fire"], skipDamageModify: true, skipCriticalFx: true });
   function rayTick(state, unit, damage) {
     const ray = unit.jaminRay;
     if (!ray || unit.hp <= 0) return;
-    const source = (state.battle.allies || []).concat(state.battle.enemies || [])
-      .find(item => item?.uid === ray.sourceUid) || unit;
-    const amount = Number.isFinite(Number(ray.attack)) ? Math.max(0, Number(ray.attack)) : 0;
+    const units = (state.battle.allies || []).concat(state.battle.enemies || []);
+    // 施加者即使已阵亡也仍是「施加者」（stats 在本场战斗内仍有效），不能要求
+    // hp>0；只有真的从阵营数组移除才退回发动时快照，并用安全代理保留来源名 /
+    // 阵营 / 攻击力，避免伤害变成无名无主、战报缺「杰明的卫星射线」、统计丢归属，
+    // 同时也不把来源伪造成被标记者自己（那会记成「自己打自己」）。
+    const source = units.find(item => item?.uid === ray.sourceUid) || null;
+    const caster = source || {
+      uid: ray.sourceUid, name: ray.sourceName || "卫星射线", ref: ray.sourceUid,
+      side: ray.sourceSide || (unit.side === "ally" ? "enemy" : "ally"),
+      hp: 1, stats: { attack: ray.attack, magic: 0 },
+      tempAttack: 0, tempMagic: 0, statuses: [], skills: [],
+      hand: [], battleRelics: [],
+    };
+    // 「每回合受到等同于你攻击力的雷属性伤害」取实时值：战地功勋等本场加成后
+    // 施加者攻击力翻倍，射线伤害必须同步放大，不能锁死在发动时的快照。
+    const amount = Math.max(0, stat(caster, "attack"));
     log(state, `${unit.name} 身上的“射线”标记生效，受到${amount}点雷属性伤害。`);
-    damage?.directDamage?.(state, unit, amount, "卫星射线", source, 0, rayCard());
+    damage?.directDamage?.(state, unit, amount, "卫星射线", caster, 0, rayCard());
   }
   function rocketPrepare(state, unit, damage) {
     const entries = window.BattleCharacterCardStorage?.take?.(unit,
@@ -68,10 +85,18 @@ window.TenriJaminCombat = (() => {
     // 死亡后 hp 已 <=0，那样整段恒不触发。hp+hpLoss>0 同时防多段伤害对尸体重复叠加。
     if (!(hpLoss > 0) || target?.hp > 0 || target.hp + hpLoss <= 0) return;
     if (!U()?.isEntityCard?.(card)) return;
-    const atk = actor.stats?.attack || 0, mag = actor.stats?.magic || 0;
-    actor.tempAttack = (actor.tempAttack || 0) + atk;
-    actor.tempMagic = (actor.tempMagic || 0) + mag;
-    log(state, `${actor.name} 的战地功勋生效：击倒${target.name}，本场战斗基础攻击力+${atk}、基础魔力+${mag}（可叠加）。`);
+    // 「本场战斗 +100%（可叠加）」必须落在基础数值 stats 上。tempAttack /
+    // tempMagic 会在 resetBeginTurn 与 cleanupTurn 每回合清零，写那里加成只活
+    // 一回合；首次记录原始基础值，之后按层数线性叠加（不是复利）。
+    actor.stats ||= { attack: 0, magic: 0 };
+    const base = actor.jaminMeritBase ||= {
+      attack: actor.stats.attack || 0, magic: actor.stats.magic || 0,
+    };
+    actor.jaminMeritStacks = (actor.jaminMeritStacks || 0) + 1;
+    const times = 1 + actor.jaminMeritStacks;
+    actor.stats.attack = base.attack * times;
+    actor.stats.magic = base.magic * times;
+    log(state, `${actor.name} 的战地功勋生效：击倒${target.name}，本场战斗基础攻击力+${base.attack}、基础魔力+${base.magic}（可叠加，当前×${times}）。`);
   }
   function useTaunt(state, actor, target, api) {
     // 硬约束：只有「有手牌」的敌方角色才能当嘲讽目标，且与 canPlay /

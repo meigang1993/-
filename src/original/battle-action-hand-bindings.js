@@ -174,6 +174,7 @@ window.BattleActionHandBindings = (() => {
         render();
       };
     });
+    window.BattleActionJaminCharge?.bindJaminCharge?.({ state, BattleSystem, BattleEffects, render, persist });
   }
 
   return { bindCards, bindSkills, kaiichiShareVisible };

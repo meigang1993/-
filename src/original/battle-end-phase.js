@@ -17,7 +17,9 @@ window.BattleEndPhase = deps => {
       () => window.BertisGerlotSkills?.endTurn?.(state, unit),
       () => window.CharacterSkinFX?.endTurn?.(state, unit),
       () => window.EnemySkills?.endTurn?.(state, unit, draw, combat.damage),
-      () => { window.TenriJaminSkills?.endTurn?.(state, unit); return true; },
+      // 【火龙火箭筒】玩家侧「发动/跳过」面板要挂起整个结束阶段：
+      // 吞掉 false 会让 cleanupTurn 在玩家决策前跑完（310 三轮实查真 BUG）。
+      () => window.TenriJaminSkills?.endTurn?.(state, unit),
       () => window.UnderwaterTrainSkills?.endTurn?.(state, unit),
       () => window.ArtinaMariaSkills?.endTurn?.(state, unit),
       () => window.AbeKarunaDivaSkills?.endTurn?.(state, unit),
