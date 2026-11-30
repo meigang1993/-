@@ -14,24 +14,36 @@ window.TenriPakikiCombat = (() => {
     }
     const dream = unit.pakikiDream;
     if (!dream) return;
-    const pakiki = units(state).find(u => u?.uid === dream.sourceUid) || findPakiki(state);
+    // 施加者阵亡 / 离场后「梦」不该继续挂在目标身上：此前红色分支只写一句
+    // 「无人结算伤害」就 return，标记与 status 永久残留，每回合空转判定日志。
+    const pakiki = units(state).find(u => u?.uid === dream.sourceUid);
+    if (!alive(pakiki)) {
+      delete unit.pakikiDream;
+      unmark(unit, "梦");
+      log(state, `${unit.name} 的“梦”标记因施加者${dream.sourceName || "帕琦琦"}离场而清除。`);
+      return;
+    }
     const judge = window.BattleStatusCardTriggers?.drawJudge?.(state, unit, "梦", red);
     if (!judge) return;
     const isRed = red(judge.card);
-    if (isRed && alive(pakiki)) {
+    if (isRed) {
       const amount = Math.max(0, stat(pakiki, "magic"));
       line(state, pakiki, "快乐梦境·红");
       log(state, `${unit.name} 的“梦”判定为红色${judge.card.suit}${judge.card.name}：${pakiki.name}对其造成${amount}点快乐属性伤害，并跳过其出牌阶段。`);
       damage?.directDamage?.(state, unit, amount, "快乐梦境", pakiki, 0,
         pleasureCard("快乐梦境"));
-      if (alive(unit)) { unit.skipPlayPhase = true; unit.skipPlayReason = "快乐梦境"; }
-    } else if (isRed) {
-      log(state, `${unit.name} 的“梦”判定为红色，但施加者已离场，无人结算伤害。`);
+      if (alive(unit)) {
+        unit.skipPlayPhase = true;
+        unit.skipPlayReason = "快乐梦境";
+        // 一次性回合戳（与【淫气改造】_noaFrenzyTurn 同口径）：continueStartPhase
+        // 只在本回合承认这个跳过，下一回合 turn 已递增，不再误判成红判而无限跳过。
+        unit.pakikiDreamSkipTurn = state.battle?.turn;
+      }
     } else {
       const amount = Math.max(0, stat(unit, "attack"));
-      line(state, pakiki || unit, "快乐梦境·黑");
-      log(state, `${unit.name} 的“梦”判定为黑色${judge.card.suit}${judge.card.name}：其对${pakiki?.name || "帕琦琦"}造成${amount}点快乐属性伤害，并清除“梦”标记。`);
-      if (alive(pakiki)) damage?.directDamage?.(state, pakiki, amount, "快乐梦境", unit, 0,
+      line(state, pakiki, "快乐梦境·黑");
+      log(state, `${unit.name} 的“梦”判定为黑色${judge.card.suit}${judge.card.name}：其对${pakiki.name}造成${amount}点快乐属性伤害，并清除“梦”标记。`);
+      damage?.directDamage?.(state, pakiki, amount, "快乐梦境", unit, 0,
         pleasureCard("快乐梦境"));
       delete unit.pakikiDream;
       unmark(unit, "梦");
@@ -43,7 +55,15 @@ window.TenriPakikiCombat = (() => {
   function interceptCard(state, actor, target, card) {
     if (!actor?.pakikiDream || !card || card._skill || card.type === "skill") return false;
     const pakiki = findPakiki(state);
-    if (!alive(pakiki) || target?.uid !== pakiki.uid) return false;
+    if (!alive(pakiki) || actor?.side === pakiki.side) return false;
+    // 【机枪扫杀】等群体 / 无目标攻击牌的 target 会是出牌者自己或 null，
+    // 只判 target.uid === pakiki.uid 会让它们绕过「梦」无效化：字面是
+    // 「对你使用的实体牌或虚拟牌无效」，全体攻击同样是对帕琦琦使用。
+    const U = window.CardUtils;
+    const groupHit = !!(card.sweep || card.allTargets || card.aoeLineShown
+      || (card.targetless && (U?.isKillCard?.(card) || card.demonInvasion || card.hybridAttack)))
+      && (!Array.isArray(card.targetUids) || card.targetUids.includes(pakiki.uid));
+    if (target?.uid !== pakiki.uid && !groupHit) return false;
     // 不要求牌仍在手牌：追魂之刃重放牌、转换牌、响应链里临时构造的实体牌
     // 都可能是「对帕琦琦使用」，按手牌包含关系拦截会漏掉这些场景。
     line(state, pakiki, "快乐梦境·无效");
@@ -85,7 +105,7 @@ window.TenriPakikiCombat = (() => {
     return true;
   }
 
-  // 出牌前：食能持有者用【杀】不消耗杀意；快乐玩具把战术牌就地转为【淫杀】。
+  // 出牌前：食能持有者用【杀】不消耗淫气；快乐玩具把战术牌就地转为【淫杀】。
   function beforeCardPlayed(state, actor, card) {
     if (!card) return;
     if (actor?.pakikiFood && (window.CardUtils?.isKillCard?.(card) || card.type === "slash")) {
@@ -99,5 +119,33 @@ window.TenriPakikiCombat = (() => {
     Cards?.revertHappyToy?.(card);
   }
 
-  return { prepare, interceptCard, interceptConsume, beforeCardPlayed, revertCard };
+  // 角色阵亡时的「食能」归属清算（BattleCombatDefeat.discardDeadHands 每个死者调一次）。
+  // 此前阵亡只清手牌/存储牌，pakikiFood 与徽章留在尸体上，而死者不会再有结束阶段 →
+  // collectFood 永不触发，帕琦琦本场战斗再也发动不了贪食之梦；施术者阵亡则留僵尸标记。
+  // · 持有者阵亡 + 帕琦琦存活 → 标记立即转移回帕琦琦
+  // · 持有者阵亡 + 帕琦琦也阵亡 → 清除标记，技能失效
+  // · 帕琦琦阵亡 → 清除全场「食能」，技能失效
+  function onUnitDead(state, unit) {
+    const pakiki = findPakiki(state);
+    if (C.isPakiki(unit)) {
+      const holders = units(state).filter(u => u?.pakikiFood);
+      if (!holders.length) return;  // 幂等：重复调用 / 已清完不再写日志
+      holders.forEach(u => { u.pakikiFood = false; unmark(u, "食能"); });
+      log(state,
+        `${unit.name} 阵亡，贪食之梦失效，${holders.length} 枚“食能”标记清除。`);
+      return;
+    }
+    if (!unit?.pakikiFood) return;
+    unit.pakikiFood = false;
+    unmark(unit, "食能");
+    if (alive(pakiki)) {
+      pakiki.pakikiFood = true;
+      mark(pakiki, "食能");
+      log(state, `${unit.name} 阵亡，“食能”标记转移回${pakiki.name}。`);
+    } else {
+      log(state, `${unit.name} 阵亡，“食能”标记因施加者离场而清除。`);
+    }
+  }
+
+  return { prepare, interceptCard, interceptConsume, beforeCardPlayed, revertCard, onUnitDead };
 })();

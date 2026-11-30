@@ -82,6 +82,9 @@ async function resolveAilengDrill(targetUid) {
   const ok = window.GuestAilengSkills?.resolveBattleDrill?.(actionState, targetUid);
   if (!ok) return false;
   if (!shareCurrent(actionState, battle, "ailengDrillPicker", prompt, true)) return false;
+  // 战斗演练也可能是在支援 / 零头小利解锁后由收尾钩子弹出，解锁后必须继续
+  // 跑余下的 afterCardPlayed 钩子与克罗研究记录，否则后面的链条会停住。
+  await window.BattleSystem?.resumeInterruptedActions?.(actionState);
   render();
   persist({ battleOperation: true });
   return true;
@@ -123,9 +126,7 @@ async function resolveMieryulaBloodthirst(targetUid) {
   return true;
 }
 
-// 【支援】按刘备【仁德】口径「使用后选牌 → 指定角色」：与半魅魔血 / 新月之歌 /
-// 战斗演练交牌同构，提示条 + 点队友直接交出，没有「确定 / 取消」确认界面。
-// 点自己 / 敌人 / 还没选牌都保持挂起；「不交」只结束挂起，牌已按使用消耗。
+// 【支援】仁德式：使用后选牌 → 点队友直接交出（无确认界面）；点自己/敌人/未选牌保持挂起，「不交」只结束挂起。
 async function resolveSupportHandoff(targetUid) {
   const actionState = state;
   const battle = actionState.battle;
@@ -139,9 +140,8 @@ async function resolveSupportHandoff(targetUid) {
       && unit.uid !== prompt.unitUid && unit.hp > 0);
   if (targetUid && !valid) return false;
   if (!shareCurrent(actionState, battle, "supportHandoff", prompt)) return false;
-  // 挂起解除收尾：交牌成功才补跑【克罗研究记录】（与 repeatAfterUnlocked 的
-  // completed 口径一致，「不交」不补跑）；补跑目标须改成其他队友，否则 excludeSelf 会失败。
-  const finish = (completed, receiverUid = null) => {
+  // 挂起解除：交牌成功才补跑【克罗研究记录】，补跑目标须改成其他队友（否则 excludeSelf 失败）。
+  const finish = async (completed, receiverUid = null) => {
     battle.supportHandoff = null;
     battle.supportCardIndex = null;
     const pending = actionState.battle?.krowRepeatResume;
@@ -152,22 +152,21 @@ async function resolveSupportHandoff(targetUid) {
         if (mate) pending.targetUid = mate.uid;
       } else actionState.battle.krowRepeatResume = null;
     }
-    if (completed) window.BattleSystem?.resumeKrowRepeat?.(actionState);
+    // 统一续跑卡牌收尾钩子与研究记录，不推进回合，玩家仍在自己的出牌阶段。
+    await window.BattleSystem?.resumeInterruptedActions?.(actionState);
     BattleSystem.checkEnd(actionState);
-    render();
-    persist({ battleOperation: true });
+    render(); persist({ battleOperation: true });
   };
   if (!targetUid) {
-    window.BattleLog?.add?.(actionState,
-      `${actor?.name || "角色"} 未交出手牌，【支援】已使用。`);
-    finish(false);
+    window.BattleLog?.add?.(actionState, `${actor?.name || "角色"} 未交出手牌，【支援】已使用。`);
+    await finish(false);
     return true;
   }
   const receiver = battle.allies.find(unit => unit.uid === targetUid);
   const ok = window.TenriJaminSkills?.useSupport?.(actionState, actor, receiver,
     { card: { _supportCard: chosen } });
   if (!ok || window.state !== actionState || actionState.battle !== battle) return false;
-  finish(true, receiver.uid);
+  await finish(true, receiver.uid);
   return true;
 }
 

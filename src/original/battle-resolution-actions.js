@@ -81,9 +81,14 @@ window.BattleResolutionActions = ({
     if (!ok) return false;
     onStep?.();
     await waitEffects();
-    if (current() && state.battle && !state.battle.locked
-      && active(state.battle)?.side === "enemy") {
-      await manualFlow.resumeAfterManualResponse(state, onStep, current);
+    if (current() && state.battle && !state.battle.locked) {
+      // 先补跑被挂起暂存的卡牌收尾钩子（知识吸收 / 战斗演练）与克罗研究记录，
+      // 再按敌方回合口径恢复 AI；否则零头小利的额外结算会被整段吞掉。
+      await manualFlow.resumeInterruptedActions(state, onStep, current);
+      if (current() && state.battle && !state.battle.locked
+        && active(state.battle)?.side === "enemy") {
+        await manualFlow.resumeAfterManualResponse(state, onStep, current);
+      }
     }
     return true;
   }

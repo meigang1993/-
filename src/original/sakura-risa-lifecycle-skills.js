@@ -69,6 +69,10 @@ window.SakuraRisaLifecycleSkills = ({
     unit.visualDefense = unit.defenseSystem || 0;
     unit.statuses = (unit.statuses || []).filter(status => status !== "待复活");
     delete unit.deathDiscarded;
+    // 复活后角色牌存储牌的「阵亡弃置」守卫必须一并失效：否则单位再次阵亡时
+    // storedDiscarded 仍为 true，BattleCharacterCardStorage.discardForDead 会整段跳过，
+    // 新存上的牌留在角色牌上不进弃牌堆（与 deathDiscarded 同类的复活重置漏项）。
+    delete unit.storedDiscarded;
     delete unit.deathShown;
     delete unit.deathAnimationPending;
     delete unit.deferredDeathVisual;

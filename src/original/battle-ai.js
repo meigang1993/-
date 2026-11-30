@@ -64,15 +64,23 @@ window.BattleAI = (() => {
     };
     const bakar = window.BakarSkills?.aiMove?.(actor, foes, hand);
     if (bakar) return bakar;
+    // 英雄级帕琦琦自带【淫技技师手套】饰品 → skillMove(relicOnly) 会先给出
+    // 手套技能卡（skillScore 有敌方即 20 分），把【快乐梦境】/【淫杀】/
+    // 【零头小利】全挤掉，与 aiLogic「凑齐 4 花色优先快乐梦境」矛盾。
+    // 帕琦琦专属决策必须抢在通用饰品技能之前；它对非帕琦琦返回 null，
+    // 不影响其它敌人。其余角色的饰品技能仍走原 skillMove 顺序。
+    // aiMove 只读 state.battle.turn 做限一次比较；用 battle 兜底，避免
+    // 窗口 state 被换（测试夹具 / 多战斗实例）时读到别的战斗的 turn。
+    const aiState = window.state?.battle === battle ? window.state : { battle };
+    const pakikiMove = window.TenriPakikiSkills?.aiMove?.(
+      aiState, actor, team, foes, rawHand, canPlay, context);
+    if (pakikiMove) return pakikiMove;
     const relicSkill = skillMove(actor, team, foes, canPlay, true);
     if (relicSkill) return relicSkill;
     const characterMoves = [
       // 研究所 4 只普通怪的专属 AI 排在最前：需要「先蓄力再输出」「跳过保命战术」
       // 时抢在 tacticMove / skillMove 之前；防爆队内部返回 null 交回默认 AI。
       () => window.TenriInstituteAI?.aiMove?.(
-        window.state, actor, team, foes, rawHand, canPlay, context),
-      // 研究所精英【影眼组幻梦师帕琦琦】：快乐梦境 / 手套 / 零头小利 / 淫杀优先级。
-      () => window.TenriPakikiSkills?.aiMove?.(
         window.state, actor, team, foes, rawHand, canPlay, context),
       () => window.RuinsEnemySkills?.aiMove?.(
         window.state, actor, team, foes, rawHand, canPlay, context),

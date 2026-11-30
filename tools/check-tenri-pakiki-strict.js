@@ -51,9 +51,10 @@ const REPL = {
   battleStart: ["src/original/battle-setup.js",
     '    window.TenriPakikiSkills?.battleStart?.(state);',
     '    // removed battleStart'],
+  // 317：aiMove 已从 characterMoves 提到通用 relicSkill 之前、改用 aiState 兜底。
   ai: ["src/original/battle-ai.js",
-    '      () => window.TenriPakikiSkills?.aiMove?.(\n        window.state, actor, team, foes, rawHand, canPlay, context),',
-    '      () => null,'],
+    '    const pakikiMove = window.TenriPakikiSkills?.aiMove?.(\n      aiState, actor, team, foes, rawHand, canPlay, context);',
+    '    const pakikiMove = null;'],
   tactics: ["src/original/battle-ai-tactics.js",
     '    if (card.smallProfit) return 74 + 6 * Math.max(0, handLimit(actor) - visible(actor));',
     '    if (card.smallProfit) return 0;'],
@@ -287,8 +288,13 @@ check("F", "F4 登场台词只由 BattleLineIntro 播一次，battleStart 不重
   && !/log\(state, `\$\{pakiki\.name\}：“入侵者/.test(core));
 
 // ---------- G AI ----------
-check("G", "G1 帕琦琦 aiMove 接入主 AI characterMoves（排研究所普通怪之后）",
-  /window\.TenriPakikiSkills\?\.aiMove\?\.\(\s*window\.state, actor, team, foes, rawHand, canPlay, context\)/.test(ai)
+// 317 英雄级修复：aiMove 从 characterMoves 提到通用 relicSkill 之前
+// （否则自带的【淫技技师手套】饰品技能会把快乐梦境全挤掉），并用 aiState 兜底。
+check("G", "G1 帕琦琦专属 aiMove 抢在通用 relicSkill 之前、只出现一次、aiState 兜底",
+  /const pakikiMove = window\.TenriPakikiSkills\?\.aiMove\?\.\(/.test(ai)
+  && /window\.state\?\.battle === battle \? window\.state : \{ battle \}/.test(ai)
+  && ai.indexOf("const pakikiMove") < ai.indexOf("const relicSkill = skillMove")
+  && (ai.match(/TenriPakikiSkills\?\.aiMove/g) || []).length === 1
   && /suits\.size >= 4/.test(core) && /pakikiHappyDream: true/.test(core));
 check("G", "G2 零头小利/淫技技师手套补评分分支且跨过 70 门槛、targetless 指向自己",
   /if \(card\.smallProfit\) return 74 \+/.test(tactics)
@@ -323,10 +329,11 @@ check("I", "I3 hooks 模块登记 bundles / runtime-globals，且排在 battle-c
   && bundles.indexOf('"battle-combat-pakiki-hooks.js"') < bundles.indexOf('"battle-combat.js"')
   && /window\.BattleCombatPakikiHooks/.test(hooks));
 
-check("I", "I2 runtime-globals 登记 5 个全局名；版本戳 312；公告仍 149 行",
+check("I", "I2 runtime-globals 登记 5 个全局名；版本戳 >=312；公告仍 149 行",
   ["TenriPakikiCore", "TenriPakikiCards", "TenriPakikiCombat",
     "TenriPakikiSkills", "GameDataTenriPakikiContent"].every(k => globals.includes(k))
-  && index.includes("20260915-312") && !index.includes("20260915-311")
+  && (() => { const m = index.match(/20260915-(\d{3})/); return !!m && Number(m[1]) >= 312; })()
+  && !index.includes("20260915-311")
   && notice.trimEnd().split("\n").length === 149
   && notice.includes("312 新增研究所第二个精英"));
 

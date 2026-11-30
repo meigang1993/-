@@ -301,9 +301,14 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
         && bs.indexOf("tenri-jamin-charge-icon.js") < bs.indexOf("tenri-jamin-skills.js")
         && bs.indexOf("tenri-jamin-core.js") < bs.indexOf("tenri-jamin-skills.js");
     })());
-  check("H", "H6 精英节点固定取杰明、不混入其它副本 id",
-    /if \(type === "elite"\)[\s\S]{0,200}pool\.filter\(e => e\.type === "elite"\)/.test(src("dungeon-enemies.js"))
-    && /type === "elite"[\s\S]{0,260}withLabels\(\[scaleEnemy\(elite\[0\]/.test(src("dungeon-enemies.js")));
+  // 312 起研究所精英节点在「杰明单挑」与「防爆队+帕琦琦+突击队」间随机，
+  // 不再固定 elite[0]；断言按新口径核对两种组合与按池存在性构造，仍不混入其它副本 id。
+  check("H", "H6 研究所精英节点二选一（杰明单挑 / 帕琦琦三人组），不混入其它副本 id",
+    /function tenriEnemies\(pool, diff, type, state\)/.test(src("dungeon-enemies.js"))
+    && /choices\.push\(\["tenri_jamin"\]\)/.test(src("dungeon-enemies.js"))
+    && /choices\.push\(\["tenri_guard", "tenri_pakiki", "tenri_assault"\]\)/.test(src("dungeon-enemies.js"))
+    && /sample\(choices, state\)/.test(src("dungeon-enemies.js"))
+    && !/elite\[0\]/.test(src("dungeon-enemies.js")));
 }
 
 // ---------- I AI ----------

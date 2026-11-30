@@ -1,13 +1,13 @@
 window.GameDataRuinsContent = {
   cards: [
-    { name: "拼杀", enemy: "mech_ai_dragon", price: 1200, type: "slash", scale: "attack", clashResponse: true, suits: { "♠": 1, "♥": 1 }, text: "指定一名敌方角色，造成等同于攻击力的伤害；若你的【杀】牌数量多于该角色，此牌不可被响应。" },
-    { name: "魔之连杀", enemy: "mech_ai_dragon", price: 1400, type: "slash", scale: "magic", attackType: "magic", chainBySlash: true, suits: { "♣": 1, "♦": 1 }, text: "指定一名敌方角色，造成等同于魔力值的伤害；根据你【杀】牌数量，额外随机指定等量目标。" },
+    { name: "拼杀", enemy: "mech_ai_dragon", price: 1200, type: "slash", scale: "attack", clashResponse: true, suits: { "♠": 1, "♥": 1 }, text: "指定一名敌方角色，造成等同于攻击力的伤害；若你的【杀】牌数量多于该角色，此牌不可被响应。使用此牌需消耗1点淫气。" },
+    { name: "魔之连杀", enemy: "mech_ai_dragon", price: 1400, type: "slash", scale: "magic", attackType: "magic", chainBySlash: true, suits: { "♣": 1, "♦": 1 }, text: "指定一名敌方角色，造成等同于魔力值的伤害；根据你【杀】牌数量，额外随机指定等量目标。使用此牌需消耗1点淫气。" },
     { name: "魅惑术", enemy: "witherer_1312", price: 1200, type: "obstacle", statusKey: "confusion", suits: { "♥": 1, "♦": 1 }, text: "令一名敌方角色生成一张【混乱】状态牌。" },
-    { name: "魅杀", enemy: "witherer_1312", price: 1400, type: "slash", scale: "magic", attackType: "magic", vulnerable: true, suits: { "♠": 1, "♣": 1 }, text: "指定一名敌方角色，造成等同于魔力值的魔法伤害，并施加脆弱标记（受到伤害+50%）。" },
+    { name: "魅杀", enemy: "witherer_1312", price: 1400, type: "slash", scale: "magic", attackType: "magic", vulnerable: true, suits: { "♠": 1, "♣": 1 }, text: "指定一名敌方角色，造成等同于魔力值的魔法伤害，并施加脆弱标记（受到伤害+50%）。使用此牌需消耗1点淫气。" },
     { name: "偷袭", enemy: "hilde", price: 1100, type: "response", ambush: true, suits: { "♠": 1, "♣": 1 }, text: "敌方使用战术牌后，对其造成攻击力物理伤害。" },
     { name: "冰冻术", enemy: "hilde", price: 1500, type: "obstacle", statusKey: "freeze", suits: { "♥": 1, "♦": 1 }, text: "指定敌方一名角色，使其手牌区生成一张【冰冻】状态牌；判定阶段进行判定，若结果为♦方块或♣梅花，本回合无法使用【杀】牌。" },
     { name: "流星杀", enemy: "attack_helicopter", price: 1200, type: "slash", scale: "magic", attackType: "magic", sweep: true, targetless: true, responseKind: "dodge", suits: { "♥": 1, "♦": 1 }, text: "对所有敌方角色造成魔力魔法伤害。使用此牌需消耗1点淫气。" },
-    { name: "吸魔杀", enemy: "attack_helicopter", price: 1600, type: "slash", scale: "magic", attackType: "magic", stealCard: true, suits: { "♣": 1, "♠": 1 }, text: "造成魔法伤害后获得目标一张牌。" },
+    { name: "吸魔杀", enemy: "attack_helicopter", price: 1600, type: "slash", scale: "magic", attackType: "magic", stealCard: true, suits: { "♣": 1, "♠": 1 }, text: "造成魔法伤害后获得目标一张牌。使用此牌需消耗1点淫气。" },
     { name: "物资私分", enemy: "armored_carrier", price: 1700, type: "consume", allyTarget: true, excludeSelf: true, drawCards: 3, allyDrawCards: 3, suits: { "♥": 1, "♣": 1 }, text: "指定我方其他一名角色，双方各摸3张牌。" },
     { name: "枪林弹雨", enemy: "armored_carrier", price: 1400, type: "tactic", hybridAttack: true, sweep: true, targetless: true, responseKind: "dodge", suits: { "♠": 1, "♦": 1 }, text: "对所有敌方角色造成攻击力与魔力之和的复合伤害；敌方可用【闪】抵消。" },
   ],

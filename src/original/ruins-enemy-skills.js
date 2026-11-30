@@ -100,7 +100,12 @@ window.RuinsEnemySkills = (() => {
   // 前置守卫：供出牌流程在打印「XX 使用YY」日志之前调用。
   // 通用日志先于技能效果打印，若不在日志前拦截，守卫命中时会留下
   // 「使用了N次但只生效一次」的误导性日志。
-  function isSkillBlocked(actor, card) {
+  // battle 必须由调用方传入：317 起登记表里有按「回合号」比较的 SPECIAL 项
+  // （pakikiGlove / pakikiHappyDream / speedAssault）。漏传时 battle?.turn 为
+  // undefined，而 actor.usedXxxTurn 初始也是 undefined，undefined === undefined
+  // 会恒为 true → 帕琦琦的【快乐梦境】【淫技技师手套】在真实 useCard 链路里
+  // 一次都发不出去（AI 能选、日志没有、牌未消耗）。320 英雄级真实战斗复测查出。
+  function isSkillBlocked(actor, card, battle = window.state?.battle) {
     // 统一走 SkillOncePerTurn 登记表：全项目「出牌阶段限一次」只有一份登记，
     // 新增技能不必再来这里补分支（旧的三条已并入登记表）。
     // 缺登记表时直接抛错而非静默放行（静默=用过了还能用，且无报错）。
@@ -109,7 +114,7 @@ window.RuinsEnemySkills = (() => {
       throw new Error("[skill-once-per-turn] 登记表未装配："
         + "skill-once-per-turn.js 必须先于 ruins-enemy-skills.js 加载");
     }
-    return !!registry.blocked(actor, card);
+    return !!registry.blocked(actor, card, battle);
   }
 
   function useSkillCard(state, actor, target, card, damage) {

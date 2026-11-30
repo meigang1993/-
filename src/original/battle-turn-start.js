@@ -44,8 +44,19 @@ window.BattleTurnStart = ({
     battle.awaitingSpeedAssaultUid = null;
     battle.phase = 2;
     if (!repeated) {
-      unit.skipPlayPhase = false;
+      // 【快乐梦境】红色判定在准备阶段（BattlePrepareSequence step 1）已置
+      // skipPlayPhase=true + skipPlayReason + pakikiDreamSkipTurn。这里无条件清
+      // false 会让「跳过其出牌阶段」在生效前被抹掉；但也不能只认 reason——
+      // 上回合残留的 reason 会让每回合都误判成红判，造成无限跳过出牌阶段。
+      // 用「回合戳 == 当前 turn」做一次性判据，消费后立即删除。
+      // 眩晕/麻痹/混乱是稍后 resolveJudgement 里才设的，不受本分支影响。
+      const dreamSkip = unit.skipPlayPhase === true
+        && unit.skipPlayReason === "快乐梦境"
+        && unit.pakikiDreamSkipTurn === state.battle?.turn;
+      unit.skipPlayPhase = dreamSkip;
       unit.noResponse = false;
+      delete unit.pakikiDreamSkipTurn;
+      if (!dreamSkip) delete unit.skipPlayReason;
     }
     if (unit.usedSpeedAssaultPrepare) {
       record(state, `${unit.name} 跳过判定阶段和摸牌阶段。`);

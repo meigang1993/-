@@ -39,7 +39,10 @@ window.EnemyKillHooks = ({ black, hasSkill, drawJudge }) => {
     if (!actorStopped) {
     window.SakuraRisaSkills?.beforeKillTargeted?.(state, actor, target, card);
     window.UnderwaterTrainSkills?.beforeKillTargeted?.(state, actor, target, card);
-    if (actor.ai === "krow_doctor" && target.gender === "female") {
+    // 313 口径：肉欲之欢只能由「单体【杀】」触发，群体杀 / 全目标扫射
+    // / 技能伤害载荷都不触发双闪与女性伤害翻倍。
+    if (actor.ai === "krow_doctor" && target.gender === "female"
+      && window.CardUtils?.isSingleKill?.(card)) {
       card.krowFemaleTarget = true;
       window.BattleLines?.skill(state, actor, "肉欲之欢");
     }

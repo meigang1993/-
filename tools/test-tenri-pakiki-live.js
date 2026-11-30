@@ -101,15 +101,18 @@ check("00 立绘 / BGM 逐字节与素材清单 SHA256 一致，BGM 未压缩未
   check("07 两张专属卡图 URL 已登记、5 个全局模块已装配",
     boot.artUrls.every(u => typeof u === "string" && u.includes("card-art-") && u.endsWith(".webp"))
     && boot.globals, JSON.stringify(boot.artUrls));
-  check("08 快乐属性注册（pleasure=快乐）+ 7 条台词表 + 版本 312",
+  check("08 快乐属性注册（pleasure=快乐）+ 7 条台词表 + 版本 >=312",
     JSON.stringify(boot.pleasure) === JSON.stringify(["pleasure"]) && boot.pleasureName === "快乐"
     && Object.keys(boot.lines).length === 7
     && ["怎么不是杰明哥哥", "来吧，喵喵快乐服务开始", "我在梦境里是无敌的",
       "喵喵的穴穴服务舒服吗", "居然反抗！喵喵的穴穴你能忍耐多久",
       "可以通过梦吸食你的身体能量", "不要休息嘛，继续享受喵喵的穴穴服务"]
       .every(t => JSON.stringify(boot.lines).includes(t))
-    && (await page.evaluate(() => (window.GameData?.gameBuild || "")
-      + (document.documentElement.outerHTML.match(/20260915-3\d\d/g) || []).join(","))).includes("312"),
+    && (await page.evaluate(() => {
+      const s0 = (window.GameData?.gameBuild || "") + document.documentElement.outerHTML;
+      const v = s0.match(/20260915-3\d\d/g) || [];
+      return v.length > 0 && v.every(x => Number(x.slice(-3)) >= 312);
+    })),
     `pleasure=${boot.pleasure} lines=${Object.keys(boot.lines).length}`);
 
   // ---------- 09-11 真实 DOM：卡图 / 徽章 / 爱心飘字 / 两个弹窗 ----------
@@ -289,7 +292,7 @@ check("00 立绘 / BGM 逐字节与素材清单 SHA256 一致，BGM 未压缩未
       pleasure: !!tactic.pleasureKill, orig: !!tactic._pakikiOriginal } };
     W.RelicSystem.hasEquipped = origHas;
 
-    // 20 食能：转移 / 收集 / 免杀意
+    // 20 食能：转移 / 收集 / 免淫气
     a1.hand = [{ name: "杀1", suit: "♠" }, { name: "闪", suit: "♥" }];
     S.transferFood(st, p, "a1");
     const transfer = { a1: !!a1.pakikiFood, p: !!p.pakikiFood, status: a1.statuses.includes("食能") };
@@ -395,7 +398,7 @@ check("00 立绘 / BGM 逐字节与素材清单 SHA256 一致，BGM 未压缩未
     && !chain.profitPlayer.locked && chain.profitAI.handGain === 1
     && chain.profitAI.discardGain === 2 && !chain.profitAI.pickerCreated,
     JSON.stringify(chain.profitPlayer) + " " + JSON.stringify(chain.profitAI));
-  check("19 【淫技技师手套】红牌当淫杀不消耗杀意；【快乐玩具】转换后离手还原不污染牌库",
+  check("19 【淫技技师手套】红牌当淫杀不消耗淫气；【快乐玩具】转换后离手还原不污染牌库",
     chain.glove.uses.length === 1 && chain.glove.uses[0].name === "淫杀"
     && chain.glove.uses[0].noIntent && chain.glove.uses[0].converted
     && chain.glove.handLeft === 1 && chain.glove.usedTurn === 1
@@ -404,7 +407,7 @@ check("00 立绘 / BGM 逐字节与素材清单 SHA256 一致，BGM 未压缩未
     && chain.happyToy.revert.name === "魔力提炼" && chain.happyToy.revert.type === "tactic"
     && !chain.happyToy.revert.pleasure && !chain.happyToy.revert.orig,
     JSON.stringify(chain.glove) + " " + JSON.stringify(chain.happyToy));
-  check("20 【贪食之梦】转移→该角色结束阶段收走全部手牌→食能回到帕琦琦；持有者用杀免杀意",
+  check("20 【贪食之梦】转移→该角色结束阶段收走全部手牌→食能回到帕琦琦；持有者用杀免淫气",
     chain.food.transfer.a1 && !chain.food.transfer.p && chain.food.transfer.status
     && chain.food.pGain === 2 && chain.food.a1Hand === 0 && chain.food.back
     && chain.food.cleared && chain.foodNoIntent, JSON.stringify(chain.food));

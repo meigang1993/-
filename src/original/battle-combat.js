@@ -126,13 +126,14 @@ window.BattleCombat = (deps) => {
     card._playedByName = actor.name; card._playedAction = window.CardUtils && window.CardUtils.playVerb ? window.CardUtils.playVerb(card) : "使用了";
     // 出牌阶段限一次的技能：守卫命中时连「使用」日志一起拦掉，避免出现
     // 日志里用了多次、实际只生效一次的误导。
-    if (window.RuinsEnemySkills?.isSkillBlocked?.(actor, card)) return false;
+    if (window.RuinsEnemySkills?.isSkillBlocked?.(actor, card, state.battle)) return false;
     card._countAsPlayed = true;
     window.BattleLog.add(state,`${actor.name} 使用${card.suit || ""}${card.name}。`);
     window.BattleLines?.skill(state, actor, card.name, target);
     window.NoaCharmSkills?.playKillLine?.(state, actor, card);
     if (window.BattleCombatPakikiHooks?.handleSkillCard?.(state, actor, target, card,
-      { ...deps, damage, directDamage, useCard, selectedHand, moveHand })) {
+      { ...deps, damage, directDamage, useCard, selectedHand, moveHand,
+        repeatTactic: (st, a, t, c) => specials.repeatTactic(st, a, t, c) })) {
       card._countAsPlayed = true; return true;
     }
     // 战术牌被【看破】/【后空翻】抵消的只是「这一次结算」。

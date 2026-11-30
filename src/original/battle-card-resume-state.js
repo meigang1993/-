@@ -2,7 +2,12 @@ window.BattleCardResumeState = () => {
   let sequence = 0;
   const paused = battle => !!(
     battle?.kaiichiShare || battle?.kaiichiShareQueue?.length
-    || battle?.kaiichiShareScheduled);
+    || battle?.kaiichiShareScheduled
+    // 研究所支援 / 零头小利与艾伦格战斗演练都是「等玩家点人/点牌」的提示锁。
+    // 这些锁存在时先暂存卡牌收尾钩子（知识吸收 / 战斗演练 / 研究记录补跑等），
+    // 解锁后由 resumeInterruptedActions 续跑，避免两个提示条同时挂在战斗上。
+    || battle?.supportHandoff || battle?.pakikiProfitPicker
+    || battle?.ailengDrillPicker);
   const settling = battle => !!(
     battle?.pendingVictory || battle?.pendingDefeat || battle?.victoryScreen
     || battle?.defeat || battle?.testComplete);

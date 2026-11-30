@@ -96,12 +96,12 @@
 - 运行依赖:`npm run build:bundles` / `check:core` / `check:lines` / `check:bundles` / `lint:js|css|html` 在当前环境**可直接运行**(terser、playwright 已就位,lint 由 `tools/` 封装);不要假定「必须 npm install 才能验证」。
 - 守则:改动后只跑受影响范围的聚焦测试,未经用户要求不要跑全量。
 
-## 当前状态指针(2026-11-28,只给指针不记流水)
+## 当前状态指针(2026-11-30,只给指针不记流水)
 
-- **远端**: `main` = `13e8dcbf`(2026-11-29 推送成功)= **310 版**,tree `a28ef21b`,1699 blob,父 `53f52805`;单 commit 推送 36 文件 / 0 删除,三通道验证(whole-tree DIFF 0 / contents 36/36 / codeload 263 文件全字节一致)全通过。内容:杰明技能与饰品三轮严格复查(射线徽章/属性/功勋/勾玉/射线来源/限定技目标/结束阶段挂起共 8 处真 BUG)、两饰品与其它饰品冲突复查、英雄级实测、三技能与两饰品描述修订,见 `docs/开发日记.md` §310 各轮与推送回执。
-- **本地记账**: 本次提交「【记账】310 版已推送 13e8dcbf」;310 全部改动已推远端,工作树 clean。按既有口径远端存推送时快照,3 个记账文件(`.remote_head` / `.ohmyagent/AGENTS.md` / `docs/开发日记.md`)下次推送自动带入。
-- **版本**: 本地 `20260915-310` ×13 + villa.css ×4 + electron `26.0915.310`,**310 已推送**;远端 310(13e8dcbf)。**新精英易错点(308,【魔王军枪炮师杰明】)**:①研究所池从 4 普通怪变 4 普通 + 1 精英(`tenri_jamin`),6 个既有研究所严格护栏已同步;②勾玉蓄力图标未满置灰/满 4 点亮显 `N/4`;③立绘与 BGM 逐字节接入不得压缩;④**实机三项红全是真 BUG 且已修**:射线转移必须以**施加者**为基准取敌方(不能用死者)、`BattleCharacterCardStorage` 的 `take` 必须导出(否则 `release:"manual"` 的存储牌永不结算)、击杀判定不能用 `alive(目标)`(死后 hp≤0)而要用「本次伤害把存活目标打到 hp≤0」;以后新增"置于角色牌上"或"杀死后触发"的技能先照这三条自查。
-- **deliveries/**: **307 版两个包**(2026-11-28 已出)。**不含 308 的新精英与 3 个真 BUG 修复,也不含 309 的掉落牌重做**;308 / 309 内容均已推送但**未重新出包**,要分发须重新出 309 包。
+- **远端**: `main` = `ab0e35d8d67f86bdfdc849413c348065d85de9d3`(2026-11-30 推送成功)= **320 版**,tree `9f566f9b`,1721 blob,父 `4051a823`(312);单 commit 推送 74 文件 / 0 删除(64 改 + 10 新增),三通道验证(whole-tree 1721 blob DIFF 0 / contents 38/38 / codeload 39,386,132 B、267 publish 文件逐字节一致 + 18/18 内容断言)全通过。内容:313~320 累积——帕琦琦精英落地、八轮严格复查、饰品冲突与英雄级实测、`battle-card-playability.js` 安全拆分与 80 组等价对照、**320 真实战斗链路查出并修复 317 回归**(`isSkillBlocked` 漏传 `battle` 导致【快乐梦境】【淫技技师手套】在真实 `useCard` 里一次都发不出去)、`jaminPotential` 补登记表,见 `docs/开发日记.md` §313~§320 与推送回执。
+- **本地记账**: 本次提交「【记账】320 版已推送 ab0e35d8」;320 全部改动已推远端,工作树 clean。按既有口径远端存推送时快照,3 个记账文件(`.remote_head` / `.ohmyagent/AGENTS.md` / `docs/开发日记.md`)下次推送自动带入。
+- **版本**: 本地 `20260915-320` ×13 + villa.css ×4 + electron `26.0915.320`,**320 已推送**;远端 320(ab0e35d8)。**320 易错点**:①按回合号登记的 `SkillOncePerTurn.SPECIAL`,所有 `blocked(actor, card, battle)` 调用点必须传 `battle`(`RuinsEnemySkills.isSkillBlocked` 曾漏传,`undefined === undefined` 恒 true 静默吞技能);②「出牌阶段限一次」技能必须有真实 `BattleSystem.useCard` 端到端断言,只测聚合层或 `canPlay` 会绕过守卫;③文件超 189 行按 §316 安全拆分纪律整体搬函数,禁止删注释凑行数、必须做等价对照。**新精英易错点(308,【魔王军枪炮师杰明】)**:①研究所池从 4 普通怪变 4 普通 + 1 精英(`tenri_jamin`),6 个既有研究所严格护栏已同步;②勾玉蓄力图标未满置灰/满 4 点亮显 `N/4`;③立绘与 BGM 逐字节接入不得压缩;④**实机三项红全是真 BUG 且已修**:射线转移必须以**施加者**为基准取敌方(不能用死者)、`BattleCharacterCardStorage` 的 `take` 必须导出(否则 `release:"manual"` 的存储牌永不结算)、击杀判定不能用 `alive(目标)`(死后 hp≤0)而要用「本次伤害把存活目标打到 hp≤0」;以后新增"置于角色牌上"或"杀死后触发"的技能先照这三条自查。
+- **deliveries/**: **307 版两个包**(2026-11-28 已出)。**不含 308~320 任何改动**(杰明 / 帕琦琦两个新精英、两批掉落牌与饰品、八轮复查修出的全部真 BUG、320 真实战斗链路修复都不在包里);308~320 内容均已推送但**未重新出包**,要分发须重新出 320 包。
 - **非锁定技台词口径(294~297 修复,易错点)**:台词 / `「XX 发动了 Y」`字幕 / `「发动技能【Y】」`战报**只能在确认发动分支**播放;挂起「可发动 / 请选择」提示阶段一句都不能播,点「跳过 / 不交 / 放弃」后不得残留。已删除废弃的 `skillWhenPromptVisible`;`BattleLog.maybeRelicCaption` 的 `NOT_ACTIVATED` / `SKIPPED_SKILL` 两道守门拦住提示与跳过日志,真触发(含「拼花失败」「触发,跳过弃牌阶段」等)仍正常显示。
 - **全库饰品三类口径(294~297)**:
 - **饰品非锁定技跳过(306 检查轮,易错点)**:
@@ -194,3 +194,41 @@
 - 描述副本四处：数据表 `data-tenri-institute-enemies.js` / `data-tenri-pakiki-content.js`、`docs/05`、`docs/12`、`docs/original/game-settings.md`；新增敌人必须同步怪物池、bundles.json、runtime-globals、data-future-relics 合并、card-art 登记、台词表 `BattleLineData.tenri_pakiki`。
 - 312 新增易错点：①`battle-combat.js` 有 189 行硬约束，帕琦琦四处挂点必须走 `battle-combat-pakiki-hooks.js`，别再往主文件里堆；②用户提供的 BGM 禁止压缩/转码，超过 `check-asset-budget.js` 的 per-file 上限时走 `UNCOMPRESSED_SOURCE_AUDIO` 白名单 + SHA256 硬校验，不要动 21 MiB / 1.75 MiB / 2 MiB 三个既有阈值；③QA 目录 `validate` 只强制登记 `test-*.js`，`check-*.js` 不强制（但严格护栏按 308 惯例也登记）；④新增卡图必须裁掉生成水印后再进 `publish/assets/generated/cards/`。
 - 梦穴突袭的虚拟牌是【淫杀】（用户 312 更正），不是稿面误写的另一个牌名：虚拟牌必须带 `pleasureKill: true` 才会经 `handleSkillCard` 走 `usePleasureKill`（魔力值快乐伤害 + 敏感），只改 `name` 会退化成普通虚拟杀按攻击力结算。`tools/check-tenri-pakiki-strict.js` 的 E4 会扫全库旧牌名残留，别再写回去。
+- 313 新增易错点：①新战术牌若走自定义 `useSkillCard`，必须显式接 `specials.repeatTactic`，否则【克罗研究记录】会静默漏额外结算；②任何「选牌/点人」提示锁都要纳入 `BattleCardResumeState.paused` 并在解锁点调 `BattleSystem.resumeInterruptedActions`，别让【知识吸收】【战斗演练】【克罗研究记录】和别的提示条同时弹出；③`check-tenri-card-chain.js` 会扫全库 22 张杀牌文案，漏写淫气成本或写回旧资源名都会打红；④【肉欲之欢】只认 `CardUtils.isSingleKill`，不要退回群体杀触发。
+- 313 续跑易错点：①历史护栏里硬编码的版本戳（如 `includes("20260915-312")`）改成数值 ≥N 判定，否则每次升版都会误红；②card-art 数量断言要跟着新增卡图同步（现 63 张）；③`battle-action-share-selection.js` 逼近 189 行，新增收尾逻辑优先精简注释/合并空行，别再往里堆；④vm 同步夹具若去掉 async，必须同时去掉函数体内新增的 `await` 前缀，否则 vm SyntaxError（浏览器里合法，容易误判为产品 BUG）。
+- 314 新增易错点：①准备阶段设置的 `skipPlayPhase` 必须在 `BattleTurnStart.continueStartPhase` 里按 `skipPlayReason` 保留，别再无条件清 false，否则【快乐梦境】红判控制整段失效；②「对某角色使用的牌无效」类判据要覆盖群体/无目标全体牌（target 可能是出牌者自己或 null），不能只比 `target.uid`；③任何「指定目标」的转移/发动，显式给了非法 uid 就必须失败，不许 `||` fallback 改挑别人（与【嘲讽】同口径）；④标记类效果在施加者阵亡/离场时要主动清理，别留僵尸标记每回合空转；⑤`battle.turn` 由 `cleanupTurn` 递增，别误判成恒 0；⑥主动饰品技能卡带 `_skill: true`，就地转换类饰品要跳过它。
+- 315 新增易错点：①`skipPlayPhase` / `skipPlayReason` 在跳过后**没有任何代码清除**（`cleanupTurn` 也不清），任何「保留跳过」的修法必须配带回合号的一次性标记（如 `pakikiDreamSkipTurn`，参照【淫气改造】`_noaFrenzyTurn`），只认 reason 会导致每回合无限跳过；②角色阵亡时 `discardDeadHands` 只清手牌与角色牌存储牌，**自定义标记必须自己挂阵亡钩子**，否则死者不再有结束阶段，依赖结束阶段结算的机制会永久失效；③标记转移类技能要同时处理「持有者阵亡」「施术者阵亡」「两者同时阵亡」三种情况，并做幂等；④`PUBLISH_AUTO_BUMP=0` 重建会把构建缓存写成「当前版本+当前源码指纹」，导致这批源码之后不再自动升版，清 `/data/workspace/.bundle-check-cache.json` 后重跑即可。
+
+## 文件超行数时的安全拆分流程（316 起强制）
+
+运行时源码硬约束 **189 行**（`check-static.js`：>=190 一律拆分）。超行数时**禁止靠精简注释、合并空行、压缩字符串长度凑行数**——那会丢掉解释「为什么这么写」的锚点，后面的人会把护栏注释当废话删掉，同一个 BUG 会二次复发。必须按下面流程做安全拆分，并跑 `node tools/check-safe-split.js` 全绿才算收口：
+
+1. **先定位边界**：找出文件里能独立成模块的一组函数（同一职责、共享同一批闭包变量），整体搬走，不要按行数机械切断函数体。搬走后主文件只保留挂点调用。
+2. **依赖导出面**：新模块通过别名（如 `const C = window.TenriPakikiCore`）引用的每一个符号，都必须在源模块的 `return { ... }` 里真实导出；漏一个就是运行时 `undefined`，且静态检查看不出来。
+3. **装配顺序**：`tools/publish-bundles.json` 里子模块必须排在聚合层/消费者**之前**；同顺序加载，且不能把同一文件收进两个 bundle（重复执行 + 顺序歧义）。
+4. **聚合层只转发不复制**：`onUnitDead: B.onUnitDead` 这类严格引用，禁止在聚合层再写一份实现；搬走后源模块不得留同名函数（复制粘贴会让两处逻辑漂移）。
+5. **调用点惰性求值**：跨 bundle 的挂点一律 `window.Xxx?.fn?.(...)` 可选链，或 `const x = () => window.Xxx` 惰性取值；加载期零副作用，不依赖 bundle 先后。
+6. **幂等与生命周期**：若拆分出来的函数挂在阵亡/回合/存档等重复触发的链路上，幂等必须由**函数自身状态**保证，不要往 unit 上挂持久一次性布尔守卫——复活、读档、跨战斗都会让守卫残留，导致第二次该清算时不清算（316 真 BUG）。
+7. **等价对照（317 起强制，最硬的「无副作用」证据）**：把拆出的函数体**内联回主文件**生成「假设未拆分」版本，用两个独立 vm 上下文分别装配「拆分版 / 内联版」，跑同一组输入（覆盖被搬函数的全部分支），逐条比对全部导出函数的输出；再叠加「工厂二次调用」防状态泄漏。只看静态契约不够——签名漏传一个参数、闭包变量泄漏、`|| ()=>false` 静默兜底都能骗过正则。落地见 `check-safe-split.js` H 组。
+8. **收口验证**：`check-safe-split.js`（行数 / manifest 收录 / 顺序 / 导出面 / 转发 / 可选链 / 幂等 / 复活重置 / 等价对照 / 记忆文件纪律 + REVERT 反向矩阵）→ `check:all` → `lint:js|css|html` → 浏览器实机（真实 publish bundle：装配、显式抛错、下游消费者、多次工厂调用）→ 清缓存后按源码指纹自动升版 → `check:bundles` 同源。任何一项红都不算拆完。
+9. **同步记录**：公告、开发日记、英文设定契约、QA 目录登记新脚本；把这次拆分的「被移动符号 / 依赖符号 / 装配顺序」写进开发日记，供下次拆分对照。
+
+已知拆分点（供对照）：`battle-combat.js → battle-combat-pakiki-hooks.js`；`tenri-pakiki-core/cards/combat → tenri-pakiki-skills.js`；`battle-action-jamin-charge.js`；`battle-action-share-selection.js`。316 的 `onUnitDead` 从 core 移到 combat 就是为了守住 core 189 行，同时把依赖收在 core 导出面里。
+
+## 帕琦琦饰品与英雄级检查纪律（317 起强制）
+- **英雄级（hell）精英会自带自身全部掉落饰品**（`enemyRelics: true` → `DungeonEnemyGroups.scaleEnemy` → `RelicSystem.enemyRelics(base.id)`）。帕琦琦固定同时带【淫技技师手套】（active）与【快乐玩具】（passive）。任何新增「有 activeCard 的饰品」都必须按这个组合复核，别只测玩家侧单件装备。
+- **AI 优先级**：`battle-ai.js` 里 `skillMove(actor, team, foes, canPlay, true)` 会对任何 active 饰品技能给出 `skillScore = hasFoe ? 20 : 0`，一有敌人就抢在 `characterMoves` 之前 return。若某敌人的专属 AI 有更高优先级技能（帕琦琦的【快乐梦境】4 花色），必须把该专属决策**提到 `relicSkill` 之前**，否则英雄级会把核心技能全挤掉；传 state 用 `window.state?.battle === battle ? window.state : { battle }` 兜底，别硬依赖 `window.state`。
+- **限一次登记**：`SkillOncePerTurn` 对 `_skill` 卡的 `autoFlags` 推导 `used${Flag}` 布尔字段。若技能实现存的是**回合号**（`usedXxxTurn === battle.turn`），必须在 SPECIAL 里按 `actor.usedXxxTurn === battle?.turn` 显式登记，否则 `fieldFor`/`blocked` 全错，`canPlay` 永不置灰、AI 二次守卫永不命中（317 的 `pakikiGlove`/`pakikiHappyDream` 就是反例）。
+- **主动饰品接入面 6 处**：新增 `activeCard` 饰品必须同时检查 ①`activeRelicOf`（校验真装备）②`blockedByHand`（无合法 cost 时置灰）③`needsSingleHand`（允许玩家选 cost）④`canSelectHandCost`（限制花色/类型）⑤`chooseTarget` 与 `playSkillCard` 的「自目标」排除名单（攻击型饰品要能点敌方）⑥`BattleAISkillMoves.needsCost`/`skillCost`（AI 是否要挑 cost）。漏一处就会出现「点了没反应 / 选牌把技能清掉 / 自动用错牌」。
+- **「视为」转换类饰品组合**：快乐玩具把 tactic 就地改写成【淫杀】靠 `beforeCardPlayed` + useCard `finally` 的 `revert`，手套技能卡带 `_skill` 必须跳过；任何新的就地改写饰品都要验证「不双重转换、不吞 _skill 技能卡、离手能还原、弃牌堆无转换产物」。克罗研究记录只认 `type === "tactic"`，被转换的牌不再触发额外结算是**正确口径**，不要当 BUG 修。
+- **超行数必拆**：317 补完接入面后 `battle-card-playability.js` 到 191 行，按 316 纪律整体搬 `blockedByHand` 到 `battle-card-playability-hand.js`（现 179 行），manifest 排消费者之前、显式抛错、聚合层严格引用。禁止删注释凑数。
+- 验证：`tools/check-tenri-pakiki-relics.js`（A~G 组 + 15 组 REVERT）、`tools/test-tenri-pakiki-relics-live.js`（浏览器 18 项）+ `check-safe-split.js` + 全套既有护栏。
+## 拆分后副作用复查（317 实际执行）
+- 317 把 `blockedByHand` 从 `battle-card-playability.js` 搬到 `battle-card-playability-hand.js` 后，按上面第 7 条做了完整复查：`check-safe-split.js` H1~H8（签名逐字一致 / 函数体零闭包变量引用 / 无残留实现与单一导出 / 显式抛错 / manifest 同 bundle 且索引紧邻在前 / bundle 产物同源 / **80 组等价对照零漂移** / 既有断言仍命中）+ `test-playability-split-live.js` 浏览器实机 9 项 + 3 组拆分专用 REVERT（漏导出 / 漏传 hasHand / 闭包泄漏）全部精准。**结论：无 BUG、无行为漂移、无副作用。**
+- 两处「看起来像 BUG 但不是」：①`BattleCardPlayability` 是工厂，每次调用都新建闭包函数对象，`A.canPlay === A2.canPlay` 本来就 false，拆分前亦然；要比行为输出，不要比函数引用。②`file://` 下 `performance.getEntriesByType("resource")` 常为空，验证 bundle 是否注入应查 `document.scripts` 的 src 或静态产物内容。
+
+## 按回合号登记的 SPECIAL：所有 blocked 调用点必须传 battle（320 起强制）
+- 318 真实英雄级战斗复测查出的回归（**317 引入**）：`SkillOncePerTurn.SPECIAL` 新增 `["pakikiGlove", (actor, battle) => actor.usedPakikiGloveTurn === battle?.turn]` / `["pakikiHappyDream", ...]` 后，`RuinsEnemySkills.isSkillBlocked` 仍用 `registry.blocked(actor, card)` 两参调用。漏传 `battle` 时 `battle?.turn === undefined`，而角色未发动过 `usedXxxTurn` 也是 undefined → `undefined === undefined` 恒 true → 技能在真实 `useCard` 链路里被静默拦掉（`resolveCard` 在打印「使用」日志之前 `return false`），AI 能选、日志没有、牌不动。
+- **硬规则**：`blocked(actor, card, battle)` 的第三参是必传语义。`battle-card-playability.js`（canPlay）已传；`ruins-enemy-skills.js`（isSkillBlocked）必须接收并转发 `battle`，且调用点 `battle-combat.js` 传 `state.battle`。**注意 `battleAtStart` 只在 `useCard` 作用域里，`resolveCard` 里不可见**，别写错变量。以后任何新增/修改 SPECIAL 项，都要过一遍 `grep -rn "\.blocked("` 检查所有调用点。
+- **测试纪律**：只测 `S.useSkillCard(...)` / `S.prepare(...)` 或只测 `BattleAI.choose` **不够**——它们都绕过了 `useCard` 的 `isSkillBlocked` 守卫。涉及「出牌阶段限一次」的技能，必须有一次走**真实 `BattleSystem.useCard`** 的端到端断言（起战斗→AI 选牌→useCard→检查手牌/标记/日志/战报）。318 起 `test-tenri-pakiki-hell-battle-live.js` 是样板。
+- 反向矩阵：`check-tenri-pakiki-relics.js` H 组 + `skillBlockedBattle` / `skillBlockedCallSite` 两组 REVERT 精准守护。

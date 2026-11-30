@@ -110,7 +110,7 @@ module.exports = ({ assert, unit }) => {
   const allArt = fs.readdirSync(cardsDir);
   assert(allArt.filter(f => f.startsWith("skill-art-")).length === 0,
     "all skill-art-*.webp must be deleted");
-  assert(allArt.filter(f => f.startsWith("card-art-")).length === 61,
+  assert(allArt.filter(f => f.startsWith("card-art-")).length === 63,
     "all 61 card-art-*.webp (real card artwork) must be kept");
   const trailSrc = fs.readFileSync(path.resolve("src/original/ui-battle-trail.js"), "utf8");
   assert(/isSkillCard/.test(trailSrc) && /filter\(card => !isSkillCard\(card\)\)/.test(trailSrc),

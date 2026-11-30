@@ -13,7 +13,7 @@ window.BattleCardPlayability = deps => {
   const needsSingleHand = card => !!(card?.bloodPact || card?.idolKiss
     || card?.crazyShooting || card?.demonPoker
     || card?.succubusFork || card?.assassinLatex
-    || card?.elranaHeal);
+    || card?.elranaHeal || card?.pakikiGlove);
   // 【支援】点击即使用并进入 supportHandoff 挂起分牌态，不占用费用卡选牌态，
   // 也不设 selectedCardIndex；因此不能进 needsHandChoice / needsSingleHand。
   const needsHandChoice = card => needsSingleHand(card) || !!card?.elranaBag || card?.armyOrder || card?.ailengBet || !!card?.mariaHonorBlessing;
@@ -25,6 +25,9 @@ window.BattleCardPlayability = deps => {
     if (skillCard?.succubusFork) return candidate.suit === "♥";
     if (skillCard?.assassinLatex) return candidate.suit === "♠" || candidate.suit === "♣";
     if (skillCard?.demonPoker) return candidate.type !== "tactic";
+    // 【淫技技师手套】与其它选牌饰品同口径：只允许把红色牌当 cost，
+    // 避免玩家选了黑牌后 useGlove 又静默改用第一张红牌。
+    if (skillCard?.pakikiGlove) return ["♥", "♦"].includes(candidate.suit);
     if (skillCard?.mariaHonorBlessing) {
       const picked = battle?.selectedBagIndexes || [];
       if (picked.includes(cardIndex)) return true;
@@ -76,7 +79,8 @@ window.BattleCardPlayability = deps => {
     : card?.assassinLatex ? "刺客胶衣"
     : card?.arsenal ? "武器库"
     : card?.withererTongueActive ? "1124号长舌头"
-      : card?.armyOrder ? "军令状" : null;
+      : card?.pakikiGlove ? "淫技技师手套"
+        : card?.armyOrder ? "军令状" : null;
   function activeRelicUnavailable(actor, card, battle) {
     const relic = activeRelicOf(card);
     if (!relic) return false;
@@ -89,22 +93,12 @@ window.BattleCardPlayability = deps => {
   const blockedByUsage = (actor, card, battle) =>
     oncePerTurnRegistry().blocked(actor, card, battle);
 
-  function blockedByHand(actor, card, hasHand) {
-    if ((card.bloodPact || card.elranaBag || card.ailengBet || card.elranaHeal)
-      && !hasHand) return true;
-    if (card.aceContribution && !hasHand) return true;
-    if (card.demonPoker && !actor.hand.some(item => item.type !== "tactic" && !item._pendingDraw)) return true;
-    if (card.succubusFork && !actor.hand.some(item => item.suit === "♥" && !item._pendingDraw)) return true;
-    if (card.assassinLatex && !actor.hand.some(item => (item.suit === "♠" || item.suit === "♣") && !item._pendingDraw)) return true;
-    if (card.crazyShooting && !actor.hand.some(item => ["♥", "♦"].includes(item.suit) && !item._pendingDraw)) return true;
-    if (card.armyOrder && !window.BakarSkills?.armyOrderIndexes?.(actor).length) return true;
-    if (card.bestaEndSlash && !actor.hand.some(item => !item._pendingDraw && ["♠", "♣"].includes(item.suit))) return true;
-    if (card.idolKiss && !actor.hand.some(item => item.suit === "♥" && !item._pendingDraw)) return true;
-    // 【支援】：除自身外至少要还有 1 张可见手牌能交出去，否则整张牌置灰。
-    if (card.supportChoice && (actor.hand || []).filter(item => !item._pendingDraw).length < 2) return true;
-    return false;
-  }
-
+  // 手牌条件判定已整体拆到 battle-card-playability-hand.js（189 行硬约束），
+  // 这里只做转发，保持导出面与调用签名完全一致。缺模块时显式抛错，
+  // 禁止静默兜底 —— 否则所有手牌条件会一起失效且毫无报错。
+  if (!window.BattleCardPlayabilityHand?.blockedByHand)
+    throw new Error("[battle-card-playability-hand] 模块未装配：battle-card-playability-hand.js 必须先于 battle-card-playability.js 加载");
+  const { blockedByHand } = window.BattleCardPlayabilityHand;
   function blockedByBattle(actor, card, battle) {
     if (!battle) return false;
     // 时停：技能失效。无谋霸姬：无法使用战术牌（技能牌除外）。

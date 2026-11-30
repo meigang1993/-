@@ -90,14 +90,25 @@ window.TenriPakikiCards = (() => {
     const actor = C.units(state).find(u => u?.uid === picker.unitUid);
     state.battle.pakikiGluttonyPicker = null;
     state.battle.locked = !!window.BattleCounterTriggers?.hasPromptLock?.(state.battle);
-    if (targetUid && actor) C.transferFood(state, actor, targetUid);
-    else log(state, `${actor?.name || "角色"}跳过贪食之梦。`);
+    if (!targetUid) {
+      log(state, `${actor?.name || "角色"}跳过贪食之梦。`);
+      return true;
+    }
+    // 面板只列存活敌方；传进来的 uid 必须仍在该列表且目标存活，否则按失败处理，
+    // 不能让 transferFood 偷偷改挑手牌最多的另一名敌人（玩家点 A 结算到 B）。
+    const legal = (picker.targets || []).some(t => t.uid === targetUid)
+      && C.units(state).some(u => u.uid === targetUid && u.hp > 0);
+    if (legal && actor) C.transferFood(state, actor, targetUid);
+    else log(state, `${actor?.name || "角色"} 发动贪食之梦失败：目标不是存活的敌方角色。`);
     return true;
   }
 
-  // ⚔️【淫技技师手套】：红色牌当【淫杀】使用，不消耗杀意。
+  // ⚔️【淫技技师手套】：红色牌当【淫杀】使用，不消耗淫气。
   function useGlove(state, actor, target, card, api = {}) {
-    if (actor.usedPakikiGloveTurn === state.battle?.turn) return true;
+    if (actor.usedPakikiGloveTurn === state.battle?.turn) {
+      log(state, `${actor.name} 的淫技技师手套本出牌阶段已发动过。`);
+      return true;
+    }
     const red = (actor.hand || []).filter(c => ["♥", "♦"].includes(c?.suit) && !c._pendingDraw);
     if (!red.length) {
       log(state, `${actor.name} 发动淫技技师手套失败：手牌中没有红色牌。`);
@@ -116,13 +127,13 @@ window.TenriPakikiCards = (() => {
       _skill: true, _relicSkill: true, _skipHandMove: true,
       _entitySourceCard: cost, _entityConversion: true,
     });
-    log(state, `${actor.name} 发动淫技技师手套，将${cost.suit}${cost.name}当【淫杀】使用且不消耗杀意。`);
+    log(state, `${actor.name} 发动淫技技师手套，将${cost.suit}${cost.name}当【淫杀】使用且不消耗淫气。`);
     line(state, actor, "淫技技师手套");
     (api.useCard || window.BattleSystem?.useCard)?.(state, actor, target, converted);
     return true;
   }
 
-  // ⭐【快乐玩具】：手牌里的战术牌视为【淫杀】转换牌，不消耗杀意。
+  // ⭐【快乐玩具】：手牌里的战术牌视为【淫杀】转换牌，不消耗淫气。
   // 就地改写（与凋零者【暴走与极速】同口径），离手后由 revertHappyToy 还原，
   // 否则牌库会被转换产物污染、原战术牌永久消失。
   const CONVERT_KEYS = ["name", "type", "text", "scale", "power", "taunt", "support",

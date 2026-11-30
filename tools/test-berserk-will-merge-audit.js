@@ -98,7 +98,7 @@ T("A10 技能牌图已全部删除，狂战意志不再解析任何卡图",
   && !/"猩红暴走"/.test(cardArt)
   && !fs.existsSync(path.join(cardsDir, "skill-art-crimson-rampage.ba43cf6a.webp"))
   && !fs.readdirSync(cardsDir).some(f => f.startsWith("skill-art-"))
-  && fs.readdirSync(cardsDir).filter(f => f.startsWith("card-art-")).length === 61);
+  && fs.readdirSync(cardsDir).filter(f => f.startsWith("card-art-")).length === 63);
 const linesData = src("battle-line-data.js");
 T("A11 台词表删除猩红暴走专属台词，保留狂战意志",
   !/"猩红暴走"/.test(linesData) && /"狂战意志":/.test(linesData));

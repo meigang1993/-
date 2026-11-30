@@ -65,8 +65,10 @@ const REPL = {
   krowCall: ["src/original/battle-combat-card-effects.js",
     "      // krowRepeatResume，解除挂起后补跑；否则【支援】会把克罗研究记录整段吞掉。\n      specials.repeatTactic(state, actor, target, card);\n      return true;",
     "      // krowRepeatResume，解除挂起后补跑；否则【支援】会把克罗研究记录整段吞掉。\n      // disabled\n      return true;"],
+  // 313 起挂起解锁统一走 resumeInterruptedActions（断言已同步），
+  // REPL 锚点漏改一直指向旧的 resumeKrowRepeat；317 全矩阵复查时补正。
   krowResume: ["src/original/battle-action-share-selection.js",
-    "    if (completed) window.BattleSystem?.resumeKrowRepeat?.(actionState);", "    // disabled"],
+    "    await window.BattleSystem?.resumeInterruptedActions?.(actionState);", "    // disabled"],
 };
 const patched = rel => {
   let s = raw(rel);
@@ -110,8 +112,9 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
     !!taunt && !!support
     && taunt.includes(sha8(fs.readFileSync(path.join(CARDS, taunt))))
     && support.includes(sha8(fs.readFileSync(path.join(CARDS, support)))));
-  check("B", "B3 card-art 总数 61（原 59 + 新增 2）、skill-art 仍 0",
-    files.length === 61 && !fs.readdirSync(CARDS).some(f => f.startsWith("skill-art-")));
+  // 312 新增【淫杀】【零头小利】2 张，共 63 张（原 59 + 309 两张 + 312 两张）。
+  check("B", "B3 card-art 总数 63（309 两张 + 312 两张）、skill-art 仍 0",
+    files.length === 63 && !fs.readdirSync(CARDS).some(f => f.startsWith("skill-art-")));
   check("B", "B4 不再是【蓄力】回退图（两个 key 先于 fallback 生效）",
     !/card-art-charge\.bfb8fcb9\.webp/.test(
       art.slice(art.indexOf('"嘲讽"'), art.indexOf('"嘲讽"') + 120)));
@@ -254,7 +257,10 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
 
 // ---------- G 置灰 ----------
 {
-  const p = P("src/original/battle-card-playability.js");
+  // 317：blockedByHand 整体拆到 battle-card-playability-hand.js，
+  // supportChoice 的手牌条件随之搬家；拼接两处文本，G1~G3 断言口径不变。
+  const p = P("src/original/battle-card-playability.js") + "\n"
+    + P("src/original/battle-card-playability-hand.js");
   check("G", "G1 无可交牌（除自身外 0 张可见手牌）置灰",
     /card\.supportChoice && \(actor\.hand \|\| \[\]\)\.filter\(item => !item\._pendingDraw\)\.length < 2/.test(p));
   check("G", "G2 无其他存活队友置灰",
@@ -383,9 +389,10 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
   check("J", "J2 克罗研究记录：支援挂起期暂存、解除后补跑、补跑目标改成其他队友",
     /state\.battle\?\.locked \|\| state\.battle\?\.supportHandoff\) return pendRepeatTactic/.test(specials)
     && /state\.battle\.supportHandoff = \{ unitUid: actor\.uid \};\n[\s\S]{0,260}specials\.repeatTactic\(state, actor, target, card\);/.test(effects)
-    && /resumeKrowRepeat\?\.\(actionState\)/.test(share)
+    && /window\.BattleSystem\?\.resumeInterruptedActions\?\.\(actionState\)/.test(share)
     && /pending\.targetUid = mate\.uid/.test(share)
-    && /if \(completed\)/.test(share));
+    && /if \(completed\)/.test(share)
+    && /krowRepeatResume = null/.test(share));
   check("J", "J3 嘲讽仍走 run(useTaunt, repeatTactic)，额外结算不会被吞",
     /if \(card\.taunt\) return run\(\(\) => window\.TenriJaminSkills\?\.useTaunt[\s\S]{0,160}specials\.repeatTactic\(state, actor, target, card\)\)/.test(effects));
 
@@ -456,6 +463,11 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
     window.BattleSystem = {
       checkEnd: () => {},
       resumeKrowRepeat: () => { window.__krowCalls++; return true; },
+      // 313：挂起解锁统一走 resumeInterruptedActions，只在暂存存在时补跑研究记录。
+      resumeInterruptedActions: (s) => {
+        if (!s?.battle?.krowRepeatResume) return false;
+        window.__krowCalls++; return true;
+      },
     };
     window.BattleLog = { add: () => {} };
     window.TenriJaminSkills = {
@@ -469,8 +481,11 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
     window.__krowCalls = 0; window.__gave = null;
   `, jctx);
   // 只把这一个函数去掉 async 声明，让同步夹具能直接取返回值；逻辑逐字不变。
+  // 313 起该函数体内新增 await（resumeInterruptedActions / finish），同步夹具去掉
+  // async 后必须一并去掉 await 前缀，否则 vm 会报 "await is only valid in async functions"。
   const shareSrc = P("src/original/battle-action-share-selection.js")
-    .replace("async function resolveSupportHandoff(", "function resolveSupportHandoff(");
+    .replace("async function resolveSupportHandoff(", "function resolveSupportHandoff(")
+    .replace(/\bawait\s+/g, "");
   vm.runInContext(shareSrc, jctx, { filename: "battle-action-share-selection.js" });
   const K = vm.runInContext(`(() => {
     const w = { uid: "w", side: "ally", hp: 100, hand: [{ name: "闪" }, { name: "杀" }] };

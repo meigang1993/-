@@ -43,6 +43,8 @@ const NAME_FLAGS = {
   "控神魔眼": ["controlEye"], "猛龙断空斩": ["dragonSlash"], "震感闪光弹": ["flashbang"],
   // 限定技（整场一次）不参与回合重置，单独白名单。
   "疯狂屠戮": ["crazySlaughter"],
+  // 308 杰明 / 312 帕琦琦：两个按「回合号」登记的技能。
+  "潜能爆发": ["jaminPotential"], "快乐梦境": ["pakikiHappyDream"],
 };
 
 const skillNames = new Set();
@@ -100,8 +102,10 @@ check(!R.blocked({ usedExtract: true, hand: [] }, { name: "杀", type: "slash" }
 
 // ── 五、二次使用守卫与置灰必须同源 ──
 const ruins = read("ruins-enemy-skills.js");
-check(/window\.SkillOncePerTurn/.test(ruins) && /registry\.blocked\(actor, card\)/.test(ruins),
-  "二次使用守卫走同一登记表");
+// 318：守卫必须把 battle 一起传给登记表（按回合号比较的 SPECIAL 依赖它）。
+check(/window\.SkillOncePerTurn/.test(ruins)
+  && /registry\.blocked\(actor, card, battle\)/.test(ruins),
+  "二次使用守卫走同一登记表且传入 battle");
 check(/oncePerTurnRegistry\(\)\.blocked/.test(read("battle-card-playability.js")),
   "置灰判据走同一登记表");
 // 缺文件时必须抛错，不能静默放行（静默=用过了还能用且无报错）
@@ -177,6 +181,9 @@ for (const [name, re, file] of aiRespects) {
   // 先装配登记表层（但不装 skill-once-per-turn.js），才能走到
   // oncePerTurnRegistry() 内部那条「缺登记表」显式抛错。
   vm.runInContext(read("battle-playability-registries.js"), sandbox);
+  // 317 把 blockedByHand 拆到独立模块，装配夹具必须一并加载，
+  // 否则先撞上「未装配」抛错，测不到真正要验的「缺登记表」抛错。
+  vm.runInContext(read("battle-card-playability-hand.js"), sandbox);
   vm.runInContext(read("battle-card-playability.js"), sandbox);
   const actor = { side: "ally", hp: 100, ref: "nanali", hand: [{ name: "杀" }] };
   const battle = { allies: [actor], enemies: [], phase: 1 };
