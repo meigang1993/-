@@ -703,6 +703,15 @@ const groups = Object.freeze({
     "test-soul-blade-scythe-live.js",
     // 308 新精英【魔王军枪炮师杰明】：11 组 46 项 + 13 组 REVERT 反向 + 实机矩阵 19 项
     "check-tenri-jamin-strict.js",
+    // 321：离子导弹技能栏勾玉图标 + 删除「点击勾玉」文案（静态/vm 16 项 + 5 组 REVERT + 实机 13 项）
+    "check-jamin-magatama-icon.js",
+    "test-jamin-magatama-icon-live.js",
+    // 322：离子导弹描述删触发方式 / 贪食之梦 giveCards 飞牌 / 快乐伤害粉色爱心（18 项 + 7 组 REVERT + 实机 14 项）
+    "check-pakiki-jamin-fx-322.js",
+    "test-pakiki-jamin-fx-322-live.js",
+    // 324：头像旁徽章取消 + 杰明三技能统一技能栏点击 + 四饰品玩家侧全链路（14 项 + 6 组 REVERT + 实机 14 项）
+    "check-player-relics-skillbar-324.js",
+    "test-player-relics-324-live.js",
     "test-jamin-hell-relics-live.js",
     "check-tenri-pakiki-strict.js",
     "check-tenri-card-chain.js",

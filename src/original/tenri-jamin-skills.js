@@ -1,4 +1,4 @@
-// 【魔王军枪炮师杰明】聚合层：AI 决策 + 蓄力技 UI 徽章。
+// 【魔王军枪炮师杰明】聚合层：AI 决策 + 三技能结算。
 // 子模块必须先装配；缺文件时显式抛错，禁止静默兜底。
 if (!window.TenriJaminCore || !window.TenriJaminCombat)
   throw new Error("[tenri-jamin-skills] 子模块未装配：tenri-jamin-core.js / tenri-jamin-combat.js 必须先加载");
@@ -27,9 +27,9 @@ window.TenriJaminSkills = (() => {
     }
     return null;
   }
-  // 蓄力技 UI 走独立模块 tenri-jamin-charge-icon.js（勾玉造型 + 计数 + 置灰/点亮）。
-  const chargeBadge = (unit, U) => window.TenriJaminChargeIcon?.badge?.(unit, U) || "";
-  return { MAX_CHARGE, isJamin, killCards, aiMove, chargeBadge,
+  // 323：头像旁蓄力徽章已取消，玩家侧统一点击技能栏【离子导弹】技能发动；
+  // 勾玉 SVG 由 UICommonSkillView.skillName 直接从 TenriJaminChargeIcon.svg() 取。
+  return { MAX_CHARGE, isJamin, killCards, aiMove,
     afterCardPlayed: C.afterCardPlayed, useSkillCard: C.useSkillCard,
     endTurn: C.endTurn, resolveRocket: C.resolveRocket,
     prepare: B.prepare, transferRay: B.transferRay, afterDamage: B.afterDamage,

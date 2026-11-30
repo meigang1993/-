@@ -105,10 +105,16 @@ window.TenriPakikiCore = (() => {
     unit.pakikiFood = false;
     pakiki.pakikiFood = true;
     mark(pakiki, "食能");
+    window.NoaCharmSkills?.onHandGained?.(window.state, pakiki);
     window.BattleCards?.syncStatusCards?.(pakiki);
-    state?.battle?.animQueue?.push({
-      type: "gainCards", uid: pakiki.uid, side: pakiki.side,
-      fromZone: "hand", count: cards.length, cards, stagger: 0,
+    window.BattleCards?.afterHandLost?.(state?.battle, unit);
+    // 322：这是「角色间移牌」（敌方全部手牌 → 帕琦琦），必须走 giveCards 的
+    // fromUid/fromSide/toUid/toSide 标准字段。此前用 gainCards 且不带 fromUid，
+    // 动画处理器按「公共区摸牌」处理，牌从牌堆飞入而不是从敌人头像飞过来。
+    if (cards.length) state?.battle?.animQueue?.push({
+      type: "giveCards", fromUid: unit.uid, fromSide: unit.side,
+      toUid: pakiki.uid, toSide: pakiki.side,
+      count: cards.length, cards, stagger: 0,
     });
     log(state, `${unit.name} 的“食能”结算：${pakiki.name} 获得其${cards.length}张手牌，食能标记转移回${pakiki.name}。`);
   }

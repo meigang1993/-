@@ -45,12 +45,17 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
     huntDrop: !!window.BountyRewards?.hasHuntDrop?.("tenri_jamin"),
     hasIcon: !!window.TenriJaminChargeIcon,
     hasSkills: !!window.TenriJaminSkills,
-    icon0: window.TenriJaminChargeIcon?.badge?.(
-      { ai: "tenri_jamin", skills: [{ name: "离子导弹" }], jaminCharge: 0 }, { esc: s => s }) || "",
-    icon4: window.TenriJaminChargeIcon?.badge?.(
-      { ai: "tenri_jamin", skills: [{ name: "离子导弹" }], jaminCharge: 4 }, { esc: s => s }) || "",
-    iconOther: window.TenriJaminChargeIcon?.badge?.(
-      { ai: "tenri_assault", skills: [{ name: "离子导弹" }] }, { esc: s => s }) || "",
+    svgOnly: window.TenriJaminChargeIcon?.svg?.() || "",
+    hasBadge: typeof window.TenriJaminChargeIcon?.badge,
+    skillHtml: (() => {
+      const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      const U = window.UICommonSkills({ esc, classToken: t => t || "passive" });
+      const jamin = (window.GameData?.enemies?.tenri_institute || [])
+        .find(e => e.id === "tenri_jamin");
+      const missile = (jamin?.skills || []).find(x => x.name === "离子导弹");
+      // 模拟技能栏真实调用：clickable = skillState.usable（满 4 点时为 true）
+      return U.skillName(missile, 1, true, false, true, false, { reason: "实机" }, null);
+    })(),
   }));
   check("01 精英怪已入研究所池且三技能齐备",
     boot.hasJamin && JSON.stringify(boot.skills) === JSON.stringify(["潜能爆发", "离子导弹", "卫星射线"]),
@@ -61,12 +66,16 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
   check("03 两饰品登记且讨伐任务 hasHuntDrop 命中",
     boot.relics.length === 2 && boot.huntDrop, `relics=${boot.relics}`);
   check("04 勾玉图标模块与聚合模块已装配", boot.hasIcon && boot.hasSkills);
-  check("05 勾玉 0/4 置灰 disabled、显示 0/4 与 magatama",
-    /jamin-charge-skill dim/.test(boot.icon0) && /disabled/.test(boot.icon0)
-    && /0\/4/.test(boot.icon0) && /jamin-magatama/.test(boot.icon0));
-  check("06 勾玉 4/4 点亮可点击、显示 4/4",
-    /jamin-charge-skill ready/.test(boot.icon4) && !/disabled/.test(boot.icon4) && /4\/4/.test(boot.icon4));
-  check("07 非杰明单位不渲染勾玉徽章", boot.iconOther === "");
+  check("05 323 勾玉模块只提供 SVG、不再导出头像旁 badge",
+    /^<svg class="jamin-magatama"/.test(boot.svgOnly)
+    && /jamin-magatama-hole/.test(boot.svgOnly)
+    && boot.hasBadge === "undefined");
+  check("06 技能栏【离子导弹】按钮真实渲染勾玉 SVG、不出现 ⚔️",
+    /<svg class="jamin-magatama"/.test(boot.skillHtml)
+    && /class="skill-magatama"/.test(boot.skillHtml)
+    && !/⚔️/.test(boot.skillHtml));
+  check("07 技能栏按钮带 data-skill-index（唯一点击入口）",
+    /data-skill-index="1"/.test(boot.skillHtml));
 
   // 真实 vm 链路：蓄力 +1 / 满 4 不溢出 / 导弹自身不计 / 潜能爆发摸牌重置淫气
   const chain = await page.evaluate(() => {
@@ -223,17 +232,17 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
     ai.a2 === "离子导弹" && ai.a3 === "潜能爆发");
   check("18 AI 四级：常规优先蓄力后集中出杀", ai.a4 === "蓄力", JSON.stringify(ai));
 
-  // 19 研究所怪池：4 普通 + 1 精英（只有杰明），两饰品只挂 tenri_jamin
+  // 19 研究所怪池：4 普通 + 2 精英（杰明 / 帕琦琦），杰明两饰品只挂 tenri_jamin
   const pool = await page.evaluate(() => {
     const list = window.GameData?.enemies?.tenri_institute || [];
     return { total: list.length, types: list.map(e => e.type),
       elites: list.filter(e => e.type === "elite").map(e => e.id),
       relics: window.RelicSystem?.enemyRelics?.("tenri_jamin") || [] };
   });
-  check("19 研究所怪池 4 普通 + 1 精英（仅杰明）、两件饰品按 enemy 字段只挂杰明",
-    pool.total === 5 && pool.types.filter(t => t === "normal").length === 4
-    && pool.types.filter(t => t === "elite").length === 1
-    && JSON.stringify(pool.elites) === '["tenri_jamin"]'
+  check("19 研究所怪池 4 普通 + 2 精英（杰明/帕琦琦）、杰明两饰品按 enemy 字段只挂杰明",
+    pool.total === 6 && pool.types.filter(t => t === "normal").length === 4
+    && pool.types.filter(t => t === "elite").length === 2
+    && pool.elites.includes("tenri_jamin") && pool.elites.includes("tenri_pakiki")
     && pool.relics.includes("火龙火箭筒") && pool.relics.includes("战地功勋"),
     JSON.stringify(pool));
 
@@ -284,12 +293,22 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
       types: rayHits.map(x => W.BattleDamageAttributes.resolve(x.card, "卫星射线", null)),
       actorUids: rayHits.map(x => x.actorUid) };
 
-    // 23 勾玉：敌方纯展示 span、玩家侧满点可点 button
+    // 23 323 技能栏唯一入口：数据表 card / canPlay 满点守门 / 头像旁无徽章
+    const jamin = (W.GameData?.enemies?.tenri_institute || []).find(e => e.id === "tenri_jamin");
+    const missile = (jamin?.skills || []).find(x => x.name === "离子导弹");
+    const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const UV = W.UICommonSkills({ esc, classToken: t => t || "passive" });
     out.charge = {
-      enemy: W.TenriJaminChargeIcon.badge(
-        { ai: "tenri_jamin", side: "enemy", jaminCharge: 4, skills: [{ name: "离子导弹" }] }, U),
-      ally: W.TenriJaminChargeIcon.badge(
-        { ai: "tenri_jamin", side: "ally", jaminCharge: 4, skills: [{ name: "离子导弹" }] }, U),
+      card: !!missile?.card && missile.card.jaminMissile === true
+        && missile.card.targetless === true,
+      svg: /^<svg class="jamin-magatama"/.test(W.TenriJaminChargeIcon.svg()),
+      noBadge: typeof W.TenriJaminChargeIcon.badge === "undefined",
+      statusNoBadge: !/chargeBadge|jamin-charge-skill/.test(
+        W.GameUIBattleUnitStatus?.statusIcons?.(
+          { ai: "tenri_jamin", jaminCharge: 4, statuses: [],
+            skills: [{ name: "离子导弹" }] }, { esc }) || ""),
+      btn: /data-skill-index="1"/.test(UV.skillName(missile, 1, true, false, true, false,
+        { reason: "实机" }, null)),
       bindFn: typeof W.BattleActionHandBindings?.bindSkills,
     };
 
@@ -321,10 +340,9 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
     && JSON.stringify(deep.ray.amounts) === "[53,106]"
     && JSON.stringify(deep.ray.types) === '[["thunder"],["thunder"]]'
     && deep.ray.actorUids.every(u => u === "j"), JSON.stringify(deep.ray));
-  check("23 勾玉满 4：敌方纯展示 span（无 button）、玩家侧 button 带 fire 绑定入口",
-    /^<span /.test(deep.charge.enemy) && !/<button/.test(deep.charge.enemy)
-    && /jamin-charge-skill ready/.test(deep.charge.enemy)
-    && /^<button /.test(deep.charge.ally) && /data-jamin-charge-fire="1"/.test(deep.charge.ally)
+  check("23 323 离子导弹只走技能栏点击：技能卡 / 勾玉 SVG / 头像旁无徽章 / 按钮可点",
+    deep.charge.card && deep.charge.svg && deep.charge.noBadge
+    && deep.charge.statusNoBadge && deep.charge.btn
     && deep.charge.bindFn === "function", JSON.stringify(deep.charge).slice(0, 300));
   check("24 两件饰品按 enemy 字段挂给杰明（地狱难度开关；普通难度不挂是既有难度机制）",
     deep.relics.list.includes("火龙火箭筒") && deep.relics.list.includes("战地功勋")

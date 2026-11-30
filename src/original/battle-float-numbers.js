@@ -79,8 +79,13 @@ window.BattleFloatNumbers = (() => {
     const damageType = float.damageTypes?.[0] || "physical";
     const magicAttack =
       float.attackType === "magic" || float.magicDamage;
+    // 322：快乐属性载荷都带 magicDamage，原先只给 damage-magic 类，
+    // 312 写的 .damage-type-pleasure 粉色爱心 CSS 永远命中不到。属性类单独
+    // 叠加，魔法飘字与 ♥ 爱心共存（CSS 联合选择器让粉色压过紫色）。
+    const pleasureHit = (float.damageTypes || []).includes("pleasure");
     const damageClass = float.kind === "damage"
-      ? magicAttack ? " damage-magic" : ` damage-type-${damageType}` : "";
+      ? (magicAttack ? " damage-magic" : ` damage-type-${damageType}`)
+        + (pleasureHit ? " damage-type-pleasure" : "") : "";
     element.className =
       `float-num ${float.kind}${damageClass} ${float.critical ? "critical" : ""}`;
     const gain = float.kind === "heal" || float.kind === "armor-gain";

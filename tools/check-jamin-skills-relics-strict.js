@@ -17,7 +17,10 @@ const REPL = {
     '    skipDamageModify: true, skipCriticalFx: true });'],
   merit: ["tenri-jamin-combat.js", '    actor.stats.attack = base.attack * times;',
     '    actor.tempAttack = (actor.tempAttack || 0) + base.attack;'],
-  charge: ["tenri-jamin-charge-icon.js", 'data-jamin-charge-fire="1"', 'data-jamin-charge-fire="0"'],
+  // 323：头像旁徽章已取消，反向验证改为「抽掉技能栏满点守门」。
+  charge: ["battle-card-playability.js",
+    'if (card.jaminMissile && (Number(actor.jaminCharge) || 0)',
+    'if (false && card.jaminMissile && (Number(actor.jaminCharge) || 0)'],
   realtime: ["tenri-jamin-combat.js", '    const amount = Math.max(0, stat(caster, "attack"));',
     '    const amount = Math.max(0, Number(ray.attack) || 0);'],
   caster: ["tenri-jamin-combat.js", '    const caster = source || {', '    const caster = source;'],
@@ -83,7 +86,12 @@ try {
     }, extra || {});
   `, ctx);
 
-  vm.runInContext(`window.__binds = ${JSON.stringify(raw("src/original/battle-action-jamin-charge.js"))};`, ctx);
+  vm.runInContext(`window.__src = ${JSON.stringify({
+    gate: patched("battle-card-playability.js"),
+    data: patched("data-tenri-institute-enemies.js"),
+    status: patched("ui-battle-units-status.js"),
+    icon: patched("tenri-jamin-charge-icon.js"),
+  })};`, ctx);
   const R = vm.runInContext(`(() => {
     const W = window, S = W.TenriJaminSkills, Attr = W.BattleDamageAttributes;
     const out = {};
@@ -175,17 +183,17 @@ try {
     out.potential = { first, secondDrawn: drawn.length, finalIntent: pot.intent };
 
     // 8) 勾玉徽章：敌方纯展示、玩家侧满点可点，且绑定代码存在
-    const enemyIcon = W.TenriJaminChargeIcon.badge(
-      { ai: "tenri_jamin", side: "enemy", jaminCharge: 4, skills: [{ name: "离子导弹" }] }, W.U);
-    const allyIcon = W.TenriJaminChargeIcon.badge(
-      { ai: "tenri_jamin", side: "ally", jaminCharge: 4, skills: [{ name: "离子导弹" }] }, W.U);
-    out.charge = { enemyIsSpan: /^<span /.test(enemyIcon) && !/<button/.test(enemyIcon),
-      enemyReady: /jamin-charge-skill ready/.test(enemyIcon),
-      allyIsButton: /^<button /.test(allyIcon),
-      allyFire: /data-jamin-charge-fire="1"/.test(allyIcon),
-      bind: (W.__binds || "").includes('querySelectorAll("[data-jamin-charge-fire]")')
-        && (W.__binds || "").includes("jaminMissile: true")
-        && (W.__binds || "").includes("BattleSystem.useCard(state, actor, actor, card)") };
+    // 323：勾玉 SVG 只在技能栏按钮里，头像旁无徽章；技能卡满点守门是唯一入口。
+    const svg = W.TenriJaminChargeIcon.svg();
+    out.charge = {
+      svgOnly: /^<svg class="jamin-magatama"/.test(svg)
+        && typeof W.TenriJaminChargeIcon.badge === "undefined",
+      noAvatarBadge: !/chargeBadge/.test(W.__src.status)
+        && !/jamin-charge-skill/.test(W.__src.icon),
+      skillCard: W.__src.data.includes('card: { name: "离子导弹", type: "skill", jaminMissile: true'),
+      gate: W.__src.gate.includes('if (card.jaminMissile && (Number(actor.jaminCharge) || 0)')
+        && W.__src.gate.includes('TenriJaminSkills?.MAX_CHARGE ?? 4'),
+    };
 
     // 9) AI 四级决策
     const aiActor = W.__mk("ai", "enemy", 700, { ai: "tenri_jamin",
@@ -255,9 +263,9 @@ try {
     JSON.stringify(R.rayTick.amounts) === "[53,106]"
     && R.rayTick.types.every(t => JSON.stringify(t) === '["thunder"]')
     && R.rayTick.actorUids.every(u => u === "j"), JSON.stringify(R.rayTick));
-  check("M", "M5 勾玉满 4：敌方纯展示 span、玩家侧真实可点且绑定结算链",
-    R.charge.enemyIsSpan && R.charge.enemyReady
-    && R.charge.allyIsButton && R.charge.allyFire && R.charge.bind,
+  check("M", "M5 323 离子导弹只走技能栏点击：SVG 单一源 / 头像旁无徽章 / 技能卡 + 满点守门",
+    R.charge.svgOnly && R.charge.noAvatarBadge
+    && R.charge.skillCard && R.charge.gate,
     JSON.stringify(R.charge));
   check("M", "M6 火龙火箭筒：敌方 ≥3 存牌、准备阶段弃置并对全体造成火属性伤害",
     R.rocket.stored === 3 && R.rocket.handAfter === 0

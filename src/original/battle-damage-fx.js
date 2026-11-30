@@ -43,6 +43,7 @@ window.BattleDamageFX = (() => {
     else if (type === "holy") { particles(root, "damage-holy-pillar", 1); particles(root, "damage-feather", 7); }
     else if (type === "dark") particles(root, "damage-dark-mist", 8);
     else if (type === "ice") { particles(root, "damage-ice-core", 1); particles(root, "damage-ice-shard", 8); }
+    else if (type === "pleasure") particles(root, "damage-heart", critical ? 7 : 5);
     else if (type === "magic") {
       particles(root, "damage-magic-circle", 1);
       particles(root, "damage-magic-beam", critical ? 6 : 3);

@@ -514,7 +514,6 @@
     "battle-action-share-selection.js",
     "battle-action-selection.js",
     "battle-action-hand-visibility.js",
-    "battle-action-jamin-charge.js",
     "battle-action-hand-bindings.js",
     "battle-action-prompt-bindings.js",
     "battle-action-target-bindings.js",

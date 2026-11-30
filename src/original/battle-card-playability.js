@@ -158,6 +158,14 @@ window.BattleCardPlayability = deps => {
     if (window.CharacterSkillAccess?.canActor
       && !window.CharacterSkillAccess.canActor(battle, actor, card)) return false;
     if (activeRelicUnavailable(actor, card, battle)) return false;
+    // 323 杰明三技能的玩家侧唯一入口都是技能栏按钮，各自在这里置灰：
+    // 离子导弹蓄力未满 4、潜能爆发手中无【杀】或本回合已用过、卫星射线
+    // 限定技已用过。敌方 AI 走 TenriJaminSkills.aiMove 自己结算，不经过这里。
+    if (card.jaminMissile && (Number(actor.jaminCharge) || 0)
+      < (window.TenriJaminSkills?.MAX_CHARGE ?? 4)) return false;
+    if (card.jaminPotential && !(actor.hand || [])
+      .some(item => !item._pendingDraw && deps.isKillCard(item))) return false;
+    if (card.jaminSatellite && actor.usedSatellite) return false;
     const hasHand = hasVisibleHand(actor);
     if (blockedByUsage(actor, card, battle) || blockedByHand(actor, card, hasHand)) return false;
     if (blockedByBattle(actor, card, battle)) return false;

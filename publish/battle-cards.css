@@ -99,6 +99,13 @@
 .hand-skills.skill-list { grid-column: auto; flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: flex-start; }
 .skill { width: 34px; min-height: 34px; display: grid; place-items: center; padding: 0; border-radius: 9px; font-size: 18px; line-height: 1; background: rgba(255,255,255,.08); border: 1px solid rgba(255,215,166,.28); }
 .skill.with-name { width: auto; min-width: 56px; min-height: 50px; gap: 3px; padding: 5px 8px; font-size: 18px; }
+/* 【离子导弹】蓄力技图标：技能栏 / 详情面板复用角色头像旁的同款勾玉 SVG。 */
+/* 323：头像旁蓄力徽章取消，勾玉 SVG 只在技能按钮里用。 */
+.skill-magatama { display: inline-flex; align-items: center; justify-content: center; }
+.skill .jamin-magatama { width: 20px; height: 20px; display: block; }
+.jamin-magatama-hole { fill: #1a202c; }
+.skill.active .jamin-magatama-hole { fill: #2a1020; }
+.skill.dim:not(.disabled) .jamin-magatama { opacity: .45; filter: grayscale(1); }
 .skill.with-name em { max-width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-size: 12px; font-weight: 900; color: #ffe6f7; }
 .skill.passive { color: #ffd88d; cursor: help; box-shadow: 0 0 12px rgba(255,216,141,.22); }
 .skill.trigger { color: #9ff4ff; cursor: help; box-shadow: 0 0 12px rgba(159,244,255,.24); }

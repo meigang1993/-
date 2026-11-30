@@ -53,9 +53,9 @@ const REPL = {
   meritTemp: ["src/original/tenri-jamin-combat.js",
     '    actor.stats.attack = base.attack * times;',
     '    actor.tempAttack = (actor.tempAttack || 0) + base.attack;'],
-  chargeFire: ["src/original/battle-action-jamin-charge.js",
-    'querySelectorAll("[data-jamin-charge-fire]")',
-    'querySelectorAll("[data-jamin-charge-fire-none]")'],
+  chargeFire: ["src/original/battle-card-playability.js",
+    'if (card.jaminMissile && (Number(actor.jaminCharge) || 0)',
+    'if (false && card.jaminMissile && (Number(actor.jaminCharge) || 0)'],
   rayRealtime: ["src/original/tenri-jamin-combat.js",
     '    const amount = Math.max(0, stat(caster, "attack"));',
     '    const amount = Math.max(0, Number(ray.attack) || 0);'],
@@ -183,25 +183,29 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
     && /抓你回去做人才♥/.test(li) && /交给哥布林轮大米/.test(li));
 }
 
-// ---------- D 勾玉蓄力图标 ----------
+// ---------- D 勾玉蓄力图标（323：头像旁徽章取消，唯一入口是技能栏按钮） ----------
 {
   const ic = patched("src/original/tenri-jamin-charge-icon.js");
-  const css = raw("publish/battle-units.css");
   const ui = src("ui-battle-units-status.js");
+  const skills = src("tenri-jamin-skills.js");
+  const cardsCss = raw("publish/battle-cards.css");
+  const unitsCss = raw("publish/battle-units.css");
+  const binds = src("battle-action-hand-bindings.js");
   check("D", "D1 勾玉（magatama）SVG：逗号形 path + 头部圆孔",
     /const PATH = "M20 3C11 3 4 10 4 19C4 26 9 32 16 33C12 30 10 26 10 21"/.test(ic)
     && /jamin-magatama-hole/.test(ic) && /viewBox="0 0 40 40"/.test(ic));
-  check("D", "D2 未满置灰 disabled / 满 4 点亮可点击 / 敌方纯展示 / 图标上显示 N/4",
-    /ready \? "ready" : "dim"/.test(ic)
-    && /ready \? 'data-jamin-charge-fire="1"' : "disabled"/.test(ic)
-    && /const enemy = unit\.side === "enemy";/.test(ic)
-    && /if \(enemy\) return `<span /.test(ic)
-    && /jamin-charge-num">\$\{cur\}\/\$\{MAX\}/.test(ic) && /data-jamin-charge="\$\{cur\}"/.test(ic));
-  check("D", "D3 CSS 置灰/发光/勾玉尺寸/孔色齐备，UI 挂点调用 chargeBadge",
-    /\.jamin-charge-skill\.dim \{ opacity: \.5; filter: grayscale\(1\)/.test(css)
-    && /\.jamin-charge-skill\.ready \{[\s\S]{0,200}box-shadow/.test(css)
-    && /\.jamin-magatama \{ width: 16px/.test(css)
-    && /TenriJaminSkills\?\.chargeBadge\?\.\(unitData, U\)/.test(ui));
+  check("D", "D2 323 头像旁蓄力徽章已取消：模块只导出 svg/MAX/PATH、无 badge/fire 绑定",
+    /return \{ MAX, PATH, svg \};/.test(ic)
+    && !/function badge|data-jamin-charge-fire|jamin-charge-skill/.test(ic)
+    && !/chargeBadge/.test(skills)
+    && !/TenriJaminSkills\?\.chargeBadge/.test(ui)
+    && !/jamin-charge-skill/.test(unitsCss)
+    && !/BattleActionJaminCharge/.test(binds));
+  check("D", "D3 技能按钮承载勾玉 SVG：尺寸/孔色/未满置灰样式齐备",
+    /\.skill \.jamin-magatama \{ width: 20px; height: 20px; display: block; \}/.test(cardsCss)
+    && /\.jamin-magatama-hole \{ fill: #1a202c; \}/.test(cardsCss)
+    && /\.skill\.active \.jamin-magatama-hole \{ fill: #2a1020; \}/.test(cardsCss)
+    && /\.skill\.dim:not\(\.disabled\) \.jamin-magatama/.test(cardsCss));
 }
 
 // ---------- E 饰品（含背景原稿） ----------
@@ -359,13 +363,13 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
     const unit = { ai: "tenri_jamin", id: "tenri_jamin", jaminCharge: 0,
       skills: [{ name: "离子导弹" }], hand: [], stats: { attack: 53 } };
     const U = { esc: s => s };
-    const b0 = W.TenriJaminChargeIcon.badge(unit, U);
-    unit.jaminCharge = 4;
-    const b4 = W.TenriJaminChargeIcon.badge(unit, U);
-    check("K", "K1 勾玉图标 vm 实测：0/4 置灰 disabled、4/4 点亮可点击",
-      /jamin-charge-skill dim/.test(b0) && /disabled/.test(b0) && /0\/4/.test(b0)
-      && /jamin-charge-skill ready/.test(b4) && !/disabled/.test(b4) && /4\/4/.test(b4)
-      && /jamin-magatama/.test(b4));
+    const svg = W.TenriJaminChargeIcon.svg();
+    check("K", "K1 勾玉图标 vm 实测：svg() 返回完整 SVG，且不再导出 badge",
+      /^<svg class="jamin-magatama"/.test(svg)
+      && /<path d="M20 3C11 3/.test(svg)
+      && /class="jamin-magatama-hole"/.test(svg)
+      && W.TenriJaminChargeIcon.MAX === 4
+      && typeof W.TenriJaminChargeIcon.badge === "undefined");
     const cards = W.GameDataTenriJaminContent.cards;
     const relics = W.GameDataTenriJaminContent.relics;
     check("K", "K2 vm 实测 2 张牌 / 2 饰品字段齐全、背景为用户原稿",
@@ -375,8 +379,10 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
       && relics["火龙火箭筒"].lore.includes("独角兽") === false
       && relics["火龙火箭筒"].lore.includes("人类村庄")
       && relics["战地功勋"].lore.includes("食尸鬼女王无零"));
-    check("K", "K3 vm 实测蓄力技图标仅杰明显示、普通怪不显示",
-      W.TenriJaminChargeIcon.badge({ ai: "tenri_assault", skills: [{ name: "离子导弹" }] }, U) === "");
+    check("K", "K3 vm 实测：图标模块与单位/技能无关，只提供可复用 SVG",
+      W.TenriJaminChargeIcon.svg() === svg
+      && Object.keys(W.TenriJaminChargeIcon).sort().join(",") === "MAX,PATH,svg"
+      && !/unit|side|enemy/.test(W.TenriJaminChargeIcon.PATH));
   } catch (e) {
     check("K", "K1 vm 链路", false, String(e && e.message || e));
     check("K", "K2 vm 链路", false, "抛错");
@@ -391,7 +397,9 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
   const core = patched("src/original/tenri-jamin-core.js");
   const combat = patched("src/original/tenri-jamin-combat.js");
   const icon = patched("src/original/tenri-jamin-charge-icon.js");
-  const binds = patched("src/original/battle-action-jamin-charge.js");
+  const play = patched("src/original/battle-card-playability.js");
+  const binds = patched("src/original/battle-action-hand-bindings.js");
+  const enemyData = patched("src/original/data-tenri-institute-enemies.js");
   check("L", "L1 卫星射线有专属标记徽章（双字 + 完整说明 + 独立蓝色样式）",
     /: status === "射线" \? "射线"/.test(status)
     && /射线：每回合准备阶段受到施加者攻击力的雷属性伤害/.test(status)
@@ -408,13 +416,13 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
     && /actor\.stats\.magic = base\.magic \* times/.test(combat)
     && !/actor\.tempAttack = \(actor\.tempAttack/.test(combat)
     && /unit\.tempAttack = 0/.test(raw("src/original/battle-turn-state.js")));
-  check("L", "L4 勾玉满点：敌方纯展示 span、玩家侧真实可点且绑定技能卡结算链",
-    /const enemy = unit\.side === "enemy";/.test(icon)
-    && /if \(enemy\) return `<span /.test(icon)
-    && /data-jamin-charge-fire="1"/.test(icon)
-    && /querySelectorAll\("\[data-jamin-charge-fire\]"\)/.test(binds)
-    && /jaminMissile: true/.test(binds)
-    && /BattleSystem\.useCard\(state, actor, actor, card\)/.test(binds));
+  check("L", "L4 323 离子导弹唯一入口是技能栏点击：数据表技能卡 + 满点守门 + 无头像徽章绑定",
+    /card: \{ name: "离子导弹", type: "skill", jaminMissile: true/.test(enemyData)
+    && /if \(card\.jaminMissile && \(Number\(actor\.jaminCharge\) \|\| 0\)/.test(play)
+    && /TenriJaminSkills\?\.MAX_CHARGE \?\? 4/.test(play)
+    && /data-skill-index/.test(binds)
+    && !/data-jamin-charge-fire|BattleActionJaminCharge/.test(binds)
+    && !/function badge/.test(icon));
   check("L", "L5 射线每回合伤害取施加者实时攻击力（战地功勋加成同步放大）",
     /const amount = Math\.max\(0, stat\(caster, "attack"\)\)/.test(combat)
     && /施加者攻击力翻倍，射线伤害必须同步放大/.test(combat)

@@ -33,9 +33,16 @@
 .float-num.damage-type-ice { color: #79e4ff; }
 /* 312 快乐属性：粉色爱心浮动数字（帕琦琦【淫杀】/梦境判定/梦穴突袭）。 */
 .float-num.damage-type-pleasure { color: #ff87c8; text-shadow: 0 0 7px #ff5fb0, 0 0 18px #ff2e93, 0 2px 4px #2a0018; }
-.float-num.damage-type-pleasure::before { content: "♥ "; font-size: .92em; color: #ff4fa8; }
+.float-num.damage-type-pleasure::before { content: "♥ "; font-size: 1.12em; color: #ff4fa8; text-shadow: 0 0 9px #ff2e93, 0 0 16px rgba(255,46,147,.8); }
 .float-num.damage-type-pleasure.critical::before { content: "♥♥ "; }
 .float-num.damage-magic { color: #d98cff; text-shadow: 0 0 6px #f0c5ff, 0 0 14px #a63dff, 0 2px 4px #21002e; }
+/* 322：快乐伤害同时是魔法攻击，联合选择器让粉色爱心压过紫色魔法飘字。 */
+.float-num.damage-magic.damage-type-pleasure { color: #ff87c8; text-shadow: 0 0 7px #ff5fb0, 0 0 18px #ff2e93, 0 2px 4px #2a0018; }
+/* 322：用 ♥ 字符而非 CSS 画心，小尺寸下形状明确、与飘字前缀同源。 */
+.damage-heart { left: var(--x); top: var(--y); font-size: calc(var(--size) * 2.4); line-height: 1; color: #ff6fb8; text-shadow: 0 0 8px #ff2e93, 0 0 18px rgba(255,46,147,.85); animation: damageHeart var(--battle-ms-580, .58s) ease-out both; }
+.damage-heart::before { content: "♥"; }
+@keyframes damageHeart { 0% { opacity: 0; transform: translateY(6px) rotate(-45deg) scale(.3); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--spread-x), -40px) rotate(-45deg) scale(1.15); } }
+
 .float-num.damage-magic.critical { color: #efc4ff; text-shadow: 0 0 8px #fff, 0 0 17px #cf74ff, 0 0 28px #ffd45f, 0 2px 4px #21002e; }
 .float-num.critical { font-size: 45px; text-shadow: 0 0 7px #fff, 0 0 15px #ffd45f, 0 0 28px #ffb52e, 0 2px 4px #000; }
 .float-num.critical::after { content: ""; position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; transform: translate(-50%, -50%); background: conic-gradient(from 0deg, transparent, #ffd45f, transparent 12%, transparent 38%, #fff2a3, transparent 50%); clip-path: polygon(48% 0, 55% 39%, 100% 48%, 58% 55%, 50% 100%, 42% 58%, 0 50%, 39% 42%); animation: damageCriticalFlash var(--battle-ms-500, .5s) ease-out both; z-index: -1; }
