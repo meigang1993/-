@@ -52,6 +52,14 @@ window.BattleAITactics = (() => {
     if (card.comboAttack) { const partner = (comboPartner || otherAlly)(actor, team), t = ctx.targetByPolicy(foes, true); return partner && t ? 64 + Math.min(36, (stat(actor, "attack") + stat(partner, "attack")) * 3) + (hasDodge(t) ? 8 : 0) - (actor.intent > 0 && ensureSlash?.(true) ? 10 : 0) : 0; }
     if (card.charge) { const slash = ensureSlash?.(true); return (actor.intent || 0) >= 1 && slash ? 68 + slashScore(actor, slash, slashTarget(actor, foes, actor.hand || [], true)) / 3 : 0; }
     if (card.drawCards) return 66 + Math.max(0, handLimit(actor) - visible(actor));
+    // 【零头小利】：展示 3 选 1，缺牌越多收益越高；基础 74 跨过主流程 70 门槛。
+    if (card.smallProfit) return 74 + 6 * Math.max(0, handLimit(actor) - visible(actor));
+    // 【淫技技师手套】：有红色牌可当【淫杀】才用，否则 0 分不消耗限一次。
+    if (card.pakikiGlove) {
+      const red = (actor.hand || []).some(item => item && !item._pendingDraw
+        && ["♥", "♦"].includes(item.suit) && item !== card);
+      return red && aliveFoes.length ? 84 : 0;
+    }
     if (card.bloodletting) { const intentCap = Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0))), needsIntent = (actor.intent || 0) < intentCap && ((actor.intent || 0) <= 0 || actor.playedSlashThisTurn); return actor.hp > Math.max(1, Math.floor(actor.maxHp * .25)) && needsIntent ? 72 : 0; }
     if (card.armSelf) return (actor.block || 0) < stat(actor, "attack") ? 70 : 24;
     if (card.warHorn) { const intentCap = Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0))), spent = Math.max(0, intentCap - (actor.intent || 0)), size = alive(team).length; return spent > 0 ? 78 + spent * 6 + size * 6 : size >= 2 ? 46 : 0; }
@@ -94,6 +102,11 @@ window.BattleAITactics = (() => {
     }
     // 【支援】必须交给「其他」存活队友，没有就返回 null（整步放弃，不退化给自己）。
     if (card.support) return ctx.otherAlly(actor, team) || null;
+    // 【零头小利】是 targetless 展示选 1，目标传自己即可，别退化成敌方。
+    if (card.smallProfit) return actor;
+    // aliveFoes 只在 taunt 分支局部声明，这里必须走 ctx.alive(foes)，
+    // 否则 targetByPolicy 落空时直接 ReferenceError（护栏字符串断言查不出的真 BUG）。
+    if (card.pakikiGlove) return ctx.targetByPolicy(foes) || ctx.alive(foes).slice(0, 1)[0] || actor;
     if (card.allyTarget && card.excludeSelf) return ctx.otherAlly(actor, team) || actor;
     if (card.heal || card.healPct || card.teamHealPct || card.drawTeam || card.drawCards || card.charge || card.bloodletting || card.armSelf || card.warHorn || card.demonInvasion) return (card.heal || card.healPct) ? (ctx.healTarget(team) || actor) : actor;
     if (card.statusKey) return statusTarget(ctx.alive(foes), card);

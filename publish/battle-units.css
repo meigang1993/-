@@ -144,3 +144,8 @@
   color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000;
 }
 .jamin-charge-label { font-size: 10px; }
+
+/* 312 帕琦琦状态徽章：梦（紫）/ 食能（金）/ 敏感（粉），与单字默认态一眼区分。 */
+.status-icon.dream-mark { background: linear-gradient(150deg, #7b3fd0, #3a1a72); color: #f4e6ff; border-color: #b98cff; box-shadow: 0 0 10px rgba(150,80,255,.65); }
+.status-icon.food-mark { background: linear-gradient(150deg, #c08a24, #6d4708); color: #fff3d2; border-color: #ffd77a; box-shadow: 0 0 10px rgba(255,190,70,.6); }
+.status-icon.sensitive-mark { background: linear-gradient(150deg, #d83f94, #7a1652); color: #ffe6f4; border-color: #ff91c6; box-shadow: 0 0 10px rgba(255,80,170,.6); }

@@ -1,5 +1,5 @@
 window.BattleDamageAttributes = (() => {
-  const order = ["physical", "poison", "thunder", "fire", "holy", "dark", "ice"];
+  const order = ["physical", "poison", "thunder", "fire", "holy", "dark", "ice", "pleasure"];
   const attackNames = { physical: "物理攻击", magic: "魔法攻击" };
   const names = {
     physical: "物理",
@@ -9,6 +9,7 @@ window.BattleDamageAttributes = (() => {
     holy: "圣",
     dark: "暗",
     ice: "冰",
+    pleasure: "快乐",
   };
   const isSlash = card => card?.type === "slash" || /杀(?:（[^）]*）)?$/.test(card?.name || "");
   const hasSkill = (actor, name) => (actor?.skills || []).some(skill => skill.name === name);
@@ -39,6 +40,8 @@ window.BattleDamageAttributes = (() => {
     if (card.holy || /(?:圣杀|圣剑无双|圣天破军剑|圣痕)/.test(label)) found.add("holy");
     if (card.dark || /终焉鬼影斩/.test(label)) found.add("dark");
     if (card.ice || /(?:冰杀|冰晶|寒冰)/.test(label)) found.add("ice");
+    // 快乐属性（帕琦琦）：载荷显式 damageTypes 优先，牌名兜底覆盖转换牌/虚拟牌。
+    if (card.pleasure || /(?:淫杀|快乐梦境|梦穴突袭|快乐)/.test(label)) found.add("pleasure");
     if (!found.size) found.add("physical");
     return order.filter(type => found.has(type));
   }

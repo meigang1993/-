@@ -53,6 +53,7 @@ window.BattleCombat = (deps) => {
         if (counted && state.battle === battleAtStart) { Object.keys(trailEntry).forEach(key => delete trailEntry[key]); Object.assign(trailEntry, trailSnapshot(card, actor, battleAtStart)); }
         else { const i = battleAtStart.played.indexOf(trailEntry); if (i >= 0) battleAtStart.played.splice(i, 1); }
       }
+      window.BattleCombatPakikiHooks?.revert?.(state, actor, target, card);
       cardResume?.finalizeUse(state, actor, target, card, counted);
     }
   }
@@ -94,7 +95,10 @@ window.BattleCombat = (deps) => {
       card._countAsPlayed = true;
       return false;
     }
+    if (window.BattleCombatPakikiHooks?.intercept?.(state, actor, target, card,
+      { putCard, useVirtualKill })) return false;
     state.battle.testRecovery = false; if (actor.hand.includes(card)) card._playedFromHand = true; window.WithererSkills?.convertBerserkCard?.(state, actor, card); if (!card._skill) { window.AngelicaLukaSkills?.beforeCardPlayed?.(state, actor, card); window.ArtinaMariaSkills?.beforeCardPlayed?.(state, actor, card, deps); } window.CatherineSkills?.beforeCardPlayed?.(state, actor, card); window.RuinsEnemySkills?.beforeCardPlayed?.(state, actor, card); window.PreshiSkills?.beforeCardPlayed?.(state, actor, card, target); window.TenriInstituteSkills?.beforeCardPlayed?.(state, actor, card);
+    window.BattleCombatPakikiHooks?.beforeCardPlayed?.(state, actor, card);
     window.EdisSkills?.rememberPrePlayHand?.(actor, card);
     window.WithererSkills?.prepareSpeedCard?.(state, actor, card);
     if (card.demonPoker) { const done = specials.demonPoker(state, actor, target, card); repeatIfDone(state, actor, target, card, done); return done; }
@@ -127,6 +131,10 @@ window.BattleCombat = (deps) => {
     window.BattleLog.add(state,`${actor.name} 使用${card.suit || ""}${card.name}。`);
     window.BattleLines?.skill(state, actor, card.name, target);
     window.NoaCharmSkills?.playKillLine?.(state, actor, card);
+    if (window.BattleCombatPakikiHooks?.handleSkillCard?.(state, actor, target, card,
+      { ...deps, damage, directDamage, useCard, selectedHand, moveHand })) {
+      card._countAsPlayed = true; return true;
+    }
     // 战术牌被【看破】/【后空翻】抵消的只是「这一次结算」。
     // 【克罗研究记录】的额外结算是另一次使用，此前随 return 一起被吞掉，
     // 导致持有该饰品时被响应牌一抵消就完全没有额外结算。

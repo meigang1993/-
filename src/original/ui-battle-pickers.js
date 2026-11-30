@@ -75,10 +75,24 @@ window.GameUIBattlePickers = U => {
     if (!slot || !unit) return "";
     return `<div class="slot-popup"><div class="slot-card"><b>${U.esc(unit.name)}的贪玩老虎机</b><div class="slot-reels">${slot.rolls.map(value => `<span>${U.esc(value)}</span>`).join("")}</div><p>摸${slot.count}张牌</p></div></div>`;
   }
+  // 【零头小利】：展示 3 张牌，点 1 张加入手牌，其余进弃牌堆。
+  function pakikiProfitPicker(battle) {
+    const picker = battle?.pakikiProfitPicker;
+    if (!picker) return "";
+    const cards = picker.cards || [];
+    return `<div class="armory-popup"><div class="armory-card"><h2>零头小利</h2><p class="muted">从展示的${cards.length}张牌中选择1张加入手牌，其余置入弃牌堆。</p><div class="armory-options" ${scrollKey(`pakiki-profit:${picker.unitUid}`)}>${cards.map((card, i) => `<button class="armory-option" data-pakiki-profit="${i}"><b>${U.esc((card.suit || "") + (card.name || "牌"))}</b><span>${U.esc(card.text || card.type || "")}</span></button>`).join("")}</div></div></div>`;
+  }
+  // 【贪食之梦】：指定敌方一名角色转移“食能”，或跳过。
+  function pakikiGluttonyPicker(battle) {
+    const picker = battle?.pakikiGluttonyPicker;
+    if (!picker) return "";
+    return `<div class="armory-popup"><div class="armory-card"><h2>贪食之梦</h2><p class="muted">指定一名敌方角色转移“食能”：其使用【杀】不消耗杀意，但在其结束阶段你会获得其所有手牌并收回“食能”。</p><div class="armory-options" ${scrollKey(`pakiki-gluttony:${picker.unitUid}`)}>${(picker.targets || []).map(t => `<button class="armory-option" data-pakiki-gluttony="${U.esc(t.uid)}"><b>${U.esc(t.name)}</b><span>手牌 ${t.hand} 张</span></button>`).join("")}</div><button class="armory-option" data-pakiki-gluttony-skip="${U.esc(picker.unitUid)}"><b>跳过</b><span>保留“食能”，本次不转移</span></button></div></div>`;
+  }
   return {
     ailengDrillPicker, armoryPicker, catherineStealPicker, mieryulaBloodthirstPicker,
     cadicisResponsibilityPicker,
     dimensionPicker, gerdaComfortPicker, kaiichiSharePicker, millerSlot, newMoonPicker, opheliaGuardPicker,
     wendyTutorPicker,
+    pakikiProfitPicker, pakikiGluttonyPicker,
   };
 };

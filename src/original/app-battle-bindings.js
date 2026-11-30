@@ -102,6 +102,31 @@ window.bindBattleActionButtons = function bindBattleActionButtons() {
   };
   bindCounterTrigger("[data-counter-trigger-use]", true, "非锁定技发动失败");
   bindCounterTrigger("[data-counter-trigger-skip]", false, "非锁定技跳过失败");
+  // 【零头小利】/【贪食之梦】两个帕琦琦专用面板。
+  document.querySelectorAll("[data-pakiki-profit]").forEach(b => b.onpointerdown = e => {
+    e.preventDefault(); e.stopPropagation();
+    BattleActionGuard.run("零头小利选牌失败", async ({ state: actionState, isCurrent }) => {
+      const ok = await BattleSystem.resolvePakikiProfit(actionState, Number(b.dataset.pakikiProfit), render);
+      if (!ok || !isCurrent()) return false;
+      render(); persist({ battleOperation: true }); return true;
+    }, { control: b });
+  });
+  document.querySelectorAll("[data-pakiki-gluttony]").forEach(b => b.onpointerdown = e => {
+    e.preventDefault(); e.stopPropagation();
+    BattleActionGuard.run("贪食之梦转移失败", async ({ state: actionState, isCurrent }) => {
+      const ok = await BattleSystem.resolvePakikiGluttony(actionState, b.dataset.pakikiGluttony, render);
+      if (!ok || !isCurrent()) return false;
+      render(); persist({ battleOperation: true }); return true;
+    }, { control: b });
+  });
+  document.querySelector("[data-pakiki-gluttony-skip]")?.addEventListener("pointerdown", e => {
+    e.preventDefault(); e.stopPropagation();
+    BattleActionGuard.run("贪食之梦跳过失败", async ({ state: actionState, isCurrent }) => {
+      const ok = await BattleSystem.resolvePakikiGluttony(actionState, null, render);
+      if (!ok || !isCurrent()) return false;
+      render(); persist({ battleOperation: true }); return true;
+    }, { control: e.currentTarget });
+  });
   document.querySelectorAll("[data-hand-reveal-pick]").forEach(b => b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); BattleActionGuard.run("展示牌处理失败", async ({ state: actionState, isCurrent }) => { await BattleSystem.resolveHandReveal(actionState, Number(b.dataset.handRevealPick), render); if (!isCurrent()) return false; render(); await BattleEffects.whenIdle?.(); if (!isCurrent()) return false; render(); persist({ battleOperation: true }); }, { control: b }); });
   document.querySelector("[data-hand-reveal-close]")?.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); BattleActionGuard.run("关闭展示牌失败", async ({ state: actionState, isCurrent }) => { await BattleSystem.resolveHandReveal(actionState, null, render); if (!isCurrent()) return false; render(); persist({ battleOperation: true }); }, { control: e.currentTarget }); });
   document.querySelectorAll("[data-reckless-pick]").forEach(b => b.onclick = e => { e.stopPropagation(); if (state.battle?.recklessPrompt) state.battle.recklessPrompt.selectedIndex = Number(b.dataset.recklessPick); render(); });

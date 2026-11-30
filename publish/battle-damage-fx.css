@@ -31,6 +31,10 @@
 .float-num.damage-type-holy { color: #ffd45f; }
 .float-num.damage-type-dark { color: #8e48bf; }
 .float-num.damage-type-ice { color: #79e4ff; }
+/* 312 快乐属性：粉色爱心浮动数字（帕琦琦【淫杀】/梦境判定/梦穴突袭）。 */
+.float-num.damage-type-pleasure { color: #ff87c8; text-shadow: 0 0 7px #ff5fb0, 0 0 18px #ff2e93, 0 2px 4px #2a0018; }
+.float-num.damage-type-pleasure::before { content: "♥ "; font-size: .92em; color: #ff4fa8; }
+.float-num.damage-type-pleasure.critical::before { content: "♥♥ "; }
 .float-num.damage-magic { color: #d98cff; text-shadow: 0 0 6px #f0c5ff, 0 0 14px #a63dff, 0 2px 4px #21002e; }
 .float-num.damage-magic.critical { color: #efc4ff; text-shadow: 0 0 8px #fff, 0 0 17px #cf74ff, 0 0 28px #ffd45f, 0 2px 4px #21002e; }
 .float-num.critical { font-size: 45px; text-shadow: 0 0 7px #fff, 0 0 15px #ffd45f, 0 0 28px #ffb52e, 0 2px 4px #000; }

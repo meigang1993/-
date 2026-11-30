@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const crypto = require("crypto");
 
 const repository = path.resolve(__dirname, "..");
 const root = path.join(repository, "publish");
@@ -14,6 +15,14 @@ const limits = {
   publishAssetsTotal: 40 * 1024 * 1024,
 };
 const audioExtensions = new Set([".m4a", ".mp3", ".ogg", ".wav"]);
+// 用户提供的研究所素材明确要求「BGM 不能压缩，压缩可能导致损坏」，按素材清单
+// SHA256 逐字节原样接入。这类文件单独计量：不挤占既有长音频预算，per-file /
+// per-scene 上限对它豁免，但必须 SHA256 完全匹配，白名单不能拿来塞任意大文件。
+// 其余所有音频（含杰明 jamin.f6fc5ddd.ogg）仍走原有 21 MiB / 1.75 MiB / 2 MiB 约束。
+const UNCOMPRESSED_SOURCE_AUDIO = Object.freeze({
+  "assets/new-bgm/pakiki.fc9e11ec.ogg":
+    "fc9e11ecfb87bc6836301b7ca94dae516bc586762d31aeec217756e7cc7b1b6f",
+});
 
 function criticalAssets() {
   const context = { console, window: {} };
@@ -45,8 +54,23 @@ function format(bytes) {
 const failures = [];
 const files = fs.existsSync(assets) ? walk(assets) : [];
 const total = files.reduce((sum, item) => sum + item.size, 0);
+const relOf = item => path.relative(root, item.full).split(path.sep).join("/");
+const isUncompressedSource = item =>
+  Object.prototype.hasOwnProperty.call(UNCOMPRESSED_SOURCE_AUDIO, relOf(item));
+Object.keys(UNCOMPRESSED_SOURCE_AUDIO).forEach(rel => {
+  if (!fs.existsSync(path.join(root, rel)))
+    failures.push(`Uncompressed source asset missing: ${rel}`);
+});
+const sourceAudio = files.filter(isUncompressedSource);
+sourceAudio.forEach(item => {
+  const actual = crypto.createHash("sha256").update(fs.readFileSync(item.full)).digest("hex");
+  if (actual !== UNCOMPRESSED_SOURCE_AUDIO[relOf(item)])
+    failures.push(`Uncompressed source asset SHA256 mismatch: ${relOf(item)}`);
+});
+const sourceAudioTotal = sourceAudio.reduce((sum, item) => sum + item.size, 0);
 const longAudio = files.filter(item =>
-  audioExtensions.has(path.extname(item.full).toLowerCase()) && item.size > 256 * 1024
+  audioExtensions.has(path.extname(item.full).toLowerCase())
+  && item.size > 256 * 1024 && !isUncompressedSource(item)
 );
 const longAudioTotal = longAudio.reduce((sum, item) => sum + item.size, 0);
 let critical = [];
@@ -80,7 +104,7 @@ if (longAudioTotal > limits.longAudioTotal) {
 longAudio.filter(item => item.size > limits.sceneAudio).forEach(item => {
   failures.push(`${path.relative(root, item.full)} is ${format(item.size)}; per-scene audio limit is ${format(limits.sceneAudio)}`);
 });
-files.filter(item => item.size > limits.singleFile).forEach(item => {
+files.filter(item => item.size > limits.singleFile && !isUncompressedSource(item)).forEach(item => {
   failures.push(`${path.relative(root, item.full)} is ${format(item.size)}; per-file limit is ${format(limits.singleFile)}`);
 });
 
@@ -92,5 +116,6 @@ if (failures.length) {
 
 console.log(
   `Asset budget passed: critical ${format(criticalTotal)}, long audio ${format(longAudioTotal)}, ` +
+  `uncompressed source ${format(sourceAudioTotal)} (SHA256 verified), ` +
   `total ${format(total)}, ${files.length} files`
 );

@@ -20,6 +20,9 @@ window.BattleEndPhase = deps => {
       // 【火龙火箭筒】玩家侧「发动/跳过」面板要挂起整个结束阶段：
       // 吞掉 false 会让 cleanupTurn 在玩家决策前跑完（310 三轮实查真 BUG）。
       () => window.TenriJaminSkills?.endTurn?.(state, unit),
+      // 【贪食之梦】玩家侧指定目标面板 / 敌方 AI 自动转移 / 食能持有者手牌收集。
+      // 同 310 火箭筒口径：返回 false 挂起整个结束阶段，面板解决后续跑。
+      () => window.TenriPakikiSkills?.endTurn?.(state, unit),
       () => window.UnderwaterTrainSkills?.endTurn?.(state, unit),
       () => window.ArtinaMariaSkills?.endTurn?.(state, unit),
       () => window.AbeKarunaDivaSkills?.endTurn?.(state, unit),
