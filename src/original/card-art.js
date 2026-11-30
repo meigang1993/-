@@ -63,6 +63,9 @@ window.CardArt = (() => {
     // 309：两张掉落战术牌专属卡图（暗黑厚涂、384×384、与既有 59 张同画风）。
     "嘲讽": "./assets/generated/cards/card-art-taunt.644e8837.webp",
     "支援": "./assets/generated/cards/card-art-support.5c145717.webp",
+    // 312：帕琦琦掉落 2 张牌专属卡图（暗黑厚涂、384×384、去水印后按内容 SHA256 命名）。
+    "淫杀": "./assets/generated/cards/card-art-pleasure-kill.2c5d20bb.webp",
+    "零头小利": "./assets/generated/cards/card-art-small-profit.e6a5cbda.webp",
   });
   const fallback = Object.freeze({
     slash: "杀（普攻）",

@@ -11,6 +11,9 @@ window.GameUIBattleUnitStatus = (U) => {
           // 避免玩家只看到一个字却不知道发生了什么。
           : status === "时停" ? "时停：跳过其回合、不可响应且技能失效，跳过一次回合后标记消失"
             : status === "锁魂" ? "锁魂：杀牌伤害会传导给另一名锁魂目标"
+            : status === "梦" ? "梦：对帕琦琦使用的实体牌或虚拟牌无效；判定阶段红色受其魔力值的快乐伤害并跳过出牌阶段，黑色以其攻击力反噬帕琦琦并清除标记"
+              : status === "食能" ? "食能：使用【杀】不消耗杀意；该角色结束阶段，帕琦琦获得其所有手牌并把食能转移回自己（参考神甘宁【劫营】）"
+                : status === "敏感" ? `敏感：${unitData.pakikiSensitive || 0}回合，受到快乐属性伤害翻倍`
               : timerCount(status) ? `自爆倒计时：${timerCount(status)}` : status;
     // 时停此前走 status[0] 兜底，只显示一个「时」字 —— 与「计时」的「计」
     // 同为单字且同样走默认粉色圆点样式，混在一起根本分不清，等于没有徽章。
@@ -18,11 +21,17 @@ window.GameUIBattleUnitStatus = (U) => {
       : status === "感电" ? `电${unitData.shock || 0}`
         : status === "射线" ? "射线"
           : status === "锁魂" ? "锁"
+            : status === "梦" ? "梦"
+              : status === "食能" ? "食"
+                : status === "敏感" ? `敏${unitData.pakikiSensitive || 0}`
           : status === "时停" ? "停"
             : timerCount(status) ? `计${timerCount(status)}` : status[0];
     const statusClass = status => `${status === "感电" ? "shock" : ""}`
       + ` ${status === "射线" ? "ray-mark" : ""}`
       + ` ${status === "时停" ? "time-stop" : ""}`
+      + ` ${status === "梦" ? "dream-mark" : ""}`
+      + ` ${status === "食能" ? "food-mark" : ""}`
+      + ` ${status === "敏感" ? "sensitive-mark" : ""}`
       + ` ${timerCount(status) ? "timer" : ""}`;
     const burning = (unitData.hand || []).some(card => card.burning && !card._pendingDraw)
       ? `<span class="status-icon burning-hand" title="燃烧：每个准备阶段每张燃烧牌按施加者攻击力30%造成伤害，受到火属性伤害翻倍">火</span>`

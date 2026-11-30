@@ -71,6 +71,9 @@ window.BattleAI = (() => {
       // 时抢在 tacticMove / skillMove 之前；防爆队内部返回 null 交回默认 AI。
       () => window.TenriInstituteAI?.aiMove?.(
         window.state, actor, team, foes, rawHand, canPlay, context),
+      // 研究所精英【影眼组幻梦师帕琦琦】：快乐梦境 / 手套 / 零头小利 / 淫杀优先级。
+      () => window.TenriPakikiSkills?.aiMove?.(
+        window.state, actor, team, foes, rawHand, canPlay, context),
       () => window.RuinsEnemySkills?.aiMove?.(
         window.state, actor, team, foes, rawHand, canPlay, context),
       () => window.SakuraRisaSkills?.aiMove?.(

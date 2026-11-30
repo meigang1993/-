@@ -6,6 +6,8 @@ window.BattleCombatDefeat = ({ deps, allUnits, pendingFatalAnim, clearSelection 
     units.filter(u => u.hp <= 0 && !window.SakuraRisaSkills?.pendingRevival?.(u)).forEach(u => {
       if (!u.deathDiscarded && u.hand?.length) {
         const cards = u.hand.splice(0); u.deathDiscarded = true;
+        // 快乐玩具转换牌随阵亡弃置前还原，避免原战术牌永久变成【淫杀】。
+        cards.forEach(card => window.TenriPakikiSkills?.revertHappyToy?.(card));
         window.BattleCards?.putMany?.(b, u, cards, "discard", { skipAfterHandLost: true });
         window.BattleLog.add(state, `${u.name} 被击倒，弃置所有手牌。`);
       }

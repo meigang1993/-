@@ -74,6 +74,34 @@ window.BattleResolutionActions = ({
     return true;
   }
 
+  // 【零头小利】玩家选牌：解锁后只续跑残留段，玩家仍在自己的出牌阶段继续出牌。
+  async function resolvePakikiProfit(state, index, onStep) {
+    const current = actionGuard(state);
+    const ok = window.TenriPakikiSkills?.resolvePakikiProfit?.(state, index);
+    if (!ok) return false;
+    onStep?.();
+    await waitEffects();
+    if (current() && state.battle && !state.battle.locked
+      && active(state.battle)?.side === "enemy") {
+      await manualFlow.resumeAfterManualResponse(state, onStep, current);
+    }
+    return true;
+  }
+
+  // 【贪食之梦】玩家指定目标 / 跳过：结束阶段挂起后必须重入 endPhase.run 从
+  // endPhaseStep 续跑（与 310 火龙火箭筒同口径），否则 cleanupTurn 永远不执行。
+  async function resolvePakikiGluttony(state, targetUid, onStep) {
+    const current = actionGuard(state);
+    const ok = window.TenriPakikiSkills?.resolvePakikiGluttony?.(state, targetUid);
+    if (!ok) return false;
+    onStep?.();
+    await waitEffects();
+    if (current() && state.battle && !state.battle.locked) {
+      await manualFlow.continueAfterInterruptedActions(state, onStep, current);
+    }
+    return true;
+  }
+
   function resolveRisaEye(state, choice, onStep) {
     const ok = window.SakuraRisaSkills?.resolveEyeChoice?.(state, choice) || false;
     if (ok) onStep?.();
@@ -93,5 +121,7 @@ window.BattleResolutionActions = ({
     resolveCounterTrigger,
     resolveRisaEye,
     confirmRisaEye,
+    resolvePakikiProfit,
+    resolvePakikiGluttony,
   };
 };
