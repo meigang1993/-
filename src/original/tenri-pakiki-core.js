@@ -32,7 +32,10 @@ window.TenriPakikiCore = (() => {
 
   // ⚔️ 快乐梦境：弃 4 张不同花色手牌，全体敌方获得「梦」标记。
   function useHappyDream(state, actor, card, api = {}) {
-    if (actor.usedHappyDreamTurn === state.battle?.turn) return true;
+    if (actor.usedHappyDreamTurn === state.battle?.turn) {
+      log(state, `${actor.name} 的快乐梦境本出牌阶段已发动过。`);
+      return true;
+    }
     const hand = (actor.hand || []).filter(c => !c._pendingDraw);
     const picked = [], seen = new Set();
     hand.forEach(c => {
@@ -64,9 +67,16 @@ window.TenriPakikiCore = (() => {
     const holder = units(state).find(u => u?.pakikiFood);
     if (!holder || !alive(holder)) return false;
     const foes = foesOf(state, actor || holder);
-    const target = foes.find(u => u.uid === targetUid)
-      || foes.slice().sort((a, b) => (b.hand?.length || 0) - (a.hand?.length || 0))[0];
-    if (!alive(target)) return false;
+    // 显式指定目标时必须是合法存活敌方：找不到就失败，绝不悄悄改挑别人。
+    // 只有 AI 自动出牌（不传 targetUid）才按手牌数挑选，与【嘲讽】同口径。
+    const target = targetUid
+      ? foes.find(u => u.uid === targetUid)
+      : foes.slice().sort((a, b) => (b.hand?.length || 0) - (a.hand?.length || 0))[0];
+    if (!targetUid && !alive(target)) return false;
+    if (targetUid && !alive(target)) {
+      log(state, `${pakiki?.name || "帕琦琦"} 发动贪食之梦失败：目标不是存活的敌方角色。`);
+      return false;
+    }
     unmark(holder, "食能");
     holder.pakikiFood = false;
     target.pakikiFood = true;
@@ -79,7 +89,14 @@ window.TenriPakikiCore = (() => {
   // 食能持有者结束阶段：帕琦琦获得其全部手牌，食能转回帕琦琦。
   function collectFood(state, unit) {
     const pakiki = findPakiki(state);
-    if (!alive(pakiki) || !unit?.pakikiFood || unit === pakiki) return;
+    if (!unit?.pakikiFood || unit === pakiki) return;
+    // 施术者已阵亡：技能失效，不能让「食能」变成永不结算的僵尸标记。
+    if (!alive(pakiki)) {
+      unit.pakikiFood = false;
+      unmark(unit, "食能");
+      log(state, `${unit.name} 的“食能”标记因${pakiki?.name || "帕琦琦"}阵亡而清除。`);
+      return;
+    }
     const cards = (unit.hand || []).filter(c => !c._pendingDraw);
     unit.hand = (unit.hand || []).filter(c => c._pendingDraw);
     pakiki.hand ||= [];
@@ -132,9 +149,8 @@ window.TenriPakikiCore = (() => {
     const suits = new Set(hand.map(c => c.suit).filter(Boolean));
     if (suits.size >= 4 && actor.usedHappyDreamTurn !== state.battle?.turn)
       return { card: { name: "快乐梦境", _skill: true, pakikiHappyDream: true, targetless: true }, target: actor };
-    const glove = hand.find(c => c.pakikiGlove);
-    if (glove && hand.some(c => ["♥", "♦"].includes(c.suit) && !c._pendingDraw))
-      return { card: glove, target: enemies[0] };
+    // 【淫技技师手套】是饰品主动技能卡，不在手牌里；由通用 skillMove 在
+    // 专属决策之后兜底发动，这里不再找手牌（此前分支永远命中不了）。
     const profit = hand.find(c => c.smallProfit);
     if (profit) return { card: profit, target: actor };
     const pleasure = hand.find(c => c.pleasureKill || c._pakikiHappyToy);

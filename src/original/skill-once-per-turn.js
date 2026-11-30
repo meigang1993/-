@@ -26,6 +26,16 @@ window.SkillOncePerTurn = (() => {
     ["ultimateBlade", "usedUltimateBlade"],
   ];
   const SPECIAL = [
+    // 【快乐梦境】/【淫技技师手套】的限一次标记存的是「发动时的 battle.turn」
+    // （cleanupTurn 递增），不是布尔。此前走 autoFlags 推导出 usedPakikiGlove /
+    // usedPakikiHappyDream，与代码实际写的 usedPakikiGloveTurn /
+    // usedHappyDreamTurn 对不上 → canPlay 永不置灰、AI 二次守卫永不命中，
+    // 英雄级帕琦琦每次决策都重复点手套空转。SPECIAL 按当前 turn 精确比较。
+    ["pakikiGlove", (actor, battle) => actor.usedPakikiGloveTurn === battle?.turn],
+    ["pakikiHappyDream", (actor, battle) => actor.usedHappyDreamTurn === battle?.turn],
+    // 【潜能爆发】实现里用 usedPotentialTurn（回合号），此前没进登记表：
+    // canPlay 不置灰、AI 二次守卫不命中。318 全库 QA 复跑时补齐，与帕琦琦同口径。
+    ["jaminPotential", (actor, battle) => actor.usedPotentialTurn === battle?.turn],
     ["speedAssault", (actor, battle) => (battle?.phase === 6
       ? actor.usedSpeedAssaultEnd : actor.usedSpeedAssaultPrepare)],
     ["berserkWill", actor => !window.AngelicaLukaSkills?.canUseBerserkWill?.(actor)],

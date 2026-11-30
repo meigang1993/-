@@ -61,6 +61,10 @@ window.TenriGhoulRevival = (() => {
     delete unit.deathAnimationPending;
     delete unit.deferredDeathVisual;
     delete unit.deathDiscarded;
+    // 复活后角色牌存储牌的「阵亡弃置」守卫必须一并失效：否则单位再次阵亡时
+    // storedDiscarded 仍为 true，BattleCharacterCardStorage.discardForDead 会整段跳过，
+    // 新存上的牌留在角色牌上不进弃牌堆（与 deathDiscarded 同类的复活重置漏项）。
+    delete unit.storedDiscarded;
     window.BattleSystem?.pushFloat?.(state.battle, unit.uid, "heal", maxHp);
     window.EnemySkills?.onHeal?.(state, window.BattleSystem?.draw);
     c.lines(state, unit, "快速复生");

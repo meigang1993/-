@@ -11,6 +11,7 @@ window.TenriPakikiSkills = (() => {
     mark: C.mark, unmark: C.unmark, pleasureCard: C.pleasureCard,
     useHappyDream: C.useHappyDream, transferFood: C.transferFood,
     collectFood: C.collectFood, battleStart: C.battleStart, endTurn: C.endTurn,
+    onUnitDead: B.onUnitDead,
     aiMove: C.aiMove,
     useSkillCard: Cards.useSkillCard, usePleasureKill: Cards.usePleasureKill,
     useSmallProfit: Cards.useSmallProfit, useGlove: Cards.useGlove,

@@ -120,6 +120,8 @@ window.BattleSystem = (() => {
     continueAfterCadicisResponsibility:
       turnFlow.manualFlow.continueAfterCadicisResponsibility,
     ...resolution,
+    // 支援 / 零头小利 / 战斗演练提示解锁后统一续跑卡牌收尾钩子与克罗研究记录。
+    resumeInterruptedActions: turnFlow.manualFlow.resumeInterruptedActions,
     resolveReckless: turnFlow.resolveReckless,
     skipExtract: turnFlow.skipExtract,
     skipPrepareSkill: turnFlow.skipTimedSkill,

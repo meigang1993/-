@@ -86,7 +86,7 @@ window.GameUIBattlePickers = U => {
   function pakikiGluttonyPicker(battle) {
     const picker = battle?.pakikiGluttonyPicker;
     if (!picker) return "";
-    return `<div class="armory-popup"><div class="armory-card"><h2>贪食之梦</h2><p class="muted">指定一名敌方角色转移“食能”：其使用【杀】不消耗杀意，但在其结束阶段你会获得其所有手牌并收回“食能”。</p><div class="armory-options" ${scrollKey(`pakiki-gluttony:${picker.unitUid}`)}>${(picker.targets || []).map(t => `<button class="armory-option" data-pakiki-gluttony="${U.esc(t.uid)}"><b>${U.esc(t.name)}</b><span>手牌 ${t.hand} 张</span></button>`).join("")}</div><button class="armory-option" data-pakiki-gluttony-skip="${U.esc(picker.unitUid)}"><b>跳过</b><span>保留“食能”，本次不转移</span></button></div></div>`;
+    return `<div class="armory-popup"><div class="armory-card"><h2>贪食之梦</h2><p class="muted">指定一名敌方角色转移“食能”：其使用【杀】不消耗淫气，但在其结束阶段你会获得其所有手牌并收回“食能”。</p><div class="armory-options" ${scrollKey(`pakiki-gluttony:${picker.unitUid}`)}>${(picker.targets || []).map(t => `<button class="armory-option" data-pakiki-gluttony="${U.esc(t.uid)}"><b>${U.esc(t.name)}</b><span>手牌 ${t.hand} 张</span></button>`).join("")}</div><button class="armory-option" data-pakiki-gluttony-skip="${U.esc(picker.unitUid)}"><b>跳过</b><span>保留“食能”，本次不转移</span></button></div></div>`;
   }
   return {
     ailengDrillPicker, armoryPicker, catherineStealPicker, mieryulaBloodthirstPicker,

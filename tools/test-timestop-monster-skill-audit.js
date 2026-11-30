@@ -119,6 +119,10 @@ const CONFIRMED_GUARDED = new Set([
   // 10) beforeHeal —— 这是 EnemySkills 的聚合转发，真正的守卫在下游技能模块内部：
   //     EdisSkills.beforeHeal（无限暗刃）与 RuinsEnemySkills.beforeHeal
   //     → ruins-carrier-armor.beforeHeal（坚硬装甲，本轮新增）。
+  // 13) beforeSlash（艾迪斯）：守卫写在 enemy-kill-hooks.js:39 的
+  //     `if (!actorStopped)` 里，调用点在 :53，距守卫 14 行，超过本审计
+  //     的「前 12 行」上下文窗口。守卫确实存在，故列入已确认白名单。
+  "beforeSlash",
   "beforeHeal",
   // 11) blocksKillTarget —— 希尔德【暗幕隐身】是锁定技，会真正改变战局
   //     （让她不可被实体单体【杀】指定），不是纯查询；守卫写在 ruins-elite-skills.js

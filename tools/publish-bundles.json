@@ -247,6 +247,7 @@
     "mieryula-tactic-immunity.js",
     "mieryula-skills.js",
     "battle-playability-registries.js",
+    "battle-card-playability-hand.js",
     "battle-card-playability.js",
     "battle-combat-targeting.js",
     "green-hat.js",

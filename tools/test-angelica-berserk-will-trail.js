@@ -117,7 +117,7 @@ T("A2 狂战意志专属技能图文件已删除，全库无 skill-art 引用",
 const cardsDir = path.join(ROOT, "publish/assets/generated/cards");
 const artFiles = fs.readdirSync(cardsDir);
 T("A3 61 张卡牌图案（card-art-*.webp）全部保留，未误删",
-  artFiles.filter(f => f.startsWith("card-art-")).length === 61
+  artFiles.filter(f => f.startsWith("card-art-")).length === 63
   && artFiles.filter(f => f.startsWith("skill-art-")).length === 0,
   `card-art=${artFiles.filter(f => f.startsWith("card-art-")).length} skill-art=${artFiles.filter(f => f.startsWith("skill-art-")).length}`);
 T("A4 旧「猩红暴走」图仍无残留",

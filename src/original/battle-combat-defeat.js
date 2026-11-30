@@ -4,6 +4,13 @@ window.BattleCombatDefeat = ({ deps, allUnits, pendingFatalAnim, clearSelection 
   function discardDeadHands(state, b) {
     const units = allUnits(b);
     units.filter(u => u.hp <= 0 && !window.SakuraRisaSkills?.pendingRevival?.(u)).forEach(u => {
+      // 【贪食之梦】食能持有者 / 施术者阵亡时立即清算标记归属；否则死者不会再有
+      // 结束阶段，collectFood 永不触发，标记留在尸体上导致本场战斗技能彻底失效。
+      // 316：不挂持久的一次性守卫——复活（快速复生 / 丽莎）后单位可能再次获得
+      // 「食能」并再次阵亡，守卫会残留导致第二次清算被整段跳过。幂等改由
+      // TenriPakikiSkills.onUnitDead 自身保证（持有者分支清完即无标记可直接返回，
+      // 施术者分支只在真有标记时才写日志）。
+      window.TenriPakikiSkills?.onUnitDead?.(state, u);
       if (!u.deathDiscarded && u.hand?.length) {
         const cards = u.hand.splice(0); u.deathDiscarded = true;
         // 快乐玩具转换牌随阵亡弃置前还原，避免原战术牌永久变成【淫杀】。
