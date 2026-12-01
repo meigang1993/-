@@ -377,11 +377,11 @@ check("00 立绘 / BGM 逐字节与素材清单 SHA256 一致，BGM 未压缩未
     chain.dream.foes.every(Boolean) && chain.dream.statuses.every(Boolean)
     && chain.dream.handLeft === 1 && chain.dream.usedTurn === 1 && chain.dreamOnce,
     JSON.stringify(chain.dream) + ` once=${chain.dreamOnce}`);
-  check("15 梦判定：红 = 帕琦琦魔力 52 快乐伤害 + 跳过出牌；黑 = 该角色攻击 40 反噬 + 清标记",
+  check("15 326 梦判定：红 = 帕琦琦魔力 52 快乐伤害（不再跳过出牌）；黑 = 攻击 40 反噬 + 清标记",
     chain.judge.hits.length === 2 && chain.judge.hits[0].target === "a1"
     && chain.judge.hits[0].amount === 52 && chain.judge.hits[0].actor === "p"
     && chain.judge.hits[1].target === "p" && chain.judge.hits[1].amount === 40
-    && chain.judge.a1Skip && chain.judge.a1Dream && !chain.judge.a2Dream,
+    && !chain.judge.a1Skip && chain.judge.a1Dream && !chain.judge.a2Dream,
     JSON.stringify(chain.judge));
   check("16 “梦”标记无效化：对帕琦琦的实体/虚拟牌 true，对他人与技能牌 false",
     chain.intercept.self && chain.intercept.virtual && !chain.intercept.other

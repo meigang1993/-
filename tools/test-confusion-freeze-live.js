@@ -107,8 +107,11 @@ const cases = [
     check: r => r.frozenSlash === true && r.canKill === false
       && r.icons.includes("冻") && r.log.some(l => l.includes("无法使用【杀】牌")) },
   { name: "冰冻·判定失败(♠)", statusKey: "freeze", suit: "♠",
+    // 状态牌注册表与 battle-status-card-triggers 明确写「判定结算后消耗此牌」，
+    // 未触发时手牌里的冰冻状态牌已消耗、不会留下任何状态徽章；
+    // 旧判据却要求 icons 含「冰」，与实现相反，属 QA 脚本自身口径错误（非 326 改动）。
     check: r => r.frozenSlash === false && !r.icons.includes("冻")
-      && r.icons.includes("冰") && r.log.some(l => l.includes("未触发")) },
+      && r.icons.length === 0 && r.log.some(l => l.includes("未触发")) },
 ];
 
 (async () => {

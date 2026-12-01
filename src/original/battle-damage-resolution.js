@@ -74,7 +74,13 @@ window.BattleDamageResolution = ({
     // 响应链成闭包：跳过护驾后由 api.resumeResponse 回到这里继续自动响应
     // （曹操【护驾】「无人响应后你仍可自行使用【闪】」）。
     const continueResponse = () => {
-      const responseCards = !(effectiveCard?.ignoreResponse || preshiNoResponse || timeStopNoResponse)
+      // 326 帕琦琦 AI 响应决策：本就被「梦」无效化的牌、以及帕琦琦方孤身
+      // 面对的 AOE，不自动打出【闪】（连带拦掉神速之翼的兜底转化，否则
+      // 省下的响应牌又会被 dodgeAsFlash 造一张出来）。
+      const pakikiSkip = window.TenriPakikiSkills?.allowResponse?.(
+        state, effectiveActor || actor, target, effectiveCard, "dodge") === false;
+      const responseCards = !pakikiSkip
+        && !(effectiveCard?.ignoreResponse || preshiNoResponse || timeStopNoResponse)
         && needsResponse(effectiveCard)
         ? (target.noResponse ? [] : target.hand.filter(candidate => canDodge(effectiveCard, candidate)))
         : [];
@@ -104,7 +110,8 @@ window.BattleDamageResolution = ({
       const wingCanUse = c => !target.noResponse && canDodge(effectiveCard, c);
       const needTwoDodges = !!(effectiveCard?.krowFemaleTarget || effectiveCard?.twoDodgesRequired);
       const wingPool = (target.hand || []).filter(item => wingCanUse({ ...item, name: "闪", type: "response" })).length;
-      if (!response && !(effectiveCard?.ignoreResponse || preshiNoResponse || timeStopNoResponse)
+      if (!response && !pakikiSkip
+        && !(effectiveCard?.ignoreResponse || preshiNoResponse || timeStopNoResponse)
         && needsResponse(effectiveCard)
         && (!needTwoDodges || wingPool >= 2)) {
         response = window.FloraCarlosSkills?.dodgeAsFlash?.(

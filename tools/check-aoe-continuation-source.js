@@ -22,7 +22,9 @@ const patched = n => {
   const r = REPL[REVERT];
   if (r && r[0] === n) {
     if (!s.includes(r[1])) throw new Error(`REVERT=${REVERT} 目标未命中: ${r[1].slice(0, 80)}`);
-    s = s.replace(r[1], r[2], 1);
+    // 公告里这句出现 2 次，只替换第一处会让 E 组仍命中第二处；
+    // 改为全量替换，notice 反向组才能精准打红（326 复查时发现）。
+    s = s.replaceAll(r[1], r[2]);
   }
   return s;
 };

@@ -324,6 +324,7 @@
     "tenri-jamin-skills.js",
     "tenri-pakiki-core.js",
     "tenri-pakiki-cards.js",
+    "tenri-pakiki-ai-response.js",
     "tenri-pakiki-combat.js",
     "tenri-pakiki-skills.js",
     "nanali-sealed.js",

@@ -21,6 +21,15 @@ window.TenriPakikiCore = (() => {
     unit.statuses = (unit.statuses || []).filter(item => item !== status);
   };
   const equipped = (state, unit, name) => !!window.RelicSystem?.hasEquipped?.(state, unit, name);
+  // 326【敏感】：所有「快乐属性伤害」共用同一翻倍判据。此前只有【淫杀】
+  // (usePleasureKill) 检查 pakikiSensitive，快乐梦境红判/黑判走 pleasureCard
+  // 直接 directDamage，敏感者挨这两下却不翻倍，与描述「受到快乐属性伤害翻倍」
+  // 不符。统一在这里算：命中即写一条触发日志，返回翻倍后的数值。
+  function pleasureAmount(state, unit, base) {
+    const sensitive = (unit?.pakikiSensitive || 0) > 0;
+    if (sensitive) log(state, `${unit.name} 的“敏感”标记触发，受到的快乐属性伤害翻倍。`);
+    return Math.max(0, base) * (sensitive ? 2 : 1);
+  }
   const discard = (state, unit, cards) => {
     if (!cards?.length) return;
     if (window.BattleCards?.putMany) {
@@ -170,5 +179,5 @@ window.TenriPakikiCore = (() => {
   return { isPakiki, alive, stat, units, findPakiki, foesOf, log, line, mark, unmark,
     equipped, discard, pleasureCard: name => ({ name, type: "skill", magicDamage: true,
       damageTypes: ["pleasure"], skipDamageModify: true, skipCriticalFx: true }),
-    useHappyDream, transferFood, collectFood, battleStart, endTurn, aiMove };
+    pleasureAmount, useHappyDream, transferFood, collectFood, battleStart, endTurn, aiMove };
 })();

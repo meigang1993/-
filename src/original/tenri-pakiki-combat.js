@@ -27,20 +27,16 @@ window.TenriPakikiCombat = (() => {
     if (!judge) return;
     const isRed = red(judge.card);
     if (isRed) {
-      const amount = Math.max(0, stat(pakiki, "magic"));
+      // 326：用户要求取消「梦」红判的跳过出牌阶段效果，红判只保留快乐伤害。
+      // 不再写 skipPlayPhase / skipPlayReason / pakikiDreamSkipTurn，
+      // battle-turn-start.js 里为它保留的一次性回合戳分支也同步删掉。
+      const amount = C.pleasureAmount(state, unit, stat(pakiki, "magic"));
       line(state, pakiki, "快乐梦境·红");
-      log(state, `${unit.name} 的“梦”判定为红色${judge.card.suit}${judge.card.name}：${pakiki.name}对其造成${amount}点快乐属性伤害，并跳过其出牌阶段。`);
+      log(state, `${unit.name} 的“梦”判定为红色${judge.card.suit}${judge.card.name}：${pakiki.name}对其造成${amount}点快乐属性伤害。`);
       damage?.directDamage?.(state, unit, amount, "快乐梦境", pakiki, 0,
         pleasureCard("快乐梦境"));
-      if (alive(unit)) {
-        unit.skipPlayPhase = true;
-        unit.skipPlayReason = "快乐梦境";
-        // 一次性回合戳（与【淫气改造】_noaFrenzyTurn 同口径）：continueStartPhase
-        // 只在本回合承认这个跳过，下一回合 turn 已递增，不再误判成红判而无限跳过。
-        unit.pakikiDreamSkipTurn = state.battle?.turn;
-      }
     } else {
-      const amount = Math.max(0, stat(unit, "attack"));
+      const amount = C.pleasureAmount(state, pakiki, stat(unit, "attack"));
       line(state, pakiki, "快乐梦境·黑");
       log(state, `${unit.name} 的“梦”判定为黑色${judge.card.suit}${judge.card.name}：其对${pakiki.name}造成${amount}点快乐属性伤害，并清除“梦”标记。`);
       damage?.directDamage?.(state, pakiki, amount, "快乐梦境", unit, 0,
@@ -50,9 +46,10 @@ window.TenriPakikiCombat = (() => {
     }
   }
 
-  // 拥有「梦」标记的角色对帕琦琦使用的实体牌 / 虚拟牌无效。
-  // 口径与米尔尤拉【无谋霸姬】一致：牌照常消耗，但效果一步都不结算。
-  function interceptCard(state, actor, target, card) {
+  // 326：把「这张牌是否会被梦无效化」抽成单一真相源。
+  // 结算拦截 (interceptCard) 与帕琦琦 AI 响应决策 (TenriPakikiAIResponse)
+  // 共用它，避免 AI 按一套宽松判据省牌、结算按另一套严格判据照常生效。
+  function dreamVoidsCard(state, actor, target, card) {
     if (!actor?.pakikiDream || !card || card._skill || card.type === "skill") return false;
     const pakiki = findPakiki(state);
     if (!alive(pakiki) || actor?.side === pakiki.side) return false;
@@ -63,7 +60,14 @@ window.TenriPakikiCombat = (() => {
     const groupHit = !!(card.sweep || card.allTargets || card.aoeLineShown
       || (card.targetless && (U?.isKillCard?.(card) || card.demonInvasion || card.hybridAttack)))
       && (!Array.isArray(card.targetUids) || card.targetUids.includes(pakiki.uid));
-    if (target?.uid !== pakiki.uid && !groupHit) return false;
+    return target?.uid === pakiki.uid || groupHit;
+  }
+
+  // 拥有「梦」标记的角色对帕琦琦使用的实体牌 / 虚拟牌无效。
+  // 口径与米尔尤拉【无谋霸姬】一致：牌照常消耗，但效果一步都不结算。
+  function interceptCard(state, actor, target, card) {
+    if (!dreamVoidsCard(state, actor, target, card)) return false;
+    const pakiki = findPakiki(state);
     // 不要求牌仍在手牌：追魂之刃重放牌、转换牌、响应链里临时构造的实体牌
     // 都可能是「对帕琦琦使用」，按手牌包含关系拦截会漏掉这些场景。
     line(state, pakiki, "快乐梦境·无效");
@@ -147,5 +151,6 @@ window.TenriPakikiCombat = (() => {
     }
   }
 
-  return { prepare, interceptCard, interceptConsume, beforeCardPlayed, revertCard, onUnitDead };
+  return { prepare, dreamVoidsCard, interceptCard, interceptConsume,
+    beforeCardPlayed, revertCard, onUnitDead };
 })();

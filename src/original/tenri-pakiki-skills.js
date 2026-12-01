@@ -18,6 +18,8 @@ window.TenriPakikiSkills = (() => {
     resolvePakikiProfit: Cards.resolvePakikiProfit,
     resolvePakikiGluttony: Cards.resolvePakikiGluttony,
     convertHappyToy: Cards.convertHappyToy, revertHappyToy: Cards.revertHappyToy,
+    pleasureAmount: C.pleasureAmount, dreamVoidsCard: B.dreamVoidsCard,
+    allowResponse: (...args) => window.TenriPakikiAIResponse?.allowResponse?.(...args) ?? true,
     prepare: B.prepare, interceptCard: B.interceptCard,
     interceptConsume: B.interceptConsume, beforeCardPlayed: B.beforeCardPlayed,
     revertCard: B.revertCard,

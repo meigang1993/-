@@ -84,6 +84,10 @@ window.BattleCardCounterInteractions = (deps, ctx, helpers) => {
       actor.side === "enemy" ? state.battle.allies : state.battle.enemies;
     const list = counterCandidates(defenders, actor, target, card);
     if (!list.length) return false;
+    // 326 帕琦琦 AI 响应决策：本就被「梦」无效化的牌、以及帕琦琦方孤身
+    // 面对的 AOE，不浪费【看破】。函数只在帕琦琦方防守时介入，其余放行。
+    if (window.TenriPakikiSkills?.allowResponse?.(
+      state, actor, target, card, "counter") === false) return false;
     if (actor.side === "enemy" && state.settings?.manualResponse) {
       state.battle.manualCounter = {
         actorUid: actor.uid,

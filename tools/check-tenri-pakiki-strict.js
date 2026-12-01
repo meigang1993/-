@@ -85,9 +85,10 @@ const REPL = {
   defeatRevert: ["src/original/battle-combat-defeat.js",
     '        cards.forEach(card => window.TenriPakikiSkills?.revertHappyToy?.(card));',
     '        // removed'],
+  // 326：AI 响应模块插入 cards 与 combat 之间，锚点同步为新顺序。
   bundleOrder: ["tools/publish-bundles.json",
-    '"tenri-pakiki-core.js",\n    "tenri-pakiki-cards.js",\n    "tenri-pakiki-combat.js",\n    "tenri-pakiki-skills.js"',
-    '"tenri-pakiki-skills.js",\n    "tenri-pakiki-combat.js",\n    "tenri-pakiki-cards.js",\n    "tenri-pakiki-core.js"'],
+    '"tenri-pakiki-cards.js",\n    "tenri-pakiki-ai-response.js",\n    "tenri-pakiki-combat.js",\n    "tenri-pakiki-skills.js"',
+    '"tenri-pakiki-skills.js",\n    "tenri-pakiki-combat.js",\n    "tenri-pakiki-ai-response.js",\n    "tenri-pakiki-cards.js"'],
   hooksAssembly: ["tools/publish-bundles.json",
     '"battle-combat-pakiki-hooks.js",',
     '"battle-combat-pakiki-hooks-off.js",'],
@@ -320,8 +321,12 @@ check("H", "H2 贪食之梦解决后走 continueAfterInterruptedActions 重入 e
   && /return false;/.test(core));
 
 // ---------- I 装配 / 版本 ----------
-check("I", "I1 bundles.json 顺序 core→cards→combat→skills（聚合层显式抛错，顺序错会崩）",
-  /"tenri-pakiki-core\.js",\s*"tenri-pakiki-cards\.js",\s*"tenri-pakiki-combat\.js",\s*"tenri-pakiki-skills\.js"/.test(bundles)
+check("I", "I1 bundles.json 顺序 core→cards→combat→skills；326 AI 响应模块排在 combat/skills 之前",
+  ["tenri-pakiki-core.js", "tenri-pakiki-cards.js", "tenri-pakiki-combat.js",
+    "tenri-pakiki-skills.js"].every((f, i, arr) => i === 0
+      || bundles.indexOf(`"${f}"`) > bundles.indexOf(`"${arr[i - 1]}"`))
+  && bundles.indexOf('"tenri-pakiki-ai-response.js"') > bundles.indexOf('"tenri-pakiki-cards.js"')
+  && bundles.indexOf('"tenri-pakiki-ai-response.js"') < bundles.indexOf('"tenri-pakiki-combat.js"')
   && /"data-tenri-pakiki-content\.js"/.test(bundles));
 check("I", "I3 hooks 模块登记 bundles / runtime-globals，且排在 battle-combat.js 之前",
   /"battle-combat-pakiki-hooks\.js"/.test(bundles)

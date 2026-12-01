@@ -29,7 +29,7 @@ window.GameDataTenriInstituteEnemies = [
   ], ai: "tenri_jamin", aiLogic: "潜能爆发：淫气耗尽且手中有【杀】时发动；离子导弹：蓄力点满4立即发动；卫星射线：第一个出牌阶段优先对最高生命值敌方发动；常规出牌优先蓄力，随后集中打出【杀】牌。" },
 
   { id: "tenri_pakiki", name: "影眼组幻梦师帕琦琦", type: "elite", role: "梦境控制与手牌掠夺精英", gender: "female", face: "梦", art: "./assets/tenri-enemies/pakiki.9132a87b.png", bgm: "./assets/new-bgm/pakiki.fc9e11ec.ogg", hp: 600, attack: 42, magic: 52, speed: 56, bloodlust: 2, handLimit: 3, drawPerTurn: 3, initialDraw: 2, evaluation: "影眼组幻梦师，以快乐梦境给敌方挂“梦”标记并按判定色放大伤害或反噬；贪食之梦借“食能”在敌方回合结束时收走其全部手牌；梦穴突袭惩罚实体消耗牌。掉落【淫杀】【零头小利】与两件梦属性饰品。", skills: [
-    { name: "快乐梦境", type: "active", icon: "⚔️", text: "出牌阶段限一次，你可以弃置4张不同花色的手牌，对所有敌方角色施加“梦”标记。拥有“梦”标记的角色对你使用的实体牌或虚拟牌无效。拥有“梦”标记的角色在判定阶段进行判定：若为红色牌，你对该角色造成等同于你魔力值的快乐属性伤害，并跳过其出牌阶段；若为黑色牌，该角色对你造成等同于其攻击力的快乐属性伤害，并清除“梦”标记。", card: { name: "快乐梦境", type: "tactic", pakikiHappyDream: true, targetless: true, icon: "⚔️", text: "弃置4张不同花色手牌，所有敌方角色获得“梦”标记。" } },
+    { name: "快乐梦境", type: "active", icon: "⚔️", text: "出牌阶段限一次，你可以弃置4张不同花色的手牌，对所有敌方角色施加“梦”标记。拥有“梦”标记的角色对你使用的实体牌或虚拟牌无效。拥有“梦”标记的角色在判定阶段进行判定：若为红色牌，你对该角色造成等同于你魔力值的快乐属性伤害；若为黑色牌，该角色对你造成等同于其攻击力的快乐属性伤害，并清除“梦”标记。", card: { name: "快乐梦境", type: "tactic", pakikiHappyDream: true, targetless: true, icon: "⚔️", text: "弃置4张不同花色手牌，所有敌方角色获得“梦”标记。" } },
     { name: "贪食之梦", type: "passive", icon: "🔵", text: "非锁定技，战斗开始时，你自动获得“食能”标记。结束阶段，你可以指定敌方一名角色，将“食能”转移给该角色。拥有“食能”标记的角色使用【杀】牌不消耗淫气。拥有此标记的角色结束阶段，你获得该角色所有手牌，然后将“食能”标记转移回你。", skillType: "trigger" },
     { name: "梦穴突袭", type: "passive", icon: "⭐", text: "锁定技，当敌方一名角色使用实体消耗牌时，你对其使用1张虚拟【淫杀】。若造成伤害，使该消耗牌无效并将其消耗。" },
   ], ai: "tenri_pakiki", aiLogic: "快乐梦境：手牌凑齐4种花色优先发动；淫技技师手套：有红色牌时把红牌当【淫杀】用；零头小利：正常评分使用；【淫杀】/快乐玩具转换牌优先打魔力收益；结束阶段把“食能”转给手牌最多的敌方。" },

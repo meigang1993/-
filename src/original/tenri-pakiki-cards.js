@@ -6,19 +6,20 @@ window.TenriPakikiCards = (() => {
   // 【淫杀】：等同于魔力值的快乐属性伤害 + 「敏感」2 回合；敏感者快乐伤害翻倍。
   function usePleasureKill(state, actor, target, card, api = {}) {
     if (!alive(target) || target.side === actor?.side) return false;
-    let amount = Math.max(0, stat(actor, "magic"));
-    if ((target.pakikiSensitive || 0) > 0) {
-      amount *= 2;
-      log(state, `${target.name} 的“敏感”标记触发，受到的快乐属性伤害翻倍。`);
-    }
+    // 326：翻倍判据与快乐梦境共用 C.pleasureAmount（单一真相源）。
+    const amount = C.pleasureAmount(state, target, stat(actor, "magic"));
     const payload = { ...pleasureCard("淫杀"), ...card, name: card?.name || "淫杀",
       type: "skill", damageTypes: ["pleasure"], magicDamage: true,
       ignoreResponse: true, skipCriticalFx: true, ignoreBlock: true };
     log(state, `${actor.name} 使用【淫杀】，对${target.name}造成${amount}点快乐属性伤害。`);
     (api.directDamage || api.damage?.directDamage
       || window.BattleSystem?.directDamage)?.(state, target, amount, "淫杀", actor, 0, payload);
-    target.pakikiSensitive = 2;
-    C.mark(target, "敏感");
+    // 326：这一击若把目标打死，不再给尸体挂「敏感」（清理期也不会有
+    // 准备阶段来递减，会留一个僵尸徽章）。存活才施加 2 回合计时。
+    if (alive(target)) {
+      target.pakikiSensitive = 2;
+      C.mark(target, "敏感");
+    }
     return true;
   }
 

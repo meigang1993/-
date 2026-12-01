@@ -712,6 +712,9 @@ const groups = Object.freeze({
     // 324：头像旁徽章取消 + 杰明三技能统一技能栏点击 + 四饰品玩家侧全链路（14 项 + 6 组 REVERT + 实机 14 项）
     "check-player-relics-skillbar-324.js",
     "test-player-relics-324-live.js",
+    // 326：梦红判取消跳过 / 帕琦琦 AI 响应牌决策 / 敏感标记实际效果（14 项 + 10 组 REVERT + 实机）
+    "check-tenri-pakiki-326.js",
+    "test-tenri-pakiki-326-live.js",
     "test-jamin-hell-relics-live.js",
     "check-tenri-pakiki-strict.js",
     "check-tenri-card-chain.js",

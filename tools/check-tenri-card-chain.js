@@ -122,10 +122,10 @@ check("E", "E2 嘲讽强制杀免淫气、空手目标拒绝、支援 giveCards 
   && /空手敌人不可指定/.test(jaminCombat)
   && /fromUid: actor\.uid, fromSide: actor\.side/.test(jaminCombat)
   && /toUid: receiver\.uid, toSide: receiver\.side/.test(jaminCombat));
-check("E", "E3 零头小利玩家弹窗 / AI 自结算 / 淫杀敏感翻倍均在位",
+check("E", "E3 零头小利玩家弹窗 / AI 自结算 / 326 淫杀敏感翻倍统一判据均在位",
   /pakikiProfitPicker = picker/.test(pakikiImpl)
   && /actor\.side !== "ally"/.test(pakikiImpl)
-  && /amount \*= 2/.test(pakikiImpl)
+  && /C\.pleasureAmount\(state, target, stat\(actor, "magic"\)\)/.test(pakikiImpl)
   && /target\.pakikiSensitive = 2/.test(pakikiImpl));
 // F. 文档 / 公告 / 记忆同步。
 const settings = patched("docs/original/game-settings.md");

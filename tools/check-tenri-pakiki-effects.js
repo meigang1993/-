@@ -7,9 +7,10 @@ const REVERT = process.env.REVERT || "";
 const results = [];
 const check = (group, name, ok, detail = "") => results.push({ group, name, ok: !!ok, detail });
 const REPL = {
+  // 326：红判跳过效果整体取消，反向验证改为「回合开始又把 skip 置回 true」。
   dreamSkip: ["src/original/battle-turn-start.js",
-    "      const dreamSkip = unit.skipPlayPhase === true\n        && unit.skipPlayReason === \"快乐梦境\"\n        && unit.pakikiDreamSkipTurn === state.battle?.turn;",
-    "      const dreamSkip = false;"],
+    "      unit.skipPlayPhase = false;\n      unit.noResponse = false;",
+    "      unit.skipPlayPhase = true;\n      unit.noResponse = false;"],
   groupHit: ["src/original/tenri-pakiki-combat.js",
     "const groupHit = !!(card.sweep || card.allTargets || card.aoeLineShown",
     "const groupHit = false && !!(card.sweep || card.allTargets || card.aoeLineShown"],
@@ -25,10 +26,21 @@ const REPL = {
   onceLog: ["src/original/tenri-pakiki-core.js",
     '      log(state, `${actor.name} 的快乐梦境本出牌阶段已发动过。`);', "      // removed"],
   docSync: ["docs/original/game-settings.md", "314 pakiki effect contract", ""],
+  // 326：回合戳已删，反向验证改为「红判不再走敏感翻倍的单一真相源」。
   dreamTurnStamp: ["src/original/tenri-pakiki-combat.js",
-    "        unit.pakikiDreamSkipTurn = state.battle?.turn;", "        // removed"],
+    'const amount = C.pleasureAmount(state, unit, stat(pakiki, "magic"));',
+    'const amount = Math.max(0, stat(pakiki, "magic"));'],
   turnStampGuard: ["src/original/battle-turn-start.js",
-    "        && unit.pakikiDreamSkipTurn === state.battle?.turn;", "        && true;"],
+    "      delete unit.pakikiDreamSkipTurn;", "      void 0;"],
+  sensitiveBack: ["src/original/tenri-pakiki-cards.js",
+    'const amount = C.pleasureAmount(state, target, stat(actor, "magic"));',
+    'const amount = Math.max(0, stat(actor, "magic"));'],
+  aiDreamBack: ["src/original/tenri-pakiki-ai-response.js",
+    "if (window.TenriPakikiCombat?.dreamVoidsCard?.(state, actor, target, card))",
+    "if (false && window.TenriPakikiCombat?.dreamVoidsCard?.(state, actor, target, card))"],
+  aiAoeBack: ["src/original/tenri-pakiki-ai-response.js",
+    "if (isAoe(card) && !allySupport(state, pakiki)) return false;",
+    "if (false && isAoe(card) && !allySupport(state, pakiki)) return false;"],
   foodReturn: ["src/original/tenri-pakiki-combat.js",
     "      pakiki.pakikiFood = true;\n      mark(pakiki, \"食能\");", "      // removed"],
   ownerClear: ["src/original/tenri-pakiki-combat.js",
@@ -50,6 +62,7 @@ const EXPECT = {
   dreamTurnStamp: ["A"], turnStampGuard: ["A"], foodReturn: ["H"],
   ownerClear: ["H"], deathHook: ["H"], deathContract: ["F"],
   guardBack: ["H"], reviveResetOff: ["H"], safeSplitDiscipline: ["F"],
+  sensitiveBack: ["A"], aiDreamBack: ["A"], aiAoeBack: ["A"],
 };
 function src(rel) {
   let s = fs.readFileSync(path.join(ROOT, rel), "utf8");
@@ -60,7 +73,7 @@ function src(rel) {
   }
   return s;
 }
-// ---------------- A 快乐梦境红判「跳过出牌阶段」真正生效 ----------------
+// ---------------- A 326 梦红判取消跳过 / 敏感翻倍 / AI 响应决策 ----------------
 {
   const ctx = { console, setTimeout, clearTimeout };
   ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
@@ -70,12 +83,10 @@ function src(rel) {
     resolveJudgement: () => {}, queueRecklessPrompt: () => {}, autoReckless: () => {},
   });
   ctx.BattlePrepareSequence = () => ({
+    // 326：准备阶段不再写 skipPlayPhase（真实 TenriPakikiSkills.prepare 只结算伤害）。
+    // 这里额外模拟「旧存档残留」字段，检验 continueStartPhase 会无条件清掉。
     resolve: (state, unit) => {
-      // 模拟准备阶段 step 1 的真实结果：TenriPakikiSkills.prepare 红判设置这三个字段。
-      // 只在第 1 回合注入，第 2 回合什么都不设，用来检验一次性回合戳是否残留。
       if (state.battle.turn === 1) {
-        unit.skipPlayPhase = true;
-        unit.skipPlayReason = "快乐梦境";
         unit.pakikiDreamSkipTurn = state.battle.turn;
       }
       return true;
@@ -87,7 +98,8 @@ function src(rel) {
   ctx.SakuraRisaSkills = {}; ctx.RuinsEnemySkills = {};
   ctx.MieryulaTimeStop = {};
   vm.runInContext(src("src/original/battle-turn-start.js"), ctx, { filename: "battle-turn-start.js" });
-  const unit = { uid: "a1", side: "ally", hp: 100, hand: [], stats: { speed: 10 }, skills: [] };
+  const unit = { uid: "a1", side: "ally", hp: 100, hand: [], stats: { speed: 10 }, skills: [],
+    skipPlayPhase: true, skipPlayReason: "快乐梦境", pakikiDreamSkipTurn: 1 };
   const battle = { turn: 1, activeUid: "a1", phase: 1, allies: [unit], enemies: [],
     roundOrder: ["a1"], roundIndex: 0, locked: false };
   const state = { battle };
@@ -101,26 +113,49 @@ function src(rel) {
   };
   const flow = vm.runInContext("window.BattleTurnStart", ctx)(deps);
   flow.continuePreparedTurn(state, unit);
-  check("A", "A1 准备阶段红判的 skipPlayPhase 保留到出牌阶段（不被 continueStartPhase 抹掉）",
-    unit.skipPlayPhase === true && unit.skipPlayReason === "快乐梦境",
+  check("A", "A1 326 梦红判不再跳过：回合开始后 skipPlayPhase 为 false、reason 清空",
+    unit.skipPlayPhase === false && !unit.skipPlayReason,
     `skip=${unit.skipPlayPhase} reason=${unit.skipPlayReason}`);
-  // 315 复查：跳过后 cleanupTurn 不清 skipPlayPhase / skipPlayReason，下一回合
-  // 继续进入 continueStartPhase；此时回合戳已消费，必须正常放行而不是无限跳过。
   battle.turn += 1;
   delete battle._startPhaseToken;
   flow.continuePreparedTurn(state, unit);
-  check("A", "A3 315 红判跳过是一次性的：下一回合不再被残留 reason 误判而无限跳过",
+  check("A", "A3 326 跨回合仍放行，不因残留 reason 无限跳过",
     unit.skipPlayPhase === false && !unit.skipPlayReason,
     `skip=${unit.skipPlayPhase} reason=${unit.skipPlayReason}`);
-  check("A", "A4 回合戳用后即删，不留长期字段",
+  check("A", "A4 314/315 旧存档残留的一次性回合戳被清理",
     unit.pakikiDreamSkipTurn === undefined);
-  check("A", "A6 红判在 combat 源码写入带回合号的一次性戳（与淫气改造 _noaFrenzyTurn 同口径）",
-    /unit\.pakikiDreamSkipTurn = state\.battle\?\.turn;/.test(src("src/original/tenri-pakiki-combat.js"))
-    && /delete unit\.pakikiDreamSkipTurn;/.test(src("src/original/battle-turn-start.js")));
-  check("A", "A5 battle-turn-input / skipExtract 在 continueStartPhase 之后读取 skipPlayPhase",
+  const combat = src("src/original/tenri-pakiki-combat.js");
+  const cards = src("src/original/tenri-pakiki-cards.js");
+  const core = src("src/original/tenri-pakiki-core.js");
+  const turn = src("src/original/battle-turn-start.js");
+  const ai = src("src/original/tenri-pakiki-ai-response.js");
+  check("A", "A5 battle-turn-input / skipExtract 仍在 continueStartPhase 之后读取 skipPlayPhase",
     /unit\.skipPlayPhase\) \{/.test(src("src/original/battle-turn-input.js"))
     && /continueStartPhase\(state, unit\);[\s\S]{0,400}unit\.skipPlayPhase\)/
       .test(src("src/original/battle-prepare-prompts.js")));
+  check("A", "A6 源码：combat 不再写 skip/回合戳，turn-start 无条件清 false 并清旧戳",
+    !/unit\.skipPlayPhase = true/.test(combat)
+    && !/unit\.pakikiDreamSkipTurn =/.test(combat)
+    && /unit\.skipPlayPhase = false;/.test(turn)
+    && /delete unit\.pakikiDreamSkipTurn;/.test(turn));
+  check("A", "A7 326 敏感翻倍单一真相源：core.pleasureAmount + 红/黑判 + 淫杀共用",
+    /function pleasureAmount\(state, unit, base\)/.test(core)
+    && /C\.pleasureAmount\(state, unit, stat\(pakiki, "magic"\)\)/.test(combat)
+    && /C\.pleasureAmount\(state, pakiki, stat\(unit, "attack"\)\)/.test(combat)
+    && /C\.pleasureAmount\(state, target, stat\(actor, "magic"\)\)/.test(cards)
+    && /if \(alive\(target\)\) \{[\s\S]{0,120}target\.pakikiSensitive = 2/.test(cards));
+  check("A", "A8 326 AI：带梦且本会被无效化的牌不打响应牌",
+    /if \(window\.TenriPakikiCombat\?\.dreamVoidsCard\?\.\(state, actor, target, card\)\)/.test(ai)
+    && /return false;/.test(ai)
+    && /function dreamVoidsCard\(state, actor, target, card\)/.test(combat));
+  check("A", "A9 326 AI：AOE 仅当帕琦琦方还有其它存活友方时才动用响应牌",
+    /function allySupport\(state, pakiki\)/.test(ai)
+    && /if \(isAoe\(card\) && !allySupport\(state, pakiki\)\) return false;/.test(ai)
+    && /u\.uid !== pakiki\?\.uid/.test(ai));
+  check("A", "A10 326 AI 决策同时接入看破链与自动闪链（含神速之翼兜底拦截）",
+    /allowResponse\?\.\([\s\S]{0,120}"counter"/.test(src("src/original/battle-card-counter-interactions.js"))
+    && /allowResponse\?\.\([\s\S]{0,120}"dodge"/.test(src("src/original/battle-damage-resolution.js"))
+    && /!pakikiSkip/.test(src("src/original/battle-damage-resolution.js")));
 }
 // ---------------- 真实模块 vm 装配 ----------------
 const Ctx = { console, setTimeout, clearTimeout };
@@ -331,7 +366,9 @@ const mkState = (allies, enemies, extra = {}) => ({ log: [], battle: Object.assi
     !/pakikiFoodDeadHandled/.test(src("src/original/battle-combat-defeat.js"))
     && /TenriPakikiSkills\?\.onUnitDead\?\./.test(src("src/original/battle-combat-defeat.js"))
     && /onUnitDead: B\.onUnitDead/.test(src("src/original/tenri-pakiki-skills.js"))
-    && /return \{ prepare, interceptCard, interceptConsume, beforeCardPlayed, revertCard, onUnitDead \}/
+    && /dreamVoidsCard: B\.dreamVoidsCard/.test(src("src/original/tenri-pakiki-skills.js"))
+    && /allowResponse: \(\.\.\.args\)/.test(src("src/original/tenri-pakiki-skills.js"))
+    && /return \{ prepare, dreamVoidsCard, interceptCard, interceptConsume,[\s\S]{0,160}onUnitDead \};/
       .test(src("src/original/tenri-pakiki-combat.js")));
 }
 
@@ -379,7 +416,7 @@ const mkState = (allies, enemies, extra = {}) => ({ log: [], battle: Object.assi
     && /check-safe-split\.js/.test(catalog));
 }
 const failed = results.filter(r => !r.ok);
-console.log(`帕琦琦技能 / 饰品 · 314/315/316 严格检查  通过 ${results.length - failed.length} / ${results.length}`);
+console.log(`帕琦琦技能 / 饰品 · 314/315/316/326 严格检查  通过 ${results.length - failed.length} / ${results.length}`);
 failed.forEach(r => console.log(`  ❌ ${r.group} ${r.name}${r.detail ? " — " + JSON.stringify(r.detail) : ""}`));
 if (REVERT) {
   const own = failed.filter(r => (EXPECT[REVERT] || []).includes(r.group)).length;

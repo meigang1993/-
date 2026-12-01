@@ -221,7 +221,7 @@ const ROOT = path.resolve(__dirname, "..");
       defeat.discardDeadHands(s2, s2.battle);
       R.ownerDead = { b1Food: !!b1.pakikiFood, b1Status: b1.statuses.includes("食能"),
         log: logs.some(t => /贪食之梦失效/.test(t)) };
-      // 23 红判跳过一次性（真实 BattleTurnStart 跑两回合）
+      // 23 326 跳过效果取消后，旧残留字段不再被回合开始保留（真实 BattleTurnStart 跑两回合）
       const origPrepare = W.BattlePrepareSequence;
       W.BattlePrepareSequence = () => ({ resolve: (state, unit) => {
         if (state.battle.turn === 1) {
@@ -321,9 +321,9 @@ const ROOT = path.resolve(__dirname, "..");
     r.dream.hand === 0 && r.dream.discard === 4 && r.dream.foes.every(Boolean) && r.dream.log, r.dream);
   ck("03 限一次：同回合重复有提示，跨回合可再发动",
     r.dreamOnce.repeatLog && r.dreamOnce.next && r.dreamOnce.hand === 0, r.dreamOnce);
-  ck("04 红判：魔力值快乐伤害 + 跳过出牌阶段（梦标记按稿面保留）",
+  ck("04 326 红判：魔力值快乐伤害、梦标记保留，不再跳过出牌阶段",
     r.judge.hits.some(h => h.t === "red" && h.amt === 52)
-    && r.judge.redSkip && r.judge.redReason === "快乐梦境" && r.judge.redDream, r.judge);
+    && !r.judge.redSkip && !r.judge.redReason && r.judge.redDream, r.judge);
   ck("05 黑判：按目标攻击力反噬帕琦琦并清除梦标记",
     r.judge.hits.some(h => h.t === "p" && h.amt === 40)
     && !r.judge.blackDream && !r.judge.blackStatus, r.judge);
@@ -363,8 +363,8 @@ const ROOT = path.resolve(__dirname, "..");
     r.foodDeadAfter.a2Food && r.foodDeadAfter.log, r.foodDeadAfter);
   ck("21 315 施术者阵亡：全场食能清除，不留僵尸标记",
     !r.ownerDead.b1Food && !r.ownerDead.b1Status && r.ownerDead.log, r.ownerDead);
-  ck("22 315 红判「跳过出牌阶段」一次性生效，下一回合不再无限跳过",
-    r.redSkipCrossTurn.turn1.skip && r.redSkipCrossTurn.turn1.reason === "快乐梦境"
+  ck("22 326 旧存档/外部残留的 skipPlayPhase 被回合开始无条件清掉，两回合都不跳过",
+    !r.redSkipCrossTurn.turn1.skip && !r.redSkipCrossTurn.turn1.reason
     && !r.redSkipCrossTurn.turn2.skip && !r.redSkipCrossTurn.turn2.reason
     && r.redSkipCrossTurn.stampGone, r.redSkipCrossTurn);
   ck("23 316 复活→再获食能→二次阵亡仍清算回帕琦琦，尸体无残留、无持久守卫",
@@ -373,7 +373,7 @@ const ROOT = path.resolve(__dirname, "..");
     && r.reviveSecond.reGranted && r.reviveSecond.pFood
     && !r.reviveSecond.gFood && !r.reviveSecond.gStatus && r.reviveSecond.log,
     r.reviveSecond);
-  ck("24 316 存档压缩 + JSON round-trip 保留食能/梦/敏感/红判回合戳全字段",
+  ck("24 316 存档压缩 + JSON round-trip 兼容保留食能/梦/敏感/旧版红判回合戳字段",
     !!r.saveRoundTrip.roundTrip && !r.saveRoundTrip.saveErr
     && r.saveRoundTrip.roundTrip.food && r.saveRoundTrip.roundTrip.dream
     && r.saveRoundTrip.roundTrip.stamp === 7 && r.saveRoundTrip.roundTrip.skip

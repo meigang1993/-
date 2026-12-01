@@ -306,7 +306,7 @@ const ROOT = path.resolve(__dirname, "..");
       out.D = { food, foodErr };
     }
 
-    // ---------- E 红判跳过出牌阶段一次性（真实 BattleTurnStart 工厂） ----------
+    // ---------- E 326 旧残留跳过字段清理（真实 BattleTurnStart 工厂） ----------
     {
       let skip = null, skipErr = null;
       try {
@@ -401,10 +401,10 @@ const ROOT = path.resolve(__dirname, "..");
     && B.skillBlockedFresh === false
     && B.second?.dream !== true, B);
   // C 英雄级伤害数值
-  ck("11 「梦」红判 = 英雄级魔力 156 快乐伤害 + 跳过出牌一次性戳",
+  ck("11 326 「梦」红判 = 英雄级魔力 156 快乐伤害，不再跳过出牌、不再写回合戳",
     C.red?.hits?.length === 1 && C.red.hits[0].amount === 156
-    && C.red.hits[0].by === "hp" && C.red.skip === true
-    && C.red.reason === "快乐梦境" && C.red.stamp === 7
+    && C.red.hits[0].by === "hp" && !C.red.skip
+    && !C.red.reason && !C.red.stamp
     && C.red.dreamKept === true, C.red);
   ck("12 「梦」黑判 = 目标攻击力 126 反噬帕琦琦 + 清梦",
     C.black?.hits?.length === 1 && C.black.hits[0].amount === 126
@@ -431,11 +431,11 @@ const ROOT = path.resolve(__dirname, "..");
     && D.food?.died?.aStatus === false
     && D.food?.died2?.hpFood === true && D.food?.died2?.aFood === false
     && D.food?.died2?.aStatus === false, { died: D.food?.died, died2: D.food?.died2 });
-  // E 一次性跳过
-  ck("17 真实 BattleTurnStart：本回合跳过生效、戳用后即删、下一回合正常放行",
+  // E 326 跳过取消
+  ck("17 326 真实 BattleTurnStart：旧残留跳过与回合戳一律清掉，两回合都正常放行",
     !E.skipErr && E.skip?.stampBefore === 7
-    && E.skip?.turn1?.skip === true
-    && E.skip?.turn1?.reason === "快乐梦境"
+    && E.skip?.turn1?.skip === false
+    && !E.skip?.turn1?.reason
     && E.skip?.turn1?.stamp === undefined
     && E.skip?.turn2?.skip === false && !E.skip?.turn2?.reason
     && E.skip?.turn2?.stamp === undefined, E);
