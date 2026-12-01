@@ -93,6 +93,7 @@ ctx.BattleDamageResolutionModifiers = () => ({
   }),
 });
 for (const f of [
+  "src/original/tenri-pakiki-core-helpers.js",
   "src/original/tenri-pakiki-core.js",
   "src/original/tenri-pakiki-cards.js",
   "src/original/tenri-pakiki-combat.js",

@@ -724,6 +724,9 @@ const groups = Object.freeze({
     // 329：全量判定类技能审计 + 爆头一击成败/花色/加倍同步（静态 + vm + 17 组 REVERT + 实机）
     "check-329-judgement-audit.js",
     "test-329-judgement-audit-live.js",
+    // 331：快乐梦境 4 花色 AI 死循环修复 + 安全拆分 + 英雄级杰明复测（静态 + vm + 18 组 REVERT + 实机）
+    "check-331-happy-dream-ai.js",
+    "test-331-happy-dream-and-jamin-hell-live.js",
     "test-jamin-hell-relics-live.js",
     "check-tenri-pakiki-strict.js",
     "check-tenri-card-chain.js",

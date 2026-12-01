@@ -322,6 +322,7 @@
     "tenri-jamin-combat.js",
     "tenri-jamin-charge-icon.js",
     "tenri-jamin-skills.js",
+    "tenri-pakiki-core-helpers.js",
     "tenri-pakiki-core.js",
     "tenri-pakiki-cards.js",
     "tenri-pakiki-ai-response.js",

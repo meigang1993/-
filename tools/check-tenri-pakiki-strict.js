@@ -296,7 +296,7 @@ check("G", "G1 帕琦琦专属 aiMove 抢在通用 relicSkill 之前、只出现
   && /window\.state\?\.battle === battle \? window\.state : \{ battle \}/.test(ai)
   && ai.indexOf("const pakikiMove") < ai.indexOf("const relicSkill = skillMove")
   && (ai.match(/TenriPakikiSkills\?\.aiMove/g) || []).length === 1
-  && /suits\.size >= 4/.test(core) && /pakikiHappyDream: true/.test(core));
+  && /dreamPick\(actor\)\.length >= 4/.test(core) && /pakikiHappyDream: true/.test(core));
 check("G", "G2 零头小利/淫技技师手套补评分分支且跨过 70 门槛、targetless 指向自己",
   /if \(card\.smallProfit\) return 74 \+/.test(tactics)
   && /if \(card\.pakikiGlove\) \{/.test(tactics)

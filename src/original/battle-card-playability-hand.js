@@ -18,6 +18,18 @@ window.BattleCardPlayabilityHand = (() => {
     if (card.idolKiss && !actor.hand.some(item => item.suit === "♥" && !item._pendingDraw)) return true;
     // 【支援】：除自身外至少要还有 1 张可见手牌能交出去，否则整张牌置灰。
     if (card.supportChoice && (actor.hand || []).filter(item => !item._pendingDraw).length < 2) return true;
+    // 331【快乐梦境】：必须凑齐 4 种不同花色的手牌才能弃置。花色不足时整张
+    // 技能卡置灰——玩家侧点不动，AI 侧 skillMove 的 canPlay 过滤也把它摘掉，
+    // 否则 AI 会反复选中这张 targetless 技能卡却发动失败，把 autoEnemy 循环
+    // 拖到 48 次上限「卡住」。判据内联（与 core.dreamPick 同口径），保持本
+    // 子模块零外部依赖、可通过安全拆分护栏的等价对照。
+    if (card.pakikiHappyDream) {
+      const suits = new Set((actor.hand || [])
+        .filter(item => item && !item._pendingDraw
+          && ["♥", "♦", "♠", "♣"].includes(item.suit))
+        .map(item => item.suit));
+      if (suits.size < 4) return true;
+    }
     return false;
   }
 

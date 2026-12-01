@@ -118,7 +118,7 @@ check("B", "B4 动画处理器对 giveCards 走 avatarEnd → avatarEnd（角色
   Ctx.RelicSystem = { hasEquipped: () => false };
   Ctx.BattleCards = { putMany: () => {}, put: () => {},
     syncStatusCards: () => {}, afterHandLost: () => {} };
-  for (const f of ["tenri-pakiki-core.js", "tenri-pakiki-cards.js",
+  for (const f of ["tenri-pakiki-core-helpers.js", "tenri-pakiki-core.js", "tenri-pakiki-cards.js",
     "tenri-pakiki-combat.js", "tenri-pakiki-skills.js"]) {
     vm.runInContext(text("src/original/" + f), Ctx, { filename: f });
   }

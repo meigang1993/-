@@ -9,7 +9,7 @@ const raw = p => fs.readFileSync(path.join(ROOT, p), "utf8");
 
 // ---------------- REVERT 反向验证表 ----------------
 const REPL = {
-  discardPakiki: ["src/original/tenri-pakiki-core.js",
+  discardPakiki: ["src/original/tenri-pakiki-core-helpers.js",
     '      window.BattleCards.putMany(state.battle, unit, cards, "discard",\n        { showDiscard: true });',
     '      window.BattleCards.putMany(state.battle, unit, cards, "discard", {});'],
   discardProfit: ["src/original/tenri-pakiki-cards.js",
@@ -112,7 +112,7 @@ const EXEMPT = {
   check("A", "A1 全量扫描：所有弃置手牌调用都带 showDiscard/forcedDiscard（或属显式豁免）",
     missing.length === 0, { missing, allowed: allowed.length });
   const fixed = [
-    "tenri-pakiki-core.js", "tenri-pakiki-cards.js", "battle-discard-flow.js",
+    "tenri-pakiki-core-helpers.js", "tenri-pakiki-cards.js", "battle-discard-flow.js",
     "battle-discard-overflow.js", "noa-charm-discard.js", "battle-combat-defeat.js",
     "bakar-relic-skills.js", "carlos-skills.js", "guest-characters-skills.js",
     "battle-card-active-relics-assassin.js", "battle-card-active-relics-demon.js",
@@ -125,7 +125,7 @@ const EXEMPT = {
   // 只检查「文件含标记」会让少补一条的回退漏网。
   // 每条弃牌路径的精确标记计数（按文件各自写法：opts 标记 vs 直接 showDiscard 调用）。
   const COUNTS = {
-    "tenri-pakiki-core.js": ["showDiscard: true", 1],
+    "tenri-pakiki-core-helpers.js": ["showDiscard: true", 1],
     "tenri-pakiki-cards.js": ["showDiscard?.(state.battle, actor, card", 2],
     "battle-discard-flow.js": ["showDiscard: true", 1],
     "battle-discard-overflow.js": ["showDiscard: true", 1],

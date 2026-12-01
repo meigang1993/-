@@ -9,6 +9,7 @@ window.TenriPakikiSkills = (() => {
     isPakiki: C.isPakiki, alive: C.alive, stat: C.stat, units: C.units,
     findPakiki: C.findPakiki, foesOf: C.foesOf, log: C.log, line: C.line,
     mark: C.mark, unmark: C.unmark, pleasureCard: C.pleasureCard,
+    dreamPick: C.dreamPick, discard: C.discard,
     useHappyDream: C.useHappyDream, transferFood: C.transferFood,
     collectFood: C.collectFood, battleStart: C.battleStart, endTurn: C.endTurn,
     onUnitDead: B.onUnitDead,

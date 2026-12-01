@@ -177,7 +177,7 @@ Ctx.CardUtils = {
   convertAs: (name, cost, extra) => ({ name, suit: cost?.suit, ...extra }),
 };
 Ctx.GameRandom = { sample: a => a[0], id: () => "x" };
-for (const f of ["src/original/tenri-pakiki-core.js", "src/original/tenri-pakiki-cards.js",
+for (const f of ["src/original/tenri-pakiki-core-helpers.js", "src/original/tenri-pakiki-core.js", "src/original/tenri-pakiki-cards.js",
   "src/original/tenri-pakiki-combat.js", "src/original/tenri-pakiki-skills.js"]) {
   vm.runInContext(src(f), Ctx, { filename: f });
 }

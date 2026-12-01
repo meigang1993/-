@@ -32,6 +32,7 @@ Ctx.CardUtils = {
 };
 Ctx.GameRandom = { sample: a => a[0], id: () => "x" };
 const SPLIT_MODULES = [
+  "src/original/tenri-pakiki-core-helpers.js",
   "src/original/tenri-pakiki-core.js",
   "src/original/tenri-pakiki-cards.js",
   "src/original/tenri-pakiki-combat.js",
@@ -106,7 +107,8 @@ const EXPECT = {
   // 项目既有设计允许少数基础模块（hp-value / skill-once-per-turn 等）跨 bundle
   // 共享；但**因拆分新产生的子模块**绝不能进两个 bundle，否则重复执行且顺序歧义。
   const SPLIT_FILES = [
-    "tenri-pakiki-core.js", "tenri-pakiki-cards.js", "tenri-pakiki-combat.js",
+    "tenri-pakiki-core-helpers.js", "tenri-pakiki-core.js",
+    "tenri-pakiki-cards.js", "tenri-pakiki-combat.js",
     "tenri-pakiki-skills.js", "battle-combat-pakiki-hooks.js",
     "battle-action-jamin-charge.js", "battle-action-share-selection.js",
     "battle-combat-defeat.js", "battle-card-playability-hand.js",
@@ -121,7 +123,7 @@ const EXPECT = {
 }
 // ---------------- B 拆分契约：导出面 / 依赖 / 聚合层 ----------------
 {
-  check("B", "B1 四个拆分模块按 core → cards → combat → skills 顺序装配无异常",
+  check("B", "B1 五个拆分模块按 helpers → core → cards → combat → skills 顺序装配无异常",
     !vmError && !!Ctx.TenriPakikiCore && !!Ctx.TenriPakikiCards
     && !!Ctx.TenriPakikiCombat && !!Ctx.TenriPakikiSkills,
     vmError || "");
@@ -171,10 +173,21 @@ const EXPECT = {
     && idx("tenri-pakiki-cards.js") < idx("tenri-pakiki-combat.js")
     && idx("tenri-pakiki-combat.js") < idx("tenri-pakiki-skills.js"),
     { bundle: skillBundle?.[0], order: ["core", "cards", "combat", "skills"].map(f => idx("tenri-pakiki-" + f + ".js")) });
+  // 331 新增 helpers 是 core 的显式依赖：装配顺序必须早于 core，且 core 缺模块
+  // 时抛错而非静默兜底，否则 327 出牌区轨迹与 331 置灰判据会一起失效。
+  check("B", "B6 331 helpers 排在 core 之前且缺模块显式抛错",
+    idx("tenri-pakiki-core-helpers.js") >= 0
+    && idx("tenri-pakiki-core-helpers.js") < idx("tenri-pakiki-core.js")
+    && /if \(!window\.TenriPakikiCoreHelpers\?\.dreamPick[\s\S]{0,120}throw new Error/.test(
+      src("src/original/tenri-pakiki-core.js")),
+    { helperIdx: idx("tenri-pakiki-core-helpers.js"), coreIdx: idx("tenri-pakiki-core.js") });
   // B 组的 REVERT 只用于静态契约判定；D 组实跑必须用干净装配，否则会连带打红
   // （精准矩阵要求每组只打红自己那一组）。
   if (REVERT === "missingDep") {
-    try { vm.runInContext(src("src/original/tenri-pakiki-core.js"), Ctx, { filename: "restore-core.js" }); } catch (_) {}
+    try {
+      vm.runInContext(src("src/original/tenri-pakiki-core-helpers.js"), Ctx, { filename: "restore-helpers.js" });
+      vm.runInContext(src("src/original/tenri-pakiki-core.js"), Ctx, { filename: "restore-core.js" });
+    } catch (_) {}
   }
   if (REVERT === "badExport" || REVERT === "dupImpl") {
     try { vm.runInContext(src("src/original/tenri-pakiki-skills.js"), Ctx, { filename: "restore-skills.js" }); } catch (_) {}
@@ -455,6 +468,101 @@ const EXPECT = {
     !asmErr && !evalErr && inlined !== "" && compared === CARDS.length * HANDS.length
     && mismatches.length === 0,
     { asmErr, evalErr, compared, mismatches: mismatches.slice(0, 3) });
+}
+
+// ---------------- I 331 实际拆分副作用专项：tenri-pakiki-core-helpers ----------------
+// 最硬证据：把 helpers 函数体整体内联回 core，构造「假设未拆分」版，两个独立 vm
+// 上下文跑同一组输入，逐条比对导出面与结算快照；签名漂移 / 闭包泄漏 / 静默
+// 兜底都会在这里打红。
+{
+  const H = "src/original/tenri-pakiki-core-helpers.js";
+  const C = "src/original/tenri-pakiki-core.js";
+  const helpers = src(H), core = src(C);
+  const inner = helpers.slice(
+    helpers.indexOf("  const DREAM_SUITS"),
+    helpers.indexOf("  return { dreamPick, discard, DREAM_SUITS };"));
+  const guard = /  \/\/ 331 安全拆分：[\s\S]*?  const \{ dreamPick, discard \} = window\.TenriPakikiCoreHelpers;\n/;
+  const inlined = guard.test(core) ? core.replace(guard, inner + "\n") : "";
+  check("I", "I1 331 helpers 可整体内联回 core（转发块唯一、未切断函数体）",
+    !!inlined && (helpers.match(/^  function /gm) || []).length === 1
+    && !/function dreamPick\(|const DREAM_SUITS =/.test(core));
+  const mkCtx = () => {
+    const c = { console: { warn() {} }, setTimeout, clearTimeout };
+    c.window = c; c.globalThis = c; vm.createContext(c);
+    const calls = []; c.__calls = calls;
+    c.BattleLog = { add: (s, t) => { (s.log ||= []).push(String(t)); calls.push("log:" + t); } };
+    c.BattleLines = { skill: () => calls.push("line") };
+    c.BattleCards = {
+      putMany: (b, u, cards, why, flags) =>
+        calls.push("putMany:" + JSON.stringify(flags || {}) + ":" + cards.length),
+      put: (b, u, card, why, flags) => calls.push("put:" + JSON.stringify(flags || {})),
+      syncStatusCards: () => {}, afterHandLost: () => {},
+    };
+    c.RelicSystem = { hasEquipped: () => false };
+    c.NoaCharmSkills = { onHandGained: () => {} };
+    c.CardUtils = { fromEntity: (n, e) => ({ name: n, virtual: true, ...e }) };
+    c.GameRandom = { id: () => "x" };
+    return c;
+  };
+  const HANDS = [
+    [], ["♥"], ["♥", "♥", "♠", "♠"], ["♥", "♦", "♠", "★"],
+    ["♥", "♦", "♠", "♣"], ["♥", "♦", "♠", "♣", "♥"],
+  ];
+  const mkState = (suits, used) => {
+    const p = { uid: "p", side: "enemy", ref: "tenri_pakiki", id: "tenri_pakiki",
+      name: "帕琦琦", hp: 600,
+      hand: suits.map((s, i) => ({ name: "牌" + i, type: "slash", suit: s })),
+      statuses: [], deck: [], discard: [], usedHappyDreamTurn: used ? 3 : null };
+    const foes = [0, 1].map(i => ({ uid: "f" + i, side: "ally", name: "敌" + i,
+      hp: 100, statuses: [], hand: [] }));
+    const st = { log: [], battle: { turn: 3, phase: 4, allies: foes, enemies: [p],
+      animQueue: [], locked: false } };
+    return { st, p, foes };
+  };
+  let compared = 0, mismatches = [], asmErr = null;
+  const cs = mkCtx(), ci = mkCtx();
+  try {
+    vm.runInContext(helpers, cs, { filename: "i-helpers.js" });
+    vm.runInContext(core, cs, { filename: "i-core.js" });
+    if (inlined) vm.runInContext(inlined, ci, { filename: "i-inlined.js" });
+  } catch (e) { asmErr = String(e); }
+  const run = (C2, st, p, foes, c) => {
+    const out = {
+      pick: C2.dreamPick(p).map(x => x.suit),
+      dream: C2.useHappyDream(st, p, { pakikiHappyDream: true, targetless: true }),
+      dream2: C2.useHappyDream(st, p, { pakikiHappyDream: true, targetless: true }),
+      ai: C2.aiMove(st, p, st.battle.enemies, st.battle.allies, p.hand, () => true,
+        { slashTarget: () => foes[0] })?.card?.name || null,
+      amount: C2.pleasureAmount(st, foes[0], 52),
+      end: C2.endTurn(st, p),
+    };
+    return JSON.stringify({ out, hand: p.hand.map(x => x.suit),
+      used: p.usedHappyDreamTurn ?? null,
+      foes: foes.map(f => ({ dream: !!f.pakikiDream, st: f.statuses.slice() })),
+      logs: st.log.slice(), anim: st.battle.animQueue.map(a => a.type),
+      calls: c.__calls.slice(),
+      exports: ["dreamPick", "discard", "useHappyDream", "aiMove", "pleasureAmount"]
+        .map(k => typeof C2[k]) });
+  };
+  try {
+    const A = cs.TenriPakikiCore, B = ci.TenriPakikiCore;
+    for (const suits of HANDS) for (const used of [false, true]) {
+      const a = mkState(suits, used), b = mkState(suits, used);
+      cs.window.state = a.st; ci.window.state = b.st;
+      const ra = run(A, a.st, a.p, a.foes, cs), rb = run(B, b.st, b.p, b.foes, ci);
+      compared += 1;
+      if (ra !== rb) mismatches.push({ suits, used, ra: ra.slice(0, 160), rb: rb.slice(0, 160) });
+    }
+  } catch (e) { asmErr = (asmErr || "") + " / " + String(e); }
+  check("I", `I2 等价对照：内联未拆分版 vs 真实拆分版，${compared} 组输入零行为漂移`,
+    !!inlined && !asmErr && compared === HANDS.length * 2 && mismatches.length === 0,
+    { asmErr, compared, mismatches: mismatches.slice(0, 2) });
+  let missingErr = null;
+  const c3 = mkCtx();
+  try { vm.runInContext(core, c3, { filename: "i-core-only.js" }); } catch (e) { missingErr = String(e); }
+  check("I", "I3 缺 helpers 时 core 显式抛错、无静默兜底",
+    !!missingErr && /辅助模块未装配/.test(missingErr) && !c3.TenriPakikiCore,
+    missingErr || "(未抛错)");
 }
 
 const failed = results.filter(r => !r.ok);

@@ -21,6 +21,11 @@ window.TenriPakikiCore = (() => {
     unit.statuses = (unit.statuses || []).filter(item => item !== status);
   };
   const equipped = (state, unit, name) => !!window.RelicSystem?.hasEquipped?.(state, unit, name);
+  // 331 安全拆分：discard / dreamPick 整体搬到 tenri-pakiki-core-helpers.js。
+  // 缺模块时显式抛错，禁止静默兜底（否则 327 出牌区轨迹与 331 置灰判据会一起失效）。
+  if (!window.TenriPakikiCoreHelpers?.dreamPick || !window.TenriPakikiCoreHelpers?.discard)
+    throw new Error("[tenri-pakiki-core] 辅助模块未装配：tenri-pakiki-core-helpers.js 必须先加载");
+  const { dreamPick, discard } = window.TenriPakikiCoreHelpers;
   // 326【敏感】：所有「快乐属性伤害」共用同一翻倍判据。此前只有【淫杀】
   // (usePleasureKill) 检查 pakikiSensitive，快乐梦境红判/黑判走 pleasureCard
   // 直接 directDamage，敏感者挨这两下却不翻倍，与描述「受到快乐属性伤害翻倍」
@@ -30,31 +35,17 @@ window.TenriPakikiCore = (() => {
     if (sensitive) log(state, `${unit.name} 的“敏感”标记触发，受到的快乐属性伤害翻倍。`);
     return Math.max(0, base) * (sensitive ? 2 : 1);
   }
-  const discard = (state, unit, cards) => {
-    if (!cards?.length) return;
-    if (window.BattleCards?.putMany) {
-      // 327：弃置手牌必须进「出牌区」轨迹（showDiscard 写 b.played），
-      // 否则快乐梦境弃的 4 张牌、手套转化的红牌只飞去弃牌堆、玩家看不到。
-      window.BattleCards.putMany(state.battle, unit, cards, "discard",
-        { showDiscard: true });
-    } else {
-      cards.forEach(card => window.BattleCards?.put?.(state.battle, unit, card, "discard", {}));
-    }
-  };
-
   // ⚔️ 快乐梦境：弃 4 张不同花色手牌，全体敌方获得「梦」标记。
   function useHappyDream(state, actor, card, api = {}) {
     if (actor.usedHappyDreamTurn === state.battle?.turn) {
       log(state, `${actor.name} 的快乐梦境本出牌阶段已发动过。`);
       return true;
     }
-    const hand = (actor.hand || []).filter(c => !c._pendingDraw);
-    const picked = [], seen = new Set();
-    hand.forEach(c => {
-      if (picked.length < 4 && c?.suit && !seen.has(c.suit)) { seen.add(c.suit); picked.push(c); }
-    });
+    const picked = dreamPick(actor);
     if (picked.length < 4) {
       log(state, `${actor.name} 发动快乐梦境失败：需要4张不同花色的手牌（当前${picked.length}种）。`);
+      // 331 双保险：失败也写「本回合已尝试」，异常路径同样不会死循环。
+      actor.usedHappyDreamTurn = state.battle?.turn;
       return true;
     }
     actor.usedHappyDreamTurn = state.battle?.turn;
@@ -164,8 +155,9 @@ window.TenriPakikiCore = (() => {
     const hand = (rawHand || []).filter(c => c && !c._pendingDraw && canPlay(actor, c));
     const enemies = (foes || []).filter(alive);
     if (!enemies.length) return null;
-    const suits = new Set(hand.map(c => c.suit).filter(Boolean));
-    if (suits.size >= 4 && actor.usedHappyDreamTurn !== state.battle?.turn)
+    // 331：与 useHappyDream 共用 dreamPick（真实手牌 4 花色），不再用
+    // canPlay 过滤后的 hand 算 suits——弃牌不吃淫气，少算会让能发动时不发动。
+    if (dreamPick(actor).length >= 4 && actor.usedHappyDreamTurn !== state.battle?.turn)
       return { card: { name: "快乐梦境", _skill: true, pakikiHappyDream: true, targetless: true }, target: actor };
     // 【淫技技师手套】是饰品主动技能卡，不在手牌里；由通用 skillMove 在
     // 专属决策之后兜底发动，这里不再找手牌（此前分支永远命中不了）。
@@ -180,7 +172,7 @@ window.TenriPakikiCore = (() => {
   }
 
   return { isPakiki, alive, stat, units, findPakiki, foesOf, log, line, mark, unmark,
-    equipped, discard, pleasureCard: name => ({ name, type: "skill", magicDamage: true,
+    equipped, discard, dreamPick, pleasureCard: name => ({ name, type: "skill", magicDamage: true,
       damageTypes: ["pleasure"], skipDamageModify: true, skipCriticalFx: true }),
     pleasureAmount, useHappyDream, transferFood, collectFood, battleStart, endTurn, aiMove };
 })();
