@@ -15,7 +15,9 @@ window.BattleCombatDefeat = ({ deps, allUnits, pendingFatalAnim, clearSelection 
         const cards = u.hand.splice(0); u.deathDiscarded = true;
         // 快乐玩具转换牌随阵亡弃置前还原，避免原战术牌永久变成【淫杀】。
         cards.forEach(card => window.TenriPakikiSkills?.revertHappyToy?.(card));
-        window.BattleCards?.putMany?.(b, u, cards, "discard", { skipAfterHandLost: true });
+        // 327：阵亡弃置的是手牌，按「被弃置」写出牌区轨迹。
+        window.BattleCards?.putMany?.(b, u, cards, "discard",
+          { skipAfterHandLost: true, forcedDiscard: true });
         window.BattleLog.add(state, `${u.name} 被击倒，弃置所有手牌。`);
       }
       // 角色牌上的存储牌即使手牌为空也要清：按三国杀破军 FAQ，被击倒时

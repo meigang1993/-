@@ -715,6 +715,9 @@ const groups = Object.freeze({
     // 326：梦红判取消跳过 / 帕琦琦 AI 响应牌决策 / 敏感标记实际效果（14 项 + 10 组 REVERT + 实机）
     "check-tenri-pakiki-326.js",
     "test-tenri-pakiki-326-live.js",
+    // 327：弃置手牌出牌区全量复查 + 锁魂实体杀传导（静态全扫描 + vm + 17 组 REVERT + 实机）
+    "check-327-discard-soul.js",
+    "test-327-discard-soul-live.js",
     "test-jamin-hell-relics-live.js",
     "check-tenri-pakiki-strict.js",
     "check-tenri-card-chain.js",

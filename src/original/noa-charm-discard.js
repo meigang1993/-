@@ -42,8 +42,9 @@ window.NoaCharmDiscard = ({ limitOf }) => {
     extra.forEach(card => {
       const i = owner.hand.indexOf(card);
       if (i >= 0) owner.hand.splice(i, 1);
-      window.BattleCards?.put?.(b, owner, card,
-        card.void || card.type === "consume" ? "consumed" : "discard");
+      const pile = card.void || card.type === "consume" ? "consumed" : "discard";
+      window.BattleCards?.put?.(b, owner, card, pile,
+        pile === "discard" ? { showDiscard: true } : {});
     });
     // 【飘浮掩体】只在弃牌阶段触发，出牌阶段内的溢出弃牌不结算护甲。
     window.CatherineSkills?.syncMagic?.(state, owner);

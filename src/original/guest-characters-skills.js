@@ -48,7 +48,7 @@ window.GuestCharacterSkills = (() => {
     if (!state.battle.enemies.some(alive)) { window.BattleLog.add(state, `${actor.name} 发动终焉鬼影斩失败：没有可攻击目标。`); return false; }
     actor.usedBestaEndSlash = true; line(state, actor, "终焉鬼影斩");
     cards.forEach(card => {
-      actor.hand.splice(actor.hand.indexOf(card), 1); window.BattleCards?.put(state.battle, actor, card, "discard");
+      actor.hand.splice(actor.hand.indexOf(card), 1); window.BattleCards?.put(state.battle, actor, card, "discard", { showDiscard: true });
       const foes = state.battle.enemies.filter(alive), target = window.GameRandom.sample(foes, state); if (!target) return;
       const slash = window.CardUtils.convertAs("魔杀", card, { dark: true, _entitySourceCard: card });
       state.battle.animQueue?.push({ type: "virtualPlay", id: window.GameRandom.id("be"), uid: actor.uid, side: actor.side, targetUid: target.uid, card: slash, slashText: true });

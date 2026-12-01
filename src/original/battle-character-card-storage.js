@@ -105,10 +105,10 @@ window.BattleCharacterCardStorage = (() => {
     const b = state?.battle;
     if (window.BattleCards?.putMany) {
       window.BattleCards.putMany(b, unit, cards, "discard",
-        { skipAfterHandLost: true });
+        { skipAfterHandLost: true, showDiscard: true });
     } else {
       cards.forEach(card => window.BattleCards?.put?.(b, unit, card,
-        "discard", { skipAfterHandLost: true }));
+        "discard", { skipAfterHandLost: true, showDiscard: true }));
     }
     window.BattleLog?.add?.(state,
       `${unit.name} 被击倒，其角色牌上的${cards.length}张存储牌（${names}）直接置入弃牌堆。`);

@@ -51,7 +51,8 @@ window.BakarRelicSkills = (() => {
     if (!canUseArmyOrder(state, actor, card, useCard)) return false;
     const indexes = armyOrderIndexesFor(state, card);
     const costs = indexes.map(index => actor.hand.splice(index, 1)[0]);
-    window.BattleCards?.putMany?.(state.battle, actor, costs, "discard");
+    window.BattleCards?.putMany?.(state.battle, actor, costs, "discard",
+      { showDiscard: true });
     card.skipAfterCardPlayed = true;
     card.skipMvpCardCount = true;
     const invasion = window.CardUtils.cloneEntity("魔王军入侵", {

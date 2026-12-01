@@ -29,7 +29,8 @@ window.BattleDiscardFlow = (deps) => {
   }
   function discardCards(state, unit, cards, label = "一次性弃置") {
     const b = state.battle, normal = cards.filter(c => !c.void), voids = cards.filter(c => c.void);
-    window.BattleCards.putMany(b, unit, normal, "discard");
+    // 327：弃牌阶段弃置的手牌要显示出牌区（此前只有飞行动画、没有轨迹）。
+    window.BattleCards.putMany(b, unit, normal, "discard", { showDiscard: true });
     voids.forEach(card => window.BattleCards.put(b, unit, card, "consumed"));
     // 【飘浮掩体】已改到结束阶段结算（见 battle-end-phase.js），这里不再按弃牌数重复加甲。
     // 手牌里的战术牌变少，需重算「魔力增幅」的 tempMagic（见 battle-discard-overflow 同名注释）。

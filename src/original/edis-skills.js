@@ -1,5 +1,10 @@
 window.EdisSkills = (() => {
   const isSlash = c => c?.type === "slash" || /杀(?:（[^）]*）)?$/.test(c?.name || "");
+  // 327【灵魂锁链】：传导只认「实体杀牌」。此前 isSlash 连虚拟杀 / 技能生成
+  // 的名字带杀载荷都算，导致【追魂之刃】重放、饰品虚拟杀、技能伤害都能串连锁魂。
+  // 复用 CardUtils.isEntityCard 单一真相源（排除 virtual / type:skill /
+  // generatedBySkill / _skill，保留 convertAs 转换杀与 _entityConversion）。
+  const isEntitySlash = c => isSlash(c) && !!window.CardUtils?.isEntityCard?.(c);
   const visible = u => (u.hand || []).filter(c => !c._pendingDraw).length;
   const handLimit = u => u.stats?.handLimit || 5;
   const stat = (u, k) => (u.stats?.[k] || 0) + (k === "attack" ? (u.tempAttack || 0) : k === "magic" ? (u.tempMagic || 0) : 0);
@@ -93,7 +98,7 @@ window.EdisSkills = (() => {
     });
   }
   function soulChainActions(state, actor, target, card, hpLoss) {
-    if (!hpLoss || !isSlash(card) || card._soulChain || !target.soulChain) return [];
+    if (!hpLoss || !isEntitySlash(card) || card._soulChain || !target.soulChain) return [];
     const others = (target.side === "enemy" ? state.battle.enemies : state.battle.allies).filter(u => u.hp > 0 && u.uid !== target.uid && u.soulChain);
     const text = others.length ? `${target.name} 的锁魂将伤害传导给${others.map(u => u.name).join("、")}。` : null;
     const damageTypes = window.BattleDamageAttributes?.resolve?.(

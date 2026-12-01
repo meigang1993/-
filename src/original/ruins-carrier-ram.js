@@ -25,7 +25,8 @@ window.RuinsCarrierRam = (() => {
     const index = (actor.hand || []).indexOf(card);
     if (index < 0) return null;
     actor.hand.splice(index, 1);
-    window.BattleCards?.put?.(state.battle, actor, card, "discard", { skipAnim: true });
+    window.BattleCards?.put?.(state.battle, actor, card, "discard",
+      { skipAnim: true, showDiscard: true });
     const ram = window.CardUtils?.convertAs?.("撞杀", card,
       { noIntentCost: true, convertedFrom: card.name, ramKill: true });
     if (!ram) return null;

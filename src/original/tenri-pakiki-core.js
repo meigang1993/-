@@ -33,7 +33,10 @@ window.TenriPakikiCore = (() => {
   const discard = (state, unit, cards) => {
     if (!cards?.length) return;
     if (window.BattleCards?.putMany) {
-      window.BattleCards.putMany(state.battle, unit, cards, "discard", {});
+      // 327：弃置手牌必须进「出牌区」轨迹（showDiscard 写 b.played），
+      // 否则快乐梦境弃的 4 张牌、手套转化的红牌只飞去弃牌堆、玩家看不到。
+      window.BattleCards.putMany(state.battle, unit, cards, "discard",
+        { showDiscard: true });
     } else {
       cards.forEach(card => window.BattleCards?.put?.(state.battle, unit, card, "discard", {}));
     }

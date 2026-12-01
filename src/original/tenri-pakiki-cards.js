@@ -42,7 +42,7 @@ window.TenriPakikiCards = (() => {
       actor.hand ||= []; actor.discard ||= [];
       shown.forEach(card => {
         if (card === best) { card._pendingDraw = true; actor.hand.push(card); }
-        else actor.discard.push(card);
+        else { actor.discard.push(card); window.BattleCards?.showDiscard?.(state.battle, actor, card, "discard"); }
       });
       window.BattleCards?.syncStatusCards?.(actor);
       state.battle?.animQueue?.push({ type: "gainCards", uid: actor.uid, side: actor.side,
@@ -70,7 +70,7 @@ window.TenriPakikiCards = (() => {
     actor.discard ||= [];
     cards.forEach((card, i) => {
       if (card === picked) { card._pendingDraw = true; actor.hand.push(card); }
-      else actor.discard.push(card);
+      else { actor.discard.push(card); window.BattleCards?.showDiscard?.(state.battle, actor, card, "discard"); }
     });
     window.BattleCards?.syncStatusCards?.(actor);
     state.battle.animQueue?.push({

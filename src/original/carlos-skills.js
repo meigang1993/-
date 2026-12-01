@@ -15,7 +15,7 @@ window.CarlosSkills = (() => {
     }
     actor.usedCrazyShooting = true;
     actor.hand.splice(index, 1);
-    window.BattleCards?.put(state.battle, actor, cost, "discard");
+    window.BattleCards?.put(state.battle, actor, cost, "discard", { showDiscard: true });
     window.BattleLines?.skill(state, actor, "疯狂射击");
     window.BattleLog.add(state,
       `${actor.name} 将${cost.suit}${cost.name}转化为机枪扫杀使用。`);
