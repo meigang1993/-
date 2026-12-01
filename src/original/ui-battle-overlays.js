@@ -30,7 +30,12 @@ window.GameUIBattleOverlays = U => {
     const neutral = !!window.CardUtils?.isNeutralJudgement?.(result);
     const outcome = neutral ? "" : `<span>${result.success ? "成功" : "失败"}</span>`;
     const tone = neutral ? "neutral" : result.success ? "success" : "fail";
-    return `<div class="judgement-popup ${tone}"><b>${U.esc(result.skill)}${outcome}</b><div class="judge-card-wrap">${U.card(card, false)}</div></div>`;
+    // 329【爆头一击】：成败由「杀牌花色 × 判定牌花色」是否同色决定，
+    // 弹窗把两张牌的花色并排显示，玩家才能核对成功/失败与杀牌颜色同步。
+    const compare = result.killSuit !== undefined
+      ? `<div class="judge-color-compare">杀牌 ${U.esc(result.killSuit || "无花色")} · 判定 ${U.esc(result.suit || "?")} · ${result.success ? "同色" : "异色"}</div>`
+      : "";
+    return `<div class="judgement-popup ${tone}"><b>${U.esc(result.skill)}${outcome}</b><div class="judge-card-wrap">${U.card(card, false)}</div>${compare}</div>`;
   }
 
   function dice(battle) {

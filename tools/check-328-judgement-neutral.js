@@ -15,8 +15,10 @@ const REPL = {
     "    isSkillPlay, playVerb, isNeutralJudgement, NEUTRAL_JUDGEMENTS,",
     "    isSkillPlay, playVerb,"],
   overlayUI: ["src/original/ui-battle-overlays.js",
-    '    const neutral = !!window.CardUtils?.isNeutralJudgement?.(result);\n    const outcome = neutral ? "" : `<span>${result.success ? "成功" : "失败"}</span>`;\n    const tone = neutral ? "neutral" : result.success ? "success" : "fail";\n    return `<div class="judgement-popup ${tone}"><b>${U.esc(result.skill)}${outcome}</b><div class="judge-card-wrap">${U.card(card, false)}</div></div>`;',
-    '    return `<div class="judgement-popup ${result.success ? "success" : "fail"}"><b>${U.esc(result.skill)}<span>${result.success ? "成功" : "失败"}</span></b><div class="judge-card-wrap">${U.card(card, false)}</div></div>`;'],
+    // 329 起 judgement 弹窗多了 killSuit 对比行，锚点只取中性判据首行，
+    // 回退后 A2 精确打红，不依赖整段 return 文本。
+    "    const neutral = !!window.CardUtils?.isNeutralJudgement?.(result);",
+    "    // (328 回退：无中性判据)"],
   handlerSfx: ["src/original/battle-effect-handlers.js",
     "    if (!window.CardUtils?.isNeutralJudgement?.(evt)) BattleFX.judgeResult(evt.success);",
     "    BattleFX.judgeResult(evt.success);"],

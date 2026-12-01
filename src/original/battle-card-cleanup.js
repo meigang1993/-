@@ -21,6 +21,9 @@ window.BattleCardCleanup = (() => {
   }
   function clearPlayFlags(card) {
     if (!card) return;
+    // headshotDone/headshotMultiplier 必须在这里清掉，否则牌洗回牌库后会被别的
+    // 角色（或格洛特下一张杀）读到旧的 ×2。329 起爆头一击判定动画的 commit
+    // 会在 resume 前重挂一次 multiplier、resume 后即清，保证「成功」真加倍又不残留。
     delete card._countAsPlayed; delete card._playedFromHand; delete card._playedFlightDone; delete card._playedTargetUid; delete card._playedDamageSkipped; delete card._slashTextShown; delete card._attackAnimQueued; delete card._attackAnimDamagePending; delete card._extraSlashResolution; delete card._extraSlashTextQueued; delete card._targetUids; delete card._costCard; delete card.headshotDone; delete card.headshotMultiplier;
     if (!card.lukaWolfFang) delete card.noIntentCost;
     if (card._beastOriginal) { card.name = card._beastOriginal.name; card.power = card._beastOriginal.power; card.text = card._beastOriginal.text; }

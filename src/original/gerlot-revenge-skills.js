@@ -29,12 +29,35 @@ window.GerlotRevengeSkills = ({ stat, virtualCard, alive, line, isKill, headshot
     const b = state.battle, root = headshotCard(card);
     if (actor?.ref !== "gerlot" || !isKill(card)
       || root?.headshotDone || root?.headshotQueued || !b?.animQueue) return false;
-    const judge = drawJudge(state, actor), success = !!judge?.suit && sameColor(judge.suit, root.suit);
+    // 329：判据必须取「本次使用的杀牌」在出牌区显示的花色（card.suit）。
+    // 此前取 root.suit，而 root = card._entitySourceCard || card：转换杀的
+    // _entitySourceCard 是原实体牌，花色可能与转换后牌面不同 → 玩家看到
+    // ♠杀 + ♠判定牌却显示「失败」（按原牌♥判），成败显示与杀牌颜色不同步。
+    // 虚拟杀没有花色时回退原牌花色；仍无花色则事件标 killSuit=null，弹窗明示。
+    const killSuit = card?.suit || root?.suit || null;
+    const judge = drawJudge(state, actor);
+    const success = !!judge?.suit && !!killSuit && sameColor(judge.suit, killSuit);
+    // 「成功」的唯一含义就是本次伤害 ×2，日志/弹窗/结算三处共用同一 multiplier。
+    const multiplier = success ? 2 : 1;
     root.headshotQueued = true;
-    root.headshotDone = true; root.headshotMultiplier = success ? 2 : 1; b.locked = true;
+    root.headshotDone = true; root.headshotMultiplier = multiplier; b.locked = true;
     line(state, actor, success ? "爆头成功" : "爆头失败");
-    window.BattleLog.add(state, `${actor.name} 爆头一击判定：${judge?.suit || "?"}${judge?.name || "无牌"}，${success ? "伤害翻倍" : "未触发"}。`);
-    b.animQueue.push({ type: "judgement", id: window.GameRandom.id("gh"), skill: "爆头一击", suit: judge.suit, name: judge.name, card: judge, discardTo: actor.discard, success, uid: actor.uid, runtimeRecovery: "restart", commit: () => { if (state.battle) state.battle.locked = false; resume?.(); } });
+    window.BattleLog.add(state, `${actor.name} 爆头一击判定：${judge?.suit || "?"}${judge?.name || "无牌"}（杀牌${killSuit || "无花色"}），${success ? "伤害翻倍" : "未触发"}。`);
+    b.animQueue.push({
+      type: "judgement", id: window.GameRandom.id("gh"), skill: "爆头一击",
+      suit: judge.suit, name: judge.name, card: judge, discardTo: actor.discard,
+      success, killSuit, multiplier, uid: actor.uid, runtimeRecovery: "restart",
+      commit: () => {
+        if (state.battle) state.battle.locked = false;
+        // 329：判定动画播放期间 useCard 收尾会跑 BattleCardCleanup.clearPlayFlags，
+        // 把牌上的 headshotMultiplier 删掉（防标记随牌洗回牌库）。此前 resume
+        // 重算伤害时读不到倍数 → 弹窗/日志写「成功·伤害翻倍」，实际只打 1 倍。
+        // 重挂一次让「成功」真的 ×2，resume 用完即清，不留残留。
+        root.headshotMultiplier = multiplier;
+        resume?.();
+        delete root.headshotMultiplier;
+      },
+    });
     return true;
   }
   function modifyIncomingDamage(state, actor, amount, card) {
