@@ -18,7 +18,10 @@ window.BattleEffectHandlers = (() => {
     if (state.battle?.lastClash?.id === evt.id) state.battle.lastClash = null; renderStep();
   }
   async function judgement(state, evt, renderStep, active = () => true) {
-    state.battle.judgement = evt; renderStep(); BattleFX.judgeResult(evt.success); await wait(JUDGEMENT_WAIT_MS);
+    state.battle.judgement = evt; renderStep();
+    // 328：中性判定没有成败，不再播成功/失败音效（黑色被标成失败会误导）。
+    if (!window.CardUtils?.isNeutralJudgement?.(evt)) BattleFX.judgeResult(evt.success);
+    await wait(JUDGEMENT_WAIT_MS);
     if (!active()) return;
     if (evt.discardTo && evt.card && !evt.discardTo.includes(evt.card)) evt.discardTo.push(evt.card);
     evt.commit?.();

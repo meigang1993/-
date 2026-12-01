@@ -27,6 +27,7 @@
 }
 .judgement-popup.success .play-card { box-shadow: 0 0 28px rgba(255,212,95,.95), 0 0 50px rgba(255,212,95,.42); }
 .judgement-popup.fail .play-card { box-shadow: 0 0 24px rgba(190,190,190,.7), 0 0 42px rgba(120,120,120,.35); }
+.judgement-popup.neutral .play-card { box-shadow: 0 0 22px rgba(220,235,255,.45), 0 0 40px rgba(160,200,255,.25); }
 .clash-popup { position: absolute; inset: 30% 32%; z-index: 34; display: grid; place-items: center; gap: 8px; min-width: 0; padding: 12px; overflow: hidden; border-radius: 20px; background: rgba(20,5,28,.94); border: 1px solid rgba(255,255,255,.24); box-shadow: 0 20px 70px rgba(0,0,0,.5); animation: popIn var(--battle-ms-320, .32s) ease-out; }
 .clash-popup b span { font-size: 24px; }
 .clash-popup.success b span { color: #ffd45f; text-shadow: 0 0 14px rgba(255,212,95,.9); }

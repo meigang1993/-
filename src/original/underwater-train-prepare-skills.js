@@ -22,6 +22,9 @@ window.UnderwaterTrainPrepareSkills = ({
   function jokerCarnival(state, unit) {
     const battle = state.battle;
     const { card, event } = drawJudgeAny(battle, unit, "鬼牌狂欢", item => !black(item));
+    // 328：红→大鬼牌 / 黑→小鬼牌 两种结果都生效，没有「失败」；
+    // 判定弹窗只展示判定牌与技能名，不显示「成功/失败」（口径见 CardUtils.isNeutralJudgement）。
+    event.neutral = true;
     unit.jokerMode = black(card) ? "black" : "red";
     event.commit = () => {
       if (state.battle === battle) unit.jokerSuit = card.suit;

@@ -25,7 +25,12 @@ window.GameUIBattleOverlays = U => {
       ? { ...result.card, suit: result.suit || result.card.suit,
         name: result.name || result.card.name }
       : { suit: result.suit, name: result.name, type: "tactic" };
-    return `<div class="judgement-popup ${result.success ? "success" : "fail"}"><b>${U.esc(result.skill)}<span>${result.success ? "成功" : "失败"}</span></b><div class="judge-card-wrap">${U.card(card, false)}</div></div>`;
+    // 328：两种结果都生效的「技能效果判定」（鬼牌狂欢红/黑双模式、鬼王扑克）
+    // 只展示技能名与判定牌，不显示「成功 / 失败」；状态牌等有成败语义的判定保持原样。
+    const neutral = !!window.CardUtils?.isNeutralJudgement?.(result);
+    const outcome = neutral ? "" : `<span>${result.success ? "成功" : "失败"}</span>`;
+    const tone = neutral ? "neutral" : result.success ? "success" : "fail";
+    return `<div class="judgement-popup ${tone}"><b>${U.esc(result.skill)}${outcome}</b><div class="judge-card-wrap">${U.card(card, false)}</div></div>`;
   }
 
   function dice(battle) {

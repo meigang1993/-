@@ -104,6 +104,14 @@ window.CardUtils = (() => {
   // 现统一由本函数提供唯一判据。
   const isSkillPlay = card => !!(card?._skill || card?.type === "skill");
   const playVerb = card => (isSkillPlay(card) ? "发动了" : "使用了");
+  // 328【判定结果口径】单一真相源：有些「技能效果判定」的两种结果都会生效，
+  // 没有成功/失败之分——【鬼牌狂欢】红色进大鬼牌模式、黑色进小鬼牌模式，
+  // 黑色不是失败；【鬼王扑克】随机转化出的两张战术牌也都是正常使用。
+  // 这类判定弹窗只展示技能名与判定牌，不再显示「成功/失败」徽标、不播成败音效。
+  // 事件可自带 neutral 显式标注；按技能名兜底，覆盖所有产生点（含未来新增），
+  // 也让用户点名的「鬼王扑克」链路即使出现判定事件也不会误标成败。
+  const NEUTRAL_JUDGEMENTS = new Set(["鬼牌狂欢", "鬼王扑克"]);
+  const isNeutralJudgement = evt => !!evt?.neutral || NEUTRAL_JUDGEMENTS.has(evt?.skill);
   const canRespondTo = (required, card) => required === "slash" ? isSingleKillCard(card) : !card?._pendingDraw && ((card?.type === "response" && card.name === "闪" || (required?.singleKill !== false && card?.deflect) || card?.withererSpeedResponse) && (!required?.blackDodgeOnly || card.suit === "♠" || card.suit === "♣"));
   const standardSuits = new Set(["♥", "♦", "♠", "♣"]);
   const canMagicBulletDisplay = card => !!card && !card._pendingDraw
@@ -158,7 +166,7 @@ window.CardUtils = (() => {
     targetScope, isGroupKillCard, isSingleKill, isPhysicalSingleKill,
     isEntitySingleKill, isPlainSlash, isSoulScytheTriggerCard,
     isSingleKillCard, isCounterableTactic, canRespondTo, generatedSource,
-    isSkillPlay, playVerb,
+    isSkillPlay, playVerb, isNeutralJudgement, NEUTRAL_JUDGEMENTS,
     canMagicBulletDisplay, magicBulletCards, battleView, damageStatKey,
   };
 })();

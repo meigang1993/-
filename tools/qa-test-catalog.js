@@ -718,6 +718,9 @@ const groups = Object.freeze({
     // 327：弃置手牌出牌区全量复查 + 锁魂实体杀传导（静态全扫描 + vm + 17 组 REVERT + 实机）
     "check-327-discard-soul.js",
     "test-327-discard-soul-live.js",
+    // 328：技能效果判定弹窗不显示「成功/失败」（静态 + vm + 13 组 REVERT + 实机）
+    "check-328-judgement-neutral.js",
+    "test-328-judgement-neutral-live.js",
     "test-jamin-hell-relics-live.js",
     "check-tenri-pakiki-strict.js",
     "check-tenri-card-chain.js",
