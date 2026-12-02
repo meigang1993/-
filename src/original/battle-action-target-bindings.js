@@ -82,7 +82,7 @@ window.BattleActionTargetBindings = (() => {
       && !battle.pendingTargetUid || card?.comboAttack && battle.comboPartnerUid
       && !battle.pendingTargetUid;
     if (battle?.locked || (battle?.selectedCardIndex == null && !battle?.selectedSkillCard)
-      || BattleEffects.animating || card?.soulChain
+      || BattleEffects.animating || card?.soulChain || battle.mantisExtraPickable
       || choosingPartner || choosingTarget) return;
     BattleEffects.choose(state, art.closest("[data-target]").dataset.target);
   }
@@ -97,7 +97,7 @@ window.BattleActionTargetBindings = (() => {
     const choosingComboTarget = card?.comboAttack
       && battle.comboPartnerUid && !battle.pendingTargetUid;
     if ((battle?.selectedCardIndex != null || battle?.selectedSkillCard)
-      && !BattleEffects.animating && !card?.soulChain
+      && !BattleEffects.animating && !card?.soulChain && !battle.mantisExtraPickable
       && !choosingBorrowTarget && !choosingComboTarget
       && !(card?.comboAttack && battle.comboPartnerUid)) {
       BattleEffects.clearTarget(state);

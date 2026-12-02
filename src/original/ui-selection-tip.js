@@ -16,6 +16,10 @@ window.UISelectionTip = (() => {
     if (card?.elranaBag) return `选择任意张手牌弃置后摸等量牌；当前已选${(battle.selectedBagIndexes || []).length}张`;
     if (card?.mariaHonorBlessing) return `选择1至4张花色各不相同的手牌弃置；当前已选${(battle.selectedBagIndexes || []).length}张`;
     if (card?.taunt) return "选择一名有手牌的敌方角色令其对你出杀；空手敌人不可指定";
+    // 340【迅捷螳螂刀】：玩家手动指定额外目标，可不追加。
+    if (battle?.mantisExtraPickable) return (battle.pendingTargetUids || []).length >= 2
+      ? "已指定主目标与额外目标；点【确定使用】或再次点击主目标出牌"
+      : "选择主目标；可再点另一名敌方作为【迅捷螳螂刀】额外目标（不选则只打主目标），点【确定使用】出牌";
     if (handChoice) return "选择一张手牌作为转化或消耗，再点击使用";
     if (card?.comboAttack) return battle.comboPartnerUid
       ? battle.pendingTargetUid

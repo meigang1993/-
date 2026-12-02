@@ -11,7 +11,9 @@ const DIR = path.join(ROOT, "src", "original");
 const REVERT = process.env.REVERT || "";
 const raw = name => sourceOf(path.join(DIR, name));
 const REPL = {
-  devlock: ["data-tenri-institute.js", "    devLocked: true,", "    "],
+  // 338 起入口已开放：反向组改为重新注入 devLocked，验证 A 组「无入口锁」精准打红。
+  devlock: ["data-tenri-institute.js", '    requiresFlag: "tenriInstituteUnlocked",',
+    '    devLocked: true,\n    requiresFlag: "tenriInstituteUnlocked",'],
   settle: ["local-core-dungeon.js", "|| mission?.devLocked) return outcomes.rejected;", "|| false) return outcomes.rejected;"],
   restore: ["store-migration-runs.js", "if (!mission || mission.devLocked) return false;", "if (!mission) return false;"],
   complete: ["dungeon-reward-core.js", "    if (node.layer === run.layers.length) run.complete = true;", "    "],
@@ -103,11 +105,13 @@ function makeState(withUnlockFlag = true) {
   return st;
 }
 
-// ---------- A. 当前版本：入口锁住，按设计无法通关 ----------
+// ---------- A. 338 起入口正式开放：devLocked 已删除，剧情 flag 仍把关 ----------
 const coreA = makeState();
-check("A", "副本仍标记 devLocked / 未开发完成",
-  source("data-tenri-institute.js").includes("devLocked: true,")
-  && source("data-tenri-institute.js").includes('devHint: "未开发完成"'));
+check("A", "入口正式开放：mission 无 devLocked / devHint，requiresFlag 仍在",
+  !source("data-tenri-institute.js").includes("devLocked: true,")
+  && !source("data-tenri-institute.js").includes('devHint: "未开发完成"')
+  && source("data-tenri-institute.js").includes('requiresFlag: "tenriInstituteUnlocked"')
+  && T.mission.devLocked !== true);
 const guards = [
   ["hall-party-actions.js", 'if (m.devLocked) return log(m.devHint || "未开发完成")'],
   ["local-core-dungeon.js", "if (mission.devLocked) return outcomes.rejected;"],
@@ -116,9 +120,15 @@ const guards = [
   ["bounty-task-generator.js", "!mission.devLocked"],
   ["villa-team.js", "!mission.devLocked"],
 ];
-check("A", "六处入口/恢复/悬赏守卫齐全", guards.every(([f, s]) => source(f).includes(s)));
-check("A", "ServerCore 出征被 devLocked 拒绝",
-  window.LocalCoreDungeonOps.startDungeon(coreA, { missionId: "tenri_institute", difficultyId: "normal" }) === O.rejected);
+check("A", "六处防御性守卫源码仍在（开放态自然不触发）", guards.every(([f, s]) => source(f).includes(s)));
+const startWithFlag = window.LocalCoreDungeonOps.startDungeon(coreA,
+  { missionId: "tenri_institute", difficultyId: "normal" });
+const startWithoutFlag = window.LocalCoreDungeonOps.startDungeon(makeState(false),
+  { missionId: "tenri_institute", difficultyId: "normal" });
+check("A", "ServerCore 出征：剧情标记就绪即放行，无标记仍拒绝（不再是 devLocked）",
+  startWithFlag !== O.rejected && startWithoutFlag === O.rejected
+  && source("local-core-dungeon.js").includes("mission.requiresFlag && !core.flags?.[mission.requiresFlag]"),
+  { startWithFlag, startWithoutFlag });
 const fakeRun = {
   focusId: "f1", missionId: "tenri_institute", difficultyId: "normal",
   layers: [
@@ -127,14 +137,14 @@ const fakeRun = {
   ],
   pending: "n2-0",
 };
-check("A", "ServerCore 节点结算被 devLocked 拒绝",
-  window.LocalCoreDungeonOps.settleDungeon(coreA, {
-    run: fakeRun, nodeId: "n2-0", kind: "normal",
-    defeatedEnemyIds: ["e1"], participantIds: ["lokar"],
-  }) === O.rejected);
+// 结算守卫在拆出的子模块里；split-source-view 的 local-core-dungeon.js 合并视图
+// 同样含它，REVERT=settle 替换的正是这个视图，断言要读同一份才精准。
+check("A", "ServerCore 节点结算：devLocked 守卫仍在源码但开放态不触发",
+  source("local-core-dungeon.js").includes("mission?.devLocked")
+  && !T.mission.devLocked);
 check("A", "当前版本不会误写通关记录", !window.ButlerManualProgress.has(coreA, "clear", "tenri_institute", "normal"));
 
-// ---------- B. 解除入口锁后：真实链路逐层通关 ----------
+// ---------- B. 入口已开放：真实链路逐层通关 ----------
 const state = makeState(false);
 global.state = state;
 check("B", "mission 引用与 GameData.missions 同一对象",
@@ -143,7 +153,7 @@ check("B", "敌人池非空（getter 在 bundle 顺序内已就绪）",
   Array.isArray(GD.enemies.tenri_institute) && GD.enemies.tenri_institute.length > 0);
 // 老档：废墟沙城·冒险级已有通关记录，供剧情触发链读取。
 window.ButlerManualProgress.record(state, "clear", "ruins_sand_city", "adventure");
-// 模拟开发完成：只解除入口锁，不改其它任何源码。
+// 338 起源码本身已开放；此处两行仅保证 REVERT 注入 devLocked 时 B 段仍走开放链路。
 T.mission.devLocked = false;
 delete T.mission.devHint;
 

@@ -110,3 +110,5 @@ Object.assign(window.GameDataFutureRelics, window.GameDataRuinsContent?.relics |
 Object.assign(window.GameDataFutureRelics, window.GameDataTenriJaminContent?.relics || {});
 // 【影眼组幻梦师帕琦琦】2 件掉落饰品（2026-11-29）。
 Object.assign(window.GameDataFutureRelics, window.GameDataTenriPakikiContent?.relics || {});
+// 【夏娃重刃】2 件掉落饰品（2026-12-02）。
+Object.assign(window.GameDataFutureRelics, window.GameDataTenriEvaContent?.relics || {});

@@ -1,6 +1,6 @@
 // 天日国鹰7研究所 · 真实浏览器逐层通关（255 版）
-// 玩家入口仍 devLocked「未开发完成」；本脚本只在页面运行时临时解除入口锁，
-// 不改任何产品源码/文件，用于回答「开发完成后这条流程能不能真正通关」。
+// 338 起玩家入口已正式开放；本脚本只在页面运行时补剧情解锁 flag，
+// 不改任何产品源码/文件，用于回答「这条流程能不能真正通关」。
 // 链路：start → 14 层逐节点 enter/settle → 第 14 层 BOSS → confirmReward → finish → 回大厅。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || "/data/workspace/.pw-browsers";
 const { chromium } = require("playwright");
@@ -26,7 +26,7 @@ const { dismissOpeningStory } = require(path.join(__dirname, "..", "tests", "hel
   await page.evaluate(() => Promise.all([window.GameBundles.load("battle"), window.GameBundles.load("dungeon")]));
   await page.waitForTimeout(500);
 
-  // 只在运行时模拟「开发完成」：解除 devLocked、补剧情 flag，产品文件不动。
+  // 338 起源码已开放；只需补剧情解锁 flag 与队伍（两行 devLocked 兼容旧档，幂等）。
   await page.evaluate(() => {
     const st = window.state;
     st.flags = st.flags || {};
@@ -58,7 +58,7 @@ const { dismissOpeningStory } = require(path.join(__dirname, "..", "tests", "hel
   const startBtn = page.locator('[data-start="tenri_institute"][data-difficulty="normal"]');
   const startCount = await startBtn.count();
   const startDisabled = startCount ? await startBtn.first().isDisabled().catch(() => true) : true;
-  check("入口按钮存在且可点（devLocked 已临时解除）", startCount > 0 && !startDisabled, `count=${startCount}`);
+  check("入口按钮存在且可点（338 正式开放）", startCount > 0 && !startDisabled, `count=${startCount}`);
   if (!startCount || startDisabled) {
     console.log(JSON.stringify(await page.evaluate(() => ({
       view: window.state.view, hallModal: window.state.hallModal,
@@ -193,7 +193,7 @@ const { dismissOpeningStory } = require(path.join(__dirname, "..", "tests", "hel
   check("附加结算无滞留", final.pendingSettlements === 0, `pending=${final.pendingSettlements}`);
   check("页面无 JS 错误", errors.length === 0, errors.slice(0, 3).join(" | ") || "无");
 
-  // 占位怪物池连带触发的普雷希/米尔尤拉解锁剧情只是剧情弹窗，关掉后拍干净大厅。
+  // 剧情解锁事件连带触发的普雷希/米尔尤拉解锁剧情只是剧情弹窗，关掉后拍干净大厅。
   await page.evaluate(() => { if (window.state.hallModal) { window.state.hallModal = null; if (window.render) window.render(); } });
   await page.waitForTimeout(300);
   await page.screenshot({ path: "/data/workspace/研究所通关-255.png" });

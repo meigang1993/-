@@ -1,12 +1,15 @@
-// 天日国鹰7研究所 · 副本骨架（阶段性占位，2026-11-21）
+// 天日国鹰7研究所 · 正式副本（338 开放入口，2026-12-02）
 // 复用既有副本范式：mission 由 data-future-dungeons.js 聚合进 GameData.missions，
 // 路线走 DungeonMap.fixedRandomLayers，敌人池走 GameData.enemies，经验走
 // CharacterProgression.dungeonExpMultiplier，金币走 GameEconomy.missionRewards。
-// 怪物表：4 只普通怪 + 2 个精英【魔王军枪炮师杰明】【影眼组幻梦师帕琦琦】（2026-11-29）。
-// 精英节点在「杰明单挑」与「防爆队+帕琦琦+突击队」间随机，首领怪仍待设计。
-// 入口 devLocked 仍为 true：按既有口径不解除，讨伐任务与管家手册在解锁后自动纳入。
-// 入口暂锁：devLocked 为 true 时大厅面板 / 客户端 / 本地核心 / 悬赏生成一律拒绝，
-// 提示「未开发完成」；剧情解锁只负责把 requiresFlag 置真，不改变入口状态。
+// 怪物表：自有 7 只正式怪 = 4 普通 + 2 精英【杰明】【帕琦琦】+ 1 领主【夏娃重刃】。
+// 338 起彻底删除 11-21 骨架期「临时借用废墟沙城怪物池」的口径：本副本只用
+// GameDataTenriInstituteEnemies，与 ruins_sand_city 池完全隔离（实机交叉比对 0 重叠）。
+// 精英节点在「杰明单挑」与「防爆队+帕琦琦+突击队」间随机；BOSS 节点为夏娃单人战。
+// 338 正式开放入口：去掉 devLocked / devHint，大厅面板、客户端、本地核心、
+// 悬赏生成与管家手册按 requiresFlag 的剧情解锁状态自动纳入（不再显示「未开发完成」）。
+// 剧情解锁仍由 tenriInstituteUnlocked 控制：普雷希与米尔尤拉解锁后首次通关
+// 废墟沙城·冒险级回大厅触发剧情，之后即可出征。
 window.GameDataTenriInstitute = (() => {
   const ID = "tenri_institute";
   const mission = {
@@ -15,8 +18,6 @@ window.GameDataTenriInstitute = (() => {
     kind: "dungeon",
     requiresFlag: "tenriInstituteUnlocked",
     lockedHint: "解锁普雷希与米尔尤拉后首次通关废墟沙城·冒险级触发剧情开放",
-    devLocked: true,
-    devHint: "未开发完成",
     reward: { gold: 0, ...(window.GameEconomy?.missionRewards?.[ID] || {}) },
     subtitle: "天日国南都海域无人小岛上的秘密研究所，橘千樱调查拥鹰派罪证与英雄学院学生失踪真相",
     // 研究所专属战斗曲：已做首尾零样本闭合 + LOOPSTART/LOOPLENGTH 循环点（无缝循环）。

@@ -1,4 +1,4 @@
-// 天日国鹰7研究所骨架严格检查：副本定义 / 节点 / 入口占位 / 解锁剧情 / 数值口径。
+// 天日国鹰7研究所正式副本检查：副本定义 / 节点 / 338 开放入口 / 解锁剧情 / 数值口径。
 // REVERT=<组> 时把对应源码守卫撤掉并重载，要求该组精准打红、无关段保持绿。
 const fs = require("fs");
 const path = require("path");
@@ -9,7 +9,9 @@ const dir = path.join(root, "src", "original");
 const REVERT = process.env.REVERT || "";
 const raw = name => fs.readFileSync(path.join(dir, name), "utf8");
 const REPL = {
-  devlock: ["data-tenri-institute.js", "    devLocked: true,", "    "],
+  // 338 起已开放：反向组改为重新注入 devLocked，验证 A 组「入口开放」精准打红。
+  devlock: ["data-tenri-institute.js", '    requiresFlag: "tenriInstituteUnlocked",',
+    '    devLocked: true,\n    requiresFlag: "tenriInstituteUnlocked",'],
   layers: ["data-tenri-institute.js", "layers: 14, rest: [13]", "layers: 15, rest: [13]"],
   guard: ["hall-party-actions.js", "  if (m.devLocked) return log(m.devHint || \"未开发完成\"), render();", "  "],
   exp: ["character-progression.js", "tenri_institute: 5", "tenri_institute: 1"],
@@ -58,7 +60,7 @@ const T = window.GameDataTenriInstitute, m = T.mission, P = window.CharacterProg
 // A 副本定义
 check("A", "id / 名称 / kind", m.id === "tenri_institute" && m.name === "天日国鹰7研究所" && m.kind === "dungeon");
 check("A", "requiresFlag 与 lockedHint", m.requiresFlag === "tenriInstituteUnlocked" && m.lockedHint.includes("废墟沙城"));
-check("A", "devLocked + devHint 占位", m.devLocked === true && m.devHint === "未开发完成");
+check("A", "338 起入口正式开放：无 devLocked / devHint", m.devLocked !== true && !m.devHint);
 check("A", "subtitle 含研究所与橘千樱", m.subtitle.includes("秘密研究所") && m.subtitle.includes("橘千樱"));
 check("A", "bgm 已配置（研究所专属无缝循环曲）", typeof m.bgm === "string"
   && /\.(ogg|mp3)$/.test(m.bgm)
@@ -73,12 +75,18 @@ const all = window.GameData.missions.filter(x => x.id === m.id);
 check("B", "聚合进 GameData.missions 且唯一", all.length === 1 && all[0] === m);
 check("B", "GameDataFutureDungeons 条件展开", window.GameDataFutureDungeons.includes(m));
 check("B", "敌人池已挂载且非空", Array.isArray(window.GameData.enemies[m.id]) && window.GameData.enemies[m.id].length > 0);
-check("B", "敌人池为 4 只普通怪 + 1 精英（共 5 只研究所专属）",
-  window.GameData.enemies[m.id].length === 5
+check("B", "敌人池为 4 普通 + 2 精英 + 1 领主（共 7 只研究所专属）",
+  window.GameData.enemies[m.id].length === 7
   && window.GameData.enemies[m.id].every(e => String(e.id).startsWith("tenri_"))
   && window.GameData.enemies[m.id].filter(e => e.type === "normal").length === 4
-  && window.GameData.enemies[m.id].some(e => e.id === "tenri_jamin" && e.type === "elite"));
-check("B", "首领待设计：池内无 boss 型怪", window.GameData.enemies[m.id].every(e => e.type !== "boss"));
+  && window.GameData.enemies[m.id].filter(e => e.type === "elite").length === 2
+  && window.GameData.enemies[m.id].some(e => e.id === "tenri_jamin" && e.type === "elite")
+  && window.GameData.enemies[m.id].some(e => e.id === "tenri_pakiki" && e.type === "elite"));
+check("B", "领主已落地：夏娃重刃为唯一 boss 且与废墟沙城池零重叠",
+  window.GameData.enemies[m.id].some(e => e.id === "tenri_eva" && e.type === "boss")
+  && window.GameData.enemies[m.id] !== window.GameDataRuinsSandCityEnemies
+  && window.GameData.enemies.ruins_sand_city.every(
+    e => !window.GameData.enemies[m.id].some(t => t.id === e.id)));
 check("B", "解锁前置判定", T.unlockCastReady({ chars: [{ id: "preshi", locked: false }, { id: "mieryula", locked: false }] })
   && !T.unlockCastReady({ chars: [{ id: "preshi", locked: false }] }));
 
@@ -93,13 +101,14 @@ check("C", "BOSS 唯一且在第 14 层", flat.filter(n => n.type === "boss").le
 check("C", "第 7 层宝箱 / 第 13 层休整", layers[6][0].type === "chest" && layers[12][0].type === "rest");
 check("C", "next 无悬空引用", flat.every(n => (n.next || []).every(id => ids.has(id))));
 
-// D 入口占位守卫（四处静态接线 + 真实 devLocked）
+// D 入口守卫（338 开放态自然不触发；静态接线保留作未来占位副本的反向护栏）
 check("D", "大厅面板置灰", has("villa-team.js", "mission.devLocked"));
 check("D", "客户端出征守卫", has("hall-party-actions.js", "if (m.devLocked) return log(m.devHint || \"未开发完成\"), render();"));
 check("D", "本地核心守卫", has("local-core-dungeon.js", "if (mission.devLocked) return outcomes.rejected;"));
 check("D", "悬赏生成排除", has("bounty-task-generator.js", "!mission.devLocked"));
 check("D", "面板显示未开发完成", has("villa-team.js", "mission.devHint || \"未开发完成\""));
-check("D", "提示文本一致", source("data-tenri-institute.js").includes("未开发完成"));
+check("D", "副本定义头注释已改为 338 正式开放口径",
+  source("data-tenri-institute.js").includes("338 正式开放"));
 
 // E 剧情与解锁触发
 const E = window.TenriInstituteUnlockEvents;

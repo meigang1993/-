@@ -9,7 +9,7 @@ window.BattleCombatTargeting = (deps, hooks) => {
   const soulChainNeed = (b, actor) => Math.min(2, opposingUnits(b, actor).filter(u => u.hp > 0).length);
   const hasVisibleHand = unit => (unit?.hand || []).some(card => !card._pendingDraw);
   const hasMagicBulletCard = unit => window.CardUtils.magicBulletCards(unit).length > 0;
-  const clearSelection = (b) => { b.selectedCardIndex = null; b.selectedCostCardIndex = null; b.selectedSkillCard = null; b.selectedBagIndexes = null; b.pendingTargetUid = null; b.pendingTargetUids = null; b.comboPartnerUid = null; b.supportCardIndex = null; };
+  const clearSelection = (b) => { b.selectedCardIndex = null; b.selectedCostCardIndex = null; b.selectedSkillCard = null; b.selectedBagIndexes = null; b.pendingTargetUid = null; b.pendingTargetUids = null; b.mantisExtraPickable = false; b.comboPartnerUid = null; b.supportCardIndex = null; };
   const skillCard = skill => skill?.card && { ...skill.card, _skill: true, _relicSkill: skill.source === "relic", skillName: skill.name };
   const canUseSkillNow = (b, actor, card) => {
     const prepareKey = card?.speedAssault ? "awaitingSpeedAssaultUid"
@@ -43,7 +43,10 @@ window.BattleCombatTargeting = (deps, hooks) => {
     if (b.selectedSkillCard?.elranaBag || b.selectedSkillCard?.armyOrder || b.selectedSkillCard?.ailengBet || b.selectedSkillCard?.mariaHonorBlessing) { const list = b.selectedBagIndexes || [], i = list.indexOf(cardIndex); if (i >= 0) list.splice(i, 1); else { if (!canSelectHandCost(actor, b.selectedSkillCard, source, b, cardIndex)) return false; b.selectedBagIndexes ||= list; list.push(cardIndex); } b.pendingTargetUid = actor.uid; return true; }
     if (b.selectedSkillCard?.elranaHeal) { b.selectedCardIndex = b.selectedCardIndex === cardIndex ? null : cardIndex; return true; }
     if (needsSingleHand(b.selectedSkillCard)) { const selected = b.selectedCardIndex === cardIndex; if (!selected && !canSelectHandCost(actor, b.selectedSkillCard, source, b, cardIndex)) return false; if (b.selectedSkillCard?.crazyShooting && selected) return canSelectHandCost(actor, b.selectedSkillCard, source, b, cardIndex) && playSelectedCard(state); b.selectedCardIndex = selected ? null : cardIndex; b.pendingTargetUid = b.selectedSkillCard?.demonPoker || b.selectedSkillCard?.idolKiss ? b.pendingTargetUid : actor.uid; return true; }
-    if (!canPlay(actor, source, b)) return false; const toggled = b.selectedCardIndex === cardIndex; clearSelection(b); b.selectedCardIndex = toggled ? null : cardIndex; return true;
+    if (!canPlay(actor, source, b)) return false; const toggled = b.selectedCardIndex === cardIndex; clearSelection(b); b.selectedCardIndex = toggled ? null : cardIndex;
+    // 340【迅捷螳螂刀】：玩家佩戴且场上≥2 名存活敌方时，进入「主目标 + 可选额外目标」多选态。
+    b.mantisExtraPickable = !toggled && !!window.TenriEvaSkills?.mantisExtraPickable?.(state, actor, source);
+    return true;
   }
   function selectSkill(state, skillIndex) {
     const b = state.battle, actor = deps.active(b), skill = actor && window.UICommon.skillsOf(actor)[skillIndex], card = skillCard(skill);
@@ -72,6 +75,18 @@ window.BattleCombatTargeting = (deps, hooks) => {
     if (card.discardTarget || card.stealCard) { if (target.uid === actor.uid || !hasVisibleHand(target)) return false; b.pendingTargetUid = targetUid; return true; }
     if (card.statusKey) { if (target.side === actor.side || window.BattleStatusCards?.has?.(target, card.statusKey)) return false; b.pendingTargetUid = targetUid; return true; }
     if (card.soulChain) { if (target.side !== "enemy") return false; const list = b.pendingTargetUids ||= []; const i = list.indexOf(targetUid); i >= 0 ? list.splice(i, 1) : list.length < soulChainNeed(b, actor) && list.push(targetUid); b.pendingTargetUid = list[0] || null; return true; }
+    // 340【迅捷螳螂刀】：玩家手动多选——第 1 个是主目标，第 2 个是额外目标（可不选）。
+    // 点已选中的目标沿用 toggle 语义；点第 3 名敌人只替换额外目标，不挤掉主目标。
+    if (b.mantisExtraPickable || window.TenriEvaSkills?.mantisExtraPickable?.(state, actor, source)) {
+      if (target.side === actor.side || target.uid === actor.uid) return false;
+      const list = b.pendingTargetUids ||= [];
+      const i = list.indexOf(targetUid);
+      if (i >= 0) list.splice(i, 1);
+      else if (list.length < 2) list.push(targetUid);
+      else list[1] = targetUid;
+      b.pendingTargetUid = list[0] || null;
+      return true;
+    }
     if (card.mimicVoice) { if (target.uid === actor.uid) return false; b.pendingTargetUid = targetUid; return true; }
     if (card.speedAssault) { if (target.side !== "enemy") return false; b.pendingTargetUid = targetUid; return true; }
     // 【嘲讽】不能指定没有手牌的目标：既无实体单体杀可逼出，也无牌可弃。
@@ -93,11 +108,23 @@ window.BattleCombatTargeting = (deps, hooks) => {
   function playSelectedCard(state) {
     const b = state.battle, actor = deps.active(b), source = b.selectedSkillCard || actor?.hand[b.selectedCardIndex], card = effectiveCard(actor, source);
     if (b.selectedCardIndex == null && !b.selectedSkillCard) return false; if (needsSingleHand(b.selectedSkillCard) && b.selectedCardIndex == null) return false; if ((card?.elranaBag || card?.ailengBet) && !(card._bagIndexes || b.selectedBagIndexes || []).length) return false; if (card?.armyOrder && !window.BakarSkills?.validArmyOrder?.(actor, card._bagIndexes || b.selectedBagIndexes)) return false; if (card?.allyTarget && !card.supportChoice && !card.bertisWhip && !card.aceContribution && onlySelfAlive(b, actor)) b.pendingTargetUid = actor.uid; if (card?.comboAttack && (!b.pendingTargetUid || !comboPartner(b, actor))) return false; if (card?.borrowSlash && !hasVisibleHand(comboPartner(b, actor))) return false; if (card?.magicBullet && !hasMagicBulletCard(opposingUnits(b, actor).find(unit => unit.uid === b.pendingTargetUid))) return false; if (card?.soulChain && (b.pendingTargetUids || []).length < soulChainNeed(b, actor)) return false; if ((!card?.targetless || card?.allyTarget) && !b.pendingTargetUid) return false;
-    const targetArg = card?.soulChain ? (b.pendingTargetUids || [b.pendingTargetUid]).filter(Boolean) : b.pendingTargetUid;
+    const targetArg = (card?.soulChain || b.mantisExtraPickable)
+      ? (b.pendingTargetUids || [b.pendingTargetUid]).filter(Boolean) : b.pendingTargetUid;
     const partnerUid = b.comboPartnerUid;
     const ok = b.selectedSkillCard ? playSkillCard(state, targetArg) : playActiveCard(state, b.selectedCardIndex, targetArg, partnerUid); if (state.battle) cancelSelection(state); return ok;
   }
-  function playActiveCard(state, cardIndex, targetUid, partnerUid = null) { const b = state.battle, actor = deps.active(b), source = actor?.hand[cardIndex], card = effectiveCard(actor, source), target = targetOf(b, actor, source, targetUid), partner = sameSideUnits(b, actor).find(unit => unit.uid === partnerUid && unit.hp > 0); if (b.locked || !actor || actor.side !== "ally" || b.phase !== 4 || !target || !source || !canPlay(actor, source, b) || card.magicBullet && !hasMagicBulletCard(target) || (card.discardTarget || card.stealCard) && !hasVisibleHand(target) || card.statusKey && window.BattleStatusCards?.has?.(target, card.statusKey) || card.taunt && !hasVisibleHand(target) || card.borrowSlash && (!partner || !hasVisibleHand(partner))) return false; if (card.soulChain && Array.isArray(targetUid)) source._targetUids = targetUid; if ((card.comboAttack || card.borrowSlash) && partnerUid) b.comboPartnerUid = partnerUid; const ok = hooks.useCard(state, actor, target, source); if (ok === false) return false; hooks.checkEnd(state); return true; }
+  function playActiveCard(state, cardIndex, targetUid, partnerUid = null) { const b = state.battle, actor = deps.active(b), source = actor?.hand[cardIndex], card = effectiveCard(actor, source), target = targetOf(b, actor, source, targetUid), partner = sameSideUnits(b, actor).find(unit => unit.uid === partnerUid && unit.hp > 0); if (b.locked || !actor || actor.side !== "ally" || b.phase !== 4 || !target || !source || !canPlay(actor, source, b) || card.magicBullet && !hasMagicBulletCard(target) || (card.discardTarget || card.stealCard) && !hasVisibleHand(target) || card.statusKey && window.BattleStatusCards?.has?.(target, card.statusKey) || card.taunt && !hasVisibleHand(target) || card.borrowSlash && (!partner || !hasVisibleHand(partner))) return false; if (card.soulChain && Array.isArray(targetUid)) source._targetUids = targetUid;
+    // 340：把玩家手动指定的额外目标带到结算层；只选主目标时 uid 为 null = 主动不追加。
+    // 341：不满足多选态时（单敌人 / 未佩戴 / 快捷出牌等）清掉牌对象上可能残留的
+    // 旧标记，避免重洗回来的牌带着上一局的 uid 进入非玩家路径。
+    if ((b.mantisExtraPickable || window.TenriEvaSkills?.mantisExtraPickable?.(state, actor, source))
+      && Array.isArray(targetUid)) {
+      source._evaMantisPlayerChoice = true;
+      source._evaMantisExtraUid = targetUid[1] || null;
+    } else if (source._evaMantisPlayerChoice) {
+      delete source._evaMantisPlayerChoice;
+      delete source._evaMantisExtraUid;
+    } if ((card.comboAttack || card.borrowSlash) && partnerUid) b.comboPartnerUid = partnerUid; const ok = hooks.useCard(state, actor, target, source); if (ok === false) return false; hooks.checkEnd(state); return true; }
   function playSkillCard(state, targetUid) {
     const b = state.battle, actor = deps.active(b), card = b.selectedSkillCard, units = b.allies.concat(b.enemies), uid = Array.isArray(targetUid) ? targetUid[0] : targetUid, target = card?.allyTarget ? sameSideUnits(b, actor).find(u => u.uid === uid) : card?.speedAssault ? opposingUnits(b, actor).find(u => u.uid === uid) : (card?.targetless && !card?.speedAssault) ? actor : units.find(u => u.uid === uid);
     if (b.locked || !actor || actor.side !== "ally" || !canUseSkillNow(b, actor, card) || !target || !card || !canPlay(actor, card, b)) return false; if (card.mimicVoice && target.uid === actor.uid) return false; if ((card.extract || card.preshiDrain) && (target.side !== "ally" || target.gender !== "male")) return false; if ((card.bertisWhip || card.aceContribution) && target.uid === actor.uid) return false; if ((card.ailengCharge || card.kaiichiMilk) && (target.side !== actor.side || target.gender !== "female")) return false; if (card.speedAssault && target.side !== "enemy") return false; if (card.magicBullet && !hasMagicBulletCard(target)) return false; if (needsSingleHand(card) && (b.selectedCardIndex == null || !canSelectHandCost(actor, card, actor.hand[b.selectedCardIndex], b, b.selectedCardIndex))) return false; if (card.idolKiss && (target.uid === actor.uid || target.side !== actor.side)) return false; if (card.demonPoker && target.side !== "enemy") return false; if (needsSingleHand(card) && !card.demonPoker && !card.succubusFork && !card.assassinLatex && !card.idolKiss && !card.crazyShooting && !card.elranaHeal && !card.pakikiGlove && target.uid !== actor.uid) return false; if ((card.elranaBag || card.armyOrder || card.ailengBet) && target.uid !== actor.uid) return false; if (card.armyOrder && !window.BakarSkills?.validArmyOrder?.(actor, card._bagIndexes || b.selectedBagIndexes)) return false; if (card.soulChain && Array.isArray(targetUid)) card._targetUids = targetUid;

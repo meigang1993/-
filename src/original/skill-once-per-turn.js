@@ -36,6 +36,8 @@ window.SkillOncePerTurn = (() => {
     // 【潜能爆发】实现里用 usedPotentialTurn（回合号），此前没进登记表：
     // canPlay 不置灰、AI 二次守卫不命中。318 全库 QA 复跑时补齐，与帕琦琦同口径。
     ["jaminPotential", (actor, battle) => actor.usedPotentialTurn === battle?.turn],
+    // 【夏娃重刃】魔王名器：出牌阶段限一次，同样按 battle.turn 号比较。
+    ["evaMasterwork", (actor, battle) => actor.usedEvaMasterworkTurn === battle?.turn],
     ["speedAssault", (actor, battle) => (battle?.phase === 6
       ? actor.usedSpeedAssaultEnd : actor.usedSpeedAssaultPrepare)],
     ["berserkWill", actor => !window.AngelicaLukaSkills?.canUseBerserkWill?.(actor)],

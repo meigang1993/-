@@ -206,9 +206,9 @@ const timeouts = Object.freeze({
   "test-tenri-devlock-restore-live.js": 240,
   // 255 版：研究所真实通关链路（start→14 层→BOSS→finish→剧情）+ 公告 70 次订正（27 项 + 8 组反向）
   "test-tenri-clear-flow.js": 120,
-  // 255 版：浏览器逐层实机通关（临时解除 devLocked，14 层 / BOSS / 结算 / 回大厅 / 管家手册）
+  // 255 版：浏览器逐层实机通关（338 起入口已正式开放，14 层 / BOSS / 结算 / 回大厅 / 管家手册）
   "test-tenri-institute-clear-live.js": 300,
-  // 255 版：研究所解锁事件按键（ADV 逐句 / 完成 / 关闭 X / 键盘 + 入口 devLocked）静态与实机
+  // 255 版：研究所解锁事件按键（ADV 逐句 / 完成 / 关闭 X / 键盘）静态与实机；338 起入口已开放，断言按 requiresFlag 把关
   "test-tenri-unlock-button-strict.js": 120,
   "test-tenri-unlock-button-live.js": 300,
   // 255 版：真实通关废墟沙城·冒险级 → 回大厅自动弹剧情 → 跳到结尾 → 点完成 端到端实机
@@ -731,6 +731,8 @@ const groups = Object.freeze({
     "test-334-target-line-live.js",
     "check-335-slash-dodge.js",
     "test-335-slash-dodge-live.js",
+    "check-tenri-eva-strict.js",
+    "test-tenri-eva-live.js",
     "test-jamin-hell-relics-live.js",
     "check-tenri-pakiki-strict.js",
     "check-tenri-card-chain.js",

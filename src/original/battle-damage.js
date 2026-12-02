@@ -1,6 +1,7 @@
 window.BattleDamage = (deps, ctx) => {
   const needsResponse = card => deps.isKillCard(card) || card?.responseKind;
-  const responseRule = card => card?.responseKind === "slash"
+  const responseRule = card => card?.evaRampage ? { slashAndDodge: true }
+    : card?.responseKind === "slash"
     ? "slash"
     : {
       blackDodgeOnly: card?.blackDodgeOnly,
@@ -23,6 +24,9 @@ window.BattleDamage = (deps, ctx) => {
       const out = resolution.resolveDamage(
         state, target, amount, source, actor, card);
       window.RuinsCardSkills?.chainAfterResolution?.(
+        state, actor, target, card, lifecycle.damage, out);
+      // 【夏娃重刃】迅捷螳螂刀：实体单体杀额外指定另一名存活敌方。
+      window.TenriEvaSkills?.chainExtraTarget?.(
         state, actor, target, card, lifecycle.damage, out);
       return out;
     };

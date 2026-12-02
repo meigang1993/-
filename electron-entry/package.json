@@ -1,7 +1,7 @@
 {
   "name": "succubuskill",
   "productName": "SuccubusKill",
-  "version": "26.0915.342",
+  "version": "26.0915.352",
   "description": "《魅魔杀》Windows 桌面版",
   "main": "main.js",
   "private": true,

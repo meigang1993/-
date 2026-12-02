@@ -95,10 +95,11 @@ const check = (group, name, ok, detail = "") => {
   check("C", "莉莉丝元倍率 100/135/175/220/275 齐全", data.blocks.every(b =>
     [100, 135, 175, 220, 275].every((v, i) => b.cards[i].text.includes(`莉莉丝元 ×${v}`))));
 
-  // D 未开发副本仍占位
+  // D 338 起研究所已正式开放（全难度解锁存档形态下与其它副本同口径）
   const tenri = data.blocks.find(b => b.title.includes("天日国鹰7研究所"));
-  check("D", "研究所区块存在且 5 张卡片全部置灰「未开发完成」",
-    !!tenri && tenri.cards.length === 5 && tenri.cards.every(c => c.disabled && c.button.includes("未开发完成")),
+  check("D", "研究所区块存在且 5 张卡片全部可点「确认出征」",
+    !!tenri && tenri.cards.length === 5
+    && tenri.cards.every(c => !c.disabled && c.button.includes("确认出征")),
     tenri ? JSON.stringify(tenri.cards.map(c => c.button)) : "无区块");
   const open = data.blocks.filter(b => !b.title.includes("天日国鹰7研究所"));
   check("D", "其余 4 个副本所有难度按钮均可点",

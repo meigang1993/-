@@ -121,7 +121,7 @@ check("C", "面板不再出现 2000% 误显示", !html.includes("2000%"));
 check("C", "五档属性/金币/掉落率文案齐全",
   ["普通级", "冒险级", "勇士级", "王者级", "英雄级", "怪物属性", "莉莉丝元 ×100", "莉莉丝元 ×275",
     "卡牌/饰品 20%", "卡牌/饰品 70%"].every(t => html.includes(t)));
-check("C", "未开发副本仍显示「未开发完成」", html.includes("未开发完成"));
+check("C", "338 起面板不再出现「未开发完成」（研究所入口已开放）", !html.includes("未开发完成"));
 check("C", "villa-team 模板源码无精英率显示", !source("villa-team.js").includes("<p>精英出现率"));
 check("C", "villa-team 模板源码不再 ×100", !source("villa-team.js").includes("d.dropRate * 100"));
 

@@ -54,8 +54,9 @@ window.GameDataWorld = {
     machine_factory: window.GameDataMachineFactoryEnemies,
     underwater_train: window.GameDataUnderwaterTrainEnemies,
     ruins_sand_city: window.GameDataRuinsSandCityEnemies,
-    // 天日国鹰7研究所：4 只普通怪专属表，精英/首领节点暂由普通池随机顶上。
-    // 条件展开与 mission 聚合同源，未加载新数据文件的工具链不会产生孤立敌人组 key。
+    // 天日国鹰7研究所：338 起只用自有 7 只正式怪（4 普通 + 2 精英 + 1 领主），
+    // 不再借用废墟沙城怪物池；条件展开与 mission 聚合同源，未加载新数据文件的
+    // 工具链不会产生孤立敌人组 key。ruins_sand_city 仍独立指向 GameDataRuinsSandCityEnemies。
     ...(window.GameDataTenriInstitute ? { tenri_institute: window.GameDataTenriInstitute.enemies } : {}),
     ...(window.GameDataFutureEnemies || {}),
   },

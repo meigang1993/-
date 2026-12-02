@@ -2,7 +2,7 @@
 // 触发口径：普雷希 + 米尔尤拉已解锁，且首次通关废墟沙城·冒险级后回到大厅。
 // 复用 orc-unlock-events.js 的 pending → hallModal → ServerCore.unlockEvent 范式；
 // 对话渲染复用 AdvDialogue，登场角色直接取角色栏里的橘千樱与罗卡尔。
-// 剧情只解锁「剧情标记」，副本入口仍由 mission.devLocked 挡住，显示「未开发完成」。
+// 剧情只解锁「剧情标记」；338 起入口已正式开放，解锁后即可从别墅出征。
 window.TenriInstituteUnlockEvents = (() => {
   const EVENT_ID = "tenri_institute";
   const FLAG = "tenriInstituteUnlocked";
@@ -29,7 +29,7 @@ window.TenriInstituteUnlockEvents = (() => {
       title: "天日国鹰7研究所 · 出发前夜",
       cast: window.AdvDialogue.cast(state, ["chiyo", "lokar"]),
       lines: LINES,
-      note: "事件结束后，「天日国鹰7研究所」剧情解锁；副本内容仍在开发，入口暂显示「未开发完成」。",
+      note: "事件结束后，「天日国鹰7研究所」剧情解锁；副本已正式开放，可从别墅出征。",
       buttonAttribute: "data-tenri-institute-unlock-complete",
       buttonText: "各自准备，明天出发",
     });
@@ -58,7 +58,7 @@ window.TenriInstituteUnlockEvents = (() => {
     const ok = await window.ServerCore.call("unlockEvent", { id: EVENT_ID }, state);
     if (ok.stale) return false;
     if (!ok.ok) { state.log.unshift("剧情解锁失败，请重试。"); render(); persist(); return false; }
-    state.log.unshift("天日国鹰7研究所剧情已解锁，橘千樱与罗卡尔约定明天出发。副本入口暂未开发完成。");
+    state.log.unshift("天日国鹰7研究所剧情已解锁，橘千樱与罗卡尔约定明天出发。副本入口已开放，可从别墅出征。");
     state.hallModal = null;
     const saved = await persist({ flush: true });
     render();

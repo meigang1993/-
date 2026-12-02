@@ -1,0 +1,15 @@
+// 战斗主链路「专用结算」聚合层：帕琦琪 / 夏娃两张技能卡分发统一转发。
+// 从 battle-combat.js 整体搬出（两个 if 块共 10 行 → 主文件 5 行调用），
+// 守住 189 行硬约束。按 316 安全拆分纪律：同 bundle 的 pakiki 子模块缺失时
+// 显式抛错；跨 bundle 的 eva 子模块用可选链惰性转发，加载期零副作用。
+if (!window.BattleCombatPakikiHooks)
+  throw new Error("[battle-combat-skill-hooks] 子模块未装配：battle-combat-pakiki-hooks.js 必须先加载");
+window.BattleCombatSkillHooks = (() => {
+  function handleSkillCard(state, actor, target, card, api) {
+    if (window.BattleCombatPakikiHooks.handleSkillCard(
+      state, actor, target, card, api)) return true;
+    return !!window.BattleCombatEvaHooks?.handleSkillCard?.(
+      state, actor, target, card, api);
+  }
+  return { handleSkillCard };
+})();

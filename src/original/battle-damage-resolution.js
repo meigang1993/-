@@ -64,9 +64,12 @@ window.BattleDamageResolution = ({
     // 时停标记：被时停的角色不可响应（与女王威压同一并入点）。
     const timeStopNoResponse = window.MieryulaTimeStop?.suppressesResponse?.(target)
       || window.MieryulaTimeStop?.suppressesResponse?.(effectiveActor);
+    // 【夏娃重刃】斯安威斯坦：额外回合里的实体杀牌不可响应。
+    const evaNoResponse = !tsBlocked && window.TenriEvaSkills?.suppressesResponse?.(
+      state, effectiveActor || actor, effectiveCard);
     queueAttackAnim(state, actor, target, effectiveCard);
     if (deps.isKillCard(effectiveCard)
-      && (effectiveCard?.ignoreResponse || preshiNoResponse || timeStopNoResponse)) {
+      && (effectiveCard?.ignoreResponse || preshiNoResponse || timeStopNoResponse || evaNoResponse)) {
       window.BattleLog.add(state,
         `${target.name} 无法使用响应牌响应本次杀。`);
     }
@@ -80,7 +83,7 @@ window.BattleDamageResolution = ({
       const pakikiSkip = window.TenriPakikiSkills?.allowResponse?.(
         state, effectiveActor || actor, target, effectiveCard, "dodge") === false;
       const responseCards = !pakikiSkip
-        && !(effectiveCard?.ignoreResponse || preshiNoResponse || timeStopNoResponse)
+        && !(effectiveCard?.ignoreResponse || preshiNoResponse || timeStopNoResponse || evaNoResponse)
         && needsResponse(effectiveCard)
         ? (target.noResponse ? [] : target.hand.filter(candidate => canDodge(effectiveCard, candidate)))
         : [];
@@ -108,10 +111,10 @@ window.BattleDamageResolution = ({
       // 双闪威胁若凑不齐 2 张响应资源，不要先转化第一张：dodgeAsFlash 会立刻把源牌
       // 移出手牌并播日志，随后 autoDodge 凑不齐第二张 → 抵消失败却白丢一张牌。
       const wingCanUse = c => !target.noResponse && canDodge(effectiveCard, c);
-      const needTwoDodges = !!(effectiveCard?.krowFemaleTarget || effectiveCard?.twoDodgesRequired);
+      const needTwoDodges = !!(effectiveCard?.krowFemaleTarget || effectiveCard?.twoDodgesRequired || effectiveCard?.evaRampage);
       const wingPool = (target.hand || []).filter(item => wingCanUse({ ...item, name: "闪", type: "response" })).length;
       if (!response && !pakikiSkip
-        && !(effectiveCard?.ignoreResponse || preshiNoResponse || timeStopNoResponse)
+        && !(effectiveCard?.ignoreResponse || preshiNoResponse || timeStopNoResponse || evaNoResponse)
         && needsResponse(effectiveCard)
         && (!needTwoDodges || wingPool >= 2)) {
         response = window.FloraCarlosSkills?.dodgeAsFlash?.(

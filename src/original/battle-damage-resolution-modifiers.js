@@ -19,6 +19,9 @@ window.BattleDamageResolutionModifiers = ({ deps }) => {
       state, actor, amount, effectiveCard, effectiveActor) ?? amount;
     if (!tsBlocked) amount = window.BondiSkills?.modifyOutgoingDamage?.(
       state, actor, amount, effectiveCard) ?? amount;
+    // 【夏娃重刃】撕裂伤口：单体【杀】打残血目标翻倍（统一链覆盖所有杀牌路径）。
+    if (!tsBlocked) amount = window.TenriEvaSkills?.modifyOutgoingDamage?.(
+      state, actor, target, amount, effectiveCard) ?? amount;
     // 力量爆发：实体【杀】结算完成后累积的伤害增益，作用于安洁莉卡造成的所有伤害。
     if (!tsBlocked) amount = window.AngelicaLukaSkills?.modifyOutgoingDamage?.(
       state, effectiveActor, amount, effectiveCard) ?? amount;

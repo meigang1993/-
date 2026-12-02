@@ -137,7 +137,7 @@ check("E", "剧情 9 句 + 事件白名单 + 四处挂点", window.TenriInstitut
   && has("dungeon-run-rewards.js", "triggerTenriInstituteUnlockEvent")
   && has("hall-unlock-events.js", "TenriInstituteUnlockEvents?.triggerPending")
   && has("local-core-events.js", 'setFlag("tenriInstituteUnlocked")'));
-check("E", "剧情只置标记不改入口", T.mission.devLocked === true && T.mission.devHint === "未开发完成");
+check("E", "剧情只置标记，338 起入口已正式开放", T.mission.devLocked !== true && !T.mission.devHint);
 
 // ---------- F. devLocked 全入口（含存档恢复/渲染层/结算层）----------
 const devRun = {
@@ -153,7 +153,9 @@ const clone = () => JSON.parse(JSON.stringify(devRun));
   vm.runInNewContext(source("store-migration-runs.js"), sandbox, { filename: "store-migration-runs.js" });
   const s = { view: "dungeon", explore: clone(), battle: null, log: [] };
   sandbox.window.StoreRunMigrations.recoverBrokenDungeonState(s);
-  check("F", "存档恢复：devLocked run 被清回大厅", s.explore === null && s.view === "hall");
+  check("F", "存档恢复：入口开放后研究所 run 保留，devLocked 守卫源码仍在",
+    s.explore !== null && s.view === "dungeon"
+    && has("store-migration-runs.js", "mission.devLocked"));
   const good = { view: "dungeon", explore: { ...clone(), missionId: "ruins_sand_city" }, battle: null, log: [] };
   sandbox.window.StoreRunMigrations.recoverBrokenDungeonState(good);
   check("F", "存档恢复：正常副本 run 不受影响", good.explore !== null && good.view === "dungeon");
@@ -169,14 +171,16 @@ const clone = () => JSON.parse(JSON.stringify(devRun));
   sandbox.window.window = sandbox.window;
   vm.runInNewContext(source("app-render-state.js"), sandbox, { filename: "app-render-state.js" });
   sandbox.ensureRenderableView();
-  check("F", "渲染层：devLocked run 被清回大厅", sandbox.state.explore === null && sandbox.state.view === "hall");
+  check("F", "渲染层：入口开放后研究所 run 保留，devLocked 守卫源码仍在",
+    sandbox.state.explore !== null && sandbox.state.view === "dungeon"
+    && has("app-render-state.js", "mission?.devLocked"));
   const good = { view: "dungeon", explore: { ...clone(), missionId: "ruins_sand_city" }, battle: null, log: [] };
   sandbox.state = good;
   sandbox.ensureRenderableView();
   check("F", "渲染层：正常副本 run 不受影响", good.explore !== null && good.view === "dungeon");
 }
 check("F", "结算层 settleDungeon 静态守卫在位", has("local-core-dungeon.js", "|| mission?.devLocked) return outcomes.rejected;"));
-check("F", "结算层真实拒绝 devLocked run 领奖", (() => {
+check("F", "结算层不再因 devLocked 拒绝研究所 run 领奖", (() => {
   const outcomes = { rejected: { ok: false }, changed: { ok: true }, reconciled: { ok: true } };
   const sandbox = {
     window: {
@@ -193,20 +197,22 @@ check("F", "结算层真实拒绝 devLocked run 领奖", (() => {
   sandbox.window.window = sandbox.window;
   try {
     vm.runInNewContext(source("local-core-dungeon.js"), sandbox, { filename: "local-core-dungeon.js" });
-    return sandbox.window.LocalCoreDungeonOps.settleDungeon({}, { run: clone(), nodeId: "n1" }) === outcomes.rejected;
+    return sandbox.window.LocalCoreDungeonOps.settleDungeon({}, { run: clone(), nodeId: "n1" }) !== outcomes.rejected;
   } catch (_) { return false; }
 })());
 check("F", "startDungeon 守卫仍在", has("local-core-dungeon.js", "if (mission.devLocked) return outcomes.rejected;"));
-check("F", "四处静态入口守卫齐全", ["villa-team.js", "hall-party-actions.js", "bounty-task-generator.js", "butler-manual-progress.js"]
+check("F", "六处静态入口守卫齐全", ["villa-team.js", "hall-party-actions.js", "bounty-task-generator.js",
+  "butler-manual-progress.js", "store-migration-runs.js", "app-render-state.js"]
   .every(f => raw(f).includes("devLocked")));
 
 // ---------- G. 手册分母与怪物池边界 ----------
-check("G", "手册过滤 devLocked 后 4 副本", (() => {
+check("G", "手册纳入 5 个正式副本（含研究所）", (() => {
   const sandbox = { window: { GameData: GD, CharacterProgression: P }, Object, Array, JSON, String, Number, Math, Set, Map };
   sandbox.window.window = sandbox.window;
   vm.runInNewContext(source("butler-manual-progress.js"), sandbox, { filename: "butler-manual-progress.js" });
   const M = sandbox.window.ButlerManualProgress;
-  return M.missions().length === 4 && M.missions().every(m => !m.devLocked);
+  return M.missions().length === 5 && M.missions().some(m => m.id === "tenri_institute")
+    && M.missions().every(m => !m.devLocked);
 })());
 check("G", "手册 MAX_LEVEL 动态跟随成长模块", (() => {
   const sandbox = { window: { GameData: GD, CharacterProgression: P }, Object, Array, JSON, String, Number, Math, Set, Map };
@@ -214,13 +220,16 @@ check("G", "手册 MAX_LEVEL 动态跟随成长模块", (() => {
   vm.runInNewContext(source("butler-manual-progress.js"), sandbox, { filename: "butler-manual-progress.js" });
   return sandbox.window.ButlerManualProgress.MAX_LEVEL === P.maxLevel;
 })());
-check("G", "怪物池为 4 只普通怪 + 1 精英（共 5 只研究所专属）",
-  GD.enemies.tenri_institute.length === 5
+check("G", "怪物池为 4 普通 + 2 精英 + 1 领主（共 7 只研究所专属）",
+  GD.enemies.tenri_institute.length === 7
   && GD.enemies.tenri_institute.every(e => String(e.id).startsWith("tenri_"))
   && GD.enemies.tenri_institute.filter(e => e.type === "normal").length === 4
-  && GD.enemies.tenri_institute.some(e => e.id === "tenri_jamin" && e.type === "elite")
-  && GD.enemies.tenri_institute !== window.GameDataRuinsSandCityEnemies);
-check("G", "占位期不进手册避免重名点亮", has("butler-manual-progress.js", "!m?.devLocked"));
+  && GD.enemies.tenri_institute.filter(e => e.type === "elite").length === 2
+  && GD.enemies.tenri_institute.some(e => e.id === "tenri_eva" && e.type === "boss")
+  && GD.enemies.tenri_institute !== GD.enemies.ruins_sand_city
+  && GD.enemies.ruins_sand_city.length === 9
+  && GD.enemies.ruins_sand_city.every(e => !GD.enemies.tenri_institute.some(t => t.id === e.id)));
+check("G", "devLocked 过滤守卫仍在（未来占位副本反向护栏）", has("butler-manual-progress.js", "!m?.devLocked"));
 
 // ---------- 汇总 ----------
 const failed = results.filter(r => !r.ok);

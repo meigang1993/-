@@ -1,7 +1,8 @@
 // 天日国鹰7研究所 · 端到端玩家链路实机（255 版）
 // 真实点击出征废墟沙城·冒险级 → 真实逐层点节点 / 战斗结算 / 通关领奖 / 回大厅
 // → 自动弹出「出发前夜」剧情 → 真实点「跳到结尾」→ 真实点「各自准备，明天出发」
-// → 校验解锁落盘。不手工注入 pending、不直接调 trigger 函数，剧情必须由通关链自己弹出。
+// → 校验解锁落盘 → 338 起再从大厅真实点击研究所入口进入副本（14 层）。
+// 不手工注入 pending、不直接调 trigger 函数，剧情必须由通关链自己弹出。
 //
 // 前置条件（普雷希/米尔尤拉已解锁、废墟沙城与冒险级已开放）在运行时构造，
 // 因为新档不可能天然满足；这些是玩家「已经玩到这一步」的存档形态，不是跳过链路。
@@ -88,6 +89,18 @@ const check = (group, name, ok, detail = "") => {
   });
   await page.waitForTimeout(400);
   check("A", "前置：两位角色已解锁且冒险级已开放", pre.castReady && pre.adventureOpen, JSON.stringify(pre));
+  // 338 复核：剧情未解锁时，大厅出征面板里的研究所入口必须置灰（不能提前进入）。
+  const beforeUnlock = await page.evaluate(() => {
+    const st = window.state;
+    const html = window.VillaTeamUI?.team?.(st) || "";
+    const block = html.split("副本：天日国鹰7研究所")[1]?.split("</section>")[0] || "";
+    return { hasBlock: !!block, locked: /difficulty-card[^"]*locked/.test(block),
+      hint: (block.match(/副本锁定|未开发完成|未解锁/) || [])[0] || "",
+      flag: !!st.flags?.tenriInstituteUnlocked };
+  });
+  check("A", "研究所剧情未解锁时，大厅入口置灰并显示锁定提示",
+    !beforeUnlock.flag && beforeUnlock.hasBlock && beforeUnlock.locked && beforeUnlock.hint === "副本锁定",
+    JSON.stringify(beforeUnlock));
   check("A", "前置：研究所剧情尚未触发（无 pending / 无 unlocked）", !pre.pending && !pre.unlocked);
   check("A", "前置：大厅无弹窗", pre.hallModal === null && pre.view === "hall");
 
@@ -373,8 +386,8 @@ const check = (group, name, ok, detail = "") => {
   check("E", "UnlockEventProgress 登记完成", done.completed);
   check("E", "日志提示剧情已解锁", done.log.includes("剧情已解锁"), done.log.slice(0, 90));
   check("E", "停留在大厅", done.view === "hall");
-  check("E", "剧情解锁不打开研究所入口（仍提示未开发完成）",
-    done.devLocked && done.devHint === "未开发完成", `devHint=${done.devHint}`);
+  check("E", "剧情解锁后入口正式开放（无 devLocked / devHint）",
+    !done.devLocked && !done.devHint, `devHint=${done.devHint}`);
 
   // ---------- F 幂等：已完成后不再重复弹 ----------
   const idem = await page.evaluate(() => {
@@ -385,6 +398,52 @@ const check = (group, name, ok, detail = "") => {
     return { again, pendingAgain, hallModal: st.hallModal };
   });
   check("F", "已解锁后再次通关不重复弹窗", idem.again === false && idem.pendingAgain === false && idem.hallModal === null);
+
+  // ---------- H 338：走完真实解锁链后，从大厅真实点击研究所入口进入副本 ----------
+  await page.evaluate(() => {
+    if (window.state.hallModal) { window.state.hallModal = null; if (window.render) window.render(); }
+  });
+  await page.waitForTimeout(300);
+  for (let k = 0; k < 3; k++) {
+    const closeBtn = page.locator("[data-close-modal='1']");
+    if (!(await closeBtn.count())) break;
+    await closeBtn.first().click().catch(() => {});
+    await page.waitForTimeout(300);
+  }
+  await page.evaluate(() => {
+    if (window.state.hallModal && window.state.hallModal !== "team") {
+      window.state.hallModal = null; if (window.render) window.render();
+    }
+  });
+  await page.waitForTimeout(250);
+  if (!(await page.locator(".villa-modal").isVisible().catch(() => false))) {
+    await page.locator("[data-open-modal='team']").first().click();
+  }
+  await page.locator(".villa-modal").waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(250);
+  const instituteStart = page.locator('[data-start="tenri_institute"][data-difficulty="normal"]');
+  const instituteCount = await instituteStart.count();
+  const instituteDisabled = instituteCount ? await instituteStart.first().isDisabled().catch(() => true) : true;
+  check("H", "真实解锁链完成后，出征面板出现研究所入口且可点（未手工注入 flag）",
+    instituteCount > 0 && !instituteDisabled, `count=${instituteCount}`);
+  if (instituteCount && !instituteDisabled) {
+    await instituteStart.first().click();
+    await page.locator(".dungeon-screen").waitFor({ state: "visible", timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(700);
+  }
+  const instituteEntered = await page.evaluate(() => {
+    const st = window.state;
+    const m = (window.GameData?.missions || []).find(x => x.id === "tenri_institute");
+    return { view: st.view, missionId: st.explore?.missionId,
+      layers: st.explore?.layers?.length || 0,
+      devLocked: !!m?.devLocked, flag: !!st.flags?.tenriInstituteUnlocked,
+      log: (st.log || []).slice(0, 2).join(" | ") };
+  });
+  check("H", "真实点击入口进入副本：view=dungeon / 14 层 / 归属 tenri_institute / 剧情标记落盘",
+    instituteEntered.view === "dungeon" && instituteEntered.missionId === "tenri_institute"
+    && instituteEntered.layers === 14 && instituteEntered.flag && !instituteEntered.devLocked, JSON.stringify(instituteEntered));
+  check("H", "进入副本未被 startDungeon 的 requiresFlag / devLocked 守卫拒绝",
+    !/进入副本失败|尚未解锁|未开发完成/.test(instituteEntered.log || ""), instituteEntered.log);
 
   check("G", "页面无 JS 错误", errors.length === 0, errors.slice(0, 3).join(" | ") || "无");
   await page.screenshot({ path: "/data/workspace/研究所端到端-完成回大厅.png" });

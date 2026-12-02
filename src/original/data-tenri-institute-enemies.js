@@ -28,6 +28,14 @@ window.GameDataTenriInstituteEnemies = [
       card: { name: "卫星射线", type: "skill", jaminSatellite: true, noIntentCost: true } },
   ], ai: "tenri_jamin", aiLogic: "潜能爆发：淫气耗尽且手中有【杀】时发动；离子导弹：蓄力点满4立即发动；卫星射线：第一个出牌阶段优先对最高生命值敌方发动；常规出牌优先蓄力，随后集中打出【杀】牌。" },
 
+  // 2026-12-02：领主【夏娃重刃】落地，BOSS 节点为单人战（见 dungeon-enemies.js）。
+  // 用户稿的旧资源名一律写作「淫气」；摸牌字段存加成值 N（实摸 2+N / 4+N）。
+  { id: "tenri_eva", name: "夏娃重刃", type: "boss", role: "义体连击与千影压制领主", gender: "female", face: "夏", art: "./assets/tenri-enemies/eva.fe640be6.png", bgm: "./assets/new-bgm/eva.c7fe06c3.ogg", hp: 900, attack: 60, magic: 45, speed: 58, bloodlust: 2, handLimit: 4, drawPerTurn: 1, initialDraw: 1, entrance: "老鼠进来了吗？看起来非常强呀，开始清理这群老鼠，她们要求一个都不放过，但是你这小哥哥很好看，留下来做我的玩具吧。", evaluation: "魔国前任魔王，被三川集团改造成杀戮机器。撕裂伤口对残血目标的单体杀伤翻倍；斯安威斯坦在结束阶段额外获得一个行动回合且该回合实体杀不可响应；魔王千影杀按本回合用过的杀牌数对全体敌方连击。掉落【拳斗杀】【大乱杀】与【迅捷螳螂刀】【魔王名器】。", skills: [
+    { name: "撕裂伤口", type: "passive", icon: "⭐", text: "锁定技，当你使用单体【杀】牌对生命值不满的目标角色造成伤害时，此伤害翻倍。" },
+    { name: "斯安威斯坦", type: "passive", icon: "⭐", text: "锁定技，结束阶段每回合限一次，你额外获得一个行动回合。在额外回合里，你使用实体杀牌时，敌方角色不可响应。" },
+    { name: "魔王千影杀", type: "active", icon: "🔵", text: "非锁定技，结束阶段，根据你本回合使用的【杀】牌数，你可以对所有敌方角色造成等量次数的攻击力伤害。" },
+  ], ai: "tenri_eva", aiLogic: "撕裂伤口优先攻击生命值不满的敌方角色；斯安威斯坦结束阶段自动触发额外回合；魔王千影杀按本回合用杀数自动发动；迅捷螳螂刀场上有多个敌人时自动追加目标；魔王名器手牌有消耗牌时即可发动（淫气耗尽时收益最大），出牌阶段限一次。" },
+
   { id: "tenri_pakiki", name: "影眼组幻梦师帕琦琦", type: "elite", role: "梦境控制与手牌掠夺精英", gender: "female", face: "梦", art: "./assets/tenri-enemies/pakiki.9132a87b.png", bgm: "./assets/new-bgm/pakiki.fc9e11ec.ogg", hp: 600, attack: 42, magic: 52, speed: 56, bloodlust: 2, handLimit: 3, drawPerTurn: 3, initialDraw: 2, evaluation: "影眼组幻梦师，以快乐梦境给敌方挂“梦”标记并按判定色放大伤害或反噬；贪食之梦借“食能”在敌方回合结束时收走其全部手牌；梦穴突袭惩罚实体消耗牌。掉落【淫杀】【零头小利】与两件梦属性饰品。", skills: [
     { name: "快乐梦境", type: "active", icon: "⚔️", text: "出牌阶段限一次，你可以弃置4张不同花色的手牌，对所有敌方角色施加“梦”标记。拥有“梦”标记的角色对你使用的实体牌或虚拟牌无效。拥有“梦”标记的角色在判定阶段进行判定：若为红色牌，你对该角色造成等同于你魔力值的快乐属性伤害；若为黑色牌，该角色对你造成等同于其攻击力的快乐属性伤害，并清除“梦”标记。", card: { name: "快乐梦境", type: "tactic", pakikiHappyDream: true, targetless: true, icon: "⚔️", text: "弃置4张不同花色手牌，所有敌方角色获得“梦”标记。" } },
     { name: "贪食之梦", type: "passive", icon: "🔵", text: "非锁定技，战斗开始时，你自动获得“食能”标记。结束阶段，你可以指定敌方一名角色，将“食能”转移给该角色。拥有“食能”标记的角色使用【杀】牌不消耗淫气。拥有此标记的角色结束阶段，你获得该角色所有手牌，然后将“食能”标记转移回你。", skillType: "trigger" },

@@ -234,15 +234,17 @@ const setState = s => { window.state = s; };
   const expected = ["tenri_assault", "tenri_guard", "tenri_railgun", "tenri_ghoul"];
   // 2026-11-28：补首个正式精英【魔王军枪炮师杰明】，池变为 4 普通 + 1 精英。
   const ELITE = "tenri_jamin";
-  check("C", "C1 怪物池 4 只正式普通怪 + 1 精英，无临时/占位 id、无其它副本 id",
-    expected.every(id => ids.includes(id)) && ids.includes(ELITE) && ids.length === 5
+  const EXTRA = [ELITE, "tenri_pakiki", "tenri_eva"];
+  check("C", "C1 怪物池 4 普通 + 2 精英 + 1 领主（337 夏娃），无临时/占位 id、无其它副本 id",
+    expected.every(id => ids.includes(id)) && EXTRA.every(id => ids.includes(id)) && ids.length === 7
     && /id: "tenri_jamin"[^\n]*type: "elite"/.test(data)
     && !/临时|占位|placeholder|temporary/i.test(data),
     `ids=${ids.join(",")}`);
-  check("C", "C2 普通/boss 节点仍从普通池随机；精英节点固定取正式精英（顶替方案已收敛）",
+  check("C", "C2 普通节点仍从普通池随机；BOSS 固定夏娃单人战、精英节点二选一",
     /if \(run\.missionId === "tenri_institute"\) return tenriEnemies/.test(raw("dungeon-enemies.js"))
-    && /function tenriEnemies\(pool, diff, type, state\)[\s\S]{0,420}normalPool = pool\.filter\(e => e\.type === "normal"\)/.test(raw("dungeon-enemies.js"))
-    && /if \(type === "elite"\)[\s\S]{0,200}pool\.filter\(e => e\.type === "elite"\)/.test(raw("dungeon-enemies.js")));
+    && /function tenriEnemies\(pool, diff, type, state\)[\s\S]{0,900}normalPool = pool\.filter\(e => e\.type === "normal"\)/.test(raw("dungeon-enemies.js"))
+    && /type === "boss" && pool\.some\(e => e\.id === "tenri_eva"\)/.test(raw("dungeon-enemies.js"))
+    && /if \(type === "elite"\)[\s\S]{0,320}tenri_jamin[\s\S]{0,320}tenri_pakiki/.test(raw("dungeon-enemies.js")));
   check("C", "C3 不会混入新手保护固定怪或其它副本敌人 id",
     !/mechanical_goblin|skeleton_patrol|pursuer_edis|ruins|orc_dungeon/.test(
       raw("data-tenri-institute-enemies.js")));
@@ -253,18 +255,20 @@ const setState = s => { window.state = s; };
       return /rand\(1, 4, state\)/.test(seg) && /withLabels\(picked\.map/.test(seg)
         && /scaleEnemy\(e, diff, type\)/.test(seg);
     })());
-  check("C", "C5 接入的立绘正好 5 张（4 普通 + 1 精英）；素材包里其余是未接入素材",
+  check("C", "C5 接入的立绘正好 7 张（4 普通 + 2 精英 + 1 领主）；素材包里其余是未接入素材",
     (() => {
       const dir = path.join(ROOT, "publish/assets/tenri-enemies");
       const pngs = fs.existsSync(dir)
         ? fs.readdirSync(dir).filter(f => f.endsWith(".png")) : [];
-      return pngs.length === 5 && expected.concat(ELITE).every(id =>
+      return pngs.length === 7 && expected.concat(EXTRA).every(id =>
         data.includes(`id: "${id}"`));
     })(), `pngs=${fs.existsSync(path.join(ROOT, "publish/assets/tenri-enemies"))
       ? fs.readdirSync(path.join(ROOT, "publish/assets/tenri-enemies")).filter(f => f.endsWith(".png")).length : 0}`);
-  check("C", "C6 入口仍按占位口径锁「未开发完成」（首领待补）",
-    /devLocked: true/.test(raw("data-tenri-institute.js"))
-    && /devHint: "未开发完成"/.test(raw("data-tenri-institute.js")));
+  check("C", "C6 338 起入口正式开放：无 devLocked / devHint，保留剧情解锁 flag",
+    !/devLocked\s*:/.test(raw("data-tenri-institute.js"))
+    && !/devHint\s*:/.test(raw("data-tenri-institute.js"))
+    && /requiresFlag: "tenriInstituteUnlocked"/.test(raw("data-tenri-institute.js"))
+    && !raw("data-world.js").includes("暂由普通池随机顶上"));
 }
 
 // ---------- D 上轮修复与 AI 接线回归 ----------
@@ -279,10 +283,10 @@ const setState = s => { window.state = s; };
   check("D", "D2 两个伤害出口的归属校验仍在",
     /isAi\(actor, "tenri_assault"\)/.test(raw("tenri-assault-skills.js"))
     && /isAi\(actor, "tenri_railgun"\)/.test(railgun));
-  check("D", "D3 AI 模块与 5 条 aiLogic 仍接线、描述仍为新稿",
+  check("D", "D3 AI 模块与 7 条 aiLogic 仍接线、描述仍为新稿",
     /TenriInstituteAI\?\.aiMove/.test(raw("battle-ai.js"))
     && /TenriInstituteAI\?\.aiHand/.test(raw("battle-ai.js"))
-    && (raw("data-tenri-institute-enemies.js").match(/aiLogic: "/g) || []).length === 5
+    && (raw("data-tenri-institute-enemies.js").match(/aiLogic: "/g) || []).length === 7
     && /锁定技，当我方其他角色成为单体【杀】牌的目标时/.test(
       raw("data-tenri-institute-enemies.js")));
 }

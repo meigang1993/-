@@ -42,10 +42,14 @@ window.BattleDodgeDeflect = ({
     return true;
   }
   function autoDodge(state, actor, target, amount, source, card, response) {
-    const needTwo = card?.krowFemaleTarget || card?.twoDodgesRequired;
+    const needTwo = card?.krowFemaleTarget || card?.twoDodgesRequired || card?.evaRampage;
+    // 【大乱杀】要求 1 张单体【杀】 + 1 张【闪】：两张必须是不同类型，
+    // 不能像双闪威胁那样连出两张【闪】。
+    const respType = c => window.CardUtils?.isSingleKillCard?.(c) ? "slash" : "dodge";
     let second = needTwo
       && !target.noResponse
-      && target.hand.find(item => item !== response && canDodge(card, item));
+      && target.hand.find(item => item !== response && canDodge(card, item)
+        && (!card?.evaRampage || respType(item) !== respType(response)));
     if (needTwo && !second && !card?.ignoreResponse) {
       second = window.FloraCarlosSkills?.dodgeAsFlash?.(
         state, target, actor, card,
@@ -58,7 +62,9 @@ window.BattleDodgeDeflect = ({
     }
     if (needTwo && !second) {
       window.BattleLog.add(state,
-        `${target.name} 需要两张闪才能抵消本次杀。`);
+        card?.evaRampage
+        ? `${target.name} 需要1张单体【杀】和1张【闪】才能抵消本次杀。`
+        : `${target.name} 需要两张闪才能抵消本次杀。`);
       return false;
     }
     cards.play(state, target, actor, [response, second].filter(Boolean), null, card);
@@ -73,7 +79,7 @@ window.BattleDodgeDeflect = ({
     window.BattleLog.add(state,
       // 抵消的是「威胁牌」的伤害，不是响应牌的：原写法把 responseLabel（闪/杀）
       // 填进这里，会输出「抵消一次闪伤害」这种语义反了的文案。
-      `${target.name} 自动${cards.responseAction(card)}${second ? "两张闪" : cards.view(target, response, "闪").name}，抵消一次伤害。`);
+      `${target.name} 自动${cards.responseAction(card)}${second ? (card?.evaRampage ? "1张杀+1张闪" : "两张闪") : cards.view(target, response, "闪").name}，抵消一次伤害。`);
     if (hammer.queue(state, actor, target, amount, source, card)) {
       triggers.afterDodged(state, actor, target, card);
       state.battle.thunderHammer.afterDodgedFired = true;

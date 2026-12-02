@@ -1,4 +1,6 @@
 // 313 研究所 4 张牌 / 连锁机制 / 杀牌成本 / 肉欲之欢浏览器实机矩阵。
+process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
+  || "/data/workspace/repo/.playwright-browsers";
 const path = require("path");
 const { chromium } = require("playwright");
 const ROOT = path.resolve(__dirname, "..");
@@ -28,11 +30,11 @@ const URL = "file://" + path.join(ROOT, "publish/index.html");
       activeUid: allies[0]?.uid, locked: false, animQueue: [], played: [], battleLog: [], combo: 0, performance: {} }, extra) });
     W.state = null;
     const out = {};
-    // 数据：4 张研究所牌 + 22 张杀牌文案 + 旧资源名
+    // 数据：6 张研究所牌 + 24 张杀牌文案 + 旧资源名
     const codex = W.GameDataCards.cardCodex || [];
     const unique = [...new Map(codex.map(c => [c.name, c])).values()];
     const slash = unique.filter(c => c.type === "slash");
-    out.data = { names: ["嘲讽", "支援", "淫杀", "零头小利"].map(n => unique.some(c => c.name === n)),
+    out.data = { names: ["嘲讽", "支援", "淫杀", "零头小利", "拳斗杀", "大乱杀"].map(n => unique.some(c => c.name === n)),
       slash: slash.length, missingCost: slash.filter(c => !/淫气/.test(c.text || "")).map(c => c.name),
       oldTerm: codex.some(c => JSON.stringify(c).includes(OLD)) };
     // 提示锁：paused 判据与 BattleSystem 续跑入口
@@ -66,7 +68,12 @@ const URL = "file://" + path.join(ROOT, "publish/index.html");
     // 淫杀：魔力快乐伤害 + 敏感翻倍
     actor = mk("p", "enemy", { side: "enemy" }); const target = mk("t", "ally");
     st = state([target], [actor]); W.state = st; const hits = [];
-    const api = { directDamage: (s, t, amount) => hits.push(amount) };
+    // 336 起【淫杀】走统一 damage 链（不再是 directDamage）；夹具必须同时提供
+    // damage/directDamage 且返回 hpLoss，否则 hits 为空、敏感标记也挂不上。
+    const api = {
+      damage: (s, t, amount) => { hits.push(amount); return { hpLoss: amount }; },
+      directDamage: (s, t, amount) => { hits.push(amount); return { hpLoss: amount }; },
+    };
     const pk = { name: "淫杀", type: "slash", pleasureKill: true, suit: "♥" };
     W.TenriPakikiSkills.useSkillCard(st, actor, target, pk, api);
     W.TenriPakikiSkills.useSkillCard(st, actor, target, pk, api);
@@ -119,8 +126,8 @@ const URL = "file://" + path.join(ROOT, "publish/index.html");
   });
   await browser.close();
   const results = []; const T = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail });
-  T("01 研究所 4 张牌全部注册，22 张杀牌文案写明淫气且旧资源名零残留",
-    r.data.names.every(Boolean) && r.data.slash === 22 && !r.data.missingCost.length && !r.data.oldTerm, r.data);
+  T("01 研究所 6 张牌全部注册，24 张杀牌文案写明淫气且旧资源名零残留",
+    r.data.names.every(Boolean) && r.data.slash === 24 && !r.data.missingCost.length && !r.data.oldTerm, r.data);
   T("02 支援 / 零头小利 / 战斗演练提示锁串行化，BattleSystem 暴露续跑入口",
     !r.pause.none && r.pause.support && r.pause.profit && r.pause.drill && r.pause.resumeExport, r.pause);
   T("03 嘲讽：空手目标拒绝且不改挑别人", /目标没有手牌/.test(r.tauntEmpty.log.join("")) && !r.tauntEmpty.uses, r.tauntEmpty);

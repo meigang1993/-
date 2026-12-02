@@ -1,4 +1,5 @@
-// 管家手册接入检查：25 级满级线跟随成长模块 + devLocked 副本不进手册。
+// 管家手册接入检查：25 级满级线跟随成长模块 + 338 起 5 个正式副本全部纳入
+//（研究所入口已开放；devLocked 过滤守卫保留，作为未来占位副本的反向护栏）。
 // REVERT=<组> 时撤掉对应源码守卫并重载，要求该组精准打红、无关段保持绿。
 const fs = require("fs");
 const path = require("path");
@@ -14,8 +15,9 @@ const REPL = {
     "const maxLevel = () => 20;"],
   getter: ["butler-manual-progress.js",
     "get MAX_LEVEL() { return maxLevel(); }", "MAX_LEVEL: 25"],
-  devlock: ["butler-manual-progress.js",
-    "m?.kind === \"dungeon\" && !m?.devLocked", "m?.kind === \"dungeon\""],
+  devlock: ["data-tenri-institute.js",
+    '    requiresFlag: "tenriInstituteUnlocked",',
+    '    devLocked: true,\n    requiresFlag: "tenriInstituteUnlocked",'],
   notice: ["update-notice-recent.js",
     "【管家手册】接入新等级上限与副本占位", "【管家手册】占位说明"],
 };
@@ -72,45 +74,52 @@ PROG.maxLevel = saved;
 check("A", "MAX_LEVEL 为动态 getter 而非写死常量", dynamic && P.MAX_LEVEL === 25);
 check("A", "UI 等级文案读 P.MAX_LEVEL", raw("butler-manual.js").includes("${P.MAX_LEVEL}"));
 
-// ---------- B. devLocked 副本不进手册 ----------
+// ---------- B. 338 起 5 个正式副本全部纳入手册 ----------
 const allMissions = (GD.missions || []).filter(m => m?.kind === "dungeon");
 const tenri = allMissions.find(m => m.id === "tenri_institute");
-check("B", "真实 GameData.missions 含 5 个副本（含占位）", allMissions.length === 5 && !!tenri);
-check("B", "占位副本带 devLocked / 未开发完成", tenri?.devLocked === true && tenri?.devHint === "未开发完成");
+check("B", "真实 GameData.missions 含 5 个正式副本（研究所已开放）",
+  allMissions.length === 5 && !!tenri && !tenri.devLocked && !tenri.devHint);
 const listed = P.missions();
-check("B", "手册只列 4 个可完成副本", listed.length === 4 && !listed.some(m => m.id === "tenri_institute"));
+check("B", "手册列出 5 个可完成副本（含研究所）",
+  listed.length === 5 && listed.some(m => m.id === "tenri_institute"));
 const st = state();
 const explore = P.exploreList(st);
-check("B", "探索目标 = 1 引导 + 4 副本", explore.length === 5 && !explore.some(m => m.id === "tenri_institute"));
-check("B", "探索格子总数 21", P.overall(st).explore.total === 21);
+check("B", "探索目标 = 1 引导 + 5 副本", explore.length === 6
+  && explore.some(m => m.id === "tenri_institute"));
+check("B", "探索格子总数 26", P.overall(st).explore.total === 26);
 const bosses = P.bossGroups(st), elites = P.eliteGroups(st);
 const bossIds = bosses.flatMap(g => g.list.map(e => e.id));
 const eliteIds = elites.flatMap(g => g.list.map(e => e.id));
-check("B", "首领 8 名且无重名", bossIds.length === 8 && new Set(bossIds).size === 8);
-check("B", "精英 12 名且无重名", eliteIds.length === 12 && new Set(eliteIds).size === 12);
-check("B", "讨伐/精英分组不含占位副本", !bosses.some(g => g.id === "tenri_institute")
-  && !elites.some(g => g.id === "tenri_institute"));
+check("B", "首领 9 名且无重名（含夏娃重刃）",
+  bossIds.length === 9 && new Set(bossIds).size === 9 && bossIds.includes("tenri_eva"));
+check("B", "精英 14 名且无重名（含杰明 / 帕琦琦）",
+  eliteIds.length === 14 && new Set(eliteIds).size === 14
+  && eliteIds.includes("tenri_jamin") && eliteIds.includes("tenri_pakiki"));
+check("B", "讨伐 / 精英分组均含研究所，废墟沙城分组不变",
+  bosses.some(g => g.id === "tenri_institute") && elites.some(g => g.id === "tenri_institute")
+  && bosses.find(g => g.id === "ruins_sand_city")?.list.length === 2
+  && elites.find(g => g.id === "ruins_sand_city")?.list.length === 3);
 check("B", "魅魔分母仍为 34", P.overall(st).heroes.total === 34);
 const battleState = state();
 const added = P.recordBattle(battleState, [...bossIds, ...eliteIds], "normal");
-check("B", "真实结算只按 4 副本记 20 条", added === 20 && battleState.butlerFeats.length === 20);
+check("B", "真实结算按 5 副本记 23 条", added === 23 && battleState.butlerFeats.length === 23);
 
-// ---------- C. 开发完成后自动接入（非写死排除） ----------
-const flag = tenri.devLocked;
+// ---------- C. 反向：注入 devLocked 后自动退出手册 + 两池隔离 ----------
+tenri.devLocked = true;
+const closed = P.missions();
+const closedTotal = P.overall(state()).explore.total;
 delete tenri.devLocked;
-const opened = P.missions();
-const openedExplore = P.exploreList(state());
-const openedTotal = P.overall(state()).explore.total;
-const openedBoss = P.bossGroups(state()).flatMap(g => g.list.map(e => e.id));
-tenri.devLocked = flag;
-check("C", "去掉 devLocked 后手册自动纳入第 5 个副本", opened.length === 5
-  && opened.some(m => m.id === "tenri_institute"));
-// 研究所怪物表目前只有 4 只普通怪（精英/首领待设计），纳入后首领数不虚增。
-check("C", "纳入后探索格 26 / 首领仍 8（研究所暂无首领怪）", openedExplore.length === 6
-  && openedTotal === 26 && openedBoss.length === 8
-  && !openedBoss.some(id => String(id).startsWith("tenri_")));
-check("C", "恢复 devLocked 后回到 4 副本 21 格", P.missions().length === 4
-  && P.overall(state()).explore.total === 21);
+check("C", "注入 devLocked 后手册自动退回 4 副本 21 格", closed.length === 4
+  && !closed.some(m => m.id === "tenri_institute") && closedTotal === 21);
+check("C", "恢复开放后回到 5 副本 26 格 / 首领 9 名", P.missions().length === 5
+  && P.overall(state()).explore.total === 26
+  && P.bossGroups(state()).flatMap(g => g.list.map(e => e.id)).length === 9);
+const ruinIds = (GD.enemies.ruins_sand_city || []).map(e => e.id);
+const tenriIds = (GD.enemies.tenri_institute || []).map(e => e.id);
+check("C", "研究所自有 7 只怪 / 废墟沙城 9 只怪、两池零重叠",
+  ruinIds.length === 9 && tenriIds.length === 7
+  && ruinIds.every(id => !tenriIds.includes(id))
+  && tenriIds.every(id => String(id).startsWith("tenri_")));
 
 // ---------- D. 解锁剧情仍可读取手册通关记录 ----------
 const legacyState = state();

@@ -50,7 +50,7 @@ window.ButlerManualProgress = (() => {
   }
 
   function missions() {
-    // devLocked 副本不进手册：入口锁着时无目标可完成，占位怪物池还会重名；去掉标记后自动纳入。
+    // devLocked 副本不进手册：入口锁着时无目标可完成；去掉标记后自动纳入。338 起研究所已去掉 devLocked，作为第 5 个正式副本纳入（自有怪物池，无重名）。
     return (window.GameData?.missions || []).filter(m => m?.kind === "dungeon" && !m?.devLocked);
   }
   function enemiesOf(missionId, type) {

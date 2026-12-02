@@ -117,7 +117,7 @@ const check = (group, name, ok, detail = "") => {
   const doneP = await probe("[data-tenri-institute-unlock-complete]");
   check("C", "完成按钮存在 / 可见 / 未禁用 / 无遮挡", clickable(doneP), JSON.stringify(doneP));
   check("C", "按钮文案「各自准备，明天出发」", doneP.text === "各自准备，明天出发", doneP.text);
-  check("C", "末句提示含「未开发完成」说明", await page.evaluate(() => (document.querySelector(".villa-modal .muted")?.textContent || "").includes("未开发完成")));
+  check("C", "末句提示含「正式开放」说明", await page.evaluate(() => (document.querySelector(".villa-modal .muted")?.textContent || "").includes("正式开放")));
   check("C", "此时不再有「继续」按钮（按钮只末句出现）", !(await probe("[data-adv-next]")).exists);
   await page.screenshot({ path: "/data/workspace/研究所解锁事件-完成按钮.png" });
 
@@ -153,7 +153,7 @@ const check = (group, name, ok, detail = "") => {
     return { again, pendingAgain, hallModal: st.hallModal, devLocked: !!m?.devLocked, devHint: m?.devHint || "" };
   });
   check("E", "已解锁后不再重复弹窗", idem.again === false && idem.pendingAgain === false && idem.hallModal === null);
-  check("E", "剧情解锁不改入口锁", idem.devLocked && idem.devHint === "未开发完成", `devHint=${idem.devHint}`);
+  check("E", "剧情解锁后入口保持正式开放", !idem.devLocked && !idem.devHint, `devHint=${idem.devHint}`);
 
   // ---------- F 老档补触发路径：按钮同样能点 ----------
   await reset({ viaRun: false });
@@ -210,11 +210,11 @@ const check = (group, name, ok, detail = "") => {
     if (!b) return { exists: false };
     return {
       exists: true, disabled: !!b.disabled, text: (b.textContent || "").trim(),
-      hint: (b.closest("div")?.textContent || "").includes("未开发完成"),
+      hint: (b.closest("div")?.textContent || "").includes("副本锁定"),
     };
   });
-  check("I", "大厅入口按钮存在 / 置灰 / 文案与提示「未开发完成」",
-    entry.exists && entry.disabled && entry.text.includes("未开发完成") && entry.hint, JSON.stringify(entry));
+  check("I", "大厅入口按钮存在 / 剧情标记未就绪时按 lockedHint 置灰「副本锁定」",
+    entry.exists && entry.disabled && entry.text.includes("副本锁定") && entry.hint, JSON.stringify(entry));
   const forced = await page.evaluate(async () => {
     const b = document.querySelector('[data-start="tenri_institute"]');
     if (!b) return { ok: false, reason: "无按钮" };
@@ -227,16 +227,17 @@ const check = (group, name, ok, detail = "") => {
     };
   });
   check("I", "强制派发点击仍被守卫挡住（不进副本）", forced.ok, JSON.stringify(forced));
-  // 直接调真实出征函数（难度判据默认含 normal，必命中 devLocked 分支），
-  // 避免拿剧情解锁日志里恰好含「未开发完成」的旧条目当成守卫证据。
+  // 直接调真实出征函数（338 起由 requiresFlag 把关，不再走 devLocked 分支），
+  // 避免拿剧情解锁日志里的旧条目当成守卫证据。
   const guard = await page.evaluate(async () => {
     const st = window.state;
     st.log = [];
     await window.startMission("tenri_institute", "normal");
     return { log: (st.log || []).slice(0, 3), view: st.view, explore: !!st.explore };
   });
-  check("I", "devLocked 守卫精确提示「未开发完成」且不进副本",
-    guard.log[0] === "未开发完成" && guard.view === "hall" && !guard.explore, JSON.stringify(guard));
+  check("I", "剧情 flag 守卫：未解锁不进副本且不再提示「未开发完成」",
+    guard.view === "hall" && !guard.explore
+    && !guard.log.join("").includes("未开发完成"), JSON.stringify(guard));
 
   // ---------- J 键盘按键：空格 / 回车推进，回车完成 ----------
   await reset({ viaRun: true });

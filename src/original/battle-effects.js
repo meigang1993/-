@@ -13,6 +13,7 @@ window.BattleEffects = (() => {
     const b = state.battle, actor = b && window.BattleSystem.active(b), card = effectiveCard(actor, b?.selectedSkillCard || actor?.hand?.[b?.selectedCardIndex]);
     if (card?.comboAttack) return !!(b?.pendingTargetUid && b?.comboPartnerUid);
     if (card?.borrowSlash) return !!(b?.comboPartnerUid && b?.pendingTargetUid);
+    if (b?.mantisExtraPickable) return !!b?.pendingTargetUid;
     if (!card?.soulChain) return !!b?.pendingTargetUid;
     return (b.pendingTargetUids || []).length >= Math.min(2, b.enemies.filter(u => u.hp > 0).length);
   }

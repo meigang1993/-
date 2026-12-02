@@ -28,7 +28,7 @@ const all = fs.readdirSync(CARDS);
 const skills = all.filter(f => /^skill-art-.*\.webp$/.test(f));
 const cards = all.filter(f => /^card-art-.*\.webp$/.test(f));
 check("A", "A1 53 张技能牌图已全部删除", skills.length === 0, `left=${skills.length}`);
-check("A", "A2 63 张卡牌图案全部保留（未误删，309 两张 + 312 帕琦琦两张）", cards.length === 63, `card-art=${cards.length}`);
+check("A", "A2 65 张卡牌图案全部保留（未误删，309/312/337 各两张）", cards.length === 65, `card-art=${cards.length}`);
 check("A", "A3 目录里没有其它 skill-art 形态文件", !all.some(f => /skill/i.test(f) && f.endsWith(".webp")));
 
 // ---------- B 卡图解析 ----------

@@ -112,7 +112,12 @@ window.CardUtils = (() => {
   // 也让用户点名的「鬼王扑克」链路即使出现判定事件也不会误标成败。
   const NEUTRAL_JUDGEMENTS = new Set(["鬼牌狂欢", "鬼王扑克"]);
   const isNeutralJudgement = evt => !!evt?.neutral || NEUTRAL_JUDGEMENTS.has(evt?.skill);
-  const canRespondTo = (required, card) => required === "slash" ? isSingleKillCard(card) : !card?._pendingDraw && ((card?.type === "response" && card.name === "闪" || (required?.singleKill !== false && card?.deflect) || card?.withererSpeedResponse) && (!required?.blackDodgeOnly || card.suit === "♠" || card.suit === "♣"));
+  // 【大乱杀】slashAndDodge：允许「1 张单体【杀】」或「1 张【闪】」，
+  // 由 BattleDodgeDeflect.autoDodge 强制凑齐两种不同类型才算抵消。
+  const canRespondTo = (required, card) => required && required.slashAndDodge
+    ? !card?._pendingDraw && (isSingleKillCard(card)
+      || (card?.type === "response" && card.name === "闪"))
+    : required === "slash" ? isSingleKillCard(card) : !card?._pendingDraw && ((card?.type === "response" && card.name === "闪" || (required?.singleKill !== false && card?.deflect) || card?.withererSpeedResponse) && (!required?.blackDodgeOnly || card.suit === "♠" || card.suit === "♣"));
   const standardSuits = new Set(["♥", "♦", "♠", "♣"]);
   const canMagicBulletDisplay = card => !!card && !card._pendingDraw
     && standardSuits.has(card.suit)

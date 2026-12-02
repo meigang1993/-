@@ -5,6 +5,9 @@ window.BattleCardResumeHooks = (api, stateApi) => {
     // 【魔王军枪炮师杰明】离子导弹蓄力：每次使用【杀】牌后 +1。
     (state, actor, target, card) =>
       window.TenriJaminSkills?.afterCardPlayed?.(state, actor, target, card),
+    // 【夏娃重刃】本回合使用的【杀】牌数（魔王千影杀计数）。
+    (state, actor, target, card) =>
+      window.TenriEvaSkills?.afterCardPlayed?.(state, actor, target, card),
     (state, actor, target, card) =>
       window.GuestCharacterSkills?.afterCardPlayed?.(
         state, actor, target, card, deps),

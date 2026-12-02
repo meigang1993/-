@@ -1,4 +1,4 @@
-// 335 浏览器实机：真实 publish bundle → 22 张杀牌逐张【闪】抵消审计 →
+// 335 浏览器实机：真实 publish bundle → 24 张杀牌（337 新增两张）逐张响应审计 →
 // 【淫杀】实体杀牌可闪 / 被闪不挂敏感 → 快乐梦境是直接快乐属性伤害、非杀牌、
 // 不进【闪】响应链 → 336 起【梦穴突袭】虚拟【淫杀】同为杀牌可闪，
 // 突袭侧 forceAutoResponse 保证同步结算（F 段有闪 / 无闪两场景）。
@@ -46,6 +46,9 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
         u.hand = ["♥", "♦", "♥"].slice(0, dodgeCount).map(suit => ({
           name: "闪", type: "response", suit }));
         u.hand.push({ name: "杂牌", type: "tactic", suit: "♠" });
+        // 337【大乱杀】需要 1 张单体【杀】+ 1 张【闪】两种不同类型响应；
+        // 普通单体杀的 responseRule 不认单体杀牌，补这张不会影响其余 23 张。
+        u.hand.push({ name: "杀（普攻）", type: "slash", suit: "♣" });
       });
       const a = B.allies[0];
       a.intent = 9;
@@ -53,7 +56,7 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
     const logs = () => st.log.map(String);
     const dodgedLog = () => logs().some(t => /抵消一次伤害|自动使用闪|自动打出闪/.test(t));
 
-    // ---- B 22 张杀牌逐张端到端 ----
+    // ---- B 24 张杀牌逐张端到端 ----
     const cards = [];
     for (const name of names) {
       reset(); prepUnits(3);
@@ -164,13 +167,13 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
   });
 
   // ---- 断言 ----
-  check("A1 真实 bundle：22 张杀牌清单完整（CardUtils.isKillCard 口径）",
-    out.count === 22, out.count);
+  check("A1 真实 bundle：24 张杀牌清单完整（CardUtils.isKillCard 口径）",
+    out.count === 24, out.count);
   const exemptions = new Set(["拼杀"]);  // 牌面「【杀】牌数多于目标时不可响应」
   const bad = out.cards.filter(c => c.threw || c.locked || c.manual
     || (exemptions.has(c.name) ? !c.clashExempt || c.hpLoss <= 0
       : (c.hpLoss !== 0 || !c.dodged)));
-  check("A2 22 张杀牌逐张：20 张+【淫杀】均可被【闪】抵消；【拼杀】按牌面条件豁免",
+  check("A2 24 张杀牌逐张：除【拼杀】外均可被响应抵消（大乱杀需 1 杀+1 闪）",
     bad.length === 0, bad.map(c => ({ name: c.name, hpLoss: c.hpLoss,
       dodged: c.dodged, clashExempt: c.clashExempt, threw: c.threw,
       logs: c.logs })));

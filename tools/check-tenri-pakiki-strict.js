@@ -155,9 +155,10 @@ const index = raw("publish/index.html");
 const csv = raw("docs/reference/研究所立绘与BGM素材清单.csv");
 
 // ---------- A 数据表 / 怪物池 ----------
-check("A", "A1 研究所现有 6 只怪 = 4 普通 + 2 精英，帕琦琦为第 2 个精英",
-  (enemies.match(/\{ id: "tenri_/g) || []).length === 6
+check("A", "A1 研究所现有 7 只怪 = 4 普通 + 2 精英 + 1 领主（337 夏娃），帕琦琦为第 2 个精英",
+  (enemies.match(/\{ id: "tenri_/g) || []).length === 7
   && /id: "tenri_pakiki", name: "影眼组幻梦师帕琦琦", type: "elite"/.test(enemies)
+  && /id: "tenri_eva", name: "夏娃重刃", type: "boss"/.test(enemies)
   && /gender: "female"/.test(enemies));
 check("A", "A2 帕琦琦普通级基础值 600/42/52/56、淫气2、手牌3、摸牌加成3/2（实摸5/6）",
   /hp: 600, attack: 42, magic: 52, speed: 56, bloodlust: 2, handLimit: 3, drawPerTurn: 3, initialDraw: 2/.test(enemies));
@@ -270,9 +271,14 @@ check("E", "E3 快乐玩具转换牌在 useCard finally 与阵亡弃牌前还原
   && /function revertHappyToy/.test(cards));
 
 // ---------- F 战斗挂点 ----------
-check("F", "F1 resolveCard 四处挂点经 hooks 模块接入（主文件保持 189 行以内）",
+// 337：两个技能卡分发块整体搬进 battle-combat-skill-hooks.js（严格转发聚合层），
+// 主文件改为单点调用；pakiki 的 intercept / beforeCardPlayed / revert 三处挂点不变。
+check("F", "F1 resolveCard 四处挂点经 hooks 模块接入（技能卡分发走 337 聚合层，主文件 ≤189 行）",
   /window\.BattleCombatPakikiHooks\?\.intercept\?\.\(state, actor, target, card,/.test(mainCombat)
-  && /window\.BattleCombatPakikiHooks\?\.handleSkillCard\?\.\(/.test(mainCombat)
+  && /window\.BattleCombatSkillHooks\?\.handleSkillCard\?\.\(/.test(mainCombat)
+  && /BattleCombatPakikiHooks\.handleSkillCard/.test(raw("src/original/battle-combat-skill-hooks.js"))
+  && /BattleCombatEvaHooks\?\.handleSkillCard/.test(raw("src/original/battle-combat-skill-hooks.js"))
+  && mainCombat.split("\n").length <= 189
   && /window\.BattleCombatPakikiHooks\?\.beforeCardPlayed\?\./.test(mainCombat)
   && /window\.BattleCombatPakikiHooks\?\.revert\?\./.test(mainCombat)
   && /s\.interceptCard\?\.\(state, actor, target, card\)/.test(hooks)

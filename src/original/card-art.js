@@ -66,6 +66,9 @@ window.CardArt = (() => {
     // 312：帕琦琦掉落 2 张牌专属卡图（暗黑厚涂、384×384、去水印后按内容 SHA256 命名）。
     "淫杀": "./assets/generated/cards/card-art-pleasure-kill.2c5d20bb.webp",
     "零头小利": "./assets/generated/cards/card-art-small-profit.e6a5cbda.webp",
+    // 337：夏娃重刃掉落 2 张牌专属卡图（暗黑厚涂、384×384、去水印后按内容 SHA256 命名）。
+    "拳斗杀": "./assets/generated/cards/card-art-fist-kill.bcb753f8.webp",
+    "大乱杀": "./assets/generated/cards/card-art-rampage-kill.c3356f77.webp",
   });
   const fallback = Object.freeze({
     slash: "杀（普攻）",

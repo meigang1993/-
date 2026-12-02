@@ -37,7 +37,11 @@ async function selectBattleTarget(targetUid) {
   );
   const pickedTargets = state.battle?.pendingTargetUids || [];
   const soulNeed = Math.min(2, state.battle.enemies.filter(unit => unit.hp > 0).length);
-  if (pickedCard?.soulChain && pickedTargets.includes(targetUid) && pickedTargets.length >= soulNeed) {
+  // 340【迅捷螳螂刀】：不追加也能出牌，所以不能靠「点满目标」自动确认；
+  // 再点一次已选中的主目标即确认，或直接点【确定使用】按钮。
+  if (pickedTargets.includes(targetUid)
+    && (pickedCard?.soulChain && pickedTargets.length >= soulNeed
+      || state.battle?.mantisExtraPickable && pickedTargets[0] === targetUid)) {
     await confirmBattleCard();
     return;
   }
@@ -49,7 +53,8 @@ async function selectBattleTarget(targetUid) {
   }
   if (pickedCard?.borrowSlash && !beforePartner && state.battle?.comboPartnerUid) return render();
   if (!beforePartner && state.battle?.comboPartnerUid && !pickedCard?.borrowSlash) return render();
-  if (pickedCard?.soulChain) return render();
+  // 多选态（锁魂 / 螳螂刀额外目标）只更新选中，点目标本身不立即出牌。
+  if (pickedCard?.soulChain || state.battle?.mantisExtraPickable) return render();
   if (state.battle?.pendingTargetUid === targetUid) await confirmBattleCard();
 }
 

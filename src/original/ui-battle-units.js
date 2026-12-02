@@ -118,7 +118,10 @@ window.GameUIBattleUnits = (U, I) => {
 
   function targetButtons(battle, unitData) {
     if (battle.comboPartnerUid === unitData.uid) return `<div class="target-mark">配合</div>`;
-    if ((battle.pendingTargetUids || []).includes(unitData.uid)) return `<div class="target-mark">锁魂</div>`;
+    if ((battle.pendingTargetUids || []).includes(unitData.uid))
+      return `<div class="target-mark">${battle.mantisExtraPickable
+        ? (battle.pendingTargetUids[1] === unitData.uid ? "额外" : "目标")
+        : "锁魂"}</div>`;
     return battle.pendingTargetUid === unitData.uid ? `<div class="target-mark">目标</div>` : "";
   }
 

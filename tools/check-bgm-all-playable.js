@@ -56,7 +56,12 @@ try {
 } catch (_) { durations = list.map(() => 0); }
 check("A", "A5 28 首均可被解码（ffprobe duration > 0）", durations.every(d => d > 0),
   `min=${Math.min(...durations).toFixed(2)}s max=${Math.max(...durations).toFixed(2)}s`);
-check("A", "A6 每首都 < 场景音频上限 1.75 MiB", files.every(p => fs.statSync(p).size <= 1750 * 1024));
+// 337：用户提供的未压缩源素材（帕琦琦 / 夏娃）逐字节接入，单独计量，
+// 与 check-asset-budget.js 的 SHA256 白名单同口径，不挤占既有场景音频预算。
+const UNCOMPRESSED_SOURCE = new Set(["pakiki.fc9e11ec.ogg", "eva.c7fe06c3.ogg"]);
+check("A", "A6 每首都 < 场景音频上限 1.75 MiB（未压缩源素材按白名单豁免）",
+  files.every(p => UNCOMPRESSED_SOURCE.has(path.basename(p))
+    || fs.statSync(p).size <= 1750 * 1024));
 
 // ---------- 环境（https: 协议 → WebAudio 路径） ----------
 global.window = global;

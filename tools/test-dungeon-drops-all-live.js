@@ -1,4 +1,8 @@
-// 实战：四个副本所有精英/BOSS 的掉落是否正常（卡牌 + 饰品都能真实落到存档）
+// 实战：五个副本所有精英/BOSS 的掉落是否正常（卡牌 + 饰品都能真实落到存档）
+// 338 同步：337 夏娃落地后 eliteUnlocks 由 20 → 23；入口开放后研究所成为第 5 个
+// 正式副本。此前脚本对「每个副本」都遍历全部掉落 id，会把研究所的 tenri_pakiki
+// 强行塞进 ruins_sand_city 之类的 run（假组合），且 12 轮随机下偶发「没掉过卡」
+// 的 flaky 假红。现按各副本真实敌人池过滤精英/BOSS id，并把轮数提到 40。
 // 重点：
 // 1) 不能只看「池里有名字」，必须看真实结算发出来的实体牌带不带有效花色
 //    —— 此前废墟沙城 10 张牌就是"名字在池里、实体无花色"，入库 0 张。
@@ -22,6 +26,7 @@ const MISSIONS = [
   { id: "underwater_train", name: "水下列车" },
   { id: "orc_dungeon", name: "兽人地下城" },
   { id: "ruins_sand_city", name: "废墟沙城" },
+  { id: "tenri_institute", name: "天日国鹰7研究所" },
 ];
 
 (async () => {
@@ -57,7 +62,8 @@ const MISSIONS = [
     return { total: out.length, out };
   });
 
-  check("精英/BOSS 掉落登记数量 = 20", pools.total === 20, { 实际: pools.total });
+  check("精英/BOSS 掉落登记数量 = 23（337 新增夏娃 3 只）", pools.total === 23,
+    { 实际: pools.total });
 
   const badCard = pools.out.filter(p => p.missing.length || p.noSuit.length);
   check("每个敌人的掉落卡牌都在 eliteCards 且带有效花色", badCard.length === 0,
@@ -80,8 +86,7 @@ const MISSIONS = [
     const report = [];
     try {
       const unlocks = GD.eliteUnlocks || {};
-      const ids = Object.keys(unlocks);
-      // 水下列车/兽人地下城/废墟沙城 需前置解锁，startDungeon 会校验；
+      // 水下列车/兽人地下城/废墟沙城/研究所 需前置解锁，startDungeon 会校验；
       // 这里统一放开，否则后三个副本根本进不去、掉落无从验证。
       s.flags = s.flags || {};
       Object.values(GD.missions || {}).forEach(mi => {
@@ -89,7 +94,11 @@ const MISSIONS = [
       });
       s.unlockedDifficulties = Object.keys(GD.difficulties || {});
       for (const m of missions) {
-        for (let iter = 0; iter < 12; iter++) {
+        // 只结算本副本敌人池里的精英/BOSS，不把其它副本的掉落 id 塞进这个 run。
+        const ids = (GD.enemies[m.id] || [])
+          .filter(e => (e.type === "elite" || e.type === "boss") && unlocks[e.id])
+          .map(e => e.id);
+        for (let iter = 0; iter < 40; iter++) {
           // 每个 run 必须先 startDungeon 登记：settleDungeon 会校验当前活动 run，
           // 直接换 focusId 会被判「节点状态或战斗结果无效」。
           const runId = `drop-${m.id}-${iter}`;
@@ -127,8 +136,14 @@ const MISSIONS = [
   if (drops.error) { check("真实结算路径可跑通", false, { error: drops.error, detail: drops.detail }); console.log("DEBUG", JSON.stringify(drops.detail)); }
 
   const rep = drops.report || [];
-  check("掉落报告覆盖 4 副本 × 20 敌人 = 80 组", rep.length === 80, { 实际: rep.length });
+  check("掉落报告覆盖 5 副本按池归属的 23 名精英/BOSS", rep.length === 23,
+    { 实际: rep.length, 分组: rep.map(r => `${r.mission}/${r.enemy}`) });
   // 发起过掉落即算覆盖；卡牌与饰品分别统计（rareReward 二选一，40 轮必然两者都出现）
+  check("废墟沙城只结算自有 5 名精英/BOSS，未混入研究所 tenri_* 怪",
+    rep.filter(r => r.mission === "ruins_sand_city").length === 5
+    && !rep.some(r => r.mission === "ruins_sand_city" && r.enemy.startsWith("tenri_"))
+    && rep.filter(r => r.mission === "tenri_institute").length === 3,
+    rep.filter(r => r.mission === "ruins_sand_city").map(r => r.enemy));
   const noCard = rep.filter(r => r.gotCards.length === 0);
   const noRelic = rep.filter(r => r.gotRelics.length === 0);
   check("每个副本每个敌人都真实发出过卡牌掉落", noCard.length === 0,

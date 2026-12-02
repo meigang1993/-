@@ -22,6 +22,9 @@ const audioExtensions = new Set([".m4a", ".mp3", ".ogg", ".wav"]);
 const UNCOMPRESSED_SOURCE_AUDIO = Object.freeze({
   "assets/new-bgm/pakiki.fc9e11ec.ogg":
     "fc9e11ecfb87bc6836301b7ca94dae516bc586762d31aeec217756e7cc7b1b6f",
+  // 337 夏娃重刃 BOSS 战斗曲：同为用户提供的未压缩源素材，逐字节接入。
+  "assets/new-bgm/eva.c7fe06c3.ogg":
+    "c7fe06c35340ca97b7849c3211cf87c7070c421b7fd6bdbc19ba3ef42993c0d2",
 });
 
 function criticalAssets() {

@@ -109,9 +109,10 @@ const cssText = css();
 check("E", "CSS 未禁用对话/完成按钮点击", !/\.adv-actions button\s*\{[^}]*pointer-events\s*:\s*none/.test(cssText)
   && !/\.villa-modal \.actions button\s*\{[^}]*pointer-events\s*:\s*none/.test(cssText));
 
-// F 入口占位守卫（剧情解锁不改变入口状态）
+// F 338 正式开放（守卫源码保留，剧情解锁后即可出征）
 const data = raw("data-tenri-institute.js");
-check("F", "mission.devLocked / devHint 保持", data.includes("devLocked: true") && data.includes('devHint: "未开发完成"'));
+check("F", "mission 已去掉 devLocked / devHint", !data.includes("devLocked: true")
+  && !data.includes('devHint: "未开发完成"') && data.includes('requiresFlag: "tenriInstituteUnlocked"'));
 check("F", "大厅面板按 devLocked 置灰", raw("villa-team.js").includes("mission.devLocked") && raw("villa-team.js").includes("未开发完成"));
 check("F", "客户端出征守卫", raw("hall-party-actions.js").includes('if (m.devLocked) return log(m.devHint || "未开发完成"), render();'));
 

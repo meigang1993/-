@@ -71,9 +71,10 @@ const SPEC = {
 };
 
 // A 字段口径
-check("A", "A1 恰好 4 只普通怪 + 1 精英且 id 齐全",
+check("A", "A1 恰好 4 普通 + 2 精英 + 1 领主且 id 齐全（337 夏娃）",
   POOL.length === 4 && Object.keys(SPEC).every(id => !!byId[id])
-  && ALL.length === 5 && byId.tenri_jamin?.type === "elite"
+  && ALL.length === 7 && byId.tenri_jamin?.type === "elite"
+  && byId.tenri_pakiki?.type === "elite" && byId.tenri_eva?.type === "boss"
   && byId.tenri_jamin?.drawPerTurn === 2 && byId.tenri_jamin?.initialDraw === 1);
 for (const [id, [nTurn, nInitial]] of Object.entries(SPEC)) {
   const e = byId[id];

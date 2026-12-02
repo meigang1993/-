@@ -1,4 +1,6 @@
-// 天日国鹰7研究所 · devLocked 存档恢复真实浏览器验证
+// 天日国鹰7研究所 · 338 入口开放后的存档恢复真实浏览器验证
+// 入口已去掉 devLocked：老档里的研究所 run 不再被迁移/渲染层强制清回大厅，
+// 结算层也不再拒绝；正常副本（废墟沙城）仍不误伤。
 // 注入未开放副本的 run，走真实迁移层 / 渲染层 / 结算层，确认回大厅且不发奖。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
   || "/data/workspace/.pw-browsers";
@@ -34,7 +36,7 @@ const T = (name, cond, extra) => {
       current: "n1", pending: null, party: [], activeParty: [],
     });
     const out = {};
-    out.devLocked = mission?.devLocked === true && mission?.devHint === "未开发完成";
+    out.gateOpen = mission?.devLocked !== true && !mission?.devHint;
 
     // 迁移层：真实模块函数
     S.view = "dungeon"; S.explore = clone("tenri_institute"); S.battle = null;
@@ -67,12 +69,12 @@ const T = (name, cond, extra) => {
     return out;
   });
 
-  T("副本定义 devLocked / 提示未开发完成", probe.devLocked, probe);
-  T("真实迁移层把 devLocked run 清回大厅", probe.migrationCleared, probe);
-  T("真实渲染层把 devLocked run 清回大厅", probe.renderCleared, probe);
+  T("338 起入口已开放：无 devLocked / devHint", probe.gateOpen, probe);
+  T("真实迁移层不再把研究所 run 清回大厅", !probe.migrationCleared, probe);
+  T("真实渲染层不再把研究所 run 清回大厅", !probe.renderCleared, probe);
   T("真实迁移层不误清废墟沙城 run", probe.normalKept, probe);
   T("真实渲染层不误清废墟沙城 run", probe.normalKeptRender, probe);
-  T("真实结算层拒绝 devLocked run 发奖", probe.settleRejected, probe);
+  T("真实结算层不再因 devLocked 拒绝研究所 run", !probe.settleRejected, probe);
   T("恢复后仍是可操作大厅", probe.hallVisible, probe);
   T("页面不残留副本地图", probe.noDungeonMap, probe);
   T("全程无 JS 页面错误", errors.length === 0, errors.slice(0, 3));

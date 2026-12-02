@@ -82,7 +82,9 @@ window.DungeonEnemyGroups = (() => {
   function tenriEnemies(pool, diff, type, state) {
     // 研究所精英节点：杰明单独出场，帕琦琦按用户稿固定组合
     // 「机械警卫防爆队 + 影眼组幻梦师帕琦琦 + 机械警卫突击队」出场，
-    // 两者等概率随机；首领怪仍待设计，boss 节点继续沿用普通池随机。
+    // 精英两者等概率随机；BOSS 节点按用户稿固定为【夏娃重刃】单人战。
+    if (type === "boss" && pool.some(e => e.id === "tenri_eva"))
+      return fixedGroup(pool, diff, type, ["tenri_eva"], state);
     if (type === "elite") {
       const choices = [];
       if (pool.some(e => e.id === "tenri_jamin")) choices.push(["tenri_jamin"]);

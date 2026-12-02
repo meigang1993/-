@@ -75,6 +75,10 @@ window.BattleAI = (() => {
     const pakikiMove = window.TenriPakikiSkills?.aiMove?.(
       aiState, actor, team, foes, rawHand, canPlay, context);
     if (pakikiMove) return pakikiMove;
+    // 【夏娃重刃】专属决策（残血优先 / 杀牌输出）同样抢在通用饰品技能之前。
+    const evaMove = window.TenriEvaSkills?.aiMove?.(
+      aiState, actor, team, foes, rawHand, canPlay, context);
+    if (evaMove) return evaMove;
     const relicSkill = skillMove(actor, team, foes, canPlay, true);
     if (relicSkill) return relicSkill;
     const characterMoves = [

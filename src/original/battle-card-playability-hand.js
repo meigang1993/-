@@ -13,6 +13,13 @@ window.BattleCardPlayabilityHand = (() => {
     if (card.crazyShooting && !actor.hand.some(item => ["♥", "♦"].includes(item.suit) && !item._pendingDraw)) return true;
     // 手牌里没有红牌时整张手套技能卡置灰，避免点了才写「发动失败」。
     if (card.pakikiGlove && !actor.hand.some(item => ["♥", "♦"].includes(item.suit) && !item._pendingDraw)) return true;
+    // 【魔王名器】：牌面条件只有「手牌里有消耗牌」，淫气多少不是发动条件。
+    // 338 复核修正：337 首版额外要求淫气耗尽，玩家淫气充足时整张饰品被置灰、
+    // 点了没反应，与技能描述不符。出牌阶段限一次由 usedEvaMasterworkTurn
+    // 单独把关（skill-once-per-turn.js），AI 不会反复选中；手上没有消耗牌时
+    // 仍置灰，避免点了才写「发动失败」。
+    if (card.evaMasterwork && !(actor.hand || [])
+      .some(item => item.type === "consume" && !item._pendingDraw)) return true;
     if (card.armyOrder && !window.BakarSkills?.armyOrderIndexes?.(actor).length) return true;
     if (card.bestaEndSlash && !actor.hand.some(item => !item._pendingDraw && ["♠", "♣"].includes(item.suit))) return true;
     if (card.idolKiss && !actor.hand.some(item => item.suit === "♥" && !item._pendingDraw)) return true;

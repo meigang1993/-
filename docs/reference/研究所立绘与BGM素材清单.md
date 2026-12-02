@@ -78,3 +78,8 @@ unzip -t "/data/workspace/研究所素材/天日国鹰7研究所.zip"
 sha256sum "/data/workspace/研究所素材/天日国鹰7研究所.zip"
 find "/data/workspace/研究所素材/天日国鹰7研究所" -type f -printf "%p %s\n" | sort
 ```
+
+## 337 接入回执
+- `夏娃重刃.png` → `publish/assets/tenri-enemies/eva.fe640be6.png`（SHA256 fe640be6… 逐字节一致）。
+- `夏娃重刃_min.ogg` → `publish/assets/new-bgm/eva.c7fe06c3.ogg`（SHA256 c7fe06c3… 逐字节一致，未压缩未转码）。
+- 两张新卡图 `card-art-fist-kill.bcb753f8.webp` / `card-art-rampage-kill.c3356f77.webp` 为本轮生成，不属于原素材包。

@@ -23,6 +23,9 @@ window.BattleEndPhase = deps => {
       // 【贪食之梦】玩家侧指定目标面板 / 敌方 AI 自动转移 / 食能持有者手牌收集。
       // 同 310 火箭筒口径：返回 false 挂起整个结束阶段，面板解决后续跑。
       () => window.TenriPakikiSkills?.endTurn?.(state, unit),
+      // 【夏娃重刃】斯安威斯坦额外回合 + 魔王千影杀（结束阶段自动结算）。
+      () => window.TenriEvaSkills?.endTurn?.(state, unit,
+        { damage: combat.damage, draw }),
       () => window.UnderwaterTrainSkills?.endTurn?.(state, unit),
       () => window.ArtinaMariaSkills?.endTurn?.(state, unit),
       () => window.AbeKarunaDivaSkills?.endTurn?.(state, unit),
