@@ -85,7 +85,10 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
       ({ name: "牌" + i, type: "slash", suit }));
     p.usedHappyDreamTurn = null; p.intent = 5;
     p.deck = []; p.discard = []; p.statuses = [];
-    b.allies.forEach(a => { a.hand = []; a.statuses = []; a.pakikiDream = null; });
+    // 335 夹具同步：B 段 12 轮 useCard 可能打死某个盟友，C 段显式复位存活，
+    // 否则 foesOf().filter(alive) 只剩 1 人，"全体敌方挂梦"断言会假红。
+    b.allies.forEach(a => { a.hp = 500; a.maxHp = 500; a.hand = [];
+      a.statuses = []; a.pakikiDream = null; });
     b.turn = 3; b.phase = 4; b.locked = false; b.animQueue = []; b.played = [];
     st.log = [];
     const canPlay = (a, c) => window.BattleSystem.canPlay(a, c, b);

@@ -39,7 +39,8 @@ window.BattleCombat = (deps) => {
       ? trailSnapshot(card, actor, battleAtStart) : null;
     if (trailEntry) (battleAtStart.played ||= []).unshift(trailEntry);
     if (card) { delete card._countAsPlayed; delete card.lastHpLoss; delete card.totalHpLoss; }
-    try { return resolveCard(state, actor, target, card); }
+    let resolved = true;
+    try { resolved = resolveCard(state, actor, target, card); return resolved; }
     finally {
       if (card?.magicMissileVirtual && !state.battle?.locked) window.OrcDungeonSkills?.afterMagicMissile?.(state, actor, target, card);
       const counted = !!card?._countAsPlayed;
@@ -55,6 +56,8 @@ window.BattleCombat = (deps) => {
       }
       window.BattleCombatPakikiHooks?.revert?.(state, actor, target, card);
       cardResume?.finalizeUse(state, actor, target, card, counted);
+      // 技能 / 虚拟牌发动时补一条指向目标的线；实体牌由飞牌动画负责，模块内去重。
+      if (resolved !== false) window.BattleTargetLine?.record?.(state, actor, target, card);
     }
   }
   deps.useCard = useCard;

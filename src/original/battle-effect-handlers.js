@@ -4,8 +4,11 @@ window.BattleEffectHandlers = (() => {
     center, hideLine, nextFrame, publicZone, setLine, targetArt,
     unitEl, unitArt, handSpot, wait,
   } = U;
+  if (!window.BattleEffectTargetLine)
+    throw new Error("[battle-effect-handlers] 子模块未装配：battle-effect-target-line.js 必须先加载");
   const cards = window.BattleEffectCards(U);
   const motion = window.BattleEffectCardMotion(U);
+  const targetLineFx = window.BattleEffectTargetLine(U);
   const DEATH_ANIM_MS = 760, CLASH_WAIT_MS = 1700, JUDGEMENT_WAIT_MS = 1100, DICE_WAIT_MS = 900, REVEAL_WAIT_MS = 1000;
   const fatal = unit => (unit?.visualHp ?? unit?.hp ?? 0) <= 0 && !window.SakuraRisaSkills?.pendingRevival?.(unit);
   async function clash(state, evt, renderStep, active = () => true) {
@@ -173,5 +176,5 @@ window.BattleEffectHandlers = (() => {
   function clearVisuals(state) {
     state.battle?.allies?.concat(state.battle?.enemies || []).forEach(u => { delete u.visualHp; delete u.visualBlock; delete u.visualDefense; delete u.visualHandCount; });
   }
-  return { DEATH_ANIM_MS, ...cards, clash, judgement, dice, revealCards, response, slashText, applyVisual, clearVisuals };
+  return { DEATH_ANIM_MS, ...cards, ...targetLineFx, clash, judgement, dice, revealCards, response, slashText, applyVisual, clearVisuals };
 })();

@@ -96,76 +96,16 @@
 - 运行依赖:`npm run build:bundles` / `check:core` / `check:lines` / `check:bundles` / `lint:js|css|html` 在当前环境**可直接运行**(terser、playwright 已就位,lint 由 `tools/` 封装);不要假定「必须 npm install 才能验证」。
 - 守则:改动后只跑受影响范围的聚焦测试,未经用户要求不要跑全量。
 
-## 当前状态指针(2026-11-30,只给指针不记流水)
+## 当前状态指针(只给指针不记流水)
 
-- **远端**: `main` = `419f34bad7f2aca89648f17b76a7d4b6a74cffae`(2026-11-30 推送成功)= **325 版**,tree `f72fa4866e652f10777ca7f1c8b1bba9fc1437f4`,1726 blob,父 `ab0e35d8`(320);单 commit 推送 48 改 + 1 删(纯增量 48 blob + tree `sha:null` 删除 1 条),三通道验证(whole-tree 1726 blob DIFF 0 / contents 40/40 / codeload 39,386,219 B、267 publish 文件逐字节一致 + 15/15 内容断言)全通过。内容:321~325 累积——勾玉图标与技能栏唯一入口、322 文案/飞牌/爱心三修、324 头像旁徽章取消与四饰品玩家侧复核,见 `docs/开发日记.md` §322/§324 与 §325 推送回执。
-- **本地记账**: 本次提交「【记账】325 版已推送 419f34ba」;321~325 全部改动已推远端,工作树 clean。按既有口径远端存推送时快照,3 个记账文件(`.remote_head` / `.ohmyagent/AGENTS.md` / `docs/开发日记.md`)下次推送自动带入。
-- **版本**: 本地 `20260915-325` ×13 + villa.css ×4 + electron `26.0915.325`,**325 已推送**;远端 325(419f34ba)。**320 易错点**:①按回合号登记的 `SkillOncePerTurn.SPECIAL`,所有 `blocked(actor, card, battle)` 调用点必须传 `battle`(`RuinsEnemySkills.isSkillBlocked` 曾漏传,`undefined === undefined` 恒 true 静默吞技能);②「出牌阶段限一次」技能必须有真实 `BattleSystem.useCard` 端到端断言,只测聚合层或 `canPlay` 会绕过守卫;③文件超 189 行按 §316 安全拆分纪律整体搬函数,禁止删注释凑行数、必须做等价对照。**新精英易错点(308,【魔王军枪炮师杰明】)**:①研究所池从 4 普通怪变 4 普通 + 1 精英(`tenri_jamin`),6 个既有研究所严格护栏已同步;②勾玉蓄力图标未满置灰/满 4 点亮显 `N/4`;③立绘与 BGM 逐字节接入不得压缩;④**实机三项红全是真 BUG 且已修**:射线转移必须以**施加者**为基准取敌方(不能用死者)、`BattleCharacterCardStorage` 的 `take` 必须导出(否则 `release:"manual"` 的存储牌永不结算)、击杀判定不能用 `alive(目标)`(死后 hp≤0)而要用「本次伤害把存活目标打到 hp≤0」;以后新增"置于角色牌上"或"杀死后触发"的技能先照这三条自查。
-- **deliveries/**: 最新是 2026-11-30 的 **320 版 zip**(另有 307 版 asar/zip)。**不含 321~325 任何改动**(勾玉徽章取消、技能栏唯一入口、322 三项表现层修复、324 玩家饰品复核都不在包里);321~325 内容均已推送但**未重新出包**,要分发须重新出 325 包。
-- **非锁定技台词口径(294~297 修复,易错点)**:台词 / `「XX 发动了 Y」`字幕 / `「发动技能【Y】」`战报**只能在确认发动分支**播放;挂起「可发动 / 请选择」提示阶段一句都不能播,点「跳过 / 不交 / 放弃」后不得残留。已删除废弃的 `skillWhenPromptVisible`;`BattleLog.maybeRelicCaption` 的 `NOT_ACTIVATED` / `SKIPPED_SKILL` 两道守门拦住提示与跳过日志,真触发(含「拼花失败」「触发,跳过弃牌阶段」等)仍正常显示。
-- **全库饰品三类口径(294~297)**:
-- **饰品非锁定技跳过(306 检查轮,易错点)**:
-- **反击类触发口径(306,易错点)**:唯一真相源 `battle-counterattack-rules.js` 的 `isTriggerCard / isSingleTriggerCard`——**所有反击/反制类技能只由【杀】触发,实体杀与虚拟杀都算**;战术牌、`type:"skill"` 载荷、状态 DOT 不触发。6 个触发点:复仇反击/贝尔蒂丝受伤反击、刺刀AK47、终焉回旋斩、电磁反制装置、剑盾反攻、血色刺伞;【心血之咒】【以牙还牙】按需求回原版口径(前者任意实体牌/虚拟牌伤害、后者实体牌伤害),不接统一判据。反击生成的虚拟杀必须带 `counterattack:true` 防 A→B→A 连锁;纯受击收益类(半魅魔血/狂战意志/精灵守护)不动。响应链必须把被响应的牌透传给血色刺伞(`triggerCard / responseTo / threatCard / effectiveCard`),否则按「不触发」处理。`tools/check-counterattack-triggers.js`(静态+vm 矩阵+12 组反向) 与 `tools/test-counterattack-triggers-live.js` 已登记 QA,新增反击类漏接判据会精准打红。全库 🔵 饰品恰好 2 件——【霹雳之锤】专属「放弃发动」(`data-cancel-hammer`)/【血色刺伞】通用反击面板「跳过」(`data-counter-trigger-skip`),两者在 `battle.locked` 态都真实可点;⚔️ 主动技 6 件靠「出牌阶段限一次,你可以」不选即跳过,⭐ 锁定技 32 件自动生效不需要跳过。`BattleLog.maybeRelicCaption` 的 `NOT_ACTIVATED` + `SKIPPED_SKILL` 两道守门必须同时拦住 `showRelicCaption` 的**「使用了」字幕分支**(`RelicSystem.isActive=true` 的主动技饰品文案 `${unit.name} 使用了 ${name}`)——去掉守门,「可发动 / 放弃发动 / 跳过 / 发动失败」日志会立刻复现「你使用了 XX」字幕(306 轮 vm 反向对照已硬证)。既有 `check-nonlocked-prompt-caption.js` 的 vm sandbox 此前写死 `isActive:()=>false`,只测到「触发了」,306 轮改为 true 并补 B4/B5;新 `check-relic-nonlocked-skip.js`(逐件枚举 3 数据源不写死名字) + `test-relic-nonlocked-skip-live.js`(真实点击) 已登记 QA,以后新增 🔵 饰品漏配跳过入口或守门退化会精准打红。`relics.js` 的 `skillsForNames` / `skillIcon` 是单一真相源——`activeCard` → ⚔️ 主动技(不加前缀);`skillType:"trigger"` → 🔵 非锁定技(`effect` 以「非锁定技,」开头 + 含「你可以」+ 有跳过入口);其余 → ⭐ 锁定技(`effect` 以「锁定技,」开头 + 不含「你可以」)。**饰品有 3 个数据源**:`data-relics.js`(18) / `data-ruins-content.js`(10) / `data-future-relics.js`(12,末尾合并 ruins 10);286/651 轮只扫前两个,漏了【血色刺伞】(可选发动却一直 ⭐ 无前缀),297 轮补齐 🔵。新增饰品/技能漏写标签、图标与语义不符,`tools/check-relic-skill-tags.js`(vm 加载 3 源逐件校验 40 件)+ `tools/check-nonlocked-prompt-caption.js` 会立刻打红,均已登记 QA 目录,别再靠人工记忆扫数据源。
-- **追魂之刃(307,易错点)**:追魂之刃**不是额外结算**,是原实体【杀】被【闪】抵消后的再次使用;重放牌内部仍带 `virtual:true`(只为跳过手牌移动、避免触发伊迪斯电锯剑 / 终极刀魔 / 三头齐攻等额外结算类技能),但造成伤害时按实体单体【杀】口径触发【锁魂镰刀】。唯一判据 `CardUtils.isSoulScytheTriggerCard`:`isEntitySingleKill` 或 `card._soulBladeRepeat && isSingleKillCard`;普通虚拟杀 / 群体杀 / `type:"skill"` 载荷仍不触发,`soulBladeCard` 用 `_soulBladeRepeat` 拒绝二次重放。此前旧判据 `isEntitySingleKill` 把重放牌当虚拟派生杀拦掉,导致追魂之刃触发使用的杀造成伤害后不触发锁魂镰刀。卡面描述删去原先关于不消耗资源的话、战报去掉「额外」,docs/03、deepseek、设定契约、公告、静态护栏(含 8 组反向)与实机专项已登记 QA。
-- **角色牌存储牌机制(298,易错点)**:
-- **扣置飞牌背面朝上(305,易错点)**:`placeStoredCards` 必须用 `BattleEffectCardDOM.back()` 且清空 `.card-flight-front`（`replaceChildren()`），叠层 CSS 也要用 `succubus-card-back.*.webp`;**禁止**用 `front(cards[0])`——那会把第一张被扣牌的牌名/卡图/效果文字显示出来,违反「扣置于武将牌旁的牌移出游戏、背面朝上」口径。返还 `gainCards` 仍走 `transfer` + `revealFace`,不要跟着改成背面。`tools/check-stored-card-face.js`(12/12 + 4 组反向) 与 `tools/test-stored-card-face-live.js` 会拦住退化,均已登记 QA 目录。参考三国杀界徐盛【破军】「扣置于武将牌旁 / 移出游戏直到回合结束」规则。新增 `battle-character-card-storage.js`(`window.BattleCharacterCardStorage`),数据 `unit.storedCards=[{card,source,ownerUid,release,storedTurn}]`,提供 `store/cardsOf/count/namesOf/release/endTurn/discardForDead/clear`。【魔刀阿波罗】扣出的牌放目标自己的角色牌上(存储牌,不计手牌、不能使用/打出/弃置),头像「存×N」徽章公开可见,扣置/返还动画以角色牌为起落点,任意角色回合结束由该角色获得并进手牌,阵亡直接入弃牌堆,旧档 `nanaliSealed` 自动迁移。**以后任何「放到角色牌上/武将牌上/存储牌」的新技能必须走此模块**,别再建私有暂存字段;`release` 支持 `anyTurnEnd`(现行)/`currentTurnEnd`(界徐盛严格口径)/`manual`。护栏 `tools/check-character-card-storage.js`(19/19 + 6 组反向)与实机 `tools/test-character-card-storage-live.js`(12/12)已登记 QA 目录。
-- **一次性放牌 + 存储牌返还(299~300,易错点)**:`BattleEffectCardMotion.placeStoredCards` 负责【魔刀阿波罗】扣置牌「一次性放到角色牌上」——整批 1 个 DOM(叠层 + `×N` 角标)/1 段动画/1 次 `cardLand`,`sealCards` 事件须带 `toCharacterCard + placeOnce`;敌方 `handSpot` 退化成 `unitArt` 会让起点终点重合,函数内距离 <24px 时把起点抬到角色牌上方(夹回视口)。**别只看 `stagger:0` 就当「一次性」**:`flyFrontCards` 仍会为每张牌各建一个 DOM。**存储牌回合结束返还是规则清算不是技能发动**,放在 `battle-end-phase.js` 的 while 全部步骤成功后、`cleanupTurn` 之前无条件调用 `BattleCharacterCardStorage.endTurn(state)`;时停会 `steps.length=0`,挂 steps 里会被吞、牌滞留。护栏 `check-character-card-storage.js`(21/21 + 8 组反向,含 `timestop`/`once`)、实机 `test-character-card-storage-live.js`(13/13,A3b spy 数 DOM/落位)、`test-apollo-storage-deep-live.js`(11/11) 已登记 QA 目录。
-- **验证环境易错点(300)**: 容器负载高时 Playwright 默认 `timeout:60000` 会在 `Tearing down "context"` 阶段假失败（测试体断言已全过、截图/trace 也生成）；用 `node node_modules/@playwright/test/cli.js test --timeout=180000 <spec>` 单跑即可，别误判成功能回归。本轮 7 个预览 spec 放宽后 7/7 通过。
-- **手牌数显示相对增量(301~304,易错点)**:任何改变角色手牌数的动画事件必须携带 `visualHandDelta` 并按 `Math.max(0, current + delta)` 推进 `unit.visualHandCount`(`current = unit.visualHandCount ?? event.visualHandBefore ?? …`),**禁止用事件发生时的绝对快照覆盖**。`sealCards`(阿波罗扣置)此前漏了这条,队列里两次扣置之间夹着目标获得牌时会把 `syncIncomingHand` 已加的增量抹掉(实测 `6→4→3→1` 应为 `6→4→3→2`)。与 `BattleCards.queueResponse` / `battle-effect-handlers.response` 同口径;旧事件无 delta 时兜底绝对快照。相对增量必须**按事件幂等消耗**(`event._handDeltaApplied`,重播跳过),否则预览夹具/动画恢复重播同一事件会重复扣减(既有 `preview-battle-effects` 的后台 drain 实测会先消费队首);旧无 delta 事件仍绝对快照兼容。护栏 `check-character-card-storage.js` A13/A15 + 反向 `handDelta`/`absCover`/`idempotent`、实机 `test-apollo-handcount-matrix-live.js`(26/26,含扣 0/1/2/3/多张、扣牌数>手牌数、目标空手、连击不同扣牌数、真实 useCard、混合队列、重播幂等)已登记 QA 目录。
-- **🔵 技能口径(易错点)**: 全库 **19 个** `🔵` 技能(含 8 个敌方技)公开描述一律以
-  「非锁定技,」开头,权威源 `src/original/data-*.js` 的 `skills[].text`;
-  `card.text` 是出牌卡面说明不加前缀。敌方 🔵 由 AI 自动决定,不设玩家跳过。
-  玩家侧跳过入口三类:① 通用反击面板「发动/跳过」(`data-counter-trigger-skip`,
-  复用给复仇反击/终焉回旋斩/护母反击/刺刀AK47/血色刺伞;螺旋桨 290 后续已改锁定技,不再共用);
-  ② 8 个专属提示条按钮(各有 `data-*-skip`,含 `data-ophelia-guard-skip`);
-  ③ 仅转换技(突破重围)按语义不设独立跳过。【为我护驾】已按三国杀曹操【护驾】
-  改为真正非锁定技:不再要求自己没有【闪】、用「你可以指定」、提示条有
-  「跳过(不发动)」;跳过后回到正常响应链(有闪自动出、无闪才由原目标承伤)。
-  判定已提前到自动响应之前,触发范围收窄为「成为单体【杀】的目标」
-  (`CardUtils.isSingleKill`),全体类杀牌不护驾;连击杀只在第 1 段弹窗。
-  **🔵 饰品曾 2 个(霹雳之锤/螺旋桨,`skillType:"trigger"` 动态挂图标)的 `effect`
-  补过「非锁定技,」前缀**;286 轮只覆盖 `skills[].text`,别再漏饰品数据源。
-  (螺旋桨 290 后续已改锁定技,现只剩霹雳之锤 1 个 🔵 饰品,见下文。)
-  `battle-damage-resolution.js` 已预防性拆出伤害修正链子模块
-  `battle-damage-resolution-modifiers.js`(主 145 行),装配点显式抛错;
-  按单文件读该文件做静态断言/vm 的 fixture 走 `split-source-view.js` 拼接视图。
-  **螺旋桨 290 后续已改锁定技**(去掉 `skillType:"trigger"` → ⭐,effect「锁定技,」),
-  玩家侧不再弹发动/跳过面板、自动触发;全库 🔵 饰品只剩霹雳之锤 1 个。
-  护驾深查修了 2 个真 BUG:出闪/cancelKillCard 出口漏设 `_opheliaGuardDone`
-  → 连击剩余段重复弹窗;被时停者仍能发动护驾 → 已补 `isSkillDisabled(target)`。
-  4 条出口(承伤/出闪/cancel/跳过)都必须打标记,改护驾时别再漏。
-  **`data-dimension-transfer-skip` 是次元转移独一份,没有被其它技能复用**;
-  各跳过恢复链不同,不强行抽成统一组件。
-- **术语口径(易错点)**: 全库旧三字技能标签已统一为「**非锁定技**」(三国杀语义:
-  锁定技=到点强制发动,非锁定技=描述含「可以」、玩家可选择不发动);
-  「触发技能」等复合词保留,历史公告按既有口径不改。【榨取精华】【次元转移】
-  描述带「非锁定技,」前缀,次元转移图标为 `🔵`,提示条按钮为「跳过(不发动)」。
-- **研究所摸牌口径(易错点)**: `drawPerTurn` / `initialDraw` 字段存的是**加成值 N**,
-  引擎按 `2 + drawPerTurn` / `4 + initialDraw` 结算
-  (`battle-runtime-helpers.js` 的 `turnDrawCount` / `initialDrawCount`),
-  `ui-common.js` 的 `baseValue` 面板同样加 2 / 4。用户稿「基础2 + N / 基础4 + N」
-  的 N 才是落库值:突击队 1/1、防爆队 2/3、清理机器人 3/2、食尸鬼 1/1,
-  实摸 3/5、4/7、5/6、3/5。**不要再把实摸总量写进字段**
-  (会每回合多摸 2 张、开局多摸 4 张)。全库其它角色/副本同口径,改公式会带偏全体。
-- **技能牌口径**: `_skill` / `skillName` 对象是技能结算载体,**不能删**
-  (useCard 跳过手牌移出、战报「发动了」、shownPlayed / 存档 / 飘字依赖)。
-  视觉层已删干净:53 张技能牌图 0 残留、`CardArt.isSkill` 不解析卡图、
-  出牌区 `ui-battle-trail.js` 过滤、`BattleEffectPlay.playCard` 与敌方
-  `enemyPlay` / `virtualPlay` 三条动画链均不生成 projectile。普通实体牌 / 虚拟杀 /
-  追加伤害段飞牌演出不变。
-- **测试战斗 BGM**: `hall-test-actions.js` 的 `testBattleMissionId(selected)` 按所选敌人
-  反查 `GameDataWorld.enemies` 分组,全同副本才用该副本 id;研究所 4 只普通怪不带
-  各自 `bgm`,回落到 `mission.bgm` 的新无缝战斗 OGG;混合 / 空 / 未识别退回
-  `machine_factory`。正式副本链与 28 首 BGM 全量口径不变。
-- **权威数值源**: `src/original/data-tenri-institute-enemies.js`(用户原稿)、
-  `data-ruins-sand-city-enemies.js`;快照见 `docs/reference/`。研究所入口保持「未开发完成」。
-- **复活链口径**: `SakuraRisaSkills.preventDeath` 是丽莎【不死食尸鬼】与研究所
-  【快速复生】共用唯一免死入口,全库 10 个 `BattleHpValue.applyDamage` 调用点
-  (3 主链 + 7 生命流失路径)均已挂接;两条 `beginTurn` 按 `isRisa` / `isGhoul` 互斥。
-  【自爆倒计时】主动自毁按既有设计为豁免。
-- **已知边界**: Electron 仍是 `loadFile`(file: 协议),WebAudio 采样级路径只在
-  http/https/app 协议启用,桌面端当前走原生 loop 回退;QA logic 组两个历史红项
-  (洛基 3 级魔力 / 存档恢复敌方出牌阶段)与本轮无关,未修。
+- **远端**: `main` = `395ef28e8e8fd48ca8291146493cdff9389763ea`(331 记账版,父 `ec43c9f5` / 331 业务版)。331 之后的 334 / 335 / 336(含 §336 补记)均为**本地提交,尚未推送**——按「推送流程(用户 329 轮明确要求)」,是否推送由用户决定,不得自动 `git push`。
+- **本地**: 以 `git log -1` / `git status` 为准;本轮收口后工作树应 clean。`.remote_head` 只在推送成功后更新,推送前不动。
+- **版本戳**: `publish/index.html` 里的 `game-build` 由 `build-publish-bundles.js` 按源码指纹自动升版,与文档轮次标签(§336 等)常有差值,**以产物内实际值判断版本**,别写死历史数字。
+- **deliveries/**: 本环境该目录不存在;331 及更早回执里提到的 zip / asar 是当时环境快照,不代表当前工作区有分发包。要分发须按当前源码重新出包。
+- **推前 / 推后**: 推前 `check:all` 7/7 + lint js/css/html + 护栏默认态 + REVERT 矩阵 + 关键浏览器实机;推后三通道校验(全树 blob SHA / contents 逐字节 / codeload 归档),再补本地记账提交。完整流水一律进 `docs/开发日记.md`,本文件不复述。
+
+- **研究所两精英**: 【魔王军枪炮师杰明】与【影眼组幻梦师帕琦琦】的数值 / 技能 / 饰品口径见 `docs/05`、`docs/12` 与 `docs/reference/`;相关易错点分散在 308 / 310 / 312~336 条目,改杰明或帕琦琦前先按主题检索本文件再动手。
+
 ## 会话备忘(2026-09-07)
 
 - 已 `git init`(分支 `魅魔杀`)并完成首次上传:提交 `55f7f0d`(1009 文件,Initial upload of the complete project),强推覆盖远端空提交后 tip 一致,已设置上游跟踪 `origin/魅魔杀`。 (该分支已于 2026-09-12 改名为 `main`,见 §33;本条为 2026-09-07 历史事实,保留原文。)
@@ -187,7 +127,7 @@
 
 - 研究所现有 **6 只怪 = 4 普通 + 2 精英**（`tenri_jamin` / `tenri_pakiki`）；精英节点在「杰明单挑」与「防爆队+帕琦琦+突击队」间随机，别写死 `elite[0]`。
 - 「梦」标记无效化必须放在 `resolveCard` 的 Mieryula intercept 之后、所有 specials 之前，且与无谋霸姬同口径（牌照常消耗、效果一步不结算）。「梦穴突袭」必须在消耗牌**效果结算前**拦截虚拟【淫杀】：挂 afterCardPlayed 会让治疗/摸牌已生效收不回（半成品真 BUG）。
-- 「快乐玩具」就地转换后必须在 `useCard` finally 与阵亡弃牌前 `revertHappyToy`，否则原战术牌在牌库里永久变【淫杀】。「淫杀」用 `directDamage` 且载荷带 `damageTypes:["pleasure"]`，别走普通杀牌 resolver（会按 attack 结算、不挂敏感）。
+- 「快乐玩具」就地转换后必须在 `useCard` finally 与阵亡弃牌前 `revertHappyToy`，否则原战术牌在牌库里永久变【淫杀】。「淫杀」**336 起统一走 `api.damage` 标准响应链**(见文末 336 条目),载荷必须带 `damageTypes:["pleasure"]` + `scale:"magic"` 保证快乐属性;别退回 `directDamage` + `ignoreResponse`。快乐梦境红/黑判才是技能直接伤害、走 `directDamage`。
 - 「零头小利」AI 分支必须自己结算，不能调 `resolvePakikiProfit`（picker 只在玩家侧设置，AI 调会让展示的 3 张牌凭空消失——半成品真 BUG）。
 - 两个专用 picker（`pakikiProfitPicker` / `pakikiGluttonyPicker`）必须进 `BattleCounterTriggers.hasPromptLock`；贪食之梦在结束阶段返回 false 挂起 endPhase，解决后走 `continueAfterInterruptedActions → finishTurnAndAdvance → endPhase.run` 从 `endPhaseStep` 续跑，与 310 火箭筒同口径。
 - 快乐属性 `pleasure` 注册在 `battle-damage-attributes.js` 的 `order` / `names`，粉色爱心飘字靠 `.float-num.damage-type-pleasure::before`；三枚徽章在 `ui-battle-units-status.js` 的 tip/text/class 三处都要改。
@@ -195,7 +135,7 @@
 - 312 新增易错点：①`battle-combat.js` 有 189 行硬约束，帕琦琦四处挂点必须走 `battle-combat-pakiki-hooks.js`，别再往主文件里堆；②用户提供的 BGM 禁止压缩/转码，超过 `check-asset-budget.js` 的 per-file 上限时走 `UNCOMPRESSED_SOURCE_AUDIO` 白名单 + SHA256 硬校验，不要动 21 MiB / 1.75 MiB / 2 MiB 三个既有阈值；③QA 目录 `validate` 只强制登记 `test-*.js`，`check-*.js` 不强制（但严格护栏按 308 惯例也登记）；④新增卡图必须裁掉生成水印后再进 `publish/assets/generated/cards/`。
 - 梦穴突袭的虚拟牌是【淫杀】（用户 312 更正），不是稿面误写的另一个牌名：虚拟牌必须带 `pleasureKill: true` 才会经 `handleSkillCard` 走 `usePleasureKill`（魔力值快乐伤害 + 敏感），只改 `name` 会退化成普通虚拟杀按攻击力结算。`tools/check-tenri-pakiki-strict.js` 的 E4 会扫全库旧牌名残留，别再写回去。
 - 313 新增易错点：①新战术牌若走自定义 `useSkillCard`，必须显式接 `specials.repeatTactic`，否则【克罗研究记录】会静默漏额外结算；②任何「选牌/点人」提示锁都要纳入 `BattleCardResumeState.paused` 并在解锁点调 `BattleSystem.resumeInterruptedActions`，别让【知识吸收】【战斗演练】【克罗研究记录】和别的提示条同时弹出；③`check-tenri-card-chain.js` 会扫全库 22 张杀牌文案，漏写淫气成本或写回旧资源名都会打红；④【肉欲之欢】只认 `CardUtils.isSingleKill`，不要退回群体杀触发。
-- 313 续跑易错点：①历史护栏里硬编码的版本戳（如 `includes("20260915-312")`）改成数值 ≥N 判定，否则每次升版都会误红；②card-art 数量断言要跟着新增卡图同步（现 63 张）；③`battle-action-share-selection.js` 逼近 189 行，新增收尾逻辑优先精简注释/合并空行，别再往里堆；④vm 同步夹具若去掉 async，必须同时去掉函数体内新增的 `await` 前缀，否则 vm SyntaxError（浏览器里合法，容易误判为产品 BUG）。
+- 313 续跑易错点：①历史护栏里硬编码的版本戳（如 `includes("20260915-312")`）改成数值 ≥N 判定，否则每次升版都会误红；②card-art 数量断言要跟着新增卡图同步（现 63 张）；③任何文件逼近 189 行都必须按下方「文件超行数时的安全拆分流程(316 起强制)」整体搬函数,**禁止**精简注释/合并空行凑数(313 曾这么做过,316 已明令禁止);④vm 同步夹具若去掉 async，必须同时去掉函数体内新增的 `await` 前缀，否则 vm SyntaxError（浏览器里合法，容易误判为产品 BUG）。
 - 314 新增易错点：①准备阶段设置的 `skipPlayPhase` 必须在 `BattleTurnStart.continueStartPhase` 里按 `skipPlayReason` 保留，别再无条件清 false，否则【快乐梦境】红判控制整段失效；②「对某角色使用的牌无效」类判据要覆盖群体/无目标全体牌（target 可能是出牌者自己或 null），不能只比 `target.uid`；③任何「指定目标」的转移/发动，显式给了非法 uid 就必须失败，不许 `||` fallback 改挑别人（与【嘲讽】同口径）；④标记类效果在施加者阵亡/离场时要主动清理，别留僵尸标记每回合空转；⑤`battle.turn` 由 `cleanupTurn` 递增，别误判成恒 0；⑥主动饰品技能卡带 `_skill: true`，就地转换类饰品要跳过它。
 - 315 新增易错点：①`skipPlayPhase` / `skipPlayReason` 在跳过后**没有任何代码清除**（`cleanupTurn` 也不清），任何「保留跳过」的修法必须配带回合号的一次性标记（如 `pakikiDreamSkipTurn`，参照【淫气改造】`_noaFrenzyTurn`），只认 reason 会导致每回合无限跳过；②角色阵亡时 `discardDeadHands` 只清手牌与角色牌存储牌，**自定义标记必须自己挂阵亡钩子**，否则死者不再有结束阶段，依赖结束阶段结算的机制会永久失效；③标记转移类技能要同时处理「持有者阵亡」「施术者阵亡」「两者同时阵亡」三种情况，并做幂等；④`PUBLISH_AUTO_BUMP=0` 重建会把构建缓存写成「当前版本+当前源码指纹」，导致这批源码之后不再自动升版，清 `/data/workspace/.bundle-check-cache.json` 后重跑即可。
 
@@ -243,4 +183,8 @@
 - **推送流程（用户 329 轮明确要求）**：以后是否推送由用户决定，本地改完只提交记账 commit（注明「待用户决定推送」），**不要自动 `git push`**；`.remote_head` 只在用户明确说推送并成功后才更新。
 - **331 快乐梦境 / AI 死循环（易错点）**：任何「有发动条件但不消耗资源的技能卡」，**失败分支也必须写限一次标记**，否则 `BattleAI.choose` 会反复返回同一张卡、`BattleAutoEnemy.autoEnemy` 打到 48 次上限卡住。判据要放在 `canPlay`（`blockedByHand`）里让 AI 的 `skillMove` 过滤掉，而不是只写在结算函数里。【快乐梦境】三处共用 `TenriPakikiCoreHelpers.dreamPick(actor)`：排除 `_pendingDraw`、只认 ♥♦♠♣、**不经过 canPlay**（弃牌不吃淫气）；`battle-card-playability-hand.js` 为跨 bundle 零依赖保留内联同口径判据，331 护栏 A4 会校验两处一致。改这些文件前先跑 `check-331-happy-dream-ai.js` 的 B 段 vm 与 18 组 REVERT。
 - **331 拆分记录（被移动符号 / 依赖 / 装配顺序）**：`discard` + `dreamPick` + `DREAM_SUITS` 从 `tenri-pakiki-core.js` 整体搬到 `tenri-pakiki-core-helpers.js`（零闭包依赖，只惰性碰 `window.BattleCards`）；manifest `battle-skills` 里 helpers 索引 20、core 索引 21；`tenri-pakiki-skills.js` 严格转发 `dreamPick: C.dreamPick, discard: C.discard`；所有 vm 装配脚本（effects / 326 / relics / safe-split / 322）都必须在 core 之前先加载 helpers，否则 core 显式抛错。
-- **331 推送回执（2026-12-01）**：用户明确「确认待推，推送」后单 commit 推到 `main` = `ec43c9f5001f06731ec710dcea33ed448aeca552`（父 `942613f` / 330），30 文件 / DELETE 0（27 改 + 3 新增）；blob 30/30 SHA 相符、tree `b03a2510`、1738 blob、通道① DIFF/MISSING/EXTRA 全 0、通道② 29/29 逐字节 MATCH、通道③ codeload 39,395,433 B / 267 文件 / 15 项内容断言 + 20 项远端读回断言全过。本地记账提交「【记账】331 版已推送 ec43c9f5」，工作树 clean；按既有口径远端存推送时快照，3 个记账文件（`.remote_head` / `.ohmyagent/AGENTS.md` / `docs/开发日记.md`）本地领先一拍、下次推送自动带入。**版本**：`20260915-333` ×13 + villa.css ×4 + electron `26.0915.333`，文档口径记 §331 轮。**全量矩阵**：70 个 check 默认 61/70、305 组 REVERT 287/305，9 个默认红项与 18 个不精准全为既存口径/环境项（旧「4 普通+1 精英」断言、BGM 1.75 MiB 预算、Node 24、Playwright 路径、bundle 体积），不在 `check:all` 门禁内。**deliveries/** 仍是 330 版两包，不含 331；要分发须重新出 333 包。
+- **331 推送回执**: 已推 `ec43c9f5`(父 `942613f` / 330),三通道校验全过;完整流水见 `docs/开发日记.md` §331 推送回执,本文件不复述。
+- **334 发动目标线 / 虚拟牌技能（易错点）**：目标线不能只靠「玩家选牌选目标」的 `BattleEffects.sync` 或实体牌飞牌动画。技能牌在 `BattleEffectPlay.playCard` 里被 `isSkillCard` 直接 `return commit()` 跳过；敌方 AI 自动发动技能没有选目标过程；【梦穴突袭】虚拟【淫杀】在 334 时走 `directDamage` 而非 `queueAttackAnim`（**336 起改走统一伤害链、可被【闪】抵消，但目标线仍由 `record` 补 1 条，结论不变**），这三条路径历史上都**没有目标线**。统一入口是 `BattleTargetLine.record`（`battle-target-line.js`），两个挂点：`BattleCombat.useCard` 的 finally（判 `resolved !== false`）与 `BattleDamageUtils.directDamage`。新增虚拟牌技能或指定目标技能时**不要逐个补动画事件**，只要牌带 `_skill` / `skillName` / `_relicSkill` / `virtual` / `_entityConversion` / `_pakikiRaid` 就会被覆盖；若是响应牌、状态牌或自我目标则有意不画。去重依赖 `card._playedFlightDone`（技能卡例外，因为 `isSkillCard` 本就不飞牌）与队列里同向事件，改动这些字段前先跑 `check-334-target-line.js` 的 B 段矩阵与 22 组 REVERT。
+- **336 全部【淫杀】可闪 / 快乐梦境非杀牌(易错点)**: 22 张杀牌里**只有【拼杀】按牌面条件不可响应**(`clashResponse`,日志「此拼杀不可响应」),其余全部必须能被【闪】抵消;任何新杀牌在数据表写死 `ignoreResponse: true` 会让 `check-335-slash-dodge.js` A1 打红。335 修了手牌实体【淫杀】绕过响应链,**336 用户明确「突袭虚拟淫杀可以闪」**:`usePleasureKill` 删掉 `virtualRaid` 分支,手牌 / 手套 `convertAs` / 快乐玩具就地转换 /【梦穴突袭】虚拟牌四种来源统一 `type:"slash"` + `ignoreResponse:false` + `api.damage(...)`;`pleasureCard("淫杀")` 模板虽为 `type:"skill"` 但被 payload 显式覆盖,**别把模板类型当结算类型**。只有 `result.hpLoss > 0 && alive(target)` 才挂「敏感」2 回合。**突袭侧必须带 `forceAutoResponse: true` 且不能带 `ignoreResponse: true`**:`interceptConsume` 要在同一次调用内用 `actor.hp >= hpBefore` 判断「有没有造成伤害」来决定是否无效化消耗牌,手动响应面板挂起会让 hp 未落地、玩家随后选「不用闪」时消耗牌效果已结算完(真 BUG)。有闪自动抵消→消耗牌照常结算并写「照常结算」日志;无闪命中→无效化进消耗堆;两种结果都只补 1 条目标线。**快乐梦境红/黑判是技能「直接造成的快乐属性伤害」、不是打出的杀牌**,`pleasureCard("快乐梦境")` 为 `type:"skill"` / 非杀牌 / 非实体或虚拟牌 / `damageTypes:["pleasure"]`,走 `directDamage`、不进【闪】响应链、不触发杀牌专属钩子,明确排除在杀牌审计外。守护:`check-335-slash-dodge.js`(A1~A8 静态 + B1~B5 vm 三种来源端到端 + 20 组 REVERT)、`test-335-slash-dodge-live.js`(12/12,F 段有闪/无闪两场景 + F3 目标线)。
+- **335/336 vm 夹具同步(易错点)**: 帕琦琦系 vm 实机 / 护栏若只 stub `directDamage`,【淫杀】走 `api.damage` 后会 hits=[]、敏感门控拿不到 `hpLoss`;必须同时 stub `damage` 与 `directDamage` 且都返回 `{ hpLoss: amount }`。已同步:`check-tenri-pakiki-326.js` / `check-tenri-pakiki-effects.js` 静态夹具、`test-tenri-pakiki-326-live.js` / `-effects-live.js` / `-hell-battle-live.js` / `-live.js` 四处实机;`test-tenri-pakiki-live.js` 真实虚拟淫杀段改传完整 `dmg`,`test-tenri-pakiki-hell-battle-live.js` 突袭夹具 `useSkillCard` 同时提供双 stub。`test-331-happy-dream-and-jamin-hell-live.js` B 段 12 轮 `useCard` 会打死盟友,C 段必须显式复位 hp,否则「全体敌方挂梦」假红。快乐梦境红/黑判仍只走 `directDamage`(护栏 A5 校验),别给它们塞 damage stub 造成双计。
+- **口径变更时的文档复核纪律(336 补记,易错点)**: 新增一轮口径时不能只追加新条目就收工。336 曾只写了「336 条目」,漏改 335 公告 / 源码头注释 / 334 与 335 历史条目,被用户当场指出。以后必须按旧口径关键词全库扫一遍,逐条判定四类:①面向玩家的**当前公告**(`update-notice-recent.js` 里并列的历史条目若用现在时陈述旧实现,会和新条目直接矛盾,必须改成「当时…(N 轮已改,见下条)」且保持 149 行);②源码头注释 / 护栏头注释 / 实机头注释(直接改成新口径,保留历史原因);③`docs/05`、`docs/12`、`docs/original/game-settings.md`、`docs/开发日记.md` 的历史轮次条目(**保留原文 + 追加「N 修订 / N revision」尾注**,流水事实不改);④本文件对应易错点条目。数据表技能描述(如「若造成伤害,使该消耗牌无效并将其消耗」)往往在新口径下反而更精确,别顺手改;公告 149 行、各 `## NNN ... contract` 标题与 `- NNN 口径:` 前缀都是护栏锚点,只追加不改动。`.ohmyagent/` 目录里只有本文件一个,但它索引的整个 `docs/` 体系(含 `deepseek-rebuild/`、`original/`、`reference/` 与根目录交接资料)都要跟着核对;扫描无命中的文件也要在复核记录里写明「判定不需要更新」。

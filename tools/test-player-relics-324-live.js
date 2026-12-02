@@ -130,8 +130,12 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
     const pakiki = (window.GameData.enemies.tenri_institute || [])
       .find(x => x.id === "tenri_pakiki");
     const elite = (tpl, charge) => {
+      // 331 起【快乐梦境】需手牌凑齐 4 种标准花色才能发动；夹具同步给足 4 花色
+      // （保留 1 张实体【杀】供杰明【潜能爆发】判定），否则玩家侧整卡置灰属预期。
       const p = mk("p", "ally", { ref: tpl.id, id: tpl.id, jaminCharge: charge,
-        hand: [{ name: "杀（普攻）", type: "slash", suit: "♠" }], skills: tpl.skills });
+        hand: ["♥", "♦", "♠", "♣"].map((suit, i) => ({
+          name: i === 3 ? "杀（普攻）" : "牌" + i,
+          type: i === 3 ? "slash" : "tactic", suit })), skills: tpl.skills });
       const bb = mkBattle([p], [mk("ee", "enemy")]); app.battle = bb;
       return U.skillsOf(p).filter(s => s.source !== "relic").map(s => ({
         name: s.name, hasCard: !!s.card, usable: U.skillState(p, s, bb).usable,

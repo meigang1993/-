@@ -143,7 +143,7 @@ function src(rel) {
     && /C\.pleasureAmount\(state, unit, stat\(pakiki, "magic"\)\)/.test(combat)
     && /C\.pleasureAmount\(state, pakiki, stat\(unit, "attack"\)\)/.test(combat)
     && /C\.pleasureAmount\(state, target, stat\(actor, "magic"\)\)/.test(cards)
-    && /if \(alive\(target\)\) \{[\s\S]{0,120}target\.pakikiSensitive = 2/.test(cards));
+    && /if \(result\?\.hpLoss > 0 && alive\(target\)\) \{[\s\S]{0,120}target\.pakikiSensitive = 2/.test(cards));
   check("A", "A8 326 AI：带梦且本会被无效化的牌不打响应牌",
     /if \(window\.TenriPakikiCombat\?\.dreamVoidsCard\?\.\(state, actor, target, card\)\)/.test(ai)
     && /return false;/.test(ai)

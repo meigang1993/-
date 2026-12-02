@@ -83,7 +83,10 @@ window.TenriPakikiCombat = (() => {
   // "使该消耗牌无效"就只能事后把牌从弃牌堆搬去消耗堆，效果是收不回来的。
   // 口径与米尔尤拉【无谋霸姬】一致：牌照常消耗（移出手牌、进消耗堆），
   // 但效果一步都不结算；若虚拟【淫杀】造成伤害才无效化，否则原牌照常结算。
-  // 虚拟牌带 ignoreResponse 保证同步扣血判定，避免手动闪响应挂起造成状态错乱。
+  // 336：虚拟【淫杀】也是【杀】牌，目标可用【闪】抵消（不再 ignoreResponse）。
+  // 但突袭必须在本次调用内同步知道「有没有造成伤害」，故带 forceAutoResponse：
+  // 有闪当场自动抵消、无闪当场命中，绝不弹手动响应面板把 battle.locked 挂起，
+  // 否则 hpBefore 比较会读到未落地的 hp，玩家后续选择不用闪时消耗牌已结算完。
   function interceptConsume(state, actor, target, card, api = {}) {
     const pakiki = findPakiki(state);
     if (!alive(pakiki) || !card || card._pakikiRaided || card._repeat) return null;
@@ -95,10 +98,13 @@ window.TenriPakikiCombat = (() => {
     log(state, `${pakiki.name} 的梦穴突袭触发，对${actor.name}使用1张虚拟【淫杀】。`);
     const virtual = { name: "淫杀", type: "slash", virtual: true, noIntentCost: true,
       pleasureKill: true, scale: "magic", damageTypes: ["pleasure"], magicDamage: true,
-      ignoreResponse: true, skipAfterCardPlayed: true, _pakikiRaid: true };
+      forceAutoResponse: true, skipAfterCardPlayed: true, _pakikiRaid: true };
     (api.useVirtualKill || window.BattleSystem?.useVirtualKill)?.
       (state, pakiki, actor, virtual);
-    if (actor.hp >= hpBefore) return null;
+    if (actor.hp >= hpBefore) {
+      log(state, `虚拟【淫杀】未对${actor.name}造成伤害，${card.name}照常结算。`);
+      return null;
+    }
     // 造成伤害：该消耗牌无效并直接消耗，不结算任何效果、不触发额外结算。
     card._pakikiVoided = true;
     const handIndex = (actor.hand || []).indexOf(card);

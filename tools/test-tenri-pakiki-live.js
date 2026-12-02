@@ -207,8 +207,17 @@ check("00 立绘 / BGM 逐字节与素材清单 SHA256 一致，BGM 未压缩未
       prepareUnitUid: null, prepareStep: 0 } };
     const b = st.battle;
     const hits = [];
-    const dmg = { directDamage: (s, t, amount, src, actor, delay, card) => {
-      hits.push({ target: t.uid, amount, actor: actor?.uid ?? null, card }); return { hpLoss: amount }; } };
+    // 335：实体【淫杀】走统一伤害链，夹具两条路径都捕获并返回 hpLoss。
+    const dmg = {
+      damage: (s, t, amount, src, actor, delay, card) => {
+        hits.push({ target: t.uid, amount, actor: actor?.uid ?? null, card });
+        return { hpLoss: amount };
+      },
+      directDamage: (s, t, amount, src, actor, delay, card) => {
+        hits.push({ target: t.uid, amount, actor: actor?.uid ?? null, card });
+        return { hpLoss: amount };
+      },
+    };
 
     // 13 战斗开始
     S.battleStart(st);
@@ -245,11 +254,11 @@ check("00 立绘 / BGM 逐字节与素材清单 SHA256 一致，BGM 未压缩未
     // 17 淫杀 + 敏感翻倍 + 计时
     hits.length = 0;
     S.useSkillCard(st, p, a2, { name: "淫杀", type: "slash", pleasureKill: true },
-      { directDamage: dmg.directDamage });
+      dmg);
     const first = hits.map(h => h.amount);
     hits.length = 0;
     S.useSkillCard(st, p, a2, { name: "淫杀", type: "slash", pleasureKill: true },
-      { directDamage: dmg.directDamage });
+      dmg);
     out.pleasure = { first, second: hits.map(h => h.amount), sensitive: a2.pakikiSensitive,
       status: a2.statuses.includes("敏感") };
     S.prepare(st, a2, dmg); S.prepare(st, a2, dmg);
@@ -331,7 +340,8 @@ check("00 立绘 / BGM 逐字节与素材清单 SHA256 一致，BGM 未压缩未
     const hitsBefore = hits.length;
     const realVirtual = { name: "淫杀", type: "slash", virtual: true,
       pleasureKill: true, scale: "magic", damageTypes: ["pleasure"], magicDamage: true };
-    S.useSkillCard(st, p, probe, realVirtual, { directDamage: dmg.directDamage });
+    // 336：虚拟【淫杀】也走统一伤害链，夹具必须传 damage（不止 directDamage）。
+    S.useSkillCard(st, p, probe, realVirtual, dmg);
     const realResolve = { amounts: hits.slice(hitsBefore).map(h => h.amount),
       sensitive: probe.pakikiSensitive || 0 };
     out.raid = { virtual: virtualSeen, realResolve,

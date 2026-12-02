@@ -727,6 +727,10 @@ const groups = Object.freeze({
     // 331：快乐梦境 4 花色 AI 死循环修复 + 安全拆分 + 英雄级杰明复测（静态 + vm + 18 组 REVERT + 实机）
     "check-331-happy-dream-ai.js",
     "test-331-happy-dream-and-jamin-hell-live.js",
+    "check-334-target-line.js",
+    "test-334-target-line-live.js",
+    "check-335-slash-dodge.js",
+    "test-335-slash-dodge-live.js",
     "test-jamin-hell-relics-live.js",
     "check-tenri-pakiki-strict.js",
     "check-tenri-card-chain.js",

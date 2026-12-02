@@ -179,8 +179,17 @@ const ROOT = path.resolve(__dirname, "..");
           activeUid: allies[0]?.uid, locked: false, animQueue: [],
           played: [], combo: 0, missionId: "tenri_institute" }, extra) });
       const hits = [];
-      const dmg = { directDamage: (st, target, amount, source, sourceUnit) =>
-        hits.push({ target: target?.uid, amount, source, by: sourceUnit?.uid }) };
+      // 335：实体【淫杀】走统一伤害链，夹具两条路径都捕获并返回 hpLoss。
+      const dmg = {
+        damage: (st, target, amount, source, sourceUnit) => {
+          hits.push({ target: target?.uid, amount, source, by: sourceUnit?.uid });
+          return { hpLoss: amount };
+        },
+        directDamage: (st, target, amount, source, sourceUnit) => {
+          hits.push({ target: target?.uid, amount, source, by: sourceUnit?.uid });
+          return { hpLoss: amount };
+        },
+      };
       const origJudge = W.BattleStatusCardTriggers?.drawJudge;
       // 红判：英雄级魔力 156
       let redOut = null, blackOut = null;
@@ -238,13 +247,15 @@ const ROOT = path.resolve(__dirname, "..");
         const consume = foe.hand[0];
         const voided = S.interceptConsume(st4, foe, hp4, consume, {
           useVirtualKill: (st, pakiki, actor, virtual) => {
-            S.useSkillCard(st, pakiki, actor, virtual, {
-              directDamage: (s, target, amount, source, by) => {
-                target.hp -= amount;
-                hits.push({ target: target.uid, amount, source,
-                  by: by?.uid, virtual: !!virtual?.virtual });
-              },
-            });
+            // 336：虚拟【淫杀】走统一伤害链，api 必须提供 damage（不止 directDamage）。
+            const hit = (s, target, amount, source, by) => {
+              target.hp -= amount;
+              hits.push({ target: target.uid, amount, source,
+                by: by?.uid, virtual: !!virtual?.virtual });
+              return { hpLoss: amount };
+            };
+            S.useSkillCard(st, pakiki, actor, virtual,
+              { damage: hit, directDamage: hit });
           },
         });
         raid = { voided, hits: hits.slice(),

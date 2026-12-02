@@ -21,7 +21,7 @@ const REPL = {
     '      const amount = C.pleasureAmount(state, pakiki, stat(unit, "attack"));',
     '      const amount = Math.max(0, stat(unit, "attack"));'],
   deadMarkBack: ["src/original/tenri-pakiki-cards.js",
-    "    if (alive(target)) {\n      target.pakikiSensitive = 2;",
+    "    if (result?.hpLoss > 0 && alive(target)) {\n      target.pakikiSensitive = 2;",
     "    if (true) {\n      target.pakikiSensitive = 2;"],
   aiDreamBack: ["src/original/tenri-pakiki-ai-response.js",
     "if (window.TenriPakikiCombat?.dreamVoidsCard?.(state, actor, target, card))",
@@ -228,7 +228,9 @@ const pakiki = (extra = {}) => mk("p", "enemy",
   const a = mk("a", "ally");
   const st = mkState([a], [p]); ctx.state = st;
   const hits = [];
-  const api = { directDamage: (ss, t, amt) => hits.push(amt) };
+  // 335：实体【淫杀】走统一伤害链，vm 夹具补 damage stub（返回 hpLoss 供敏感门控）。
+  const api = { damage: (ss, t, amt) => { hits.push(amt); return { hpLoss: amt }; },
+    directDamage: (ss, t, amt) => hits.push(amt) };
   S.usePleasureKill(st, p, a, { name: "淫杀", pleasureKill: true }, api);
   S.usePleasureKill(st, p, a, { name: "淫杀", pleasureKill: true }, api);
   check("C", "C1 【淫杀】首次 52 挂敏感 2、二次翻倍 104",
@@ -259,7 +261,7 @@ const pakiki = (extra = {}) => mk("p", "enemy",
   const victim = mk("v", "ally", { hp: 10 });
   const st5 = mkState([victim], [p]); ctx.state = st5;
   S.usePleasureKill(st5, p, victim, { name: "淫杀", pleasureKill: true },
-    { directDamage: (ss, target, amt) => { target.hp -= amt; } });
+    { damage: (ss, target, amt) => { target.hp -= amt; return { hpLoss: amt }; } });
   check("C", "C3 敏感 2 回合递减归零并清徽章；被【淫杀】打死的目标不挂敏感",
     t.pakikiSensitive === 0 && !t.statuses.includes("敏感")
     && victim.hp <= 0 && !victim.pakikiSensitive

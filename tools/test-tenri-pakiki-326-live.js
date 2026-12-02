@@ -99,7 +99,11 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
       const a = mk("a", "ally");
       const st = mkState([a], [p]); set(st);
       const hits = [];
-      const api = { directDamage: (ss, t, amt) => hits.push(amt) };
+      // 335：实体【淫杀】走统一伤害链，夹具补 damage stub（返回 hpLoss 驱动敏感门控）。
+      const api = {
+        damage: (ss, t, amt) => { hits.push(amt); return { hpLoss: amt }; },
+        directDamage: (ss, t, amt) => { hits.push(amt); return { hpLoss: amt }; },
+      };
       S.usePleasureKill(st, p, a, { name: "淫杀", pleasureKill: true }, api);
       S.usePleasureKill(st, p, a, { name: "淫杀", pleasureKill: true }, api);
       R.sensitive = { hits, mark: a.pakikiSensitive,
@@ -139,7 +143,7 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
       const victim = mk("v", "ally", { hp: 10 });
       const st5 = mkState([victim], [p]); set(st5);
       S.usePleasureKill(st5, p, victim, { name: "淫杀", pleasureKill: true },
-        { directDamage: (ss, target, amt) => { target.hp -= amt; } });
+        { damage: (ss, target, amt) => { target.hp -= amt; return { hpLoss: amt }; } });
       R.sensitive.dead = { hp: victim.hp, mark: victim.pakikiSensitive || 0,
         status: victim.statuses.includes("敏感") };
     }

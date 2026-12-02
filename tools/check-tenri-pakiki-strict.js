@@ -242,7 +242,8 @@ check("E", "E1 AI 用【零头小利】自行结算，不再调 player-only pick
 check("E", "E2 梦穴突袭改为 interceptConsume 前置拦截、虚拟【淫杀】同步、造成伤害才无效化",
   /function interceptConsume\(state, actor, target, card, api = \{\}\)/.test(combat)
   && /必须在消耗牌\*\*效果结算之前\*\*拦截/.test(combat)
-  && /ignoreResponse: true/.test(combat)
+  && /forceAutoResponse: true/.test(combat)
+  && !/ignoreResponse: true, skipAfterCardPlayed/.test(combat)
   && /card\._pakikiVoided = true/.test(combat)
   && !/return \{ prepare, interceptCard, afterCardPlayed/.test(combat));
 check("E", "E4 用户更正：梦穴突袭的虚拟牌是【淫杀】且复用淫杀结算，全库无旧牌名残留",

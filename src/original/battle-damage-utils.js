@@ -97,6 +97,8 @@ window.BattleDamageUtils = (deps, ctx) => {
       return { dodged: false, hpLoss: 0, blockLoss: 0, immune: true };
     }
     amount = Math.max(1, Math.round(amount));
+    // 技能直伤 / 虚拟牌伤害不走杀牌动画链，在这里补一条发动目标线（模块内去重）。
+    window.BattleTargetLine?.record?.(state, actor, target, card);
     ctx.holdVisual(target);
     const hpBefore = target.hp;
     window.BattleHpValue.applyDamage(target, amount);

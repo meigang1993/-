@@ -173,7 +173,11 @@ const ROOT = path.resolve(__dirname, "..");
       const p = pakiki(), a = mk("a", "ally");
       const s = st([a], [p]); W.state = s;
       const hits = [];
-      const api = { directDamage: (ss, t, amt) => { hits.push(amt); } };
+      // 335：实体【淫杀】走统一伤害链，夹具补 damage stub（返回 hpLoss 驱动敏感门控）。
+      const api = {
+        damage: (ss, t, amt) => { hits.push(amt); return { hpLoss: amt }; },
+        directDamage: (ss, t, amt) => { hits.push(amt); return { hpLoss: amt }; },
+      };
       const card = { name: "淫杀", type: "slash", pleasureKill: true, suit: "♥" };
       S.useSkillCard(s, p, a, card, api);
       S.useSkillCard(s, p, a, card, api);

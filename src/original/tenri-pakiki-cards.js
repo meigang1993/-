@@ -8,15 +8,23 @@ window.TenriPakikiCards = (() => {
     if (!alive(target) || target.side === actor?.side) return false;
     // 326：翻倍判据与快乐梦境共用 C.pleasureAmount（单一真相源）。
     const amount = C.pleasureAmount(state, target, stat(actor, "magic"));
+    // 336：所有【淫杀】都是【杀】牌，一律走统一伤害链，目标可用【闪】抵消。
+    // 335 已修实体【淫杀】绕过响应链；本轮用户明确「突袭虚拟淫杀可以闪」，
+    // 故【梦穴突袭】生成的虚拟【淫杀】也不再走 directDamage + ignoreResponse。
+    // 突袭侧用 forceAutoResponse 保证响应同步结算，避免手动闪面板挂起时
+    // 「造成伤害才无效化消耗牌」的判据读到未落地的 hp（见 tenri-pakiki-combat.js）。
+    // 【快乐梦境】红/黑判是技能「直接造成的快乐属性伤害」、不是杀牌，仍走
+    // directDamage，不在此函数，也不进【闪】响应链。
     const payload = { ...pleasureCard("淫杀"), ...card, name: card?.name || "淫杀",
-      type: "skill", damageTypes: ["pleasure"], magicDamage: true,
-      ignoreResponse: true, skipCriticalFx: true, ignoreBlock: true };
-    log(state, `${actor.name} 使用【淫杀】，对${target.name}造成${amount}点快乐属性伤害。`);
-    (api.directDamage || api.damage?.directDamage
-      || window.BattleSystem?.directDamage)?.(state, target, amount, "淫杀", actor, 0, payload);
+      type: "slash", damageTypes: ["pleasure"], magicDamage: true,
+      ignoreResponse: false, skipCriticalFx: true, ignoreBlock: true };
+    log(state, `${actor.name} 使用【淫杀】，指定${target.name}（${amount}点快乐属性伤害）。`);
+    const result = (api.damage || window.BattleSystem?.damage)?.(
+      state, target, amount, "淫杀", actor, payload);
     // 326：这一击若把目标打死，不再给尸体挂「敏感」（清理期也不会有
-    // 准备阶段来递减，会留一个僵尸徽章）。存活才施加 2 回合计时。
-    if (alive(target)) {
+    // 准备阶段来递减，会留一个僵尸徽章）。335/336：被【闪】抵消 / 免疫 / 被
+    // 护甲或防御系统全吃时不造成伤害，同样不该挂标记。
+    if (result?.hpLoss > 0 && alive(target)) {
       target.pakikiSensitive = 2;
       C.mark(target, "敏感");
     }
