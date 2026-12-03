@@ -310,7 +310,112 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
       B.enemies = origE; B.allies = origA;
       return R;
     })();
-    const live = { lf, lfArm, lr, lrBoth, lrOne, gates, mw, mantisCases, audit341 };
+    // 342：牌对象标记残留 + 螳螂刀连锁伤害基数，真实 publish bundle 回归。
+    const audit342 = (() => {
+      const R = {};
+      const allyStats = () => ({ attack: 60, magic: 45, speed: 50,
+        maxHp: 1000, bloodlust: 2, handLimit: 5 });
+      // ① 同一张杀牌重洗回手后第二次使用，千影杀仍计满 2 段。
+      R.reuse = (() => {
+        W.__mantisSetup(1, false);
+        W.BattleEffects?.recover?.(st);
+        const eva = B.enemies[0];
+        eva.ref = "tenri_eva";
+        eva.skills = [{ name: "撕裂伤口" }, { name: "魔王千影杀" }];
+        eva.stats = { ...(eva.stats || {}), attack: 60, magic: 45 };
+        eva.evaSlashThisTurn = 0;
+        const card = { name: "杀（普攻）", type: "slash", suit: "♠", scale: "attack" };
+        eva.hand = [card]; eva.intent = 2; st.log = [];
+        W.BattleSystem.useCard(st, eva, B.allies[0], card);
+        const n1 = eva.evaSlashThisTurn;
+        eva.hand = [card]; eva.intent = 2; B.turn += 1; // 重洗 / 额外回合再打出
+        W.BattleSystem.useCard(st, eva, B.allies[0], card);
+        return { n1, n2: eva.evaSlashThisTurn, flagged: !!card._evaCounted };
+      })();
+      // ② 魔力口径单体杀：主目标与额外目标同为魔力 45，不再 45/60。
+      R.magic = (() => {
+        W.__mantisSetup(2, false);
+        W.BattleEffects?.recover?.(st);
+        const a = B.allies[0];
+        a.battleRelics = ["迅捷螳螂刀"]; a.stats = allyStats(); a.intent = 2;
+        const card = { name: "魔杀", type: "slash", suit: "♠",
+          scale: "magic", attackType: "magic" };
+        a.hand = [card]; st.log = [];
+        const before = B.enemies.map(u => u.hp);
+        W.BattleSystem.useCard(st, a, B.enemies[0], card);
+        return { loss: B.enemies.map((u, i) => before[i] - u.hp),
+          logs: (st.log || []).filter(t => /螳螂刀/.test(String(t))).map(String) };
+      })();
+      // ③ 同一次出牌多段结算只写一条触发战报（双重打杀）。
+      R.dedup = (() => {
+        W.__mantisSetup(2, false);
+        W.BattleEffects?.recover?.(st);
+        const a = B.allies[0];
+        a.battleRelics = ["迅捷螳螂刀"]; a.stats = allyStats(); a.intent = 2;
+        const card = { name: "双重打杀", type: "slash", suit: "♠",
+          scale: "attack", gatlingRepeats: 2 };
+        a.hand = [card]; st.log = [];
+        W.BattleSystem.useCard(st, a, B.enemies[0], card);
+        return { count: (st.log || []).filter(t => /迅捷螳螂刀触发/.test(String(t))).length };
+      })();
+      return R;
+    })();
+    // 343：按目标判定的饰品（名刀鬼切按血量 / 圣鹰剑按同目标标记）不能随
+    // 主目标的 amount 串给螳螂刀的额外目标，真实 bundle 端到端回归。
+    const audit343 = (() => {
+      const R = {};
+      const setup = relics => {
+        W.__mantisSetup(2, false);
+        W.BattleEffects?.recover?.(st);
+        const a = B.allies[0];
+        a.battleRelics = relics.slice();
+        a.stats = { attack: 60, magic: 45, speed: 50, maxHp: 1000,
+          bloodlust: 2, handLimit: 5 };
+        a.intent = 2;
+        return a;
+      };
+      const play = (hps, relics) => {
+        const a = setup(relics);
+        B.enemies.forEach((u, i) => { u.hp = hps[i]; });
+        a.hand = [{ name: "杀（普攻）", type: "slash", suit: "♠", scale: "attack" }];
+        st.log = [];
+        W.BattleSystem.selectCard(st, 0);
+        W.BattleSystem.chooseTarget(st, "m0");
+        W.BattleSystem.chooseTarget(st, "m1");
+        const before = B.enemies.map(u => u.hp);
+        W.BattleSystem.playSelectedCard(st);
+        return { loss: B.enemies.map((u, i) => before[i] - u.hp),
+          logs: (st.log || []).filter(t =>
+            /名刀鬼切|圣鹰剑|白色丝袜|螳螂刀/.test(String(t))).map(String).slice(0, 5) };
+      };
+      R.mainWounded = play([200, 1000], ["迅捷螳螂刀", "名刀鬼切"]);
+      R.extraWounded = play([1000, 200], ["迅捷螳螂刀", "名刀鬼切"]);
+      R.actorRelic = play([1000, 1000], ["迅捷螳螂刀", "艾尔拉娜白色丝袜"]);
+      // 圣鹰剑：第一张只挂圣鹰剑打 m0 记录标记（不带螳螂刀，避免 m1 也被标记），
+      // 第二张再挂螳螂刀，主 m0 翻倍、额外 m1 不是「同一个目标」不翻倍。
+      R.holyEagle = (() => {
+        const a = setup(["圣鹰剑"]);
+        a.hand = [{ name: "杀（普攻）", type: "slash", suit: "♠", scale: "attack" }];
+        st.log = [];
+        W.BattleSystem.useCard(st, a, B.enemies[0], a.hand[0]);
+        W.BattleEffects?.recover?.(st);
+        const a2 = B.allies[0];
+        a2.battleRelics = ["迅捷螳螂刀", "圣鹰剑"];
+        a2.hand = [{ name: "杀（普攻）", type: "slash", suit: "♠", scale: "attack" }];
+        a2.intent = 2; st.log = [];
+        W.BattleSystem.selectCard(st, 0);
+        W.BattleSystem.chooseTarget(st, "m0");
+        W.BattleSystem.chooseTarget(st, "m1");
+        const before = B.enemies.map(u => u.hp);
+        W.BattleSystem.playSelectedCard(st);
+        return { loss: B.enemies.map((u, i) => before[i] - u.hp),
+          logs: (st.log || []).filter(t => /圣鹰剑|螳螂刀/.test(String(t)))
+            .map(String).slice(0, 5) };
+      })();
+      return R;
+    })();
+    const live = { lf, lfArm, lr, lrBoth, lrOne, gates, mw, mantisCases,
+      audit341, audit342, audit343 };
     return {
       boss: !!boss, bossType: boss?.type, stats: [boss?.hp, boss?.attack, boss?.magic,
         boss?.speed, boss?.bloodlust, boss?.handLimit, boss?.drawPerTurn, boss?.initialDraw],
@@ -493,10 +598,33 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
     && JSON.stringify(out.live.audit341.stalePlayer.after)
       === JSON.stringify(out.live.audit341.stalePlayer.before.map((h, i) => i === 0 ? h - 60 : h)),
     out.live.audit341.stalePlayer);
+  check("31 342 同一杀牌重洗回手二次使用：千影杀仍计满 2 段、标记随出牌收尾清除",
+    out.live.audit342.reuse.n1 === 1 && out.live.audit342.reuse.n2 === 2
+    && out.live.audit342.reuse.flagged === false, out.live.audit342.reuse);
+  check("32 342 螳螂刀连锁沿用主结算口径：魔杀主/额外各 45（魔力），不再 45/60",
+    JSON.stringify(out.live.audit342.magic.loss) === JSON.stringify([45, 45])
+    && out.live.audit342.magic.logs.some(t => /迅捷螳螂刀触发/.test(t)),
+    out.live.audit342.magic);
+  check("33 342 同一次出牌多段结算只写一条螳螂刀触发战报（双重打杀）",
+    out.live.audit342.dedup.count === 1, out.live.audit342.dedup);
+  check("34 343 名刀鬼切：主目标残血翻倍不串给满血额外目标（120 / 60）",
+    JSON.stringify(out.live.audit343.mainWounded.loss) === JSON.stringify([120, 60])
+    && out.live.audit343.mainWounded.logs.some(t => /低生命目标m0/.test(t)),
+    out.live.audit343.mainWounded);
+  check("35 343 名刀鬼切：额外目标自身残血要吃自己的翻倍（60 / 120）",
+    JSON.stringify(out.live.audit343.extraWounded.loss) === JSON.stringify([60, 120])
+    && out.live.audit343.extraWounded.logs.some(t => /低生命目标m1/.test(t)),
+    out.live.audit343.extraWounded);
+  check("36 343 圣鹰剑：只标记主目标时额外目标不跟着翻倍（120 / 60）",
+    JSON.stringify(out.live.audit343.holyEagle.loss) === JSON.stringify([120, 60]),
+    out.live.audit343.holyEagle);
+  check("37 343 按角色判定的饰品不受影响：白色丝袜主/额外同为 110",
+    JSON.stringify(out.live.audit343.actorRelic.loss) === JSON.stringify([110, 110]),
+    out.live.audit343.actorRelic);
   check("12 全程零 JS 错误", errors.length === 0, errors.slice(0, 3));
   await browser.close();
   const failed = results.filter(r => !r.ok);
-  console.log(`337/341 夏娃重刃 浏览器实机  通过 ${results.length - failed.length} / ${results.length}`);
+  console.log(`337/343 夏娃重刃 浏览器实机  通过 ${results.length - failed.length} / ${results.length}`);
   failed.forEach(r => console.log(`  ❌ ${r.name}${r.detail !== "" ? " — " + JSON.stringify(r.detail).slice(0, 300) : ""}`));
   process.exit(failed.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

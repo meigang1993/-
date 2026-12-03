@@ -88,7 +88,9 @@ window.BattleDamageLifecycle = ({
     }
   }
 
-  function damage(state, target, amount, source, actor, card) {
+  // baseAmount（343）：主目标未做按目标修正的伤害基数，仅供连锁出口重算额外目标；
+  // 全库既有调用点不传，为 undefined 时行为完全不变。
+  function damage(state, target, amount, source, actor, card, baseAmount) {
     if (state.battle?.locked) return { dodged: false, hpLoss: 0 };
     // 米尔尤拉【无谋霸姬】：战术牌对她无效。AOE 战术牌（targetless）不走
     // resolveCard 的单体拦截，兜底放在伤害入口，确保任何路径都打不掉她的血。
@@ -98,7 +100,8 @@ window.BattleDamageLifecycle = ({
     const rootDamage = !state.battle._damageDepth;
     state.battle._damageDepth = (state.battle._damageDepth || 0) + 1;
     try {
-      return getResolveDamage()(state, target, amount, source, actor, card);
+      return getResolveDamage()(state, target, amount, source, actor, card,
+        baseAmount);
     } finally {
       state.battle._damageDepth -= 1;
       if (rootDamage) finalizeDamage(state);

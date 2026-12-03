@@ -96,12 +96,16 @@ window.BattleCombatAttackValues = api => {
       `${actor.name} 的武士铠甲触发，获得${armor}点护甲。`);
   }
 
-  function hitTarget(state, actor, target, card, amount) {
+  // baseAmount = 未做「按目标判定」修正的伤害基数（attackAmount + modifyAttackAmount）。
+  // 343：迅捷螳螂刀的连锁目标要按它自己的血量/标记重算名刀鬼切、圣鹰剑，
+  // 不能沿用主目标已修正过的 amount，故透传到伤害出口供连锁取用。
+  function hitTarget(state, actor, target, card, amount, baseAmount) {
     let hit = false;
     // 结算次数动态读取：部分技能会在结算过程中增加次数，循环需感知新增次数；
     // 其余技能在循环内不改 gatlingRepeats，行为与原先取常量完全一致。
     for (let index = 0; index < (card.gatlingRepeats || 1) && target.hp > 0; index += 1) {
-      const result = damage(state, target, amount, card.name, actor, card);
+      const result = damage(state, target, amount, card.name, actor, card,
+        baseAmount);
       if (result?.hpLoss > 0) {
         hit = true;
         // 【圣鹰剑】：伤害真正造成后才记「本回合对该目标造成过单体杀伤害」。
@@ -142,6 +146,11 @@ window.BattleCombatAttackValues = api => {
     }
     return result * 2;
   }
+
+  // 343：把「按目标判定」的杀牌修正（圣鹰剑 / 名刀鬼切）暴露为单一入口。
+  // 迅捷螳螂刀的额外目标不在 attack flow 的 slashTargetAmount 调用链上，
+  // 必须能对另一个目标重跑同一份规则；挂在已登记的工厂全局上，不新增 window 导出。
+  window.BattleCombatAttackValues.applyTargetRules = slashTargetAmount;
 
   return {
     cardPower, attackAmount, applyBerserkGrowth, modifyAttackAmount, applyAttackRelics,

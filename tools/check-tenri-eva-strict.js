@@ -26,6 +26,10 @@ const SELECTION = "src/original/battle-action-selection.js";
 const EFFECTS_UI = "src/original/battle-effects.js";
 const UI_TIP = "src/original/ui-selection-tip.js";
 const UI_UNITS = "src/original/ui-battle-units.js";
+const DAMAGE_ENTRY = "src/original/battle-damage.js";
+const LIFECYCLE = "src/original/battle-damage-lifecycle.js";
+const ATTACK_FLOW = "src/original/battle-combat-attack-flow.js";
+const ATTACK_VALUES = "src/original/battle-combat-attack-values.js";
 const REPL = {
   bossType: [ENEMIES, 'id: "tenri_eva", name: "夏娃重刃", type: "boss"', 'id: "tenri_eva", name: "夏娃重刃", type: "elite"'],
   bossStats: [ENEMIES, 'hp: 900, attack: 60, magic: 45, speed: 58, bloodlust: 2, handLimit: 4, drawPerTurn: 1, initialDraw: 1', 'hp: 900, attack: 60, magic: 45, speed: 58, bloodlust: 2, handLimit: 4, drawPerTurn: 4, initialDraw: 5'],
@@ -78,6 +82,29 @@ const REPL = {
   aiLogicStale: [ENEMIES,
     '魔王名器手牌有消耗牌时即可发动（淫气耗尽时收益最大），出牌阶段限一次。',
     '魔王名器在淫气耗尽且手牌有消耗牌时发动。'],
+  // 342：牌上标记清理 / 连锁伤害基数 / 多段日志去重的反向组。
+  evaKeepStaleMarks: ["src/original/battle-card-cleanup.js",
+    '"_tenriAssaultBonus", "_tenriRailgun", "_evaCounted", "_evaTearLogged",\n    "_evaNoResponseLogged", "_evaMantisLogged"',
+    '"_tenriAssaultBonus", "_tenriRailgun"'],
+  evaChainNoAmount: [DAMAGE_ENTRY,
+    "state, actor, target, card, lifecycle.damage, out, amount,\n        baseAmount);",
+    "state, actor, target, card, lifecycle.damage, out, amount);"],
+  evaChainFixedAttack: [CARDS,
+    'const amount = Number.isFinite(hitAmount) ? hitAmount : stat(actor, "attack");',
+    'const amount = stat(actor, "attack");'],
+  evaMantisNoDedup: [CARDS, "if (!card._evaMantisLogged) {", "if (true) {"],
+  // 343：额外目标按自身状态重算按目标判定的饰品修正。
+  evaNoBasePass: [ATTACK_FLOW,
+    "values.slashTargetAmount(state, actor, target, card, amount), amount);",
+    "values.slashTargetAmount(state, actor, target, card, amount));"],
+  evaNoTargetRulesExport: [ATTACK_VALUES,
+    "window.BattleCombatAttackValues.applyTargetRules = slashTargetAmount;",
+    "// removed"],
+  evaChainUsesMainAmount: [CARDS,
+    "Number.isFinite(baseAmount) ? baseAmount : amount", "amount"],
+  evaChainNoTargetRules: [CARDS,
+    "const extraAmount = window.BattleCombatAttackValues?.applyTargetRules?.(\n      state, actor, extra, extraCard, base) ?? base;",
+    "const extraAmount = base;"],
 };
 const EXPECT = {
   bossType: ["A"], bossStats: ["A"], soloBoss: ["A"],
@@ -95,6 +122,10 @@ const EXPECT = {
   tearShadowPayload: ["A", "B"], masterworkFakeDraw: ["A", "B"],
   mantisStalePlayerPath: ["A", "B"], mantisNoStaleCleanup: ["A"],
   aiLogicStale: ["A"],
+  evaKeepStaleMarks: ["A", "B"], evaChainNoAmount: ["A"],
+  evaChainFixedAttack: ["A", "B"], evaMantisNoDedup: ["A"],
+  evaNoBasePass: ["A"], evaNoTargetRulesExport: ["A"],
+  evaChainUsesMainAmount: ["A", "B"], evaChainNoTargetRules: ["A", "B"],
 };
 function src(p) {
   let s = raw(p);
@@ -239,6 +270,37 @@ check("A", "A23 研究所 aiLogic 与 AI 注释同步 338 口径（不再要求�
   !enemies.includes("魔王名器在淫气耗尽且手牌有消耗牌时发动")
   && enemies.includes("魔王名器手牌有消耗牌时即可发动")
   && src(AI).includes("338 起不再要求淫气耗尽"));
+// 342：牌对象标记残留 + 螳螂刀连锁伤害口径的静态契约。
+check("A", "A24 出牌收尾 clearPlayFlags 清掉四个夏娃牌上标记（重洗/跨回合不残留）",
+  ["_evaCounted", "_evaTearLogged", "_evaNoResponseLogged", "_evaMantisLogged"]
+    .every(k => src("src/original/battle-card-cleanup.js").includes(k)));
+check("A", "A25 连锁伤害额与未修正基数同时由主结算透传（342 + 343）",
+  src("src/original/battle-damage.js").includes(
+    "state, actor, target, card, lifecycle.damage, out, amount,")
+  && src("src/original/battle-damage.js").includes("baseAmount);"));
+check("A", "A26 螳螂刀优先用 hitAmount，直接调用时回退攻击力",
+  src(CARDS).includes("Number.isFinite(hitAmount) ? hitAmount : stat(actor, \"attack\")"));
+check("A", "A27 同一次出牌多段结算只写一条螳螂刀触发战报",
+  src(CARDS).includes("if (!card._evaMantisLogged) {")
+  && src(CARDS).includes("card._evaMantisLogged = true;"));
+// 343：按目标判定的饰品不能随主目标 amount 串给额外目标。
+check("A", "A28 攻击流程把未做按目标修正的基数透传 hitTarget",
+  ["src/original/battle-combat-attack-flow.js",
+    "src/original/battle-combat-responses.js"].every(p => src(p).includes(
+      "slashTargetAmount(state, actor, target, card, amount), amount")));
+check("A", "A29 hitTarget / lifecycle.damage / 伤害出口三处逐层透传 baseAmount",
+  src("src/original/battle-combat-attack-values.js").includes(
+    "card.name, actor, card,\n        baseAmount);")
+  && src("src/original/battle-damage-lifecycle.js").includes(
+    "actor, card,\n        baseAmount);")
+  && src("src/original/battle-damage.js").includes("card, baseAmount) => {"));
+check("A", "A30 目标修正规则单一入口 applyTargetRules 已暴露给连锁复用",
+  src("src/original/battle-combat-attack-values.js").includes(
+    "window.BattleCombatAttackValues.applyTargetRules = slashTargetAmount;"));
+check("A", "A31 螳螂刀对额外目标用未修正基数重跑目标修正（不沿用主目标 amount）",
+  src(CARDS).includes("Number.isFinite(baseAmount) ? baseAmount : amount")
+  && src(CARDS).includes("applyTargetRules?.")
+  && src(CARDS).includes("extra, extraCard, base)"));
 
 // ---------------- B 组：vm 真实装配端到端 ----------------
 (() => {
@@ -383,6 +445,9 @@ check("A", "A23 研究所 aiLogic 与 AI 注释同步 338 口径（不再要求�
   const pState = { battle: { allies: [player],
     enemies: [mkEnemy("e1", 1000), mkEnemy("e2", 1000), mkEnemy("e3", 1000)] } };
   const dmg = ctx.window.BattleSystem.damage;
+  // vm 直接连调 chainExtraTarget 不走真实出牌收尾，B8 写在 slash 本体上的
+  // 日志去重标记会被后续 {...slash} 继承；这里模拟一次 clearPlayFlags。
+  delete slash._evaMantisLogged;
   damages.length = 0; logs.length = 0;
   S.chainExtraTarget(pState, player, pState.battle.enemies[0],
     { ...slash, _evaMantisPlayerChoice: true, _evaMantisExtraUid: "e3" }, dmg, {});
@@ -463,10 +528,68 @@ check("A", "A23 研究所 aiLogic 与 AI 注释同步 338 口径（不再要求�
     && emptyIntent === 2
     && logs.some(l => /弃置2张消耗牌，摸1张牌/.test(l)),
     { emptyLog, partial: logs.slice() });
+  // 342：clearPlayFlags 清标记后，同一牌对象可重新计数；连锁优先用透传伤害基数。
+  load("src/original/battle-card-cleanup.js");
+  const reuseCard = { ...slash };
+  const reuseEva = { id: "tenri_eva", ai: "tenri_eva", uid: "e1", name: "夏娃重刃",
+    side: "enemy", hp: 900, maxHp: 900, intent: 0, block: 0, hand: [], discard: [],
+    stats: { attack: 60, magic: 45, bloodlust: 2 },
+    skills: [{ name: "撕裂伤口" }, { name: "斯安威斯坦" }, { name: "魔王千影杀" }] };
+  const reuseState = { battle: { allies: [], enemies: [reuseEva], turn: 1 } };
+  S.afterCardPlayed(reuseState, reuseEva, null, reuseCard);
+  const reuseN1 = reuseEva.evaSlashThisTurn;
+  ctx.window.BattleCardCleanup.clearPlayFlags(reuseCard);
+  const cleared = !reuseCard._evaCounted; // 清标记后、第二次使用前的状态
+  S.afterCardPlayed(reuseState, reuseEva, null, reuseCard);
+  check("B", "B20 342 出牌收尾清标记后同一杀牌可重新计入千影杀（1→2）",
+    reuseN1 === 1 && cleared && reuseEva.evaSlashThisTurn === 2,
+    { n1: reuseN1, cleared, n2: reuseEva.evaSlashThisTurn });
+  damages.length = 0;
+  const chainState = { battle: { allies: [foe("a1", 1000), foe("a2", 1000)],
+    enemies: [reuseEva], turn: 1 } };
+  S.chainExtraTarget(chainState, reuseEva, chainState.battle.allies[0],
+    { ...slash }, ctx.window.BattleSystem.damage, {}, 45);
+  check("B", "B21 342 螳螂刀连锁沿用主结算伤害基数（魔力口径 45，不再写死攻击力 60）",
+    damages.length === 1 && damages[0].a === 45, damages.slice());
+  // 343：注入「按目标判定」的真实语义桩（名刀鬼切按血量 / 圣鹰剑按同目标标记），
+  // 验证额外目标用未修正基数重算、不沿用主目标已翻倍的 amount。
+  ctx.window.BattleCombatAttackValues = {
+    applyTargetRules: (_s, _a, target, _c, amount) =>
+      (target.hp < 300 || target._eagleMarked ? amount * 2 : amount),
+  };
+  const targetState = (uids, hps, markedUid) => {
+    const allies = uids.map((uid, i) => {
+      const unit = foe(uid, hps[i]);
+      if (uid === markedUid) unit._eagleMarked = true;
+      return unit;
+    });
+    return { battle: { allies, enemies: [reuseEva], turn: 40 } };
+  };
+  damages.length = 0; logs.length = 0;
+  const t1 = targetState(["w1", "w2"], [200, 1000]);
+  S.chainExtraTarget(t1, reuseEva, t1.battle.allies[0], { ...slash },
+    ctx.window.BattleSystem.damage, {}, 120, 60);
+  check("B", "B22 343 名刀鬼切：主目标残血翻倍不串给满血额外目标（额外 60，非 120）",
+    damages.length === 1 && damages[0].t.uid === "w2" && damages[0].a === 60,
+    damages.slice());
+  damages.length = 0;
+  const t2 = targetState(["x1", "x2"], [1000, 200]);
+  S.chainExtraTarget(t2, reuseEva, t2.battle.allies[0], { ...slash },
+    ctx.window.BattleSystem.damage, {}, 60, 60);
+  check("B", "B23 343 名刀鬼切：额外目标自身残血要吃自己的翻倍（额外 120，非 60）",
+    damages.length === 1 && damages[0].t.uid === "x2" && damages[0].a === 120,
+    damages.slice());
+  damages.length = 0;
+  const t3 = targetState(["y1", "y2"], [1000, 1000], "y1");
+  S.chainExtraTarget(t3, reuseEva, t3.battle.allies[0], { ...slash },
+    ctx.window.BattleSystem.damage, {}, 120, 60);
+  check("B", "B24 343 圣鹰剑：只标记主目标时额外目标不跟着翻倍（额外 60，非 120）",
+    damages.length === 1 && damages[0].t.uid === "y2" && damages[0].a === 60,
+    damages.slice());
 })();
 
 const failed = results.filter(r => !r.ok);
-console.log(`337/341 夏娃重刃领主 / 三技能 / 两牌两饰品  严格检查  通过 ${results.length - failed.length} / ${results.length}`);
+console.log(`337/343 夏娃重刃领主 / 三技能 / 两牌两饰品  严格检查  通过 ${results.length - failed.length} / ${results.length}`);
 failed.forEach(r => console.log(`  ❌ ${r.g} ${r.n}${r.d ? " — " + JSON.stringify(r.d).slice(0, 400) : ""}`));
 if (REVERT) {
   const want = EXPECT[REVERT] || [];

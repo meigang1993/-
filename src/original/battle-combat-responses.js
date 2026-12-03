@@ -113,7 +113,8 @@ window.BattleCombatResponses = (api) => {
     attackValues.applyAttackRelics(state, actor, target, card);
     let hit = false;
     if (attacks && card.sweep) { specials.sweepDamage(state, actor, amount, card, unit => attackValues.slashTargetAmount(state, actor, unit, card, amount)); hit = (card.totalHpLoss || 0) > 0; }
-    else if (attacks) { window.EdisSkills?.copyTargetedCard?.(state, actor, target, card); hit = attackValues.hitTarget(state, actor, target, card, attackValues.slashTargetAmount(state, actor, target, card, amount)); }
+    // 343 与 attack-flow 同口径：末位传入未做按目标修正的基数，供连锁重算。
+    else if (attacks) { window.EdisSkills?.copyTargetedCard?.(state, actor, target, card); hit = attackValues.hitTarget(state, actor, target, card, attackValues.slashTargetAmount(state, actor, target, card, amount), amount); }
     if (deferDamageTail?.(state, actor, target, card, hit)) return true;
     specials.healBySyringe(state, actor, card); specials.resolveGreenGatling(state, actor, target, card); specials.resumeComboAttack?.(state); checkDefeat(state); b.comboPartnerUid = null; return true;
   }

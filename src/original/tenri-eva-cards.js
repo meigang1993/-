@@ -62,7 +62,8 @@ window.TenriEvaCards = (() => {
     if (!C.isEntitySingleKill(card) || !equipped(state, actor, "迅捷螳螂刀")) return false;
     return aliveFoes(state, actor).length >= 2;
   }
-  function chainExtraTarget(state, actor, target, card, damage, result) {
+  function chainExtraTarget(state, actor, target, card, damage, result,
+    hitAmount, baseAmount) {
     if (!card || !actor || result?.killInvalidated || card._evaMantisExtra) return;
     if (!equipped(state, actor, "迅捷螳螂刀") || !C.isEntitySingleKill(card)) return;
     const others = aliveFoes(state, actor).filter(u => u.uid !== target?.uid);
@@ -79,11 +80,25 @@ window.TenriEvaCards = (() => {
       ? others.find(u => u.uid === card._evaMantisExtraUid)
       : (window.GameRandom?.sample?.(others, state) || others[0]);
     if (!alive(extra)) return;
-    log(state, `${actor.name} 的迅捷螳螂刀触发，额外指定${extra.name}为${card.name}的目标。`);
+    // 342：同一次出牌的多段结算（双重打杀 / 连杀链）只写一条触发战报。
+    // 标记随 clearPlayFlags 在出牌收尾清除，重洗复用后能重新写。
+    if (!card._evaMantisLogged) {
+      card._evaMantisLogged = true;
+      log(state, `${actor.name} 的迅捷螳螂刀触发，额外指定${extra.name}为${card.name}的目标。`);
+    }
     const extraCard = { ...card, _evaMantisExtra: true, _skipUseKillTriggers: true,
       _evaMantisLinked: true };
-    const amount = stat(actor, "attack");
-    damage?.(state, extra, amount, card.name || "杀", actor, extraCard);
+    // 342：优先用主结算的伤害基数（battle-damage.js 透传），与主目标同口径；
+    // 直接调用（护栏 / 实机 vm）没传时回退到攻击力，保持既有断言不变。
+    const amount = Number.isFinite(hitAmount) ? hitAmount : stat(actor, "attack");
+    // 343：额外目标是另一个人，按目标判定的饰品（名刀鬼切按血量、圣鹰剑按
+    // 「本回合对该目标造成过伤害」的标记）必须按它自己的状态重算，不能沿用主
+    // 目标已经修正过的 amount。取「未修正基数」→ 对 extra 重跑同一份规则函数；
+    // 没传基数（直接调用 / 旧路径）时退回主目标额，保证既有断言不变。
+    const base = Number.isFinite(baseAmount) ? baseAmount : amount;
+    const extraAmount = window.BattleCombatAttackValues?.applyTargetRules?.(
+      state, actor, extra, extraCard, base) ?? base;
+    damage?.(state, extra, extraAmount, card.name || "杀", actor, extraCard);
   }
 
   // ⚔️【魔王名器】：弃置手牌里所有消耗牌 → 摸等量牌 → 重置淫气，出牌阶段限一次。

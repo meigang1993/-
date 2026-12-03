@@ -45,9 +45,10 @@ window.BattleCombatAttackFlow = (api, values) => {
         values.slashTargetAmount(state, actor, unit, card, amount));
     } else if (attacks) {
       if (!stopped(actor)) window.EdisSkills?.copyTargetedCard?.(state, actor, target, card);
+      // 末位 amount 是未做按目标修正的基数（343 供迅捷螳螂刀连锁重算）。
       values.hitTarget(
         state, actor, target, card,
-        values.slashTargetAmount(state, actor, target, card, amount));
+        values.slashTargetAmount(state, actor, target, card, amount), amount);
     }
     // 【克罗研究记录】：走攻击流程结算的战术牌（典型是带 sweep 的【枪林弹雨】）
     // 此前完全不触发额外结算 —— effects.resolve 只覆盖带专属标记的牌，

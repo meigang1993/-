@@ -990,3 +990,27 @@ When a setting changes:
 ### 338 revision (gate open / card intent audit)
 - The institute gate is now officially open: `devLocked` / `devHint` removed, plus every trace of the 11-21 scaffold borrowing `GameDataRuinsSandCityEnemies`. The institute uses its own 7-enemy pool; `ruins_sand_city` keeps its 9-enemy pool with zero runtime overlap.
 - 【大乱杀】 now pays 1 intent in its dedicated settlement branch (337 missed it); 【拳斗杀】 confirmed to pay 1 intent and grant armor equal to HP + block damage; 【魔王名器】 no longer requires an empty intent pool.
+
+
+## 342 eva-mantis-reuse contract
+- `BattleCardCleanup.clearPlayFlags` clears `_evaCounted`, `_evaTearLogged`,
+  `_evaNoResponseLogged`, `_evaMantisLogged` at the end of every card play.
+  Card objects are reused after a reshuffle, so these de-dup flags must not survive it.
+- `BattleDamage.resolveDamageWithChain` passes the main resolution `amount` to
+  `TenriEvaSkills.chainExtraTarget`; the extra target uses the same damage base as
+  the primary target (magic-scaled slashes use magic, not a hard-coded attack stat).
+- Mantis trigger battle log is emitted once per card play even for multi-hit slashes.
+- Group kills (machine-gun sweep / meteor / rampage) still never chain.
+
+
+## 343 eva-mantis-per-target-relic contract
+- `BattleCombatAttackValues.applyTargetRules` is the single entry for target-bound
+  slash modifiers (Holy Eagle Sword / Muramasa-type low-HP doubling). The attack flow
+  passes the **unmodified** base amount through `hitTarget`, `lifecycle.damage` and
+  `resolveDamageWithChain` as an optional 7th argument.
+- `TenriEvaSkills.chainExtraTarget` re-runs that rule set for the extra target using
+  the base amount; it must never reuse the primary target's final amount, which may
+  already include a doubling that only applies to the primary target.
+- Actor-bound relics and the uniform damage-resolution target checks are unaffected.
+- Heroic (hell) Eva: 2700 HP / 180 ATK / 135 MAG / 174 SPD, both drop relics auto-equipped,
+  real `BattleSetup.create` + `BattleAI.choose` + `useCard` chain verified.
