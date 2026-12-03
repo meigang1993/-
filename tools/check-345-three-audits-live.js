@@ -284,8 +284,8 @@ const ROOT = path.resolve(__dirname, "..");
     A.availLen === A.allSlash?.length,
     { avail: A.availLen, all: A.allSlash?.length });
 
-  check("B1 研究所池 7 只自有怪、废墟沙城 9 只，两池零重叠",
-    B.tenriCount === 7 && B.ruinsCount === 9
+  check("B1 研究所池 8 只自有怪、废墟沙城 9 只，两池零重叠",
+    B.tenriCount === 8 && B.ruinsCount === 9
     && B.overlap?.length === 0,
     { tenri: B.tenri, ruins: B.ruins, overlap: B.overlap });
   check("B2 抽样 120 次研究所 normal/elite/boss 不出现任何废墟沙城怪",
@@ -299,7 +299,7 @@ const ROOT = path.resolve(__dirname, "..");
     { leak: B.ruinsLeak, foreign: B.ruinsForeign,
       keys: B.missionKeys });
   check("B4 注释口径：data-world.js 明确 338 起不再借用废墟沙城池",
-    B.tenriCount === 7, { tenri: B.tenri });
+    B.tenriCount === 8, { tenri: B.tenri });
 
   const Q = C.Q || [];
   const phys = Q.filter(x => x.physical && x.label.startsWith("实体·"));

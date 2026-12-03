@@ -83,6 +83,8 @@
 .play-card.status { border-color: #aaa7b3; background: linear-gradient(180deg, #f4f2f6, #d9d5de); color: #3d3942; }
 .play-card.colorless-card { border-color: rgba(220,228,240,.82); box-shadow: 0 0 12px rgba(180,207,255,.34), inset 0 0 10px rgba(220,235,255,.18); }
 .play-card.void-status-card { border-color: rgba(205,205,216,.72); box-shadow: 0 0 12px rgba(210,210,224,.28), inset 0 0 12px rgba(255,255,255,.24); }
+.play-card.poop-status { position: relative; border-color: #8a5a2b; background: linear-gradient(180deg,#f0e0c8,#c8a878); color: #3b2410; box-shadow: 0 0 0 2px rgba(122,74,31,.85), 0 0 18px rgba(122,74,31,.55), inset 0 0 14px rgba(90,55,20,.35); }
+.play-card.poop-status::after { content: "便"; position: absolute; right: 4px; top: 4px; width: 18px; height: 18px; border-radius: 50%; background: #6b3f18; color: #ffe9c9; font-size: 12px; line-height: 18px; text-align: center; font-weight: 700; }
 .play-card.burning-status { position: relative; overflow: hidden; border-color: #ff5a24; box-shadow: 0 0 0 2px rgba(255,77,24,.72), 0 0 22px rgba(255,128,32,.85), inset 0 0 18px rgba(255,78,16,.3); }
 .play-card.burning-status::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(90deg, rgba(255,89,20,.8), transparent 10% 90%, rgba(255,89,20,.8)), linear-gradient(0deg, rgba(255,180,44,.65), transparent 14%); mix-blend-mode: screen; }
 .hand-panel { grid-column: 1 / -1; grid-row: 6; position: relative; z-index: 11; min-width: 0; min-height: 0; padding: 6px 268px 6px 6px; border-radius: 16px; background: rgba(0,0,0,.34); border: 1px solid rgba(255,218,145,.18); overflow: hidden; }

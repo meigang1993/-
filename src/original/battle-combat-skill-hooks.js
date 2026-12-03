@@ -8,6 +8,8 @@ window.BattleCombatSkillHooks = (() => {
   function handleSkillCard(state, actor, target, card, api) {
     if (window.BattleCombatPakikiHooks.handleSkillCard(
       state, actor, target, card, api)) return true;
+    if (window.TenriGhoulSkills?.handleSkillCard?.(
+      state, actor, target, card, api)) return true;
     return !!window.BattleCombatEvaHooks?.handleSkillCard?.(
       state, actor, target, card, api);
   }

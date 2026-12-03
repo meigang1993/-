@@ -79,6 +79,10 @@ window.BattleAI = (() => {
     const evaMove = window.TenriEvaSkills?.aiMove?.(
       aiState, actor, team, foes, rawHand, canPlay, context);
     if (evaMove) return evaMove;
+    // 【被合体的食尸鬼少女们】优先蓄力与杀牌 / 缺血时发动尸女乳房。
+    const ghoulMove = window.TenriGhoulSkills?.aiMove?.(
+      aiState, actor, team, foes, rawHand, canPlay, context);
+    if (ghoulMove) return ghoulMove;
     const relicSkill = skillMove(actor, team, foes, canPlay, true);
     if (relicSkill) return relicSkill;
     const characterMoves = [

@@ -33,7 +33,8 @@ const ATTACK_VALUES = "src/original/battle-combat-attack-values.js";
 const REPL = {
   bossType: [ENEMIES, 'id: "tenri_eva", name: "夏娃重刃", type: "boss"', 'id: "tenri_eva", name: "夏娃重刃", type: "elite"'],
   bossStats: [ENEMIES, 'hp: 900, attack: 60, magic: 45, speed: 58, bloodlust: 2, handLimit: 4, drawPerTurn: 1, initialDraw: 1', 'hp: 900, attack: 60, magic: 45, speed: 58, bloodlust: 2, handLimit: 4, drawPerTurn: 4, initialDraw: 5'],
-  soloBoss: [DUNGEON, 'return fixedGroup(pool, diff, type, ["tenri_eva"], state);', 'return fixedGroup(pool, diff, type, ["tenri_guard", "tenri_eva"], state);'],
+  // 347 起 BOSS 节点在「夏娃单人」与「食尸鬼三人组」间等概率，锚点同步到 choices.push。
+  soloBoss: [DUNGEON, 'choices.push(["tenri_eva"])', 'choices.push(["tenri_guard", "tenri_eva"])'],
   noTear: [EFFECTS, 'return amount * 2;', 'return amount;'],
   tearNoWound: [EFFECTS, 'if (!target || target.hp >= maxHp(target)) return amount;', 'if (!target) return amount;'],
   noExtraTurn: [EFFECTS, 'b.roundOrder.splice(index, 0, unit.uid);', 'void index;'],
@@ -167,8 +168,9 @@ check("A", "A1 怪物表含领主【夏娃重刃】且普通级数值/淫气/摸
 check("A", "A2 三技能描述与用户稿一致（撕裂/斯安威斯坦/千影杀），旧资源名统一写作淫气",
   ["撕裂伤口", "斯安威斯坦", "魔王千影杀"].every(n => enemies.includes(n))
   && !/杀\s*意/.test(enemies) && enemies.includes("淫气"));
-check("A", "A3 BOSS 节点为夏娃单人战，精英节点口径不变",
-  src(DUNGEON).includes('["tenri_eva"], state')
+check("A", "A3 BOSS 节点含夏娃单人战（347 起与食尸鬼三人组等概率），精英节点口径不变",
+  /choices\.push\(\["tenri_eva"\]\)/.test(src(DUNGEON))
+  && /if \(pool\.some\(e => e\.id === "tenri_eva"\)\) choices\.push\(\["tenri_eva"\]\)/.test(src(DUNGEON))
   && src(DUNGEON).includes('"tenri_guard", "tenri_pakiki", "tenri_assault"'));
 const content = src(CONTENT);
 check("A", "A4 两张掉落牌（淫气成本/复合伤害/双响应）与两件饰品、背景原稿齐备",
@@ -182,11 +184,11 @@ check("A", "A5 掉落注册进 eliteCards / cardCodex / eliteUnlocks，饰品并
   && content.includes("G.eliteUnlocks.tenri_eva")
   && raw("src/original/data-future-relics.js").includes("GameDataTenriEvaContent?.relics"));
 const art = src("src/original/card-art.js");
-check("A", "A6 两张新卡图登记、card-art 65 张、立绘与未压缩 BGM 逐字节 SHA 正确",
+check("A", "A6 两张新卡图登记、card-art 68 张、立绘与未压缩 BGM 逐字节 SHA 正确",
   art.includes("card-art-fist-kill.bcb753f8.webp")
   && art.includes("card-art-rampage-kill.c3356f77.webp")
   && fs.readdirSync(path.join(ROOT, "publish/assets/generated/cards"))
-    .filter(f => f.startsWith("card-art-")).length === 65
+    .filter(f => f.startsWith("card-art-")).length === 68
   && sha("publish/assets/tenri-enemies/eva.fe640be6.png").startsWith("fe640be6")
   && sha("publish/assets/new-bgm/eva.c7fe06c3.ogg").startsWith("c7fe06c3"));
 check("A", "A7 未压缩 BGM 白名单带 SHA256 硬校验（不压缩、不转码）",

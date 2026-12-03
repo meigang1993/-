@@ -251,6 +251,7 @@ const ROOT = path.resolve(__dirname, "..");
     {
       const names = W.RelicSystem.all(W.state).map(d => d.name);
       R.allRelics = { count: names.length,
+      ghoul: names.filter(n => /尸女/.test(n)),
         active: names.filter(n => W.RelicSystem.isActive(n)),
         pakiki: ["淫技技师手套", "快乐玩具"].filter(n => names.includes(n)) };
     }
@@ -305,12 +306,14 @@ const ROOT = path.resolve(__dirname, "..");
       c.gloveRes === true && !c.gloveErr && (c.usedCards || []).length === 1
       && c.usedCards[0].name === "淫杀" && c.usedCards[0].converted === true
       && c.usedCards[0].convertedFrom === "红战术"));
-  // 337/343 两批给夏娃重刃补入【迅捷螳螂刀】【魔王名器】后，全库由 44 件
-  // 增至 46 件、主动饰品由 7 件增至 8 件；帕琦琦两件仍是自有掉落。
-  ck("17 全库 46 件饰品可见、8 件主动饰品、帕琦琦两件均已注册",
-    out.allRelics?.count === 46 && out.allRelics?.active?.length === 8
+  // 337/343 夏娃重刃 2 件后全库 46 / 主动 8；347【被合体的食尸鬼少女们】
+  // 再补【尸女乳房】（主动）与【尸女鬼淫手】（被动）→ 48 件 / 主动 9 件。
+  ck("17 全库 48 件饰品可见、9 件主动饰品、帕琦琦与合体食尸鬼两批均已注册",
+    out.allRelics?.count === 48 && out.allRelics?.active?.length === 9
     && out.allRelics?.active?.includes("淫技技师手套")
     && out.allRelics?.active?.includes("魔王名器")
+    && out.allRelics?.active?.includes("尸女乳房")
+    && out.allRelics?.ghoul?.length === 2
     && out.allRelics?.pakiki?.length === 2, out.allRelics);
   ck("18 全程零 JS 错误", errors.length === 0, errors.slice(0, 2).join(" | "));
   const failed = T.filter(x => !x.ok);

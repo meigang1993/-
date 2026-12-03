@@ -6,7 +6,8 @@ window.GuestCharacterSkills = (() => {
   const hasSkill = (unit, name) => (unit?.skills || []).some(skill => skill.name === name);
   // 状态牌统一不记入手牌上限：所有读取 countsForLimit 的地方（手牌数、弃牌判定、UI 提示）都会排除它。
   const isStatusCard = card => !!window.BattleStatusCards?.isStatus?.(card);
-  const countsForLimit = (unit, card) => !isStatusCard(card)
+  // 【大便】是唯一占用手牌上限的状态牌，其余状态牌一律不计入。
+  const countsForLimit = (unit, card) => (!isStatusCard(card) || !!card?.poop)
     && !(unit?.ref === "besta" && hasSkill(unit, "黑暗之力") && black(card));
   const visibleHandCount = unit => visible(unit).filter(card => countsForLimit(unit, card)).length;
   const stat = (unit, key) => (unit.stats?.[key] || 0) + (key === "attack" ? (unit.tempAttack || 0) : key === "magic" ? (unit.tempMagic || 0) : 0);

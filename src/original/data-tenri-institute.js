@@ -2,10 +2,11 @@
 // 复用既有副本范式：mission 由 data-future-dungeons.js 聚合进 GameData.missions，
 // 路线走 DungeonMap.fixedRandomLayers，敌人池走 GameData.enemies，经验走
 // CharacterProgression.dungeonExpMultiplier，金币走 GameEconomy.missionRewards。
-// 怪物表：自有 7 只正式怪 = 4 普通 + 2 精英【杰明】【帕琦琦】+ 1 领主【夏娃重刃】。
+// 怪物表：自有 8 只正式怪 = 4 普通 + 2 精英【杰明】【帕琦琦】+ 2 领主【夏娃重刃】【被合体的食尸鬼少女们】。
 // 338 起彻底删除 11-21 骨架期「临时借用废墟沙城怪物池」的口径：本副本只用
 // GameDataTenriInstituteEnemies，与 ruins_sand_city 池完全隔离（实机交叉比对 0 重叠）。
-// 精英节点在「杰明单挑」与「防爆队+帕琦琦+突击队」间随机；BOSS 节点为夏娃单人战。
+// 精英节点在「杰明单挑」与「防爆队+帕琦琦+突击队」间随机；BOSS 节点在夏娃单人战
+// 与「无垢食尸鬼+被合体的食尸鬼少女们+无垢食尸鬼」三人组间等概率随机。
 // 338 正式开放入口：去掉 devLocked / devHint，大厅面板、客户端、本地核心、
 // 悬赏生成与管家手册按 requiresFlag 的剧情解锁状态自动纳入（不再显示「未开发完成」）。
 // 剧情解锁仍由 tenriInstituteUnlocked 控制：普雷希与米尔尤拉解锁后首次通关

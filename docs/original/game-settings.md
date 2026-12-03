@@ -1042,3 +1042,25 @@ When a setting changes:
   `usePleasureKill` payload and `convertHappyToy` converted card; otherwise the card
   is misclassified as physical while its special settlement bypasses the attack-flow
   hooks, producing a half-triggered state.
+
+
+## 347 merged-ghouls contracts (2026-12-03)
+- The second institute boss `tenri_merged_ghouls` is female, type boss, base
+  stats attack 44 / magic 40 / speed 58 / hp 500 / bloodlust 1 / hand limit 4,
+  drawPerTurn 2 and initialDraw 2 (engine adds 2 / 4). All player-facing text
+  uses `淫气`; the word `杀意` must not appear in new content.
+- `六体女尸`: battleStart grants 5 `女体` marks; each time hp reaches 0 one mark
+  is consumed and hp is restored to max (visualHp and death flags reset too).
+  `群尸齐攻`: an entity single-target kill makes each other living ally use one
+  virtual kill of the same name; virtual copies must never retrigger it.
+  `尸鬼飞袭`: prepare phase auto-targets the lowest-hp foe; the three outcomes
+  are 0 / 1 / 2 x attack (wolf-raid style), per the user addendum, NOT 1/2/3.
+- `大便` is the only status card that counts toward the hand limit. It is
+  persistent (void:false, statusExpiresEndTurn:false), stored with the source
+  attack snapshot, and triggers damage when it leaves the hand zone; it then
+  goes to `consumed`. Rendered with a brown border and a `便` badge.
+- `尸女乳房` is an active relic (once per play phase, discard 1 hand card,
+  heal attack+magic); `尸女鬼淫手` makes entity-card damage pleasure-typed and
+  all kills free of `淫气` cost via the shared `hasNoIntentCost` predicate.
+- New logic lives in five small source files; files already at the 189-line
+  hard cap (battle-combat.js, battle-card-playability.js) must stay untouched.

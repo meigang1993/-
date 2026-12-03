@@ -882,3 +882,15 @@ AI 逻辑（2026-11-25 落地，实现见 src/original/tenri-institute-ai.js）�
 - 338 起研究所只用自有 7 只正式怪：4 普通（tenri_assault / tenri_guard / tenri_railgun / tenri_ghoul）+ 2 精英（tenri_jamin / tenri_pakiki）+ 1 领主（tenri_eva）；废墟沙城 9 只（noble_soldier / noble_sniper / merca_tank / attack_drone / mech_ai_dragon / witherer_1312 / hilde / attack_helicopter / armored_carrier）独立成池，两池零重叠。
 - 实机抽样：normal / elite / boss 各 40 次（合计 120 次/副本），研究所不出现任何废墟沙城 id，废墟沙城不出现任何研究所 id，也不出现池外陌生 id；`GameData.enemies` 两个 key 仍各自独立。
 - `data-world.js` 保留 338 注释「不再借用废墟沙城怪物池」；`dungeon-enemies.js` 的 `tenriEnemies` / `ruinsEnemies` 各自只从传入的 pool 抽样。
+
+
+## 347 【被合体的食尸鬼少女们】（天日国鹰7研究所 · 第二位领主，2026-12-03）
+- **基础属性（普通级）**：攻击力44 / 魔力40 / 速度58 / 生命值500 / 淫气上限1 / 手牌上限4 / 每回合摸牌 2+2 / 初始摸牌 4+2（字段存加成值 2 / 2，实摸 4 / 6）。性别女，类型领主。登场台词「又有男人可以吃了，嘿嘿，这次是帅哥，难得的猎物，先榨干再吃掉！」。
+- **⭐六体女尸**：锁定技，战斗开始获得 5 枚「女体」标记（头像徽章「女N」）。生命值降为 0 时消耗 1 枚防止死亡并恢复所有生命值（同步 visualHp 与死亡态清理，复用快速复生口径但不走 pendingRevival）；标记耗尽后降为 0 则正常死亡。消耗台词「不要，我的姐妹啊，母亲大人救救我们啊！」。
+- **⭐群尸齐攻**：锁定技，使用实体单体【杀】指定目标时，我方其他存活角色各视为使用 1 张同名虚拟【杀】（复制原牌属性、带 _ghoulSwarmVirtual 防递归，只认 isEntitySingleKill）。台词「大家一起上吧！」。
+- **🔵尸鬼飞袭**：非锁定技，准备阶段自动指定敌方生命值最低者，按三国杀狼袭口径三档等概率 0 / 1 / 2 倍攻击力伤害。用户稿正文写「1、2、3 倍」、补充说明明确「三分之一 0 点、三分之一 1 倍、三分之一 2 倍」，以补充说明为准（已登记口径冲突）。台词「姐姐，飞出去抓住他！」。
+- **AI**：六体女尸被动无需操作；群尸齐攻出牌阶段优先蓄力与【杀】；尸鬼飞袭准备阶段自动；佩戴【尸女乳房】且生命值受损时发动。用户稿「7AI逻辑：0以下生命值会发动」按「生命值受损（低于最大值）即发动」实现（0 以下已是阵亡，无法发动）。
+- **掉落**：【投掷粪球】（障碍牌 3000）→【大便】状态牌（占 1 点手牌上限、褐色边框+「便」特殊图标、常驻不虚无、移出手牌区按施加者攻击力伤害并消耗）；【媚药】（消耗牌 2700）→ 本场战斗淫气上限+1；共 2 张牌 + 1 张状态牌。饰品【尸女乳房】【尸女鬼淫手】各 1 件。
+- **怪物池**：研究所自有 8 只（4 普通 + 2 精英 + 2 领主），BOSS 节点在「tenri_eva」与「tenri_ghoul + tenri_merged_ghouls + tenri_ghoul」间等概率随机；与废墟沙城 9 只怪零重叠。讨伐任务（hasHuntDrop）与管家手册 boss 列表自动纳入。
+- **资源**：立绘 merged-ghouls.1a7ef581.png（472361 B）与 BGM merged-ghouls.c9517ec8.ogg（1850335 B）逐字节落盘，未压缩未转码（OggS 头、SHA256 自洽校验见 tools/check-347-merged-ghouls.js A5）。按用户 347 收尾指令，原始压缩包「天日国鹰7研究所.zip」已从仓库与工作区删除；14 个解压素材仍保留在 `研究所素材/`，SHA256 与命名配对见 docs/reference/研究所立绘与BGM素材清单.md，历史远端提交可取回原包。两张新卡图 card-art-poop-ball.15aa6f96.webp / card-art-aphrodisiac.a8cf0c91.webp，card-art 65→67。
+- **实现**：新建 data-tenri-ghoul-content.js / tenri-ghoul-core.js / tenri-ghoul-cards.js / tenri-ghoul-skills.js / tenri-ghoul-ai.js 五个源文件，既有文件仅少量单行接入（battle-combat.js 等 189 行硬约束文件零改动）。

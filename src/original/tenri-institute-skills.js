@@ -15,9 +15,11 @@ window.TenriInstituteSkills = (() => {
 
   function beforeCardPlayed(state, actor, card) {
     railgun()?.beforeCardPlayed?.(state, actor, card);
+    window.TenriGhoulSkills?.beforeCardPlayed?.(state, actor, card);
   }
   function beforeKillTargeted(state, actor, target, card) {
     assault()?.beforeKillTargeted?.(state, actor, target, card);
+    window.TenriGhoulSkills?.beforeKillTargeted?.(state, actor, target, card);
   }
   // 纯预测：给出牌动画在 commit 前修正飞行目标，不写日志/不播台词。
   function plannedTarget(state, actor, target, card) {
@@ -32,10 +34,12 @@ window.TenriInstituteSkills = (() => {
   function modifyIncomingDamage(state, actor, target, amount, card) {
     return railgun()?.modifyIncomingDamage?.(state, actor, target, amount, card) ?? amount;
   }
-  const preventDeath = (state, unit) => !!ghoul()?.preventDeath?.(state, unit);
+  const preventDeath = (state, unit) => !!ghoul()?.preventDeath?.(state, unit)
+    || !!window.TenriGhoulSkills?.preventDeath?.(state, unit);
   const pendingRevival = unit => !!ghoul()?.pendingRevival?.(unit);
   const shouldHoldRevival = unit => ghoul()?.shouldHoldRevival?.(unit);
-  const beginTurn = (state, unit) => !!ghoul()?.beginTurn?.(state, unit);
+  const beginTurn = (state, unit) => !!ghoul()?.beginTurn?.(state, unit)
+    || !!window.TenriGhoulSkills?.beginTurn?.(state, unit);
 
   return {
     beforeCardPlayed, beforeKillTargeted, plannedTarget, redirectTarget,

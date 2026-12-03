@@ -77,9 +77,10 @@ check("00 立绘 / BGM 逐字节与素材清单 SHA256 一致，BGM 未压缩未
     return out;
   });
   // 338 起研究所补入领主【夏娃重刃】，池从 6 只扩为 7 只（4 普通 + 2 精英 + 1 领主）。
-  check("01 研究所 7 只怪（4 普通 + 2 精英 + 1 领主），帕琦琦为第 2 个精英",
-    boot.poolLen === 7 && JSON.stringify(boot.elites) === JSON.stringify(["tenri_jamin", "tenri_pakiki"])
-    && JSON.stringify(boot.bosses) === JSON.stringify(["tenri_eva"]),
+  // 347 补入第二位领主【被合体的食尸鬼少女们】，池由 7 只扩为 8 只。
+  check("01 研究所 8 只怪（4 普通 + 2 精英 + 2 领主），帕琦琦为第 2 个精英",
+    boot.poolLen === 8 && JSON.stringify(boot.elites) === JSON.stringify(["tenri_jamin", "tenri_pakiki"])
+    && JSON.stringify(boot.bosses) === JSON.stringify(["tenri_eva", "tenri_merged_ghouls"]),
     `pool=${boot.poolLen} elites=${boot.elites} bosses=${boot.bosses}`);
   check("02 普通级基础值 600/42/52/56、淫气2、手牌3、摸牌加成3/2（实摸5/6）",
     boot.p && boot.p.hp === 600 && boot.p.attack === 42 && boot.p.magic === 52

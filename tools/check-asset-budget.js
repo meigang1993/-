@@ -12,7 +12,10 @@ const limits = {
   singleFile: 2 * 1024 * 1024,
   sceneAudio: 1.75 * 1024 * 1024,
   longAudioTotal: 21 * 1024 * 1024,
-  publishAssetsTotal: 40 * 1024 * 1024,
+  // 347 第二位领主【被合体的食尸鬼少女们】按用户要求逐字节接入未压缩 BGM
+  // （1,850,335 B）与立绘（472,361 B），publish/assets 由 39.21 MiB 增至 41.42 MiB；
+  // BGM 不得压缩转码，故总预算同步 +2 MiB，单文件 / 长音频 / critical 约束不变。
+  publishAssetsTotal: 42 * 1024 * 1024,
 };
 const audioExtensions = new Set([".m4a", ".mp3", ".ogg", ".wav"]);
 // 用户提供的研究所素材明确要求「BGM 不能压缩，压缩可能导致损坏」，按素材清单
@@ -25,6 +28,10 @@ const UNCOMPRESSED_SOURCE_AUDIO = Object.freeze({
   // 337 夏娃重刃 BOSS 战斗曲：同为用户提供的未压缩源素材，逐字节接入。
   "assets/new-bgm/eva.c7fe06c3.ogg":
     "c7fe06c35340ca97b7849c3211cf87c7070c421b7fd6bdbc19ba3ef42993c0d2",
+  // 347 被合体的食尸鬼少女们 BOSS 战斗曲（素材包原始 OGG，无 _min 后缀）：
+  // 逐字节接入，未压缩未转码，SHA256 与素材清单一致。
+  "assets/new-bgm/merged-ghouls.c9517ec8.ogg":
+    "c9517ec8fb8573dd3bf1368dd06d737362f98e967e0cfd64acf70f4265a1def6",
 });
 
 function criticalAssets() {

@@ -69,6 +69,11 @@ window.CardArt = (() => {
     // 337：夏娃重刃掉落 2 张牌专属卡图（暗黑厚涂、384×384、去水印后按内容 SHA256 命名）。
     "拳斗杀": "./assets/generated/cards/card-art-fist-kill.bcb753f8.webp",
     "大乱杀": "./assets/generated/cards/card-art-rampage-kill.c3356f77.webp",
+    // 347：被合体的食尸鬼少女们掉落 2 张牌专属卡图（暗黑厚涂、384×384、去水印后按内容 SHA256 命名）。
+    "投掷粪球": "./assets/generated/cards/card-art-poop-ball.15aa6f96.webp",
+    "媚药": "./assets/generated/cards/card-art-aphrodisiac.a8cf0c91.webp",
+    // 347 收尾：【大便】状态牌与其它 6 张状态牌同规格，补专属卡图（CSS 褐色边框 / 「便」图标保留）。
+    "大便": "./assets/generated/cards/card-art-poop-status.f4dc0676.webp",
   });
   const fallback = Object.freeze({
     slash: "杀（普攻）",
@@ -100,6 +105,7 @@ window.CardArt = (() => {
     return [
       card.name === "狼牙杀" ? "colorless-card" : "",
       card.type === "status" ? "status-card" : "",
+      card.poop ? "poop-status" : "",
       card.void ? "void-status-card" : "",
     ].filter(Boolean).join(" ");
   }

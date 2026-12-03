@@ -26,6 +26,7 @@ window.BattleStatusCardRegistry = (() => {
         + "出牌阶段可点击此牌发起猜拳：赢了拆除，输了受到伤害并消耗。",
     },
     slime: { name: "粘液", flag: "slime" },
+    poop: { name: "大便", flag: "poop", text: "状态牌，占用1点手牌上限。当此牌被移出手牌区时，对持有者造成施加者攻击力的伤害，然后此牌消耗。" },
   });
   const fixedLabels = Object.values(definitions).map(item => item.name);
 
@@ -91,6 +92,8 @@ window.BattleStatusCardRegistry = (() => {
     const definition = definitions[key];
     if (!definition) return null;
     const isLandmine = key === "landmine";
+    // 【大便】与地雷 / 粘液同属常驻状态牌：不虚无、不随回合结束自动消耗。
+    const persistent = isLandmine || key === "slime" || key === "poop";
     return {
       name: definition.name,
       type: isLandmine ? "status" : (key === "slime" ? "consume" : "status"),
@@ -98,8 +101,8 @@ window.BattleStatusCardRegistry = (() => {
       [definition.flag]: true,
       targetless: true,
       suit: "",
-      void: !(isLandmine || key === "slime"),
-      statusExpiresEndTurn: !(isLandmine || key === "slime"),
+      void: !persistent,
+      statusExpiresEndTurn: !persistent,
       landmineSourceUid: isLandmine ? (source?.uid || source?.name || "") : undefined,
       landmineAttack: isLandmine ? (source?.stats?.attack || source?.tempAttack || 0) : undefined,
       text: definition.text || "",

@@ -83,3 +83,13 @@ find "/data/workspace/研究所素材/天日国鹰7研究所" -type f -printf "%
 - `夏娃重刃.png` → `publish/assets/tenri-enemies/eva.fe640be6.png`（SHA256 fe640be6… 逐字节一致）。
 - `夏娃重刃_min.ogg` → `publish/assets/new-bgm/eva.c7fe06c3.ogg`（SHA256 c7fe06c3… 逐字节一致，未压缩未转码）。
 - 两张新卡图 `card-art-fist-kill.bcb753f8.webp` / `card-art-rampage-kill.c3356f77.webp` 为本轮生成，不属于原素材包。
+
+
+---
+
+## 347 修订（2026-12-03）：原 ZIP 已删除
+> 本文件为 2026-11-24 归档快照，上方「保留 / 未删除 / 本地原包保留」等表述均为**当时事实**，按「历史条目保留原文 + 追加修订尾注」纪律不改写。
+
+- 按用户 347 收尾指令，仓库根目录 tracked 的 `天日国鹰7研究所.zip`（13,273,677 B，SHA256 `a237684c737b7a36…`）与沙盒 `/data/workspace/研究所素材/天日国鹰7研究所.zip` **均已删除**；`git rm` 已登记 DELETE。原包可从远端历史提交 `fc8c935c` 或归档分支 `archive/pre-squash` 取回。
+- **14 个解压素材全部保留**在 `/data/workspace/研究所素材/天日国鹰7研究所/`，逐文件 SHA256 与本清单上方表格一致；已接入 `publish/assets/` 的立绘与 BGM 由 `tools/check-347-merged-ghouls.js` A5 自洽校验（文件名内嵌 SHA256 前 8 位 + 大小 + OggS 头），不再依赖 ZIP。
+- 本清单与 `.csv` 继续保留，作为素材来源与命名配对的可追溯依据；`docs/README.md`、`docs/reference/README.md` 的索引描述已同步为「历史归档 / 原包已删除」。

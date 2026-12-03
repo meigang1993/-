@@ -90,6 +90,8 @@ window.BattleSetup = () => {
     window.RuinsEnemySkills?.battleStart?.(state);
     // 【贪食之梦】战斗开始自动获得“食能”标记 + 登场台词。
     window.TenriPakikiSkills?.battleStart?.(state);
+    // 【六体女尸】战斗开始获得 5 枚「女体」标记。
+    window.TenriGhoulSkills?.battleStart?.(state);
     return { allies, enemies };
   }
   async function retryAssets(state, onStep) {

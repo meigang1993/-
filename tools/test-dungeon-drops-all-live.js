@@ -1,5 +1,6 @@
 // 实战：五个副本所有精英/BOSS 的掉落是否正常（卡牌 + 饰品都能真实落到存档）
-// 338 同步：337 夏娃落地后 eliteUnlocks 由 20 → 23；入口开放后研究所成为第 5 个
+// 338 同步：337 夏娃落地后 eliteUnlocks 由 20 → 23；347 第二位领主【被合体的食尸鬼少女们】
+// 落地后为 24；入口开放后研究所成为第 5 个
 // 正式副本。此前脚本对「每个副本」都遍历全部掉落 id，会把研究所的 tenri_pakiki
 // 强行塞进 ruins_sand_city 之类的 run（假组合），且 12 轮随机下偶发「没掉过卡」
 // 的 flaky 假红。现按各副本真实敌人池过滤精英/BOSS id，并把轮数提到 40。
@@ -62,7 +63,7 @@ const MISSIONS = [
     return { total: out.length, out };
   });
 
-  check("精英/BOSS 掉落登记数量 = 23（337 新增夏娃 3 只）", pools.total === 23,
+  check("精英/BOSS 掉落登记数量 = 24（337 夏娃 3 只 + 347 合体食尸鬼 1 只）", pools.total === 24,
     { 实际: pools.total });
 
   const badCard = pools.out.filter(p => p.missing.length || p.noSuit.length);
@@ -136,13 +137,13 @@ const MISSIONS = [
   if (drops.error) { check("真实结算路径可跑通", false, { error: drops.error, detail: drops.detail }); console.log("DEBUG", JSON.stringify(drops.detail)); }
 
   const rep = drops.report || [];
-  check("掉落报告覆盖 5 副本按池归属的 23 名精英/BOSS", rep.length === 23,
+  check("掉落报告覆盖 5 副本按池归属的 24 名精英/BOSS", rep.length === 24,
     { 实际: rep.length, 分组: rep.map(r => `${r.mission}/${r.enemy}`) });
   // 发起过掉落即算覆盖；卡牌与饰品分别统计（rareReward 二选一，40 轮必然两者都出现）
-  check("废墟沙城只结算自有 5 名精英/BOSS，未混入研究所 tenri_* 怪",
+  check("废墟沙城只结算自有 5 名、研究所 4 名精英/BOSS，未互相串池",
     rep.filter(r => r.mission === "ruins_sand_city").length === 5
     && !rep.some(r => r.mission === "ruins_sand_city" && r.enemy.startsWith("tenri_"))
-    && rep.filter(r => r.mission === "tenri_institute").length === 3,
+    && rep.filter(r => r.mission === "tenri_institute").length === 4,
     rep.filter(r => r.mission === "ruins_sand_city").map(r => r.enemy));
   const noCard = rep.filter(r => r.gotCards.length === 0);
   const noRelic = rep.filter(r => r.gotRelics.length === 0);

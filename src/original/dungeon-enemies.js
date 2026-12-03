@@ -82,9 +82,17 @@ window.DungeonEnemyGroups = (() => {
   function tenriEnemies(pool, diff, type, state) {
     // 研究所精英节点：杰明单独出场，帕琦琦按用户稿固定组合
     // 「机械警卫防爆队 + 影眼组幻梦师帕琦琦 + 机械警卫突击队」出场，
-    // 精英两者等概率随机；BOSS 节点按用户稿固定为【夏娃重刃】单人战。
-    if (type === "boss" && pool.some(e => e.id === "tenri_eva"))
-      return fixedGroup(pool, diff, type, ["tenri_eva"], state);
+    // 精英两者等概率随机。
+    // BOSS 节点（347 起）：【夏娃重刃】单人战与
+    // 「无垢食尸鬼 + 被合体的食尸鬼少女们 + 无垢食尸鬼」三人组
+    // 两个固定组合等概率随机，两个池 key 仍各自独立；不再是 337 期的单人固定。
+    if (type === "boss") {
+      const choices = [];
+      if (pool.some(e => e.id === "tenri_eva")) choices.push(["tenri_eva"]);
+      if (pool.some(e => e.id === "tenri_merged_ghouls"))
+        choices.push(["tenri_ghoul", "tenri_merged_ghouls", "tenri_ghoul"]);
+      if (choices.length) return fixedGroup(pool, diff, type, sample(choices, state), state);
+    }
     if (type === "elite") {
       const choices = [];
       if (pool.some(e => e.id === "tenri_jamin")) choices.push(["tenri_jamin"]);

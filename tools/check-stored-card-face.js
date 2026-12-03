@@ -73,7 +73,7 @@ check("B6", "资源区分：牌背图保留、skill-art 0 张、card-art 卡牌�
     if (!fs.existsSync(dir)) return false;
     const all = fs.readdirSync(dir);
     return all.filter(f => /^skill-art-.*\.webp$/.test(f)).length === 0
-      && all.filter(f => /^card-art-.*\.webp$/.test(f)).length === 65;
+      && all.filter(f => /^card-art-.*\.webp$/.test(f)).length === 68;
   })());
 check("B7", "返还动画仍走既有 transfer 链（拿到手里才按 revealFace 翻面），本轮未误改",
   transfers.includes('event.fromZone === "characterCard"')
