@@ -105,6 +105,20 @@ const REPL = {
   evaChainNoTargetRules: [CARDS,
     "const extraAmount = window.BattleCombatAttackValues?.applyTargetRules?.(\n      state, actor, extra, extraCard, base) ?? base;",
     "const extraAmount = base;"],
+  // 344：撤掉两处大乱杀响应守卫，A32/A33 应分别变红。
+  wingNoStartGuard: ["src/original/battle-damage-resolution.js",
+    "&& !wingNeedsKill) {", ") {"],
+  wingNoSecondGuard: ["src/original/battle-dodge-deflect.js",
+    "&& wingCanSupplyKill) {", ") {"],
+  // 345：三组反向分别让 A34 / A35 / A36 单独变红。
+  pkNoMagicFace: ["src/original/data-tenri-pakiki-content.js",
+    'magicDamage: true, scale: "magic", attackType: "magic",', ""],
+  poolNarrow: ["src/original/mieryula-skills.js",
+    "const codex = window.GameData?.cardCodex || [];",
+    "const codex = window.GameData?.baseDeck || [];"],
+  tenriBorrowRuins: ["src/original/data-world.js",
+    "tenri_institute: window.GameDataTenriInstitute.enemies",
+    "tenri_institute: window.GameDataRuinsSandCityEnemies"],
 };
 const EXPECT = {
   bossType: ["A"], bossStats: ["A"], soloBoss: ["A"],
@@ -126,6 +140,8 @@ const EXPECT = {
   evaChainFixedAttack: ["A", "B"], evaMantisNoDedup: ["A"],
   evaNoBasePass: ["A"], evaNoTargetRulesExport: ["A"],
   evaChainUsesMainAmount: ["A", "B"], evaChainNoTargetRules: ["A", "B"],
+  wingNoStartGuard: ["A"], wingNoSecondGuard: ["A"],
+  pkNoMagicFace: ["A"], poolNarrow: ["A"], tenriBorrowRuins: ["A"],
 };
 function src(p) {
   let s = raw(p);
@@ -301,6 +317,35 @@ check("A", "A31 螳螂刀对额外目标用未修正基数重跑目标修正（�
   src(CARDS).includes("Number.isFinite(baseAmount) ? baseAmount : amount")
   && src(CARDS).includes("applyTargetRules?.")
   && src(CARDS).includes("extra, extraCard, base)"));
+// 344：大乱杀「1 杀 + 1 闪」与神速之翼的响应链口径。
+check("A", "A32 大乱杀无杀型响应牌时，神速之翼不得起手补闪（避免白丢牌）",
+  src("src/original/battle-damage-resolution.js").includes(
+    "const wingNeedsKill = !!effectiveCard?.evaRampage;")
+  && src("src/original/battle-damage-resolution.js").includes(
+    "&& !wingNeedsKill) {"));
+check("A", "A33 autoDodge 第二张回退：第一张已是闪时不得再补闪充当杀",
+  src("src/original/battle-dodge-deflect.js").includes(
+    "const wingCanSupplyKill = !(card?.evaRampage")
+  && src("src/original/battle-dodge-deflect.js").includes(
+    "&& wingCanSupplyKill) {"));
+// 345：渴血杀戮牌池 / 研究所怪物池 / 淫杀牌面口径。
+check("A", "A34 实体淫杀牌面带 magicDamage/scale/attackType（与结算载荷同源）",
+  src("src/original/data-tenri-pakiki-content.js").includes(
+    'magicDamage: true, scale: "magic", attackType: "magic",')
+  && src("src/original/tenri-pakiki-cards.js").includes(
+    'magicDamage: true, scale: "magic", damageTypes: ["pleasure"]'));
+check("A", "A35 渴血杀戮牌池取自全库 GameData.cardCodex（含新杀牌）",
+  src("src/original/mieryula-skills.js").includes(
+    "const codex = window.GameData?.cardCodex || [];")
+  && src("src/original/mieryula-skills.js").includes(
+    "sources.filter(card => card.type === \"slash\""));
+check("A", "A36 研究所怪物池指向自有数据，不再借用废墟沙城池",
+  src("src/original/data-world.js").includes(
+    "tenri_institute: window.GameDataTenriInstitute.enemies")
+  && src("src/original/data-world.js").includes(
+    "ruins_sand_city: window.GameDataRuinsSandCityEnemies")
+  && !src("src/original/data-world.js").includes(
+    "tenri_institute: window.GameDataRuinsSandCityEnemies"));
 
 // ---------------- B 组：vm 真实装配端到端 ----------------
 (() => {
@@ -589,7 +634,7 @@ check("A", "A31 螳螂刀对额外目标用未修正基数重跑目标修正（�
 })();
 
 const failed = results.filter(r => !r.ok);
-console.log(`337/343 夏娃重刃领主 / 三技能 / 两牌两饰品  严格检查  通过 ${results.length - failed.length} / ${results.length}`);
+console.log(`337/345 夏娃重刃领主 / 三技能 / 两牌两饰品  严格检查  通过 ${results.length - failed.length} / ${results.length}`);
 failed.forEach(r => console.log(`  ❌ ${r.g} ${r.n}${r.d ? " — " + JSON.stringify(r.d).slice(0, 400) : ""}`));
 if (REVERT) {
   const want = EXPECT[REVERT] || [];

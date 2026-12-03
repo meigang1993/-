@@ -113,10 +113,18 @@ window.BattleDamageResolution = ({
       const wingCanUse = c => !target.noResponse && canDodge(effectiveCard, c);
       const needTwoDodges = !!(effectiveCard?.krowFemaleTarget || effectiveCard?.twoDodgesRequired || effectiveCard?.evaRampage);
       const wingPool = (target.hand || []).filter(item => wingCanUse({ ...item, name: "闪", type: "response" })).length;
+      // 344【大乱杀】要求「1 张单体【杀】+1 张【闪】」，且两张必须是不同类型。
+      // 神速之翼只能把牌转成【闪】：走到这里说明 responseCards 为空（手里连
+      // 一张「杀」型响应牌都没有），起手补闪后 autoDodge 再也凑不出「杀」，
+      // 先转化只会白丢一张牌，甚至被回退分支凑成「两张闪」错误抵消。
+      // 手里真有杀牌时 response 非空，会走 autoDodge 的第二张补闪路径，
+      // 那里的 dodgeAsFlash 才是合法的「1 杀 + 转化闪」。
+      const wingNeedsKill = !!effectiveCard?.evaRampage;
       if (!response && !pakikiSkip
         && !(effectiveCard?.ignoreResponse || preshiNoResponse || timeStopNoResponse || evaNoResponse)
         && needsResponse(effectiveCard)
-        && (!needTwoDodges || wingPool >= 2)) {
+        && (!needTwoDodges || wingPool >= 2)
+        && !wingNeedsKill) {
         response = window.FloraCarlosSkills?.dodgeAsFlash?.(
           state, target, actor, effectiveCard,
           { ...deps, responseTo: effectiveCard, afterCardResponded: window.NonokaLokiSkills?.afterCardResponded },

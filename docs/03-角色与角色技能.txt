@@ -825,3 +825,22 @@
 7. 角色图鉴必须自动包含所有正式角色，不因数据文件位置而遗漏。
 8. 解锁条件：部分角色初始可用（locked=true但无unlockCost），
    部分需要精华宝珠解锁，部分需要特定解锁标志。
+
+
+## 344 神速之翼 × 大乱杀「1杀+1闪」口径（2026-12-03）
+- 【神速之翼】只能把 1 张手牌当【闪】使用，不能凭空造出【杀】。
+- 【大乱杀】（`evaRampage`）必须用「1 张单体【杀】+1 张【闪】」抵消，两张类型不同。
+- 修复前：手里没有任何杀型响应牌时，响应链起手补 1 张转化闪，autoDodge 第二张回退再补 1 张转化闪，凑成「两张闪」错误抵消，战报还写成「自动打出1张杀+1张闪」，同时白丢 2 张牌。
+- 修复后（`battle-damage-resolution.js` / `battle-dodge-deflect.js`）：
+  ① 无杀型响应牌时不让神速之翼起手，伤害照常落地、不丢牌；
+  ② 第一张响应牌已是【闪】时，第二张回退不再补闪；
+  ③ 手里真有 1 张杀牌时，仍由「真杀 + 神速之翼转化闪」合法抵消，日志与实牌一致。
+- 双闪威胁（`twoDodgesRequired` / `krowFemaleTarget`）不受影响，神速之翼照常转化 2 张闪。
+- 守护：`tools/test-heroic-bull-king-flora-wing-live.js`（18 项）、`check-tenri-eva-strict.js` A32/A33 + 2 组 REVERT。
+
+
+## 345 渴血杀戮牌池 / 女王之尾口径（2026-12-03）
+- 【渴血杀戮】选牌名取自 `GameData.cardCodex`（与 `GameDataCards.cardCodex` 同源数组），全库 24 张正式【杀】牌全部可选，含 337~344 新增的【拳斗杀】【大乱杀】【拼杀】【吸魔杀】【魅杀】【魔之连杀】【流星杀】；`fromEntity` 逐张都能造出 `type:"slash"` 的完整虚拟牌。
+- 【女王之尾】只作用于**物理单体【杀】**：16 张实体 + 虚拟杀 / 神速之袭虚拟刺杀 / convertAs 刺杀 / 螺旋桨虚拟杀全部触发（魔力结算 + 台词 + 弃牌 + 弃到杀牌追击）。5 张魔法单体杀（魔杀 / 魅杀 / 吸魔杀 / 魔之连杀 / 淫杀）按设计不触发。
+- 修复：实体【淫杀】牌面补 `magicDamage:true / scale:"magic" / attackType:"magic"`。此前它造成的是「等同于魔力值的快乐属性伤害」，结算载荷与【快乐玩具】转换牌都带魔法字段，唯独掉落牌面缺字段 → `CardUtils.isPhysicalSingleKill` 误判为物理单体杀，而 `usePleasureKill` 专用结算绕过 attack-flow 的 `prepareQueenTail` / `modifySlashDamage`，造成半触发。三处口径统一后按设计归入魔法杀。
+- 守护：`tools/check-345-three-audits-live.js`（17 项）。

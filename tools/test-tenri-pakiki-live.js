@@ -54,6 +54,7 @@ check("00 立绘 / BGM 逐字节与素材清单 SHA256 一致，BGM 未压缩未
     const out = {
       poolLen: pool.length,
       elites: pool.filter(e => e.type === "elite").map(e => e.id),
+      bosses: pool.filter(e => e.type === "boss").map(e => e.id),
       p: p && { hp: p.hp, attack: p.attack, magic: p.magic, speed: p.speed,
         bloodlust: p.bloodlust, handLimit: p.handLimit, drawPerTurn: p.drawPerTurn,
         initialDraw: p.initialDraw, art: p.art, bgm: p.bgm, ai: p.ai,
@@ -75,9 +76,11 @@ check("00 立绘 / BGM 逐字节与素材清单 SHA256 一致，BGM 未压缩未
     };
     return out;
   });
-  check("01 研究所 6 只怪（4 普通 + 2 精英），帕琦琦为第 2 个精英",
-    boot.poolLen === 6 && JSON.stringify(boot.elites) === JSON.stringify(["tenri_jamin", "tenri_pakiki"]),
-    `pool=${boot.poolLen} elites=${boot.elites}`);
+  // 338 起研究所补入领主【夏娃重刃】，池从 6 只扩为 7 只（4 普通 + 2 精英 + 1 领主）。
+  check("01 研究所 7 只怪（4 普通 + 2 精英 + 1 领主），帕琦琦为第 2 个精英",
+    boot.poolLen === 7 && JSON.stringify(boot.elites) === JSON.stringify(["tenri_jamin", "tenri_pakiki"])
+    && JSON.stringify(boot.bosses) === JSON.stringify(["tenri_eva"]),
+    `pool=${boot.poolLen} elites=${boot.elites} bosses=${boot.bosses}`);
   check("02 普通级基础值 600/42/52/56、淫气2、手牌3、摸牌加成3/2（实摸5/6）",
     boot.p && boot.p.hp === 600 && boot.p.attack === 42 && boot.p.magic === 52
     && boot.p.speed === 56 && boot.p.bloodlust === 2 && boot.p.handLimit === 3

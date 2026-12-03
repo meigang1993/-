@@ -50,7 +50,15 @@ window.BattleDodgeDeflect = ({
       && !target.noResponse
       && target.hand.find(item => item !== response && canDodge(card, item)
         && (!card?.evaRampage || respType(item) !== respType(response)));
-    if (needTwo && !second && !card?.ignoreResponse) {
+    // 344【大乱杀】：第二张必须是「杀」型（与第一张的闪不同类型）。
+    // 神速之翼只能造【闪】；若第一张 response 已经是闪，再补一张闪会凑成
+    // 「两张闪」冒充「1杀+1闪」错误抵消，战报还会写成「自动打出1张杀+1张闪」。
+    // 此时不调用兜底转化，交回下面「需要1张单体【杀】和1张【闪】」的失败分支。
+    // 第一张是真杀时 respType 为 "slash"，补一张转化闪才合法。
+    const wingCanSupplyKill = !(card?.evaRampage
+      && respType(response) === "dodge");
+    if (needTwo && !second && !card?.ignoreResponse
+      && wingCanSupplyKill) {
       second = window.FloraCarlosSkills?.dodgeAsFlash?.(
         state, target, actor, card,
         {

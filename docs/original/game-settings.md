@@ -1014,3 +1014,31 @@ When a setting changes:
 - Actor-bound relics and the uniform damage-resolution target checks are unaffected.
 - Heroic (hell) Eva: 2700 HP / 180 ATK / 135 MAG / 174 SPD, both drop relics auto-equipped,
   real `BattleSetup.create` + `BattleAI.choose` + `useCard` chain verified.
+
+
+## 344 eva-rampage response / speed-wing contract
+- `evaRampage` (大乱杀) requires **one single-kill card + one 闪**, two different
+  response types. `CardUtils.canRespondTo(slashAndDodge, ...)` accepts either type
+  for a single card, so the pair must be validated at the response-chain level.
+- `神速之翼` only converts a hand card into 闪; it can never produce a 杀.
+  `BattleDamageResolution` must not start the wing when no kill-type response card
+  exists (`wingNeedsKill`), and `BattleDodgeDeflect.autoDodge` must not use the wing
+  as the second card when the first response is already a 闪 (`wingCanSupplyKill`).
+- Double-dodge threats (`twoDodgesRequired` / `krowFemaleTarget`) still accept two
+  converted 闪. Heroic mechanical_bull_king: 810 HP / 48 ATK / 36 MAG / 54 SPD,
+  defenseSystem = maxHp, drop relics 格林机枪 + 霹雳之锤 auto-equipped.
+
+
+## 345 slash-pool / monster-pool / queen-tail contracts
+- `MieryulaSkills.slashPool` reads `GameData.cardCodex` (same array reference as
+  `GameDataCards.cardCodex`); every registered `type:"slash"` card, including newly
+  added ones, must appear in the picker and produce a full virtual card via
+  `CardUtils.fromEntity`.
+- `tenri_institute` and `ruins_sand_city` enemy pools are disjoint (7 vs 9 ids);
+  `DungeonEnemyGroups.enemiesFor` must never cross-sample them for any node type.
+- `女王之尾` applies only to physical single-target kills (`CardUtils.isPhysicalSingleKill`).
+  Magic single-target kills (including 淫杀) must not trigger it. The 淫杀 card face
+  must declare `magicDamage:true, scale:"magic", attackType:"magic"`, matching both
+  `usePleasureKill` payload and `convertHappyToy` converted card; otherwise the card
+  is misclassified as physical while its special settlement bypasses the attack-flow
+  hooks, producing a half-triggered state.

@@ -518,6 +518,7 @@ const groups = Object.freeze({
     "test-single-heal-target-rules.js",
     "test-skill-heal-target-recheck.js",
     "test-single-heal-target-live.js",
+    "test-heroic-bull-king-flora-wing-live.js",
   ],
   characters: [
     "test-chiyo-chain-wendy-cover.js",

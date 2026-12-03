@@ -871,3 +871,14 @@ AI 逻辑（2026-11-25 落地，实现见 src/original/tenri-institute-ai.js）�
 - 修法：`attackAmount` 算出的未修正基数经 `hitTarget → lifecycle.damage → resolveDamageWithChain` 逐层透传（第 7 参，既有调用点不传时行为不变），`chainExtraTarget` 用该基数对额外目标重跑 `BattleCombatAttackValues.applyTargetRules`（挂到已登记工厂全局，不新增 window 导出）。主目标链路完全不变。
 - 确认无退化：按角色判定（【艾尔拉娜白色丝袜】110/110、【粉色魅魔装】60/60）、按牌面（【伊迪斯电锯剑】120/120）、统一伤害链的目标侧判据（【黑曜石铠甲】主戴→杀无效不连锁、额外戴→主 60 / 额外 0）全部保持。
 - 英雄级（hell）真实战斗链路：2700 血 / 180 攻 / 135 魔 / 174 速、两件掉落饰品自动挂载、真实 AI+useCard 实体杀 180/180、千影杀 2 段各 360、斯安威斯坦额外回合、魔王名器限一次；343 在英雄级 battle 上主残血 360/180、额外残血 180/360 均正确。
+
+
+## 344 机械牛头王英雄级实测（2026-12-03）
+- 真实 `BattleSetup.create` 起 hell BOSS 战：810 血 / 48 攻 / 36 魔 / 54 速，防御系统=最大生命 810，【格林机枪】【霹雳之锤】两件掉落饰品自动挂载，【防御模式】【歼灭模式】与专属 BGM 齐备；BOSS 池抽样 40 次均为「机甲牛头怪 + BOSS + 骷髅巡逻机」三人组（伊迪斯单人例外），与 `bossGroup` 口径一致。
+- 歼灭模式准备阶段虚拟【机枪扫杀】、`格林机枪` 实体杀+虚拟杀、`霹雳之锤` 被闪后追伤，三条真实链路里神速之翼均按口径触发。全杀牌枚举见 docs/03 §344。
+
+
+## 345 研究所 / 废墟沙城怪物池隔离复核（2026-12-03）
+- 338 起研究所只用自有 7 只正式怪：4 普通（tenri_assault / tenri_guard / tenri_railgun / tenri_ghoul）+ 2 精英（tenri_jamin / tenri_pakiki）+ 1 领主（tenri_eva）；废墟沙城 9 只（noble_soldier / noble_sniper / merca_tank / attack_drone / mech_ai_dragon / witherer_1312 / hilde / attack_helicopter / armored_carrier）独立成池，两池零重叠。
+- 实机抽样：normal / elite / boss 各 40 次（合计 120 次/副本），研究所不出现任何废墟沙城 id，废墟沙城不出现任何研究所 id，也不出现池外陌生 id；`GameData.enemies` 两个 key 仍各自独立。
+- `data-world.js` 保留 338 注释「不再借用废墟沙城怪物池」；`dungeon-enemies.js` 的 `tenriEnemies` / `ruinsEnemies` 各自只从传入的 pool 抽样。

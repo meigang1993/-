@@ -6,6 +6,14 @@
 window.GameDataTenriPakikiContent = {
   cards: [
     { name: "淫杀", enemy: "tenri_pakiki", price: 2000, type: "slash", pleasureKill: true,
+      // 345：淫杀造成的是「等同于魔力值的快乐属性伤害」，结算载荷与
+      // 【快乐玩具】转换出的淫杀都带 magicDamage / scale:"magic"；唯独这张
+      // 实体掉落牌的牌面缺字段，被 CardUtils.isPhysicalSingleKill 误判成
+      // 「物理单体【杀】」——女王之尾据此本该触发，却因走 usePleasureKill
+      // 专用结算绕过 attack-flow 的 prepareQueenTail / modifySlashDamage，
+      // 呈现「不转换、不播台词、不弃牌追击」的半触发状态。牌面补齐魔法
+      // 口径后，三种淫杀形态统一按设计不触发女王之尾（它只管物理单体杀）。
+      magicDamage: true, scale: "magic", attackType: "magic",
       suits: { "♠": 1, "♥": 1, "♣": 1, "♦": 1 },
       text: "指定敌方一名角色，对其造成等同于你魔力值的快乐属性伤害，并施加“敏感”标记，持续2回合。拥有“敏感”标记的角色受到快乐属性伤害翻倍。使用此牌需消耗1点淫气。" },
     { name: "零头小利", enemy: "tenri_pakiki", price: 1300, type: "tactic", smallProfit: true, targetless: true,

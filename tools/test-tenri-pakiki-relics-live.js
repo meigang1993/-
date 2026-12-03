@@ -305,9 +305,12 @@ const ROOT = path.resolve(__dirname, "..");
       c.gloveRes === true && !c.gloveErr && (c.usedCards || []).length === 1
       && c.usedCards[0].name === "淫杀" && c.usedCards[0].converted === true
       && c.usedCards[0].convertedFrom === "红战术"));
-  ck("17 全库 44 件饰品可见、7 件主动饰品、帕琦琦两件均已注册",
-    out.allRelics?.count === 44 && out.allRelics?.active?.length === 7
+  // 337/343 两批给夏娃重刃补入【迅捷螳螂刀】【魔王名器】后，全库由 44 件
+  // 增至 46 件、主动饰品由 7 件增至 8 件；帕琦琦两件仍是自有掉落。
+  ck("17 全库 46 件饰品可见、8 件主动饰品、帕琦琦两件均已注册",
+    out.allRelics?.count === 46 && out.allRelics?.active?.length === 8
     && out.allRelics?.active?.includes("淫技技师手套")
+    && out.allRelics?.active?.includes("魔王名器")
     && out.allRelics?.pakiki?.length === 2, out.allRelics);
   ck("18 全程零 JS 错误", errors.length === 0, errors.slice(0, 2).join(" | "));
   const failed = T.filter(x => !x.ok);
