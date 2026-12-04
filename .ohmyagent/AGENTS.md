@@ -237,3 +237,5 @@
 - **改 src 后重建 bundle 的两步验证（348 事故）**：`node tools/build-publish-bundles.js` 之后先确认 `BattleCardCleanup / BattleCombat / BattleSystem` 等 runtime 全局都在，再跑浏览器实机；若 IIFE 中途抛错，battle-rules 后半段整段不执行，实机会统一报 "battle bundles loaded without their runtime"，容易误判成 bundle 装配问题。构建脚本走 `spawnSync("git")`，本环境需 `git config --global --add safe.directory /data/workspace/repo`（用户级）。
 
 - **平衡模型口径（349）**：研究所普通级数值以 `check-349-tenri-balance.js` 为契约；调数值必须同步 7 个历史护栏里写死的数据表串（见 §349 清单）。**不要用「AI 自动回合循环」脚本当平衡结论**——技能限一次标记与响应挂起在夹具里不推进，会给出相反的假结果；只用真实 `useCard` 单次伤害 + 14 层回合预算模型，并把假设写进护栏。公告数值变更只追加到当期日期条目、不新增行、不改旧日期。
+
+- **370 推送回执（2026-12-04）**：业务版 commit **`c90cce57d3b9595f5d343492bd38a678469ae4cb`**（父 `f5f8485f` / 347 记账版），**PUT 56 / DELETE 3**（DELETE 仅 3 份已授权的研究所素材清单），单 commit 三通道验证全绿：全树 1777 blob DIFF 0 / MISSING 0 / EXTRA 0、contents 60/60 MATCH、codeload 44,553,068 B / 归档 276 = 本地 publish 276 / 15/15 内容断言。348 女体徽章、349 两饰品 × 全库 46 件组合复查、8 只怪普通级平衡、英雄级怪物池实机与全库口径同步一次发布；版本戳 20260915-370 / electron 26.0915.370、card-art 68 张、公告 149 行。按既有口径 `.remote_head` 记业务版单 commit，本记账提交是它的子提交。**未出 370 包**；后续要分发需另行出包。
