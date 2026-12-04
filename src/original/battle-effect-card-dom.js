@@ -99,5 +99,20 @@ window.BattleEffectCardDOM = (() => {
   const back = (card, enemy = false, className = "") =>
     create(card, { face: "back", enemy, className });
 
-  return { back, create, front, ready };
+  // 383：技能牌只保留指向线，删除一切飞牌/退场动画。判据覆盖三种形态：
+  // 技能栏牌（_skill + skillName）、出牌区快照（clean 后只剩 skillName）、
+  // type:"skill" 的纯技能载荷；虚拟牌（virtual / convertedFrom）是「技能
+  // 生成的杀/战术牌」，仍按实体牌飞牌，不在此列。
+  const isSkillFlightCard = card => !!card && !card.virtual && !card.convertedFrom
+    && !!(card._skill || card.skillName || card.type === "skill");
+  // 批量飞行动画的统一入口过滤：只剔技能牌，其余牌与 count 同步收窄。
+  const stripSkillFlightCards = options => {
+    const cards = options?.cards;
+    if (!Array.isArray(cards) || !cards.length) return options;
+    const kept = cards.filter(card => !isSkillFlightCard(card));
+    return kept.length === cards.length ? options
+      : { ...options, cards: kept, count: kept.length };
+  };
+
+  return { back, create, front, ready, isSkillFlightCard, stripSkillFlightCards };
 })();

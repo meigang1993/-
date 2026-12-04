@@ -9,8 +9,12 @@ window.BattleEffectCardPlays = U => {
   const { isKillCard, isSingleKill: isSingleSlash } = window.CardUtils;
   const hasDamage = card =>
     isKillCard(card) || (card?.power ?? card?.damage ?? 0) > 0;
-  // 与 BattleEffectPlay.playCard 同口径：技能牌只走台词 / 伤害演出，不飞牌。
-  const isSkillCard = card => !!window.CardArt?.isSkill?.(card);
+  // 383：与 BattleEffectPlay.playCard 同口径，技能牌只走台词 / 指向线 /
+  // 伤害演出，不飞牌；判据覆盖 _skill / skillName / type:"skill" 三种形态。
+  const isSkillCard = card =>
+    window.BattleEffectCardDOM?.isSkillFlightCard?.(card)
+    ?? (!!card && !card.virtual && !card.convertedFrom
+      && !!(card._skill || card.skillName || card.type === "skill"));
   const virtualTargetUids = event => {
     const direct = Array.isArray(event.targetUids) ? event.targetUids : [];
     return direct.length

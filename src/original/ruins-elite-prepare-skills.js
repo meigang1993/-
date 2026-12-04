@@ -47,12 +47,20 @@ window.RuinsElitePrepareSkills = (() => {
 
   function reinforce(state, unit) {
     const dead = (state.battle.enemies || []).filter(enemy => enemy.hp <= 0 && enemy !== unit);
-    if (!dead.length) return;
+    if (!dead.length || unit.hp <= 0) return;
+    // 382：技能口径是「每复活一名损失 10% 生命值，直到自己死亡」。此前一次性
+    // 复活全部死者、再把总损失夹到 0：只剩 10% 血时 3 名队友照样全活，
+    // 车自己却死了且没走任何死亡结算（activeUid 停在死者身上、准备阶段不收口、
+    // 胜利结算拿不到死亡记录），表现即「结算时点不动继续、卡关」。
+    // 现按当前血量只复活付得起的几名（至少 1 名），付不起的保持阵亡。
+    const per = Math.ceil((unit.maxHp || 1) * 0.1);
+    const affordable = Math.max(1, Math.floor(Math.max(0, unit.hp) / per));
+    const revived = dead.slice(0, Math.min(dead.length, affordable));
     // 死亡弃牌挂在 checkDefeat 的 hp<=0 过滤上：死亡浮字未播完（pendingFatalAnim）
     // 会整段跳过，而增援先把 hp 抬回正数，那次补弃便永远轮不到；deathDiscarded 残留
     // 还会让再次阵亡不再弃牌。统一在此补弃 + 清标记，再以纯补给摸至手牌上限。
     const draw = window.BattleSystem?.draw;
-    dead.forEach(enemy => {
+    revived.forEach(enemy => {
       const cards = (enemy.hand || []).splice(0);
       if (cards.length) window.BattleCards?.putMany?.(state.battle, enemy, cards, "discard", { skipAfterHandLost: true });
       delete enemy.deathDiscarded;
@@ -64,13 +72,21 @@ window.RuinsElitePrepareSkills = (() => {
       if (need) draw ? draw(enemy, need, state.battle, null, { cleanRefill: true })
         : refill(state, enemy, need);
     });
-    const loss = dead.length * Math.ceil((unit.maxHp || 1) * 0.1);
+    const loss = revived.length * per;
     const before = unit.hp;
     window.BattleHpValue.applyDamage(unit, loss); window.SakuraRisaSkills?.preventDeath?.(state, unit);
     const lost = before - unit.hp;
     if (lost > 0) window.BattleSystem?.pushFloat?.(state.battle, unit.uid, "hp-loss", lost);
     window.BattleLines?.skill?.(state, unit, "增援部队");
-    log(state, `${unit.name} 发动增援部队，满血复活${dead.length}名友军，弃置其所有手牌并摸至手牌上限，损失${lost}点生命。`);
+    const rest = dead.length - revived.length;
+    log(state, `${unit.name} 发动增援部队，满血复活${revived.length}名友军，弃置其所有手牌并摸至手牌上限，损失${lost}点生命。`
+      + (rest > 0 ? `剩余${rest}名因生命值不足未能复活。` : ""));
+    // 车被自己的代价扣死：必须走正规阵亡结算与结束判定，不能把 hp 直接夹到 0
+    // 就丢在那里，否则回合流程与胜利结算都收不了口。
+    if (unit.hp <= 0) {
+      window.BattleSystem?.checkDefeat?.(state);
+      window.BattleSystem?.checkEnd?.(state);
+    }
   }
 
   return { shadowDance, reinforce };

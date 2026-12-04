@@ -536,8 +536,13 @@ const groups = Object.freeze({
     "check-372-discard-flight-strict.js",
     "test-379-pointer-line-live.js",
     "check-379-pointer-line.js",
+    "check-382-bugfixes.js",
+    "test-382-carrier-reinforce-live.js",
+    "check-383-skill-flight.js",
+    "test-383-skill-flight-live.js",
   ],
   characters: [
+    "test-382-noa-charm-drag-live.js",
     "test-chiyo-chain-wendy-cover.js",
     "test-chiyo-wendy-recheck.js",
     "test-chiyo-chain-live.js",

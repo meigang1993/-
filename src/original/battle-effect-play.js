@@ -32,10 +32,15 @@ window.BattleEffectPlay = (() => {
     if (!active()) return false;
     const card = selectedCard(), zone = publicZone(), b = state.battle, actor = window.BattleSystem?.active?.(b);
     const playedSource = b.selectedSkillCard || actor?.hand?.[b.selectedCardIndex], played = window.WithererSkills?.displayCard?.(actor, playedSource) || playedSource;
-    // 技能牌是「发动技能」的结算载体，不是打出的牌：不播飞牌动画。
-    // 数据层（played / shownPlayed / 战报 / 存档）完整保留，只跳过视觉飞行。
-    // 与出牌区过滤（ui-battle-trail.js）同源判据 CardArt.isSkill。
-    const isSkillCard = card => !!window.CardArt?.isSkill?.(card);
+    // 383：技能牌是「发动技能」的结算载体，不是打出的牌：不播飞牌动画。
+    // 数据层（played / shownPlayed / 战报 / 存档）完整保留，只跳过视觉飞行；
+    // 指向线由结算层 BattleTargetLine.record / 选目标 sync 独立负责，不受影响。
+    // 判据与 BattleEffectCardDOM.isSkillFlightCard 同源，额外覆盖 type:"skill"
+    // 的纯技能载荷（AI 技能直接构造、没有 _skill / skillName 的那种）。
+    const isSkillCard = card =>
+      window.BattleEffectCardDOM?.isSkillFlightCard?.(card)
+      ?? (!!card && !card.virtual && !card.convertedFrom
+        && !!(card._skill || card.skillName || card.type === "skill"));
     const pendingTargets = (b?.pendingTargetUids || []).filter(uid => uid !== actor?.uid);
     const foes = actor?.side === "enemy" ? b?.allies : b?.enemies;
     const groupTargets = groupTargetUids(actor, played, playedSource, b, foes);

@@ -106,7 +106,13 @@ window.BattleCombatTargeting = (deps, hooks) => {
   }
   function cancelSelection(state) { if (state.battle) clearSelection(state.battle); }
   function playSelectedCard(state) {
-    const b = state.battle, actor = deps.active(b), source = b.selectedSkillCard || actor?.hand[b.selectedCardIndex], card = effectiveCard(actor, source);
+    const b = state.battle;
+    // 382：【淫气改造】溢出弃牌挂起期间禁止任何出牌（点击 / 双击 / 拖拽 /
+    // 技能栏 / 确定按钮全部汇到这里）。挂起态唯一合法操作是点手牌选弃牌，
+    // 否则牌被打出后 need 仍是旧值、UI 又只给「确认弃置」不给「结束出牌」，
+    // 玩家既出不了牌也结束不了回合。
+    if (b?.noaCharmDiscard) return false;
+    const actor = deps.active(b), source = b.selectedSkillCard || actor?.hand[b.selectedCardIndex], card = effectiveCard(actor, source);
     if (b.selectedCardIndex == null && !b.selectedSkillCard) return false; if (needsSingleHand(b.selectedSkillCard) && b.selectedCardIndex == null) return false; if ((card?.elranaBag || card?.ailengBet) && !(card._bagIndexes || b.selectedBagIndexes || []).length) return false; if (card?.armyOrder && !window.BakarSkills?.validArmyOrder?.(actor, card._bagIndexes || b.selectedBagIndexes)) return false; if (card?.allyTarget && !card.supportChoice && !card.bertisWhip && !card.aceContribution && onlySelfAlive(b, actor)) b.pendingTargetUid = actor.uid; if (card?.comboAttack && (!b.pendingTargetUid || !comboPartner(b, actor))) return false; if (card?.borrowSlash && !hasVisibleHand(comboPartner(b, actor))) return false; if (card?.magicBullet && !hasMagicBulletCard(opposingUnits(b, actor).find(unit => unit.uid === b.pendingTargetUid))) return false; if (card?.soulChain && (b.pendingTargetUids || []).length < soulChainNeed(b, actor)) return false; if ((!card?.targetless || card?.allyTarget) && !b.pendingTargetUid) return false;
     const targetArg = (card?.soulChain || b.mantisExtraPickable)
       ? (b.pendingTargetUids || [b.pendingTargetUid]).filter(Boolean) : b.pendingTargetUid;

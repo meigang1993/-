@@ -4,6 +4,8 @@ window.BattleEffectCardMotion = U => {
   const STAGGER_MS = 100;
   const FLIGHT_EASE = "cubic-bezier(.16,1,.3,1)";
   const { center, wait, waitCss, runAnim } = U;
+  // 383：批量飞行入口统一剔技能牌，单张飞牌由上层守卫。
+  const strip = o => window.BattleEffectCardDOM?.stripSkillFlightCards?.(o || {}) || o || {};
   const point = value => typeof value?.getBoundingClientRect === "function"
     ? center(value) : value;
 
@@ -179,5 +181,7 @@ window.BattleEffectCardMotion = U => {
     stack.remove();
   }
 
-  return { flyBackCards, flyFrontCards, transfer, placeStoredCards };
+  const api = { flyBackCards, flyFrontCards, transfer, placeStoredCards };
+  Object.keys(api).forEach(k => { const fn = api[k]; api[k] = (...args) => fn(strip(args[0]), ...args.slice(1)); });
+  return api;
 };

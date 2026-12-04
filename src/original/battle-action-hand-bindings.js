@@ -147,7 +147,7 @@ window.BattleActionHandBindings = (() => {
     const battle = state.battle;
     if (!cardMatchesHandOwner(cardNode, battle) || battle?.dimensionTransfer || battle?.kaiichiShare
       || battle?.cadicisResponsibility || battle?.newMoonShare || battle?.millerShare
-      || battle?.supportHandoff
+      || battle?.supportHandoff || battle?.noaCharmDiscard
       || ["borrowSlashChoice", "borrowGainChoice"].includes(battle?.handReveal?.mode)) return;
     const index = Number(cardNode.dataset.cardIndex);
     const skillCard = battle?.selectedSkillCard;
@@ -162,7 +162,8 @@ window.BattleActionHandBindings = (() => {
     document.querySelectorAll("[data-skill-index]").forEach(skill => {
       skill.onclick = event => {
         event.stopPropagation();
-        if (state.battle?.locked || BattleEffects.animating) return;
+        if (state.battle?.locked || state.battle?.noaCharmDiscard
+          || BattleEffects.animating) return;
         if (!BattleSystem.selectSkill(state, Number(skill.dataset.skillIndex))) {
           BattleSystem.cancelSelection(state);
           return render();

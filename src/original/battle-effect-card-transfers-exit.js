@@ -6,6 +6,10 @@ window.BattleEffectCardTransfersExit = U => {
     publicZone, drawOrigin, pileZone, unitArt, handSpot, hideLine,
   } = U;
   const flight = window.BattleEffectCardMotion(U);
+  const isSkillFlightCard = card =>
+    window.BattleEffectCardDOM?.isSkillFlightCard?.(card)
+    ?? (!!card && !card.virtual && !card.convertedFrom
+      && !!(card._skill || card.skillName || card.type === "skill"));
 
   async function sealCards(event, renderStep, active) {
     const from = handSpot(event.uid, event.side) || unitArt(event.uid);
@@ -70,11 +74,14 @@ window.BattleEffectCardTransfersExit = U => {
       renderStep();
       return;
     }
-    await window.BattleEffectCardMotion(U).flyFrontCards({
-      cards: [event.card], from: origin, to: zone,
-      className: "consume-card-fly", enemy: event.side === "enemy",
-      burn: true, active,
-    });
+    // 383：技能牌不飞牌，但出牌区轨迹清理与 renderStep 仍要照常跑完。
+    if (!isSkillFlightCard(event.card)) {
+      await window.BattleEffectCardMotion(U).flyFrontCards({
+        cards: [event.card], from: origin, to: zone,
+        className: "consume-card-fly", enemy: event.side === "enemy",
+        burn: true, active,
+      });
+    }
     if (!active()) return;
     if (event.trailId) {
       const trail = state?.battle?.played;
@@ -95,9 +102,12 @@ window.BattleEffectCardTransfersExit = U => {
 
   async function trailExit(event, renderStep, active = () => true) {
     const origin = publicZone();
-    if (!origin || !event.entries?.length) return;
+    // 383：出牌区快照里技能牌仍完整保留（战报/存档口径），但回收时不飞。
+    const entries = (event.entries || []).filter(
+      entry => !isSkillFlightCard(entry?.card));
+    if (!origin || !entries.length) return;
     const groups = new Map();
-    event.entries.forEach(entry => {
+    entries.forEach(entry => {
       const key = `${entry.side}:${entry.pile}`;
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(entry);

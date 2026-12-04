@@ -1175,3 +1175,58 @@ keeps its original text; the rules below are the current ones.
   keep their original text plus an appended revision note; current contracts
   are rewritten in place. Never delete `## NNN ... contract` anchors or other
   strings asserted by guardrail scripts (25~30 tools read these documents).
+
+## 382 noa charm / carrier reinforce bugfix contract
+
+- **Noa charm discard is a hard gate, not a UI hint.** While
+  `battle.noaCharmDiscard` is set, hand cards are intentionally rendered
+  **without** the `disabled` class so they can be picked for discarding. Every
+  play path must therefore refuse to play: `BattleSystem.playSelectedCard`
+  returns `false` at its entry (covers click, double click, drag-drop, skill
+  bar and the confirm button), and `bindCardDrag`, `handleCardDoubleClick`,
+  `quickPlayTargetless` and `bindSkills` each guard on `noaCharmDiscard` so no
+  ghost, selection or target line is left behind. `NoaCharmSkills.balanceHand`
+  no longer returns immediately on a pending charm discard: it recomputes
+  `countedHand - limitOf`, cancels the prompt (clearing `discardPick` and
+  restoring the end-play button) when the hand is back within the limit, and
+  otherwise refreshes `need` to `min(overflow, discardableCards)` so the
+  confirmation can never demand more cards than exist. A stale `need` plus a
+  discard-only control bar is exactly the reported "cannot play, cannot end
+  turn" deadlock.
+- **Reinforcement pays per revived ally.** `RuinsElitePrepareSkills.reinforce`
+  revives only `max(1, floor(hp / ceil(maxHp * 0.1)))` of the fallen allies —
+  at 10% HP that is one ally, not all three — and logs the remainder that stay
+  dead ("剩余N名因生命值不足未能复活"). The carrier's self-damage is
+  `revived.length * per`, not `dead.length * per`. Full-HP behaviour is
+  unchanged: all dead allies revive and the carrier loses 10% per ally. When
+  the cost kills the carrier, it must call `BattleSystem.checkDefeat` and
+  `checkEnd` explicitly; clamping `hp` to 0 without the normal defeat/end
+  pipeline leaves `activeUid` on a dead unit, the prepare phase unfinished and
+  the victory settlement without consistent state (the reported unclickable
+  continue button). Self-damage skills that can kill their owner must always
+  close through the normal defeat/end path.
+- Guardrails: `check-382-bugfixes.js` (source contracts + REVERT matrix),
+  `test-382-noa-charm-drag-live.js` (real pointer drag, pick-and-confirm,
+  end-turn, auto-cancel) and `test-382-carrier-reinforce-live.js` (10% HP and
+  full-HP paths, real victory button click). The two fix notes are appended to
+  the existing 2026-12-03 notice entry; the notice stays at 149 lines.
+
+## 383 skill-card flight removal contract
+
+- Skill cards never produce a flying-card animation. They keep only the
+  pointer line (target line) drawn from the acting unit's own avatar.
+- Shared predicate: `BattleEffectCardDOM.isSkillFlightCard(card)` is true for
+  `!card.virtual && !card.convertedFrom && (card._skill || card.skillName || card.type === "skill")`.
+  Virtual cards produced by skills ("treat as using a slash") and converted
+  cards are **not** skill cards and keep their flight animation.
+- Four guards: (1) `BattleCardAnimationEvents.queueTurnTrailExit` excludes
+  skill-card snapshots at the source — the played trail still stores them for
+  the battle log and save data, but they must not be flown out at turn-end
+  cleanup; (2) `BattleEffectCardMotion` wraps all four batch-flight entries
+  with `stripSkillFlightCards`; (3) `burnCard` / `trailExit` skip skill cards
+  explicitly while keeping trail cleanup and renderStep; (4) `playCard`,
+  `enemyPlay` and `virtualPlay` use the same predicate for single-card flights.
+- Never remove the `targetLine` event dispatch, `BattleTargetLine.record`, or
+  `BattleEffects.choose` / `sync`. Those are the only visuals a skill keeps.
+- Guardrails: `check-383-skill-flight.js` (19 checks, 6 REVERT groups) and
+  `test-383-skill-flight-live.js` (14 real-browser checks).

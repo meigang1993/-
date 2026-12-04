@@ -46,8 +46,27 @@ window.NoaCharmSkills = (() => {
   function balanceHand(state, unit, draw, opts) {
     const b = state?.battle;
     if (!b || b.phase !== PLAY_PHASE) return 0;
-    // 溢出弃牌期间不再重复挂起/补牌，交给玩家确认后重判。
-    if (b.noaCharmDiscard) return 0;
+    // 溢出弃牌挂起期间不再重复挂起/补牌；但手牌可能因别的路径变化（旧存档、
+    // 偷牌、状态牌结算），必须重判一次：已回到上限内就清掉挂起把控制权交回
+    // 玩家，否则 UI 只给「确认弃置」不给「结束出牌」，回合会卡死；仍超上限
+    // 时把 need 更新为当前可弃数，绝不沿用旧值多弃牌。
+    if (b.noaCharmDiscard) {
+      const holder = b.noaCharmDiscard.unitUid === unit?.uid
+        ? unit : (b.allies || []).find(u => u.uid === b.noaCharmDiscard.unitUid);
+      if (holder) {
+        const overflow = countedHand(holder) - limitOf(holder);
+        const need = Math.min(overflow, discardableCards(holder).length);
+        if (need <= 0) {
+          b.noaCharmDiscard = null;
+          b.discardPick = null;
+          window.BattleLog?.add?.(state,
+            `${holder.name} 的手牌已回到上限，淫气改造本次弃置取消。`);
+        } else {
+          b.noaCharmDiscard.need = need;
+        }
+      }
+      return 0;
+    }
     // 任意出牌都可能改变诺亚的手牌（偷牌、交牌、群体效果），故不局限于出牌者本人；
     // 但「出牌阶段开始时」只属于当前回合单位，别家回合不能替诺亚开弃牌选择（onlySelf）。
     const owner = isNoa(unit) && hasSkill(unit, "淫气改造")

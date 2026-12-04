@@ -112,7 +112,8 @@ async function quickPlayTargetless(index) {
     const actor = BattleSystem.active(battle);
     const source = actor?.hand[index];
     const card = battleCardView(actor, source);
-    if (battle?.locked || BattleEffects.animating || battle?.phase !== 4
+    if (battle?.locked || battle?.noaCharmDiscard || BattleEffects.animating
+      || battle?.phase !== 4
       || actor?.side !== "ally" || !BattleSystem.canPlay(actor, source)) return;
     // 【支援】点击即使用并挂起分牌态；双击 / 拖出手牌区的快速通道不适用。
     if (card.supportChoice) return render();
