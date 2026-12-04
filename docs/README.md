@@ -58,7 +58,7 @@ Read-only snapshots generated from current source, for cross-agent alignment:
 | File | Owns |
 | --- | --- |
 | `reference/废墟沙城怪物属性清单.md` / `.csv` | 9 ruins monsters' base stats, 5 difficulty conversions, groups, drops |
-| `reference/研究所立绘与BGM素材清单.md` / `.csv` | 历史归档：原 `天日国鹰7研究所.zip`（347 已删除）内 14 个素材的来源 SHA 与命名配对；素材已解出到 `publish/assets/`，解压副本仍在 `研究所素材/` |
+| ~~`reference/研究所立绘与BGM素材清单.md` / `.csv`~~ | **348 已清理**：14 个素材已逐字节接入 `publish/assets/`，SHA 自洽校验内建在护栏；原包与历史清单可从远端历史提交 `fc8c935c` / 归档分支 `archive/pre-squash` 取回 |
 | `reference/README.md` | Source-of-truth rules and archive notes |
 
 On 2026-11-24 the base stats in `05-怪物与怪物技能与饰品.txt`,
@@ -86,7 +86,7 @@ structure / level-cap wording in the design note is kept as history.
 
 - `reference/天日国鹰7研究所怪物设计.md` — 研究所 4 只普通怪的属性、技能、随机池复用结论与立绘清单。
 - `reference/废墟沙城怪物属性清单.md` / `.csv` — 废墟沙城 9 只怪的源码数值快照。
-- `reference/研究所立绘与BGM素材清单.md` / `.csv` — 并行提交素材 zip 的逐文件校验记录。
+- ~~`reference/研究所立绘与BGM素材清单.md` / `.csv`~~ — 348 已清理，理由同上。
 
 ## Cross-AI Collaboration Rules (must read before writing)
 

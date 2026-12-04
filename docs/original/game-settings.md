@@ -870,7 +870,7 @@ When a setting changes:
 
 ## Tenri Institute elite: 魔王军枪炮师杰明 / Demon Army Gunner Jamin (308, 2026-11-28)
 
-- Elite / male / 天日国鹰7研究所. Normal-tier base: attack 53, magic 50, speed 46, HP 700, bloodlust 1, hand limit 4, per-turn draw 2+2, initial draw 4+1 (stored as bonus values drawPerTurn:2 / initialDraw:1).
+- Elite / male / 天日国鹰7研究所. Normal-tier base: attack 45, magic 42, speed 42, HP 630, bloodlust 1, hand limit 4, per-turn draw 2+2, initial draw 4+1 (stored as bonus values drawPerTurn:2 / initialDraw:1).
 - Portrait `jamin.f2b22b35.png` and theme `jamin.f6fc5ddd.ogg` copied byte-for-byte from the asset pack; the BGM is NOT re-compressed, transcoded, or padding-trimmed (SHA256 verified).
 - Opening line and the seven-line 安洁莉卡 special exchange reuse the 伊迪斯/安洁莉卡 sequential speaker-bubble flow (`BattleLineIntro.showExchange`).
 - ⚔️ 潜能爆发 (once per play phase): if you hold 【杀】 cards, draw X cards then reset bloodlust to its maximum (X = number of 【杀】 in hand). With no 【杀】 in hand the activation fails and does not consume the once-per-phase limit.
@@ -885,7 +885,7 @@ When a setting changes:
 
 ### 312 · Tenri Institute second elite: Shadow-Eye Dreamweaver Pakiki (2026-11-29)
 
-- Elite / female / tenri_institute. Base stats: HP 600, attack 42, magic 52, speed 56, bloodlust 2, hand limit 3, draw 2+3, initial draw 4+2 (stored as bonus values 3 / 2). Art `pakiki.9132a87b.png` and BGM `pakiki.fc9e11ec.ogg` are byte-for-byte copies, never compressed or transcoded.
+- Elite / female / tenri_institute. Base stats: HP 540, attack 36, magic 44, speed 50, bloodlust 2, hand limit 3, draw 2+3, initial draw 4+2 (stored as bonus values 3 / 2). Art `pakiki.9132a87b.png` and BGM `pakiki.fc9e11ec.ogg` are byte-for-byte copies, never compressed or transcoded.
 - Elite node randomly picks either Jamin alone or the fixed group `tenri_guard + tenri_pakiki + tenri_assault`.
 - ⚔️ 快乐梦境 (once per play phase): discard 4 hand cards of different suits to give every enemy a 「梦」 mark; entity or virtual cards used by a marked character against Pakiki are void. In the judgement phase a red card deals Pakiki's magic as pleasure damage and skips that unit's play phase; a black card deals that unit's attack as pleasure damage to Pakiki and clears the mark.
 - 🔵 贪食之梦 (non-locked): gain 「食能」 at battle start; at end phase you may move it to an enemy; its holder pays no intent for 【杀】, and at that unit's end phase Pakiki takes all its hand cards and the mark returns. Modelled on 神甘宁【劫营】 (game-start mark, end-phase transfer, other character's turn end grants all their hand cards), adapted to the user's wording. Gold 「食」 badge on the portrait.
@@ -978,7 +978,7 @@ When a setting changes:
 - 【快乐梦境】 red/black judgement damage remains **direct pleasure damage, not a slash card** (`type:"skill"`, `damageTypes:["pleasure"]`, `damage.directDamage`). It never enters the 【闪】 response chain and is explicitly excluded from the slash audit.
 
 ## 337 eva-heavy-blade contract
-- **New lord**: 【夏娃重刃】(`tenri_eva`, `type: "boss"`) is the first lord of 天日国鹰7研究所. Base stats 900 HP / 60 atk / 45 mag / 58 spd / 淫气 2 / hand 4 / draw 2+1 / initial 4+1 (stored as bonuses 1/1). The 14-layer BOSS node is a **solo fight** `["tenri_eva"]`; elite nodes are unchanged. 讨伐任务 and 管家手册 include the lord automatically via `type === "boss"` + `hasHuntDrop` (eliteCards + enemyRelics), with the existing `devLocked` unlock gate unchanged.
+- **New lord**: 【夏娃重刃】(`tenri_eva`, `type: "boss"`) is the first lord of 天日国鹰7研究所. Base stats 800 HP / 50 atk / 38 mag / 52 spd / 淫气 2 / hand 4 / draw 2+1 / initial 4+1 (stored as bonuses 1/1). The 14-layer BOSS node is a **solo fight** `["tenri_eva"]`; elite nodes are unchanged. 讨伐任务 and 管家手册 include the lord automatically via `type === "boss"` + `hasHuntDrop` (eliteCards + enemyRelics), with the existing `devLocked` unlock gate unchanged.
 - **Skills**: ⭐【撕裂伤口】doubles single 【杀】 damage against a target whose HP is below max (unified outgoing-damage chain, `CardUtils.isSingleKillCard`, skill cards excluded); ⭐【斯安威斯坦】inserts one extra action turn into `battle.roundOrder` once per `roundNo` (same mechanism as the 1124 scythe), and during that extra turn entity 【杀】 cards cannot be responded to (`evaNoResponse` merged into `battle-damage-resolution.js`); 🔵【魔王千影杀】counts the 【杀】 cards used this turn via `afterCardPlayed` and deals that many attack-value hits to every surviving foe at end phase. Extra turns do **not** chain another extra turn (`tenriEvaExtraTurnUid` guard), so the loop terminates.
 - **Cards**: 【拳斗杀】resolves through the standard slash chain (`scale: "attack"`) and grants armor equal to `hpLoss + blockLoss` afterwards (armor-only absorption counts). 【大乱杀】resolves per foe with `attack + magic` compound damage; `CardUtils.canRespondTo({slashAndDodge:true})` accepts either a single 【杀】 or a 【闪】, `BattleDodgeDeflect.autoDodge` requires two responses of **different** types, and `forceAutoResponse: true` keeps the whole AOE synchronous. Both cards cost 1 淫气 and are only in `eliteCards` / `cardCodex` / `eliteUnlocks`.
 - **Relics**: 🔵【迅捷螳螂刀】chains one extra surviving foe from the damage outlet (`resolveDamageWithChain`), only for entity single 【杀】 and only when another foe is alive (AI: no activation against a lone enemy). **(340 revision: the player side now MANUALLY picks the extra target during target selection via `battle.mantisExtraPickable` / `pendingTargetUids[1]` and may decline it; only enemy-AI / direct-settlement paths keep the automatic `GameRandom.sample`. The 337 "automatically chained" wording above was the then-current behavior.)** **(341 fixes: ① `modifyOutgoingDamage` now excludes `type:"skill"` / `_evaShadowSlash` payloads so 魔王千影杀 is no longer doubled by 撕裂伤口; ② 魔王名器 battle log writes `drawSignal.drawn` instead of the fixed discard count; ③ 迅捷螳螂刀 only honours the player manual marker when `mantisExtraPickable(state, actor, card)` holds — stale markers from reshuffled cards no longer break enemy-AI auto-sampling, and non-multi-target plays clear them.)** ⚔️【魔王名器】is an active relic skill card, once per play phase (`usedEvaMasterworkTurn`), discarding all `type:"consume"` hand cards with `showDiscard: true` (327 trail discipline), drawing the same count and resetting 淫气 to `intentMax`; greyed out by `blockedByHand` unless hand has consume cards and 淫气 is exhausted (317-style AI hijack prevention).
@@ -1012,7 +1012,7 @@ When a setting changes:
   the base amount; it must never reuse the primary target's final amount, which may
   already include a doubling that only applies to the primary target.
 - Actor-bound relics and the uniform damage-resolution target checks are unaffected.
-- Heroic (hell) Eva: 2700 HP / 180 ATK / 135 MAG / 174 SPD, both drop relics auto-equipped,
+- Heroic (hell) Eva: 2400 HP / 150 ATK / 114 MAG / 156 SPD, both drop relics auto-equipped,
   real `BattleSetup.create` + `BattleAI.choose` + `useCard` chain verified.
 
 
@@ -1046,7 +1046,7 @@ When a setting changes:
 
 ## 347 merged-ghouls contracts (2026-12-03)
 - The second institute boss `tenri_merged_ghouls` is female, type boss, base
-  stats attack 44 / magic 40 / speed 58 / hp 500 / bloodlust 1 / hand limit 4,
+  stats attack 37 / magic 34 / speed 52 / hp 440 / bloodlust 1 / hand limit 4,
   drawPerTurn 2 and initialDraw 2 (engine adds 2 / 4). All player-facing text
   uses `淫气`; the word `杀意` must not appear in new content.
 - `六体女尸`: battleStart grants 5 `女体` marks; each time hp reaches 0 one mark

@@ -42,7 +42,7 @@ const put = (n, ok, d = "") => { results.push({ n, ok: !!ok, d }); console.log(`
   put("02 关键模块与测试战斗函数已装配",
     init.hasBGM && init.hasTrail && init.hasCardArt && init.hasPlay && init.hasDom
     && init.hasTestFn && init.hasStart && init.hasMission, JSON.stringify(init));
-  put("03 研究所 4 只怪在测试敌人池", init.tenriCount === 4, `count=${init.tenriCount}`);
+  put("03 研究所 8 只怪在测试敌人池（347 第二领主）", init.tenriCount === 8, `count=${init.tenriCount}`);
 
   // ---- BGM：真实 mission 数据 + 真实 battleTrack + 真实 missionId 推断 ----
   const bgm = await page.evaluate(() => {
@@ -54,22 +54,25 @@ const put = (n, ok, d = "") => { results.push({ n, ok: !!ok, d }); console.log(`
       missionBgm: mission.bgm,
       mf: window.GameBGM.battleTrack("machine_factory", []),
       idx,
-      noOwnBgm: enemies.every(e => !e.bgm),
+      normalNoBgm: enemies.filter(e => e.type === "normal").every(e => !e.bgm),
+      specialHasBgm: enemies.filter(e => e.type !== "normal").every(e => !!e.bgm),
       owner: window.testBattleMissionId(idx),
       mixed: window.testBattleMissionId([0, ...idx]),
       empty: window.testBattleMissionId([]),
     };
   });
-  put("04 研究所怪无各自 bgm、靠 mission.bgm 回落", bgm.noOwnBgm && !!bgm.missionBgm);
-  put("05 battleTrack(tenri_institute, 4 怪) 返回新无缝战斗 OGG",
-    bgm.track === bgm.missionBgm && /tenri-institute-battle.*\.ogg/.test(bgm.track), bgm.track);
+  put("04 4 普通怪无各自 bgm、精英/领主各有专属曲，靠 mission.bgm 兜底",
+    bgm.normalNoBgm && bgm.specialHasBgm && !!bgm.missionBgm);
+  put("05 battleTrack(tenri_institute, 8 怪) 优先返回精英/领主专属 OGG",
+    /\.ogg$/.test(bgm.track) && bgm.track.startsWith("./assets/new-bgm/")
+    && bgm.track !== bgm.missionBgm, bgm.track);
   put("06 battleTrack(machine_factory) 仍是既有机械工厂默认曲",
     bgm.mf === "battle", `key=${bgm.mf}（tracks.battle 指向 machine-factory-battle.ogg）`);
-  put("07 testBattleMissionId(4 只研究所怪) = tenri_institute", bgm.owner === "tenri_institute", `owner=${bgm.owner}`);
+  put("07 testBattleMissionId(8 只研究所怪) = tenri_institute", bgm.owner === "tenri_institute", `owner=${bgm.owner}`);
   put("08 混合 / 空选择回退 machine_factory",
     bgm.mixed === "machine_factory" && bgm.empty === "machine_factory",
     `mixed=${bgm.mixed} empty=${bgm.empty}`);
-  put("09 4 只怪都能在测试敌人池定位", bgm.idx.length === 4 && bgm.idx.every(i => i >= 0), bgm.idx.join(","));
+  put("09 8 只怪都能在测试敌人池定位", bgm.idx.length === 8 && bgm.idx.every(i => i >= 0), bgm.idx.join(","));
 
   // ---- 技能牌飞行：真实模块 + 真实 DOM，正/反对照 ----
   const flight = await page.evaluate(async () => {
@@ -144,9 +147,9 @@ const put = (n, ok, d = "") => { results.push({ n, ok: !!ok, d }); console.log(`
         test: b?.test, enemyIds: (b?.enemies || []).map(e => e.id) };
     } catch (e) { return { ok: false, err: e.message }; }
   }).catch(e => ({ ok: false, err: e.message }));
-  put("10 真实测试战斗：missionId=tenri_institute、battleBgm=新 OGG、4 只新怪",
+  put("10 真实测试战斗：missionId=tenri_institute、battleBgm=专属 OGG、8 只怪",
     started?.ok && started.missionId === "tenri_institute"
-      && started.battleBgm === bgm.missionBgm && started.enemyIds.length === 4,
+      && started.battleBgm === bgm.track && started.enemyIds.length === 8,
     JSON.stringify(started));
 
   const pass = results.filter(r => r.ok).length;

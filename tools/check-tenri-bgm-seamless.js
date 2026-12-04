@@ -18,8 +18,8 @@ const REPL = {
     'bgm: "./assets/new-bgm/ruins-sand-city-battle.mp3",'],
   player: ["src/original/bgm.js", "  const audio = window.BGMWebAudio?.create?.() || new Audio();",
     "  const audio = new Audio();"],
-  override: ["src/original/data-tenri-institute-enemies.js", "hp: 260, attack: 43,",
-    'bgm: "./assets/override.ogg", hp: 260, attack: 43,'],
+  override: ["src/original/data-tenri-institute-enemies.js", "hp: 235, attack: 36,",
+    'bgm: "./assets/override.ogg", hp: 235, attack: 36,'],
 };
 const patchedText = rel => {
   let s = fs.readFileSync(path.join(ROOT, rel), "utf8");

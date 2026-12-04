@@ -3,7 +3,7 @@
 window.GameUIBattleUnitStatus = (U) => {
   function statusIcons(unitData) {
     const timerCount = status => /^计时(\d+)$/.exec(status)?.[1] || "";
-    const statusTip = status => status.startsWith("女体") ? `女体标记：剩余${status.slice(2)}枚，生命值降为0时消耗1枚防止死亡并回满血`
+    const statusTip = status => status.startsWith("女体") ? `【六体女尸】女体标记：剩余${status.slice(2)}枚；生命值降为0时消耗1枚防止此死亡并恢复所有生命值，用完后再降为0则死亡`
       : status === "毒" ? `毒：${unitData.poison || 0}层；回合开始时每枚标记造成施加者攻击力30%的毒属性伤害（至少1点，按施加时快照叠加）`
       : status === "感电" ? `感电：${unitData.shock || 0}层，每层按施加者攻击力30%追加伤害`
         : status === "射线" ? `射线：每回合准备阶段受到施加者攻击力的雷属性伤害；若该角色死亡，标记自动转移至另一名存活的敌方角色（施加者攻击力变化会同步生效）`
@@ -18,7 +18,9 @@ window.GameUIBattleUnitStatus = (U) => {
               : timerCount(status) ? `自爆倒计时：${timerCount(status)}` : status;
     // 时停此前走 status[0] 兜底，只显示一个「时」字 —— 与「计时」的「计」
     // 同为单字且同样走默认粉色圆点样式，混在一起根本分不清，等于没有徽章。
-    const statusText = status => status.startsWith("女体") ? `女${status.slice(2)}`
+    // 348：女体标记此前只渲染「女N」且走默认粉色圆点，与性别/其它状态难区分。
+    // 改为专属胶囊徽章，显示完整标记名 + 实时剩余枚数（女体5 / 女体4 …）。
+    const statusText = status => status.startsWith("女体") ? `女体${status.slice(2)}`
       : status === "毒" ? `毒${unitData.poison || 0}`
       : status === "感电" ? `电${unitData.shock || 0}`
         : status === "射线" ? "射线"
@@ -28,7 +30,8 @@ window.GameUIBattleUnitStatus = (U) => {
                 : status === "敏感" ? `敏${unitData.pakikiSensitive || 0}`
           : status === "时停" ? "停"
             : timerCount(status) ? `计${timerCount(status)}` : status[0];
-    const statusClass = status => `${status === "感电" ? "shock" : ""}`
+    const statusClass = status => `${status.startsWith("女体") ? "ghoul-bodies" : ""}`
+      + ` ${status === "感电" ? "shock" : ""}`
       + ` ${status === "射线" ? "ray-mark" : ""}`
       + ` ${status === "时停" ? "time-stop" : ""}`
       + ` ${status === "梦" ? "dream-mark" : ""}`

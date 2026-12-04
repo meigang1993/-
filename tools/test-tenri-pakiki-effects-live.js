@@ -318,7 +318,7 @@ const ROOT = path.resolve(__dirname, "..");
   await browser.close();
   const T = [], ck = (name, ok, detail) => T.push({ name, ok: !!ok, detail });
   ck("01 帕琦琦数据表 600/52、三技能、两饰品注册",
-    r.data.hp === 600 && r.data.magic === 52
+    r.data.hp === 540 && r.data.magic === 44
     && JSON.stringify(r.data.skills) === JSON.stringify(["快乐梦境", "贪食之梦", "梦穴突袭"])
     && r.data.relics.length === 2, r.data);
   ck("02 快乐梦境：弃 4 花色、全体敌方挂梦、战报正确",

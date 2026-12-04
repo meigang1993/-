@@ -26,6 +26,9 @@ const ART = "src/original/card-art.js";
 const STATUS_UI = "src/original/ui-battle-units-status.js";
 const LINES = "src/original/battle-line-data.js";
 const ZIP = "天日国鹰7研究所.zip"; // 347 收尾已删除，A5/A13 断言其不存在
+const CLEANUP = "src/original/battle-card-cleanup.js";
+const GHOUL_AI = "src/original/tenri-ghoul-ai.js";
+const UNITS_CSS = "publish/battle-units.css";
 
 const NEW_FILES = [CONTENT, CORE, CARDS, SKILLS, AI];
 const REPL = {
@@ -47,11 +50,21 @@ const REPL = {
   oldWord: [CONTENT, "本场战斗你的淫气上限+1", "本场战斗你的杀意上限+1"],
   noCardArt: [ART, '"投掷粪球": "./assets/generated/cards/card-art-poop-ball.15aa6f96.webp",', ''],
   noPoopArt: [ART, '"大便": "./assets/generated/cards/card-art-poop-status.f4dc0676.webp",', ''],
+  noCleanupNote: [".ohmyagent/AGENTS.md", "研究所立绘与BGM素材清单(md+csv) **348 已清理**", "研究所立绘与BGM素材清单(md+csv)"],
+  noGhoulSwarmClean: [CLEANUP, "delete card._ghoulSwarmDone;", "/* removed */"],
+  noGhoulSnapshot: [CARDS, "card._ghoulRelicSnapshot = { pleasure: card.pleasure,", "/* removed */"],
+  noGhoulAI: [GHOUL_AI, "&& discardable) {", "&& hand.length) {"],
+  noGhoulBadgeCss: [UNITS_CSS, ".status-icon.ghoul-bodies {", "/* removed */"],
+  noGhoulBadgeClass: [STATUS_UI, 'status.startsWith("女体") ? "ghoul-bodies" : ""', '""'],
+  noGhoulBadgeNumber: [STATUS_UI, "`女体${status.slice(2)}`", "`女${status.slice(2)}`"],
 };
 const EXPECT = {
   noBoss: ["A1", "B1"], noPool: ["A2"], noPoopLimit: ["A7"],
   oldNotice: ["A8"], badBgm: ["A5"], noRelicMerge: ["A4"], oldWord: ["A1", "A9"],
   noCardArt: ["A13"], noPoopArt: ["A7", "A14"],
+  noCleanupNote: ["A15"],
+  noGhoulSwarmClean: ["A16"], noGhoulSnapshot: ["A16"], noGhoulAI: ["A16"],
+  noGhoulBadgeCss: ["A17"], noGhoulBadgeClass: ["A17"], noGhoulBadgeNumber: ["A17"],
 };
 function text(p) {
   let s = raw(p);
@@ -75,7 +88,7 @@ const content = text(CONTENT), core = text(CORE), cards = text(CARDS),
 check("A1", "领主基础属性与性别/副本/技能齐备，旧资源名一律写作「淫气」",
   /name: "被合体的食尸鬼少女们", type: "boss"/.test(content)
   && /gender: "female"/.test(content)
-  && /hp: 500, attack: 44, magic: 40, speed: 58, bloodlust: 1, handLimit: 4/.test(content)
+  && /hp: 440, attack: 37, magic: 34, speed: 52, bloodlust: 1, handLimit: 4/.test(content)
   && /drawPerTurn: 2, initialDraw: 2/.test(content)
   && ["六体女尸", "群尸齐攻", "尸鬼飞袭"].every(n => content.includes(n))
   && !content.includes("杀意"),
@@ -107,8 +120,9 @@ check("A4", "2 张牌 + 1 状态牌 + 2 饰品全部注册，讨伐任务与管�
   && raw("src/original/butler-manual-progress.js").includes('enemiesOf(m.id, "boss")'),
   null);
 // A5：立绘与未压缩 BGM 逐字节自洽校验。347 收尾按用户要求删除了原
-// 「天日国鹰7研究所.zip」，改以文件名内嵌的 SHA256 前 8 位 + 素材清单
-// 记录的大小为准，不再依赖任何外部压缩包；OggS 头保证 BGM 未转码。
+// 「天日国鹰7研究所.zip」；348 又清理了解压素材与三份素材清单，改以
+// 文件名内嵌的 SHA256 前 8 位 + 固定大小为准，不再依赖任何外部文件；
+// OggS 头保证 BGM 未转码。
 const ASSETS = [
   ["publish/assets/tenri-enemies/merged-ghouls.1a7ef581.png", 472361, "1a7ef581", false],
   ["publish/assets/new-bgm/merged-ghouls.c9517ec8.ogg", 1850335, "c9517ec8", true],
@@ -219,6 +233,55 @@ try {
 } catch (e) { poopArtDetail = { err: String(e.message || e) }; }
 check("A14", "【大便】状态牌专属卡图 SHA 自洽（WEBP）、card-art 总数 68",
   poopArtOk, poopArtDetail);
+
+// A15：348 素材清理——外层解压目录与 docs/reference 三份素材清单均已删除，
+// 素材本身以 publish/assets 正式文件为准（A5 已做 SHA 自洽校验）。
+const CLEANED_348 = [
+  "docs/reference/研究所素材清单.csv",
+  "docs/reference/研究所立绘与BGM素材清单.md",
+  "docs/reference/研究所立绘与BGM素材清单.csv",
+];
+const cleanupDetail = {
+  repo: CLEANED_348.filter(p => fs.existsSync(path.join(ROOT, p))),
+  extDir: fs.existsSync("/data/workspace/研究所素材"),
+  zip: fs.existsSync(path.join(ROOT, ZIP)),
+  note: text(".ohmyagent/AGENTS.md").includes("研究所立绘与BGM素材清单(md+csv) **348 已清理**"),
+  docIndex: text("docs/README.md").includes("348 已清理"),
+};
+check("A15", "348：解压素材目录与三份素材清单已清理，AGENTS/docs 索引同步",
+  cleanupDetail.repo.length === 0 && !cleanupDetail.extDir && !cleanupDetail.zip
+  && cleanupDetail.note && cleanupDetail.docIndex, cleanupDetail);
+
+// A16：348 三个真 BUG 的回归护栏——牌对象标记/属性必须进出牌收尾统一清理，
+// AI 饰品决策必须确有可弃牌。真实链路另见 test-348-ghoul-deep-audit-live.js。
+const cleanupSrc = text(CLEANUP), ghoulAiSrc = text(GHOUL_AI), ghoulCardsSrc = text(CARDS);
+const a16 = {
+  swarm: cleanupSrc.includes("delete card._ghoulSwarmDone;")
+    && cleanupSrc.includes("delete card._ghoulSwarmVirtual;"),
+  snapshot: ghoulCardsSrc.includes("card._ghoulRelicSnapshot = { pleasure: card.pleasure,")
+    && cleanupSrc.includes("if (card._ghoulRelicSnapshot) {"),
+  ai: ghoulAiSrc.includes("const discardable = hand.some(c => !c._skill && !c._pakikiHappyToy);")
+    && ghoulAiSrc.includes("&& discardable) {"),
+  inFunction: cleanupSrc.indexOf("delete card._ghoulSwarmDone;")
+    < cleanupSrc.indexOf("return { clearPlayFlags };"),
+};
+check("A16", "348：群尸齐攻标记清理 / 鬼淫手属性快照恢复 / 乳房 AI 可弃牌判据",
+  a16.swarm && a16.snapshot && a16.ai && a16.inFunction, a16);
+
+// A17：348 女体标记专属徽章（独立 class / 完整标记名 + 实时枚数 / 专属 CSS /
+// 完整说明）。真实 UI 与消耗递减另见 test-348-ghoul-bodies-badge-live.js。
+const statusUiSrc = text(STATUS_UI), unitsCssSrc = text(UNITS_CSS), ghoulCoreSrc = text(CORE);
+const a17 = {
+  cls: statusUiSrc.includes('status.startsWith("女体") ? "ghoul-bodies" : ""'),
+  number: statusUiSrc.includes("`女体${status.slice(2)}`"),
+  tip: statusUiSrc.includes("【六体女尸】女体标记") && statusUiSrc.includes("恢复所有生命值"),
+  css: unitsCssSrc.includes(".status-icon.ghoul-bodies {")
+    && unitsCssSrc.includes("border-radius: 999px")
+    && unitsCssSrc.includes("linear-gradient(150deg, #35c9a3"),
+  live: ghoulCoreSrc.includes("unit.statuses.push(`女体${bodies(unit)}`)"),
+};
+check("A17", "348：女体标记专属徽章（青绿胶囊 + 女体N 数字 + 实时刷新 + 默认态隔离）",
+  a17.cls && a17.number && a17.tip && a17.css && a17.live, a17);
 
 // ---------- B 组：vm 真实装配 ----------
 let B;

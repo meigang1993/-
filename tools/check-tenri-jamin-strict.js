@@ -96,7 +96,7 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
   const d = patched("src/original/data-tenri-institute-enemies.js");
   check("A", "A1 精英条目 type=elite / 数值八项为用户原稿",
     /id: "tenri_jamin", name: "魔王军枪炮师杰明", type: "elite"/.test(d)
-    && /hp: 700, attack: 53, magic: 50, speed: 46, bloodlust: 1, handLimit: 4, drawPerTurn: 2, initialDraw: 1/.test(d));
+    && /hp: 630, attack: 45, magic: 42, speed: 42, bloodlust: 1, handLimit: 4, drawPerTurn: 2, initialDraw: 1/.test(d));
   // 310 四轮按用户要求修正描述：补实时攻击力 / 准备阶段 / 蓄力清零 /
   // 非法目标不消耗限定技 / 发动失败不消耗限一次，护栏与修订稿对齐。
   check("A", "A2 三条技能文案与 310 修订稿一致（潜能爆发/离子导弹/卫星射线）",
@@ -343,9 +343,13 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
     `lines=${notice.trimEnd().split(/\r?\n/).length}`);
   check("J", "J2 docs/05、docs/12、设定契约、AGENTS、开发日记、QA 全部同步",
     [d05, d12, set, agents, diary, qa].every(t => t.includes("魔王军枪炮师杰明")));
-  check("J", "J3 素材清单标记立绘/BGM 已接入",
-    /已接入/.test(raw("docs/reference/研究所立绘与BGM素材清单.md"))
-    && /jamin\.f2b22b35\.png/.test(raw("docs/reference/研究所立绘与BGM素材清单.md")));
+  const jaminSrc = raw("src/original/data-tenri-institute-enemies.js");
+  check("J", "J3 立绘/BGM 逐字节接入 publish，素材清单 348 已清理",
+    /jamin\.f2b22b35\.png/.test(jaminSrc)
+    && /jamin\.f6fc5ddd\.ogg/.test(jaminSrc)
+    && fs.existsSync(path.join(ROOT, "publish/assets/tenri-enemies/jamin.f2b22b35.png"))
+    && fs.existsSync(path.join(ROOT, "publish/assets/new-bgm/jamin.f6fc5ddd.ogg"))
+    && !fs.existsSync(path.join(ROOT, "docs/reference/研究所立绘与BGM素材清单.md")));
 }
 
 // ---------- K vm 真实链路 ----------

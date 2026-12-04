@@ -155,8 +155,8 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
     return { hasJamin: !!j, hp: j?.hp || null, attack: j?.stats?.attack ?? j?.attack ?? null,
       relics: j?.battleRelics || [], skillNames, err };
   })()`);
-  check("E1 英雄级杰明：3× 缩放 2100 血 / 自带两件饰品 / 离子导弹在位",
-    jamin.hasJamin && jamin.hp === 2100 && jamin.attack >= 159
+  check("E1 英雄级杰明：3× 缩放 1890 血 / 自带两件饰品 / 离子导弹在位",
+    jamin.hasJamin && jamin.hp === 1890 && jamin.attack >= 135
     && jamin.relics.length === 2 && jamin.skillNames.includes("离子导弹"), jamin);
 
   check("F1 全程零 pageerror", errors.length === 0, errors.slice(0, 3));

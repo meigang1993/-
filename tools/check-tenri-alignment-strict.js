@@ -240,10 +240,12 @@ const setState = s => { window.state = s; };
     && /id: "tenri_jamin"[^\n]*type: "elite"/.test(data)
     && !/临时|占位|placeholder|temporary/i.test(data),
     `ids=${ids.join(",")}`);
-  check("C", "C2 普通节点仍从普通池随机；BOSS 固定夏娃单人战、精英节点二选一",
+  // 347 起 BOSS 节点在「夏娃单人」与「食尸鬼三人组」间等概率，不再是固定单人战。
+  check("C", "C2 普通节点仍从普通池随机；BOSS 夏娃单人/三人组二选一、精英节点二选一",
     /if \(run\.missionId === "tenri_institute"\) return tenriEnemies/.test(raw("dungeon-enemies.js"))
-    && /function tenriEnemies\(pool, diff, type, state\)[\s\S]{0,900}normalPool = pool\.filter\(e => e\.type === "normal"\)/.test(raw("dungeon-enemies.js"))
-    && /type === "boss" && pool\.some\(e => e\.id === "tenri_eva"\)/.test(raw("dungeon-enemies.js"))
+    && /function tenriEnemies\(pool, diff, type, state\)[\s\S]{0,1600}normalPool = pool\.filter\(e => e\.type === "normal"\)/.test(raw("dungeon-enemies.js"))
+    && /choices\.push\(\["tenri_eva"\]\)/.test(raw("dungeon-enemies.js"))
+    && /choices\.push\(\["tenri_ghoul", "tenri_merged_ghouls", "tenri_ghoul"\]\)/.test(raw("dungeon-enemies.js"))
     && /if \(type === "elite"\)[\s\S]{0,320}tenri_jamin[\s\S]{0,320}tenri_pakiki/.test(raw("dungeon-enemies.js")));
   check("C", "C3 不会混入新手保护固定怪或其它副本敌人 id",
     !/mechanical_goblin|skeleton_patrol|pursuer_edis|ruins|orc_dungeon/.test(
@@ -255,12 +257,13 @@ const setState = s => { window.state = s; };
       return /rand\(1, 4, state\)/.test(seg) && /withLabels\(picked\.map/.test(seg)
         && /scaleEnemy\(e, diff, type\)/.test(seg);
     })());
-  check("C", "C5 接入的立绘正好 7 张（4 普通 + 2 精英 + 1 领主）；素材包里其余是未接入素材",
+  // 347 第二位领主【被合体的食尸鬼少女们】立绘接入后共 8 张（4 普通 + 2 精英 + 2 领主）。
+  check("C", "C5 接入的立绘正好 8 张（4 普通 + 2 精英 + 2 领主）；素材包里其余是未接入素材",
     (() => {
       const dir = path.join(ROOT, "publish/assets/tenri-enemies");
       const pngs = fs.existsSync(dir)
         ? fs.readdirSync(dir).filter(f => f.endsWith(".png")) : [];
-      return pngs.length === 7 && expected.concat(EXTRA).every(id =>
+      return pngs.length === 8 && expected.concat(EXTRA).every(id =>
         data.includes(`id: "${id}"`));
     })(), `pngs=${fs.existsSync(path.join(ROOT, "publish/assets/tenri-enemies"))
       ? fs.readdirSync(path.join(ROOT, "publish/assets/tenri-enemies")).filter(f => f.endsWith(".png")).length : 0}`);

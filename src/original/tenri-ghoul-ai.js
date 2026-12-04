@@ -16,8 +16,11 @@ window.TenriGhoulAI = (() => {
     // 1) 【尸女乳房】：生命值受损、本出牌阶段未用、手里有可弃牌时发动。
     const maxHp = window.BattleHpValue?.maxHp?.(actor)
       ?? actor.maxHp ?? actor.stats?.maxHp ?? 0;
+    // 348：只看 hand.length 会把「手里全是技能牌」误判为可弃，AI 返回乳房决策后
+    // useBreast 找不到可弃牌，整动空转。与 useBreast 的 cost 判据保持一致。
+    const discardable = hand.some(c => !c._skill && !c._pakikiHappyToy);
     if (window.RelicSystem?.hasEquipped?.(state, actor, "尸女乳房")
-      && actor.hp < maxHp && actor.ghoulBreastTurn !== turn && hand.length) {
+      && actor.hp < maxHp && actor.ghoulBreastTurn !== turn && discardable) {
       return { card: { name: "尸女乳房", type: "tactic", targetless: true,
         ghoulBreast: true, _skill: true, _relicSkill: true }, target: actor };
     }

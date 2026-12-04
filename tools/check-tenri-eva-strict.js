@@ -32,7 +32,7 @@ const ATTACK_FLOW = "src/original/battle-combat-attack-flow.js";
 const ATTACK_VALUES = "src/original/battle-combat-attack-values.js";
 const REPL = {
   bossType: [ENEMIES, 'id: "tenri_eva", name: "夏娃重刃", type: "boss"', 'id: "tenri_eva", name: "夏娃重刃", type: "elite"'],
-  bossStats: [ENEMIES, 'hp: 900, attack: 60, magic: 45, speed: 58, bloodlust: 2, handLimit: 4, drawPerTurn: 1, initialDraw: 1', 'hp: 900, attack: 60, magic: 45, speed: 58, bloodlust: 2, handLimit: 4, drawPerTurn: 4, initialDraw: 5'],
+  bossStats: [ENEMIES, 'hp: 800, attack: 50, magic: 38, speed: 52, bloodlust: 2, handLimit: 4, drawPerTurn: 1, initialDraw: 1', 'hp: 800, attack: 50, magic: 38, speed: 52, bloodlust: 2, handLimit: 4, drawPerTurn: 4, initialDraw: 5'],
   // 347 起 BOSS 节点在「夏娃单人」与「食尸鬼三人组」间等概率，锚点同步到 choices.push。
   soloBoss: [DUNGEON, 'choices.push(["tenri_eva"])', 'choices.push(["tenri_guard", "tenri_eva"])'],
   noTear: [EFFECTS, 'return amount * 2;', 'return amount;'],
@@ -163,7 +163,7 @@ const sha = p => crypto.createHash("sha256")
 const enemies = src(ENEMIES);
 check("A", "A1 怪物表含领主【夏娃重刃】且普通级数值/淫气/摸牌加成全对",
   /id: "tenri_eva", name: "夏娃重刃", type: "boss"/.test(enemies)
-  && /hp: 900, attack: 60, magic: 45, speed: 58, bloodlust: 2, handLimit: 4, drawPerTurn: 1, initialDraw: 1/.test(enemies)
+  && /hp: 800, attack: 50, magic: 38, speed: 52, bloodlust: 2, handLimit: 4, drawPerTurn: 1, initialDraw: 1/.test(enemies)
   && enemies.includes('entrance: "老鼠进来了吗？'));
 check("A", "A2 三技能描述与用户稿一致（撕裂/斯安威斯坦/千影杀），旧资源名统一写作淫气",
   ["撕裂伤口", "斯安威斯坦", "魔王千影杀"].every(n => enemies.includes(n))

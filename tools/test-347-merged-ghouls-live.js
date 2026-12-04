@@ -253,8 +253,8 @@ const ROOT = path.resolve(__dirname, "..");
   ck("01 研究所池 8 只 / 废墟沙城 9 只零重叠，新领主属性与三技能齐备",
     D.poolLen === 8 && D.ruinsLen === 9 && D.overlap?.length === 0
     && D.boss?.type === "boss" && D.boss?.gender === "female"
-    && D.boss?.hp === 500 && D.boss?.attack === 44 && D.boss?.magic === 40
-    && D.boss?.speed === 58 && D.boss?.bloodlust === 1
+    && D.boss?.hp === 440 && D.boss?.attack === 37 && D.boss?.magic === 34
+    && D.boss?.speed === 52 && D.boss?.bloodlust === 1
     && D.boss?.handLimit === 4 && D.boss?.drawPerTurn === 2
     && D.boss?.initialDraw === 2
     && JSON.stringify(D.boss?.skills) === JSON.stringify(

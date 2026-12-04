@@ -36,7 +36,7 @@
 | `docs/deepseek-rebuild/01~08` | 重构期设计文档(另一视角,改动前可对照) |
 | `docs/开发日记.md` | 更新流水日志:每次变更(新建/修改/删除/提交/决策)必追加一条 |
 | `docs/开发日记.md` §17 | **跨 AI 协作硬约束:scripts/ 边界、Git 保存规范、密钥传递方式、bundle 全量比对、删除前先核实** |
-| `docs/reference/` | **权威数值/素材快照**:废墟沙城怪物属性清单、研究所立绘与BGM素材清单(md+csv);设计稿与实现冲突时以此为准 |
+| `docs/reference/` | **权威数值/素材快照**：废墟沙城怪物属性清单、怪物设计文档；研究所立绘与BGM素材清单(md+csv) **348 已清理**（素材已逐字节接入 `publish/assets/`，SHA 自洽由护栏校验，原包可从远端历史提交取回）；设计稿与实现冲突时以源码为准 |
 
 ## 跨 AI 协作硬约束(写入前必读)
 
@@ -232,3 +232,8 @@
 - **研究所 BOSS 随机性口径（347 复查）**：`tenriEnemies` 的 boss 分支是 `sample([["tenri_eva"], ["tenri_ghoul","tenri_merged_ghouls","tenri_ghoul"]], state)`，`GameRandom` 为 seed+cursor 确定性伪随机，不同随机种子下两组等概率（240 次实测均落在 30%~70%），不是 337 期写死夏娃；`dungeon-enemies.js` 里「BOSS 固定夏娃」的过期注释已改为当前口径。真实 14 层路线 boss 节点按本轮随机源生成敌人。新增 `tools/test-347-cards-and-boss-live.js`（15/15）并登记 QA 目录。
 
 - **347 推送回执（2026-12-03）**：业务版 commit **`28b57fbb252dd3ce2101632fb5d14707f8fba85d`**（父 `4b3725c` / 346 记账版），**PUT 74 / DELETE 1**（仅授权删除 `天日国鹰7研究所.zip`），单 commit、提交说明 12 行。三通道：全树 1775 blob DIFF 0 / MISSING 0 / EXTRA 0（DELETE 走 `base_tree + sha:null` 两步法）、contents **38/38** MATCH、codeload **44,551,882 B** 归档 **276 = 本地 publish 276**、MISSING/EXTRA/DIFF 全 0、**15/15** 内容断言。版本戳 `20260915-366`、公告 149 行、card-art 68 张。归档分支 `archive/pre-squash` 未受影响。**未出 366 包**；`deliveries/` 仍是 342 版整包。本记账提交仅同步 `.remote_head`（→ 业务版单 commit）、AGENTS 回执、开发日记回执 3 个文件。
+
+- **牌对象标记统一收尾纪律（348）**：凡在 `beforeCardPlayed` / 出牌钩子往「共享牌堆原对象」写去重标记、伤害属性或免淫气字段，必须在 `BattleCardCleanup.clearPlayFlags` 里清掉或按原值快照恢复；否则牌库打空重洗后同一张牌回到别人手上会串效果。342 修过夏娃四个 `_eva*` 标记，348 又修了 `_ghoulSwarmDone` 与【尸女鬼淫手】的 `pleasure/damageTypes/noIntentCost`。新增组合用例必须包含「同一张牌重洗复用第二次」「未佩戴角色拿到重洗牌」两种路径。
+- **改 src 后重建 bundle 的两步验证（348 事故）**：`node tools/build-publish-bundles.js` 之后先确认 `BattleCardCleanup / BattleCombat / BattleSystem` 等 runtime 全局都在，再跑浏览器实机；若 IIFE 中途抛错，battle-rules 后半段整段不执行，实机会统一报 "battle bundles loaded without their runtime"，容易误判成 bundle 装配问题。构建脚本走 `spawnSync("git")`，本环境需 `git config --global --add safe.directory /data/workspace/repo`（用户级）。
+
+- **平衡模型口径（349）**：研究所普通级数值以 `check-349-tenri-balance.js` 为契约；调数值必须同步 7 个历史护栏里写死的数据表串（见 §349 清单）。**不要用「AI 自动回合循环」脚本当平衡结论**——技能限一次标记与响应挂起在夹具里不推进，会给出相反的假结果；只用真实 `useCard` 单次伤害 + 14 层回合预算模型，并把假设写进护栏。公告数值变更只追加到当期日期条目、不新增行、不改旧日期。

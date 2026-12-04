@@ -13,7 +13,7 @@ window.GameDataTenriGhoulContent = {
     role: "六体不死与群尸齐攻领主", gender: "female", face: "合",
     art: "./assets/tenri-enemies/merged-ghouls.1a7ef581.png",
     bgm: "./assets/new-bgm/merged-ghouls.c9517ec8.ogg",
-    hp: 500, attack: 44, magic: 40, speed: 58, bloodlust: 1, handLimit: 4,
+    hp: 440, attack: 37, magic: 34, speed: 52, bloodlust: 1, handLimit: 4,
     drawPerTurn: 2, initialDraw: 2,
     skills: [
       { name: "六体女尸", type: "passive", icon: "⭐", text: "锁定技，战斗开始时，你获得5枚“女体”标记（显示在头像上）。当你生命值降为0时，消耗1枚“女体”标记，防止此死亡并恢复所有生命值。若你没有“女体”标记且生命值降为0，你死亡。" },

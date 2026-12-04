@@ -3,6 +3,7 @@
 // 用法：node tools/check-tenri-pakiki-strict.js
 //      REVERT=<group> node tools/check-tenri-pakiki-strict.js   # 期望只精准打红本组
 const fs = require("fs");
+const crypto = require("crypto");
 const path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 const raw = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
@@ -152,7 +153,15 @@ const d12 = raw("docs/12-新副本素材-废墟沙城.txt");
 const en = raw("docs/original/game-settings.md");
 const notice = raw("src/original/update-notice-recent.js");
 const index = raw("publish/index.html");
-const csv = raw("docs/reference/研究所立绘与BGM素材清单.csv");
+// 348：外层解压素材与 docs/reference 下三份素材清单已清理。SHA 自洽改为
+// 直接读 publish 内正式素材算 SHA256，不再依赖任何外部清单文件。
+const ASSET_SHA = (rel) =>
+  crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, rel))).digest("hex");
+const CLEANED = [
+  "docs/reference/研究所素材清单.csv",
+  "docs/reference/研究所立绘与BGM素材清单.md",
+  "docs/reference/研究所立绘与BGM素材清单.csv",
+];
 
 // ---------- A 数据表 / 怪物池 ----------
 check("A", "A1 研究所现有 7 只怪 = 4 普通 + 2 精英 + 1 领主（337 夏娃），帕琦琦为第 2 个精英",
@@ -160,8 +169,8 @@ check("A", "A1 研究所现有 7 只怪 = 4 普通 + 2 精英 + 1 领主（337 �
   && /id: "tenri_pakiki", name: "影眼组幻梦师帕琦琦", type: "elite"/.test(enemies)
   && /id: "tenri_eva", name: "夏娃重刃", type: "boss"/.test(enemies)
   && /gender: "female"/.test(enemies));
-check("A", "A2 帕琦琦普通级基础值 600/42/52/56、淫气2、手牌3、摸牌加成3/2（实摸5/6）",
-  /hp: 600, attack: 42, magic: 52, speed: 56, bloodlust: 2, handLimit: 3, drawPerTurn: 3, initialDraw: 2/.test(enemies));
+check("A", "A2 帕琦琦普通级基础值 540/36/44/50、淫气2、手牌3、摸牌加成3/2（实摸5/6）",
+  /hp: 540, attack: 36, magic: 44, speed: 50, bloodlust: 2, handLimit: 3, drawPerTurn: 3, initialDraw: 2/.test(enemies));
 check("A", "A3 三技能描述与图标（⚔️快乐梦境 / 🔵贪食之梦 / ⭐梦穴突袭）齐全",
   /\{ name: "快乐梦境", type: "active", icon: "⚔️"/.test(enemies)
   && /\{ name: "贪食之梦", type: "passive", icon: "🔵"/.test(enemies)
@@ -173,14 +182,15 @@ check("A", "A4 精英节点二选一：杰明单挑 / 防爆队+帕琦琦+突击
   /choices\.push\(\["tenri_jamin"\]\)/.test(poolSrc)
   && /choices\.push\(\["tenri_guard", "tenri_pakiki", "tenri_assault"\]\)/.test(poolSrc)
   && !/elite\[0\]/.test(poolSrc));
-check("A", "A5 立绘与 BGM 逐字节接入、素材清单 SHA 一致、未压缩未转码",
+check("A", "A5 立绘与 BGM 逐字节接入、SHA256 自洽（348 起清单已清理）、未压缩未转码",
   /art: "\.\/assets\/tenri-enemies\/pakiki\.9132a87b\.png"/.test(enemies)
   && /bgm: "\.\/assets\/new-bgm\/pakiki\.fc9e11ec\.ogg"/.test(enemies)
-  && /9132a87b9ebad231422f26f6c9562ffc6c834908d9cf3b29d2629ccbab9385f2/.test(csv)
-  && /fc9e11ecfb87bc6836301b7ca94dae516bc586762d31aeec217756e7cc7b1b6f/.test(csv)
-  && fs.existsSync(path.join(ROOT, "publish/assets/tenri-enemies/pakiki.9132a87b.png"))
-  && fs.existsSync(path.join(ROOT, "publish/assets/new-bgm/pakiki.fc9e11ec.ogg"))
-  && fs.statSync(path.join(ROOT, "publish/assets/new-bgm/pakiki.fc9e11ec.ogg")).size === 2460325);
+  && ASSET_SHA("publish/assets/tenri-enemies/pakiki.9132a87b.png")
+     === "9132a87b9ebad231422f26f6c9562ffc6c834908d9cf3b29d2629ccbab9385f2"
+  && ASSET_SHA("publish/assets/new-bgm/pakiki.fc9e11ec.ogg")
+     === "fc9e11ecfb87bc6836301b7ca94dae516bc586762d31aeec217756e7cc7b1b6f"
+  && fs.statSync(path.join(ROOT, "publish/assets/new-bgm/pakiki.fc9e11ec.ogg")).size === 2460325
+  && CLEANED.every(p => !fs.existsSync(path.join(ROOT, p))));
 
 // ---------- B 掉落内容 / 饰品 / 卡图 ----------
 check("B", "B1 2 张掉落牌（淫杀 2000 / 零头小利 1300）与描述、专属卡字段",

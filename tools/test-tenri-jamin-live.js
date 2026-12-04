@@ -232,16 +232,17 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
     ai.a2 === "离子导弹" && ai.a3 === "潜能爆发");
   check("18 AI 四级：常规优先蓄力后集中出杀", ai.a4 === "蓄力", JSON.stringify(ai));
 
-  // 19 研究所怪池：4 普通 + 2 精英（杰明 / 帕琦琦），杰明两饰品只挂 tenri_jamin
+  // 19 研究所怪池（347 起）：4 普通 + 2 精英 + 2 领主，杰明两饰品只挂 tenri_jamin
   const pool = await page.evaluate(() => {
     const list = window.GameData?.enemies?.tenri_institute || [];
     return { total: list.length, types: list.map(e => e.type),
       elites: list.filter(e => e.type === "elite").map(e => e.id),
       relics: window.RelicSystem?.enemyRelics?.("tenri_jamin") || [] };
   });
-  check("19 研究所怪池 4 普通 + 2 精英（杰明/帕琦琦）、杰明两饰品按 enemy 字段只挂杰明",
-    pool.total === 6 && pool.types.filter(t => t === "normal").length === 4
+  check("19 研究所怪池 4 普通 + 2 精英 + 2 领主、杰明两饰品按 enemy 字段只挂杰明",
+    pool.total === 8 && pool.types.filter(t => t === "normal").length === 4
     && pool.types.filter(t => t === "elite").length === 2
+    && pool.types.filter(t => t === "boss").length === 2
     && pool.elites.includes("tenri_jamin") && pool.elites.includes("tenri_pakiki")
     && pool.relics.includes("火龙火箭筒") && pool.relics.includes("战地功勋"),
     JSON.stringify(pool));

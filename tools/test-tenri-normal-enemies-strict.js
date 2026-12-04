@@ -16,7 +16,7 @@ const REPL = {
   railgun: ["tenri-railgun-skills.js", "card._tenriRailgun = true;", ""],
   revive: ["tenri-ghoul-revival.js", "unit.tenriRevivePending = true;", ""],
   pool: ["dungeon-enemies.js", "  function tenriEnemies(pool, diff, type, state) {\n    const count = rand(1, 4, state),", "  function tenriEnemies(pool, diff, type, state) {\n    const count = 1,"],
-  data: ["data-tenri-institute-enemies.js", "hp: 260, attack: 43,", "hp: 260, attack: 1,"],
+  data: ["data-tenri-institute-enemies.js", "hp: 235, attack: 36,", "hp: 235, attack: 1,"],
   notice: ["update-notice-recent.js", "【天日国鹰7研究所】怪物设计落地（4 只普通怪）", "【天日国鹰7研究所】占位"],
   wire: ["battle-combat.js", "    target = window.TenriInstituteSkills?.redirectTarget?.(state, actor, target, card) ?? target;", ""],
 };
@@ -79,10 +79,10 @@ const state = (enemies, allies) => ({ battle: { enemies, allies, animQueue: [], 
 const byId = Object.fromEntries(POOL.map(e => [e.id, e]));
 const expect = {
   // 字段存的是加成值 N（引擎按 2+N / 4+N 结算），不是实摸总量。
-  tenri_assault: [260, 43, 35, 48, 2, 4, 1, 1],
-  tenri_guard: [300, 36, 34, 43, 1, 4, 2, 3],
-  tenri_railgun: [220, 44, 40, 50, 2, 3, 3, 2],
-  tenri_ghoul: [200, 50, 47, 53, 2, 3, 1, 1],
+  tenri_assault: [235, 36, 30, 44, 2, 4, 1, 1],
+  tenri_guard: [270, 30, 29, 40, 1, 4, 2, 3],
+  tenri_railgun: [200, 37, 34, 46, 2, 3, 3, 2],
+  tenri_ghoul: [180, 42, 40, 48, 2, 3, 1, 1],
 };
 check("A", "A1 恰好 4 只且 id/type 正确", POOL.length === 4
   && POOL.every(e => Object.prototype.hasOwnProperty.call(expect, e.id) && e.type === "normal"));

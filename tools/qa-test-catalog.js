@@ -521,6 +521,10 @@ const groups = Object.freeze({
     "test-heroic-bull-king-flora-wing-live.js",
     "test-347-merged-ghouls-live.js",
     "test-347-cards-and-boss-live.js",
+    "test-348-ghoul-deep-audit-live.js",
+    "test-348-ghoul-bodies-badge-live.js",
+    "test-349-ghoul-relic-conflicts-live.js",
+    "test-349-merged-ghouls-hell-pool-live.js",
   ],
   characters: [
     "test-chiyo-chain-wendy-cover.js",

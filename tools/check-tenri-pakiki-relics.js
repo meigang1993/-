@@ -128,20 +128,21 @@ catch (e) { vmErr = String(e); }
     /choices\.push\(\["tenri_guard", "tenri_pakiki", "tenri_assault"\]\)/.test(dungeon)
     && /diff\.enemyRelics && \["elite", "boss"\]\.includes\(base\?\.type\)/.test(dungeon)
     && /enemy\.battleRelics = window\.RelicSystem\?\.enemyRelics\?\.\(base\.id\)/.test(dungeon));
-  // 真实 scaleEnemyStats：600/42/52/56 → 1800/126/156/168
+  // 真实 scaleEnemyStats：540/36/44/50 → 1620/108/132/150
   const W2 = { console, window: {}, Math }; W2.window = W2; vm.createContext(W2);
   W2.GameDataMachineFactoryEnemies = [{}]; W2.GameDataUnderwaterTrainEnemies = [{}];
   W2.GameDataRuinsSandCityEnemies = [{}];
   W2.GameDataMissions = []; W2.GameData = { missions: [] };
   W2.GameEconomy = { missionRewards: {} };
   try { vm.runInContext(world, W2, { filename: "data-world.js" }); } catch (_) {}
-  const base = { hp: 600, attack: 42, magic: 52, speed: 56,
+  // 349 平衡：普通级基础值同步为 540/36/44/50（英雄级 ×3 = 1620/108/132/150）。
+  const base = { hp: 540, attack: 36, magic: 44, speed: 50,
     bloodlust: 2, handLimit: 3, drawPerTurn: 3, initialDraw: 2 };
   const scaled = W2.GameDataWorld?.scaleEnemyStats?.(base,
     W2.GameDataWorld.difficulties.hell, "elite");
-  check("A", "A4 实跑 scaleEnemyStats：英雄级帕琦琦 1800/126/156/168",
-    scaled && scaled.hp === 1800 && scaled.attack === 126
-    && scaled.magic === 156 && scaled.speed === 168, scaled);
+  check("A", "A4 实跑 scaleEnemyStats：英雄级帕琦琦 1620/108/132/150",
+    scaled && scaled.hp === 1620 && scaled.attack === 108
+    && scaled.magic === 132 && scaled.speed === 150, scaled);
   check("A", "A5 BattleSetup.enemy 把 battleRelics 写进 unit 且饰品 stats 叠加到 stats",
     /const tpl = enemyTemplate\(e\.id\) \|\| e, battleRelics = e\.battleRelics \|\| \[\]/.test(
       src("src/original/battle-setup.js"))

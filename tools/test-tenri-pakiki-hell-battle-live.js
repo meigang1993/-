@@ -373,10 +373,10 @@ const ROOT = path.resolve(__dirname, "..");
     !A.createErr && A.resOk && A.battleExists && A.allies >= 1
     && A.enemies === 3, { createErr: A.createErr, resOk: A.resOk,
       allies: A.allies, enemies: A.enemies });
-  ck("03 英雄级帕琦琦 1800/126/156/168 + 淫气2/手牌3",
-    A.p && A.p.hp === 1800 && A.p.maxHp === 1800
-    && A.p.stats.attack === 126 && A.p.stats.magic === 156
-    && A.p.stats.speed === 168 && A.p.stats.bloodlust === 2
+  ck("03 英雄级帕琦琦 1620/108/132/150 + 淫气2/手牌3",
+    A.p && A.p.hp === 1620 && A.p.maxHp === 1620
+    && A.p.stats.attack === 108 && A.p.stats.magic === 132
+    && A.p.stats.speed === 150 && A.p.stats.bloodlust === 2
     && A.p.stats.handLimit === 3, A.p);
   ck("04 真实战斗里帕琦琦携带两件饰品，普通怪不携带",
     JSON.stringify(A.p?.battleRelics) === JSON.stringify(["淫技技师手套", "快乐玩具"])
@@ -428,6 +428,8 @@ const ROOT = path.resolve(__dirname, "..");
   ck("14 梦穴突袭虚拟【淫杀】= 156，造成伤害后消耗牌无效并进消耗堆",
     C.raid?.voided === true && C.raid?.hits?.length === 1
     && C.raid.hits[0].amount === 156 && C.raid.hits[0].virtual === true
+    // 本段 C 用夹具注入英雄级魔力 156 测「梦穴突袭」虚拟杀，不是读数据表 349 新值；
+    // 真实数据表口径另见 03（英雄级 1620/108/132/150），此夹具勿随平衡改动。
     && C.raid?.foeHp === 900 - 156 && C.raid?.consumed === 1
     && C.raid?.handLeft === 0 && C.raid?.sensitive === 2, C.raid);
   // D 食能周期

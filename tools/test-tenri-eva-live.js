@@ -433,9 +433,9 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
       live: live,
     };
   });
-  check("01 数据表含领主夏娃重刃，普通级 900/60/45/58、淫气2、手牌4、加成 1/1",
+  check("01 数据表含领主夏娃重刃，普通级 800/50/38/52、淫气2、手牌4、加成 1/1",
     out.boss && out.bossType === "boss" && JSON.stringify(out.stats)
-      === JSON.stringify([900, 60, 45, 58, 2, 4, 1, 1]), out.stats);
+      === JSON.stringify([800, 50, 38, 52, 2, 4, 1, 1]), out.stats);
   check("02 登场台词逐字一致、三技能齐备、专属 BGM 已挂",
     out.entrance === "老鼠进来了吗？看起来非常强呀，开始清理这群老鼠，她们要求一个都不放过，但是你这小哥哥很好看，留下来做我的玩具吧。"
     && ["撕裂伤口", "斯安威斯坦", "魔王千影杀"].every(n => out.skillNames.includes(n))

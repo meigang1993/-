@@ -45,6 +45,23 @@ window.BattleCardCleanup = (() => {
     // 在这里清既保证「同一次出牌多段结算只写一条」，又保证跨回合重新计数。
     "_tenriAssaultBonus", "_tenriRailgun", "_evaCounted", "_evaTearLogged",
     "_evaNoResponseLogged", "_evaMantisLogged"].forEach(key => delete card[key]);
+  // 348【被合体的食尸鬼少女们】两个同族残留：
+  //  · 群尸齐攻的 _ghoulSwarmDone 只是「本次出牌防递归」标记，不清会让同一张实体杀
+  //    洗回手牌后第二次使用整段不发动（虚拟杀 0 张）。
+  //  · 尸女鬼淫手把 pleasure / damageTypes / noIntentCost 写在牌上，不清会让卸下
+  //    饰品后或别的角色拿到这张牌时仍打出快乐属性、白嫖免淫气。
+  if (card._ghoulRelicSnapshot) {
+    const snap = card._ghoulRelicSnapshot;
+    if (snap.pleasure === undefined) delete card.pleasure;
+    else card.pleasure = snap.pleasure;
+    if (snap.damageTypes === undefined) delete card.damageTypes;
+    else card.damageTypes = snap.damageTypes;
+    if (snap.noIntentCost === undefined) delete card.noIntentCost;
+    else card.noIntentCost = snap.noIntentCost;
+    delete card._ghoulRelicSnapshot;
+  }
+  delete card._ghoulSwarmDone;
+  delete card._ghoulSwarmVirtual;
   }
   return { clearPlayFlags };
 })();

@@ -82,9 +82,9 @@ check("00 立绘 / BGM 逐字节与素材清单 SHA256 一致，BGM 未压缩未
     boot.poolLen === 8 && JSON.stringify(boot.elites) === JSON.stringify(["tenri_jamin", "tenri_pakiki"])
     && JSON.stringify(boot.bosses) === JSON.stringify(["tenri_eva", "tenri_merged_ghouls"]),
     `pool=${boot.poolLen} elites=${boot.elites} bosses=${boot.bosses}`);
-  check("02 普通级基础值 600/42/52/56、淫气2、手牌3、摸牌加成3/2（实摸5/6）",
-    boot.p && boot.p.hp === 600 && boot.p.attack === 42 && boot.p.magic === 52
-    && boot.p.speed === 56 && boot.p.bloodlust === 2 && boot.p.handLimit === 3
+  check("02 普通级基础值 540/36/44/50、淫气2、手牌3、摸牌加成3/2（实摸5/6）",
+    boot.p && boot.p.hp === 540 && boot.p.attack === 36 && boot.p.magic === 44
+    && boot.p.speed === 50 && boot.p.bloodlust === 2 && boot.p.handLimit === 3
     && boot.p.drawPerTurn === 3 && boot.p.initialDraw === 2 && boot.p.ai === "tenri_pakiki",
     JSON.stringify(boot.p));
   check("03 立绘 / 专属 BGM 路径指向未压缩原文件",

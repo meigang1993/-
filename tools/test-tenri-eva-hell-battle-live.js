@@ -88,7 +88,7 @@ const ROOT = path.resolve(__dirname, "..");
       b.allies.push({ ...base, uid: "ally2", name: "队友2", hp: base.maxHp,
         maxHp: base.maxHp, hand: [], statuses: [], battleRelics: [] });
     }
-    // 英雄级杀牌/千影杀单段 180~360，我方角色原始 maxHp 只有百余点会被
+    // 英雄级杀牌/千影杀单段 150~300，我方角色原始 maxHp 只有百余点会被
     // clamp 成「实际扣血」，看不出真实伤害口径；统一抬到 3000 只改夹具血量。
     (b?.allies || []).forEach(a => {
       a.maxHp = 3000; a.hp = 3000;
@@ -99,8 +99,10 @@ const ROOT = path.resolve(__dirname, "..");
       hell: { name: hell?.name, attrText: hell?.attrText,
         enemyRelics: hell?.enemyRelics, boss: hell?.enemy?.boss },
       groupIds: (group || []).map(e => e.id),
-      poolAlwaysSolo: poolSamples.every(ids =>
-        ids.length === 1 && ids[0] === "tenri_eva"),
+      poolAlwaysLegal: poolSamples.every(ids =>
+        (ids.length === 1 && ids[0] === "tenri_eva")
+        || (ids.length === 3 && ids[0] === "tenri_ghoul"
+          && ids[1] === "tenri_merged_ghouls" && ids[2] === "tenri_ghoul")),
       poolSamples: poolSamples.length,
       enemies: b?.enemies?.length, allies: b?.allies?.length,
       eva: eva && { id: eva.id, ref: eva.ref, type: eva.type, ai: eva.ai,
@@ -151,13 +153,13 @@ const ROOT = path.resolve(__dirname, "..");
       };
     }
 
-    // ---------------- C 三技能端到端（英雄级 180 攻 / 300% 数值） ----------------
+    // ---------------- C 三技能端到端（英雄级 150 攻 / 300% 数值） ----------------
     if (eva && b) {
       W.BattleEffects?.recover?.(state);
       b.locked = false; b.phase = 4;
       (b.allies || []).forEach(a => { a.hp = a.maxHp; a.block = 0;
         a.hand = []; a.noResponse = false; a.statuses = []; });
-      // 千影杀：2 张杀 → 全体各 2×180，技能载荷不被撕裂伤口翻倍（341 口径）。
+      // 千影杀：2 张杀 → 全体各 2×150，技能载荷不被撕裂伤口翻倍（341 口径）。
       eva.evaSlashThisTurn = 2;
       b.roundOrder = [eva.uid, ...b.allies.map(a => a.uid)];
       b.roundIndex = 0; b.roundNo = 2;
@@ -241,15 +243,15 @@ const ROOT = path.resolve(__dirname, "..");
     results.push({ name, ok: !!ok, detail });
 
   const A = r.A || {}, B = r.B || {}, C = r.C || {}, D = r.D || {};
-  check("01 真实 hell BOSS 战构造成功、固定单人 tenri_eva、抽 40 次 BOSS 池零混入",
-    A.resOk && !A.createErr && A.enemies === 1 && A.poolAlwaysSolo
+  check("01 真实 hell BOSS 战构造成功、fromIds 固定单人 tenri_eva、40 次池抽样只出两种合法组合",
+    A.resOk && !A.createErr && A.enemies === 1 && A.poolAlwaysLegal
     && A.poolSamples === 40 && JSON.stringify(A.groupIds) === JSON.stringify(["tenri_eva"]),
     { createErr: A.createErr, enemies: A.enemies, groupIds: A.groupIds,
-      poolAlwaysSolo: A.poolAlwaysSolo });
-  check("02 英雄级 300% 数值真正落到 BOSS：2700 血 / 180 攻 / 135 魔 / 174 速",
-    A.eva && A.eva.hp === 2700 && A.eva.maxHp === 2700
-    && A.eva.stats.attack === 180 && A.eva.stats.magic === 135
-    && A.eva.stats.speed === 174 && A.hell?.boss?.hp === 300
+      poolAlwaysLegal: A.poolAlwaysLegal });
+  check("02 英雄级 300% 数值真正落到 BOSS：2400 血 / 150 攻 / 114 魔 / 156 速",
+    A.eva && A.eva.hp === 2400 && A.eva.maxHp === 2400
+    && A.eva.stats.attack === 150 && A.eva.stats.magic === 114
+    && A.eva.stats.speed === 156 && A.hell?.boss?.hp === 300
     && /300%/.test(A.hell?.attrText || ""), A.eva && { hp: A.eva.hp,
       stats: A.eva.stats, hell: A.hell });
   check("03 三技能齐备、两件掉落饰品自动挂载、技能栏含魔王名器、专属 BGM",
@@ -265,12 +267,12 @@ const ROOT = path.resolve(__dirname, "..");
     && B.intentLeft === 1 && B.slashCount === 1,
     { used: B.used, aiErr: B.aiErr, useErr: B.useErr, move: B.move,
       intentLeft: B.intentLeft, slashCount: B.slashCount });
-  check("05 英雄级数值流入伤害：夏娃实体杀主/额外各 180，螳螂刀只写一条触发战报",
-    JSON.stringify(B.loss) === JSON.stringify([180, 180])
+  check("05 英雄级数值流入伤害：夏娃实体杀主/额外各 150，螳螂刀只写一条触发战报",
+    JSON.stringify(B.loss) === JSON.stringify([150, 150])
     && B.chained === 1 && B.tearLogs === 0,
     { loss: B.loss, chained: B.chained, tearLogs: B.tearLogs, logs: B.logs });
-  check("06 魔王千影杀 2 段 × 180 攻 = 全体各 360，技能载荷不被撕裂伤口翻倍",
-    !C.endErr && C.shadowLoss?.every(v => v === 360)
+  check("06 魔王千影杀 2 段 × 150 攻 = 全体各 300，技能载荷不被撕裂伤口翻倍",
+    !C.endErr && C.shadowLoss?.every(v => v === 300)
     && C.tearOnShadow === false,
     { endErr: C.endErr, shadowLoss: C.shadowLoss,
       tearOnShadow: C.tearOnShadow, shadowLogs: C.shadowLogs });
@@ -286,11 +288,11 @@ const ROOT = path.resolve(__dirname, "..");
     && C.masterwork?.used !== null
     && C.masterwork?.mw2 === false,
     C.masterwork);
-  check("09 343 英雄级：主目标残血翻倍不串给满血额外目标（360 / 180）",
-    !D.main?.err && D.main?.loss?.[0] === 360 && D.main?.loss?.[1] === 180,
+  check("09 343 英雄级：主目标残血翻倍不串给满血额外目标（300 / 150）",
+    !D.main?.err && D.main?.loss?.[0] === 300 && D.main?.loss?.[1] === 150,
     D.main);
-  check("10 343 英雄级：额外目标自身残血吃自己的翻倍（180 / 360）",
-    !D.extra?.err && D.extra?.loss?.[0] === 180 && D.extra?.loss?.[1] === 360,
+  check("10 343 英雄级：额外目标自身残血吃自己的翻倍（150 / 300）",
+    !D.extra?.err && D.extra?.loss?.[0] === 150 && D.extra?.loss?.[1] === 300,
     D.extra);
   check("11 全程零 JS 错误", errors.length === 0
     && (r.E?.innerErrors || []).length === 0,

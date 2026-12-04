@@ -86,6 +86,11 @@ window.TenriGhoulCards = (() => {
   function beforeCardPlayed(state, actor, card) {
     if (!hasRelic(state, actor, "尸女鬼淫手")) return;
     if (!window.CardUtils?.isEntityCard?.(card)) return;
+    // 348：牌对象在共享牌堆里复用，加工前留原值快照，收尾由
+    // BattleCardCleanup.clearPlayFlags 恢复；否则重洗后未佩戴者也会打出快乐属性。
+    if (!card._ghoulRelicSnapshot)
+      card._ghoulRelicSnapshot = { pleasure: card.pleasure,
+        damageTypes: card.damageTypes, noIntentCost: card.noIntentCost };
     card.damageTypes = Array.isArray(card.damageTypes)
       ? [...card.damageTypes] : [];
     if (!card.damageTypes.includes("pleasure")) card.damageTypes.push("pleasure");

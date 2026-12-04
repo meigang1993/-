@@ -263,8 +263,8 @@ const ROOT = path.resolve(__dirname, "..");
   const h = out.heroData || {};
   ck("01 英雄级难度名/文案/enemyRelics 开关", h.diffName === "英雄级"
     && h.enemyRelics === true && /300%/.test(h.attrText || ""), h);
-  ck("02 帕琦琦英雄级缩放 1800/126/156/168", h.scaled && h.scaled.hp === 1800
-    && h.scaled.attack === 126 && h.scaled.magic === 156 && h.scaled.speed === 168, h.scaled);
+  ck("02 帕琦琦英雄级缩放 1620/108/132/150", h.scaled && h.scaled.hp === 1620
+    && h.scaled.attack === 108 && h.scaled.magic === 132 && h.scaled.speed === 150, h.scaled);
   ck("03 英雄级帕琦琦固定携带两件自身饰品",
     JSON.stringify(h.relics) === JSON.stringify(["淫技技师手套", "快乐玩具"])
     && JSON.stringify(h.groupRelics) === JSON.stringify(["淫技技师手套", "快乐玩具"]), h);

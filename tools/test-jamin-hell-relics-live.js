@@ -76,7 +76,7 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
       attack: a2.jaminRay?.attack, sourceName: a2.jaminRay?.sourceName,
       rayMark: /ray-mark/.test(badge), text: (badge.match(/ray-mark[^>]*>([^<]*)/) || [])[1] };
 
-    // 2 射线每回合：英雄级 159 雷伤
+    // 2 射线每回合：英雄级 135 雷伤
     const rayHits = [];
     const fake = { directDamage: (s, t, amount, source, actor, delay, card) => {
       rayHits.push({ amount, actorUid: actor?.uid ?? null, card }); return { hpLoss: amount }; } };
@@ -84,7 +84,7 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
     out.rayBefore = rayHits.map(h => ({ amount: h.amount, actorUid: h.actorUid,
       type: W.BattleDamageAttributes.resolve(h.card, "卫星射线", null)[0] }));
 
-    // 3 战地功勋：实体牌击倒（基础 159/150 → 318/300）
+    // 3 战地功勋：实体牌击倒（基础 135/126 → 270/252）
     S.afterDamage(st, j, { uid: "d", name: "X", side: "ally", hp: 0 },
       { name: "杀（普攻）", type: "slash", virtual: false }, 100);
     out.merit = { attack: j.stats.attack, magic: j.stats.magic,
@@ -95,7 +95,7 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
     S.prepare(st, a2, fake);
     out.rayAfter = rayHits.map(h => h.amount);
 
-    // 5 火龙火箭筒：敌方 ≥3 杀自动存，下个准备阶段齐射 318 火伤全体
+    // 5 火龙火箭筒：敌方 ≥3 杀自动存，下个准备阶段齐射 270 火伤全体
     j.hand = [
       { name: "杀（普攻）", type: "slash", virtual: false },
       { name: "杀（普攻）", type: "slash", virtual: false },
@@ -111,7 +111,7 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
       hits: rocketHits.length, amounts: rocketHits.map(h => h.amount),
       types: rocketHits.map(h => W.BattleDamageAttributes.resolve(h.card, "火龙火箭筒", null)[0]) };
 
-    // 6 离子导弹：满 4 → 全体 318 雷伤 + 感电 + 蓄力清零
+    // 6 离子导弹：满 4 → 全体 270 雷伤 + 感电 + 蓄力清零
     j.jaminCharge = 4;
     const missileHits = [];
     S.useSkillCard(st, j, j, { name: "离子导弹", jaminMissile: true, _jaminMissile: true },
@@ -192,32 +192,32 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
   });
 
   const H = R.hell;
-  check("01 英雄级=hell「英雄级」、enemyRelics=true、缩放 2100/159/150/138",
-    H.name === "英雄级" && H.enemyRelics === true && H.hp === 2100
-    && H.attack === 159 && H.magic === 150 && H.speed === 138, JSON.stringify(H));
+  check("01 英雄级=hell「英雄级」、enemyRelics=true、缩放 1890/135/126/126",
+    H.name === "英雄级" && H.enemyRelics === true && H.hp === 1890
+    && H.attack === 135 && H.magic === 126 && H.speed === 126, JSON.stringify(H));
   check("02 两件饰品按 enemy=tenri_jamin 挂给英雄级精英且 hasEquipped 双真",
     H.relics.includes("火龙火箭筒") && H.relics.includes("战地功勋")
     && R.equipped.rocket === true && R.equipped.merit === true, JSON.stringify(R.equipped));
   check("03 卫星射线限定技生效、标记存施加者信息、真实 UI 渲染双字 ray-mark",
     R.satellite.used === true && R.satellite.sourceUid === "j"
-    && R.satellite.attack === 159 && !!R.satellite.sourceName
+    && R.satellite.attack === 135 && !!R.satellite.sourceName
     && R.satellite.rayMark === true && R.satellite.text === "射线",
     JSON.stringify(R.satellite));
-  check("04 射线每回合按英雄级攻击力 159 点雷伤、来源为施加者",
-    JSON.stringify(R.rayBefore) === '[{"amount":159,"actorUid":"j","type":"thunder"}]',
+  check("04 射线每回合按英雄级攻击力 135 点雷伤、来源为施加者",
+    JSON.stringify(R.rayBefore) === '[{"amount":135,"actorUid":"j","type":"thunder"}]',
     JSON.stringify(R.rayBefore));
-  check("05 战地功勋实体牌击倒：基础 159/150 → 318/300、层数 1、快照正确",
-    R.merit.attack === 318 && R.merit.magic === 300 && R.merit.stacks === 1
-    && R.merit.base.attack === 159 && R.merit.base.magic === 150,
+  check("05 战地功勋实体牌击倒：基础 135/126 → 270/252、层数 1、快照正确",
+    R.merit.attack === 270 && R.merit.magic === 252 && R.merit.stacks === 1
+    && R.merit.base.attack === 135 && R.merit.base.magic === 126,
     JSON.stringify(R.merit));
-  check("06 射线伤害跟随功勋后的实时攻击力 159→318",
-    JSON.stringify(R.rayAfter) === "[318]", JSON.stringify(R.rayAfter));
-  check("07 火龙火箭筒：敌方 ≥3 杀自动存 3 张、齐射 2 名敌方各 318 点火伤、存储清空",
+  check("06 射线伤害跟随功勋后的实时攻击力 135→270",
+    JSON.stringify(R.rayAfter) === "[270]", JSON.stringify(R.rayAfter));
+  check("07 火龙火箭筒：敌方 ≥3 杀自动存 3 张、齐射 2 名敌方各 270 点火伤、存储清空",
     R.rocket.stored === 3 && R.rocket.storedAfter === 0 && R.rocket.hits === 2
-    && JSON.stringify(R.rocket.amounts) === "[318,318]"
+    && JSON.stringify(R.rocket.amounts) === "[270,270]"
     && JSON.stringify(R.rocket.types) === '["fire","fire"]', JSON.stringify(R.rocket));
-  check("08 离子导弹满4：全体各 318 雷伤 + 各 1 层感电 + 蓄力清零",
-    R.missile.hits === 2 && JSON.stringify(R.missile.amounts) === "[318,318]"
+  check("08 离子导弹满4：全体各 270 雷伤 + 各 1 层感电 + 蓄力清零",
+    R.missile.hits === 2 && JSON.stringify(R.missile.amounts) === "[270,270]"
     && JSON.stringify(R.missile.types) === '["thunder","thunder"]'
     && JSON.stringify(R.missile.shocks) === "[1,1]" && R.missile.charge === 0,
     JSON.stringify(R.missile));
