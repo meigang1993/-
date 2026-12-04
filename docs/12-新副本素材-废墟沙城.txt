@@ -318,3 +318,5 @@ AI 逻辑（2026-11-25 落地，实现见 src/original/tenri-institute-ai.js）�
 ## 347 研究所素材包与新领主立绘/BGM（2026-12-03）
 - 【被合体的食尸鬼少女们.png / .ogg】已逐字节解出到 publish/assets/tenri-enemies/ 与 publish/assets/new-bgm/，文件名带 SHA256 前 8 位。BGM 未压缩、未转码（用户明确「BGM不能压缩可能导致损坏」），OggS 头与 SHA256 双重校验。原压缩包「天日国鹰7研究所.zip」按用户 347 收尾指令已删除，14 个解压素材与 SHA 清单保留。
 - 用户许可「可以删除研究所压缩包」：本轮保留 zip（它是原始未压缩素材的唯一副本；删除会让下次纯增量推送清单出现 DELETE，需另走人工复核）。已解出的立绘 / BGM / 卡牌资源全部保留，不影响游戏加载。
+
+> **348 修订（最终状态，覆盖上面两条 347 当时记录）**：原始 zip 已于 347 删除；348 又删除 14 个解压素材与 3 份素材清单（外层 `研究所素材/` 整目录 + 仓库内 `docs/reference/` 三份清单）。立绘 / BGM / 卡图仍逐字节在 `publish/assets/`，SHA 自洽由 `check-347-merged-ghouls.js` A15 与 `check-tenri-jamin-strict.js` J3 校验；上面 L319「14 个解压素材与 SHA 清单保留」、L320「本轮保留 zip」均已作废。原包与历史清单仍可从远端历史提交 `fc8c935c` / 归档分支 `archive/pre-squash` 取回。

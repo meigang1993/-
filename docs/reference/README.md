@@ -7,15 +7,13 @@
 | --- | --- | --- | --- |
 | `废墟沙城怪物属性清单.md` | 9 只怪物的基础属性、五档难度换算、编组、掉落、逐怪技能全文 | `src/original/data-ruins-sand-city-enemies.js`、`data-world.js`、`dungeon-enemies.js`、`data-ruins-content.js` | 沙盒工作区 `废墟沙城怪物属性清单/`（含 CSV 与 2 张 PNG 总览） |
 | `废墟沙城怪物属性清单.csv` | 同上，机器可读；含 9×5 档换算列 | 同上 | 同上 |
-| `天日国鹰7研究所怪物设计.md` | 研究所普通怪的用户原稿八项属性（重平衡已撤销）、四个技能实现口径、随机池复用结论、立绘与 BGM 采样级无缝处理链 | `src/original/data-tenri-institute-enemies.js`、`tenri-*-skills.js`、`dungeon-enemies.js`、`bgm.js` | 原始设计稿内容已转写入本文件（外层解压目录 348 已删除） |
+| `天日国鹰7研究所怪物设计.md` | 研究所怪物用户原稿八项属性、四个技能实现口径、自有 8 只怪随机池（338 起不再复用废墟沙城池）、立绘与 BGM 采样级无缝处理链；**349 重平衡已生效**（8 只怪普通级新值见 `docs/05`、`docs/12` 与源码，旧稿数值仅作设计沿革） | `src/original/data-tenri-institute-enemies.js`、`tenri-*-skills.js`、`dungeon-enemies.js`、`bgm.js` | 原始设计稿内容已转写入本文件（外层解压目录 348 已删除） |
 | ~~`研究所立绘与BGM素材清单.md`~~ | **348 已清理**：14 个素材已逐字节接入 `publish/assets/`，SHA 自洽由护栏校验 | 远端历史提交 `fc8c935c` / 归档分支 `archive/pre-squash` | 外层解压目录已删除 |
 | ~~`研究所立绘与BGM素材清单.csv`~~ | **348 已清理**，同上 | 同上 | 同上 |
 
 > 2026-11-24 起「研究所普通战斗_min.ogg」已处理为无缝循环曲并接入 `publish/assets/new-bgm/`，
 > 由 `tools/check-tenri-bgm-seamless.js` 复核；素材清单记录的是**原始 zip 内容**，两处不冲突。
-
-> 2026-11-24 起「研究所普通战斗_min.ogg」已处理为无缝循环曲并接入 `publish/assets/new-bgm/`，
-> 由 `tools/check-tenri-bgm-seamless.js` 复核；素材清单记录的是**原始 zip 内容**，两处不冲突。
+>（本段曾重复粘贴两份，381 复核时合并为一份；「重平衡已撤销」「随机池复用结论」为 349/338 之前的过期口径，已按当前实现改写。）
 
 ## 使用约定
 

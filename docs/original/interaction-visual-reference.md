@@ -347,11 +347,22 @@ The following table records the current screen families.
 - Clicking a playable card selects it and lifts it about `18px` with a pink and
   violet glow. Clicking again cancels selection.
 - Disabled cards remain visible but desaturated and cannot lift.
-- Targetable units preview on hover; selected targets retain a white outline.
-- Confirming a targeted card shows the target line and starts card flight in
-  the same interaction frame.
+- Hovering a targetable unit only highlights it (white outline); it does **not**
+  draw a preview line. Selected targets retain the white outline.
+- The **designation pointer line** appears as soon as the player clicks or
+  drag-drops a real target, starting at **the acting unit's own portrait**
+  (San Guo Sha style). It persists when the pointer leaves, redraws on target
+  switch, and clears on cancel; card flight begins only when the play is
+  confirmed and still starts from the played card.
 - Ally action lines are white; enemy action lines are red.
-- Multi-target attacks draw one line to every living target.
+- Multi-target attacks draw one line to every **designated** living target.
+
+> 379/380 revision: the pre-379 wording ("Targetable units preview on hover;
+> confirming a targeted card shows the target line and starts card flight in
+> the same interaction frame") is historical. 379 removed the hover preview
+> binding and the group-card auto-preview; 380 moved the pointer-line origin
+> to the acting portrait. `BattleEffectPlay.playCard` flight lines and the
+> 334/373 skill-activation target lines are unchanged.
 - The relevant confirm, cancel, skip, or end-phase action occupies the enlarged
   hand command area. Forced prompts omit cancel when cancellation is illegal.
 

@@ -946,6 +946,7 @@ When a setting changes:
 - Every skill that **discards hand cards** must pass `showDiscard: true` (or `forcedDiscard: true` for cards taken from another player / discarded on death) to `BattleCards.put/putMany`; only those options write `b.played` snapshots via `showDiscard` / `showForcedDiscard`, so the public card trail shows what was discarded. Before 327, many skills only pushed `discardBatch` flying animations. Fixed: 快乐梦境 (4 suits), 淫技技师手套/零头小利, discard phase + hand overflow, 诺亚护符 one-off discard, death hand discard, 军令状, 疯狂射击, 终焉鬼影斩, 魅魔钢叉/刺客胶衣/鬼王扑克, 无脑冲撞/流星杀 cost cards, 角色牌存储牌. Exempt paths (already shown separately): normal card play (`BattleCombatTrail`), duel slashes (`showDuelSlash`), response cards (`queueResponse` / `virtualPlay.commit`).
 - 【灵魂锁链】「锁魂」 damage conduction now requires an **entity slash card**: `EdisSkills.isEntitySlash = isSlash(c) && CardUtils.isEntityCard(c)`. Virtual slashes, skill-generated slashes and `type:"skill"` payloads whose name contains 杀 no longer conduct; `convertAs` converted slashes still count as entity cards. Card text, status badge tooltip and consistency contract updated.
 - Verified by `check-327-discard-soul.js` (static full scan + vm + 17 REVERT cases) and `test-327-discard-soul-live.js` (real publish bundle).
+- **372 / 381 revision**: `showDiscard: true` only writes the played-zone trail, it is **not** a flying-card animation. 372 removed `skipAnim: true` from three cost-discard paths (【记忆泡泡】 bubble-zone clear, 【无脑冲撞】 cost card, 【战场扫射】 two same-suit cost cards) so they emit `discardBatch` / `burnCard`. The other 12 `skipAnim` sites are intentional (they hand off to `queueResponse` or `virtualPlay`) and must stay. Also every 【群尸齐攻】 virtual kill emits one `virtualPlay` (1/2/3/4 living enemies → 0/1/2/3 extra lines, independent of player party size). Verified by `check-372-discard-flight-strict.js` and `test-371-ghoul-swarm-party-size-live.js`.
 
 ## 328 judgement neutral contract
 - Some **skill-effect judgements** have no success/failure semantics: 【鬼牌狂欢】 red → 大鬼牌 mode, black → 小鬼牌 mode (both active), and 【鬼王扑克】 random conversion to 魔法对决 / 魔弹特攻 (both are normal uses). Showing "成功 / 失败" on the judgement popup (and playing the win/lose SFX) is misleading — black was labelled "失败" although it still enables a mode.
@@ -968,6 +969,7 @@ When a setting changes:
 - All targeted skills and every supported virtual-card skill now emit a `targetLine` animation event when activated. Before 334, skill cards were skipped by `BattleEffectPlay.playCard` (`isSkillCard` returns `commit()` directly), AI-auto-activated skills had no target-selection line, and 【梦穴突袭】's virtual 【淫杀】 resolved through `directDamage` instead of the slash animation chain, so all three had no target line. **336 revision**: the raid virtual 【淫杀】 now goes through `BattleDamage.damage` instead of `directDamage`; it still emits exactly one `targetLine` via `BattleTargetLine.record` in both the dodged and hit cases, so the 334 conclusion is unchanged.
 - Single source of truth: `battle-target-line.js` exposes `record(state, actor, target, card)`; it is called from `BattleCombat.useCard` (only when resolution did not return false) and `BattleDamageUtils.directDamage`. It accepts skill cards (`_skill` / `skillName`), relic skill cards (`_relicSkill`), virtual cards (`virtual`), conversion cards (`_entityConversion`) and raid cards (`_pakikiRaid`); excludes response/status cards and self targets; draws multiple lines for `allTargets` / `targetUids` / `_targetUids` with dead targets filtered; de-duplicates against already-flown cards and queued `virtualPlay` / `enemyPlay` / `targetLine` events.
 - `battle-effect-target-line.js` renders the event with the shared `setLine` / `setLines` / `hideLine` helpers for 260ms; `battle-effect-event-runner.js` dispatches it and `battle-effect-handlers.js` merges the handler with an explicit missing-module throw (316 safe-split discipline). No gameplay numbers or resolution order changed.
+- **373 / 381 revision**: the "called from only two places" wording above is historical. 373 added `BattleTargetLine.mark` with **23 explicit call sites** for prepare/end-phase, self-target skill cards and pure-marker effects that neither `useCard` nor `directDamage` reaches (【坦克炮弹】 launch, 【离子导弹】 launch, 【贪食之梦】 食能 transfer, 【神奇怀表】 mass time-stop). `isSkillLike` was intentionally not widened. Audit via `BattleLines.skill` invocation-name diff plus the three blind categories (self-target skill cards / whole-field cards / pure-marker effects with no damage payload), not by scanning `type:"skill"` payloads only. 379/380 later changed the **player-designation** pointer line separately; this 334 contract covers skill **activation** lines only. See `check-373-target-line-coverage.js` (35/35).
 ## 335 slash-dodge contract
 - All 22 【杀】 cards are dodgeable by 【闪】 except the explicit card-text exemption 【拼杀】 ("if your 【杀】 count exceeds the target's, this card cannot be responded to"). Group kills (【机枪扫杀】/【流星杀】) use "打出了【闪】"; 【双重打杀】 consumes one dodge per hit.
 - **BUG fixed**: 【淫杀】 used to resolve entirely through `directDamage` with `ignoreResponse: true`, making it the only slash card that bypassed 【闪】 despite having no "cannot be responded to" text. `TenriPakikiCards.usePleasureKill` now splits by origin: a played entity 【淫杀】 (hand card, `convertAs` glove conversion, 【快乐玩具】 in-place conversion) goes through the standard `BattleDamage.damage` chain and can be dodged; `result.hpLoss > 0` is required before applying the 2-turn 「敏感」 mark, so a dodged/immune hit leaves no mark. The virtual 【淫杀】 produced by 【梦穴突袭】 (`virtual` / `_pakikiRaid`) stays `directDamage` + `ignoreResponse` — it is skill-generated damage, not a played slash, and synchronous HP loss is required to void the消耗牌 before its effects resolve. **336 revision**: the `virtualRaid` split described above is obsolete — the user requested the raid virtual 【淫杀】 be dodgeable; see the 336 raid-virtual-slash contract below. The `result.hpLoss > 0` sensitive gate and the 【快乐梦境】 direct-damage rule remain unchanged.
@@ -1051,6 +1053,10 @@ When a setting changes:
   uses `淫气`; the word `杀意` must not appear in new content.
 - `六体女尸`: battleStart grants 5 `女体` marks; each time hp reaches 0 one mark
   is consumed and hp is restored to max (visualHp and death flags reset too).
+  **348 revision**: the marks render as a dedicated `ghoul-bodies` cyan capsule
+  badge showing `女体N` (full mark name + live count), refreshed 5→4→3→2→1
+  after each prevent-death and removed at 0; the earlier `女N` two-character
+  wording is historical. See `test-348-ghoul-bodies-badge-live.js` (9/9).
   `群尸齐攻`: an entity single-target kill makes each other living ally use one
   virtual kill of the same name; virtual copies must never retrigger it.
   `尸鬼飞袭`: prepare phase auto-targets the lowest-hp foe; the three outcomes
@@ -1131,3 +1137,41 @@ When a setting changes:
   `03c / 06 / 06b / 07 / 08 / 09` (every line's `style.left/top` equals the
   acting portrait center within 6px across the whole card matrix, and the
   selected card icon center is clearly far away).
+
+## 381 retrospective contracts (371 / 372 / 373 / 376)
+
+Retroactive additions for behaviour contracts implemented in 371~376 but not
+written here at the time. Every historical `## NNN ... contract` section above
+keeps its original text; the rules below are the current ones.
+
+- **371 bounty node groups**: `DungeonEvents.applyBountyTargets` uses
+  `DungeonEnemyGroups.bossGroup / eliteGroup`, a mapping independent of
+  `enemiesFor`. Both institute bosses (夏娃 solo /
+  无垢+被合体少女+无垢 trio) and both elites (杰明 solo /
+  防爆+帕琦琦+突击 trio) have explicit fixed groups. Never fall back to
+  `sample(pool)` — the generic `["mecha_minotaur", boss.id, "skeleton_patrol"]`
+  ids are outside the institute pool and silently produce wrong mixes.
+  Verified by `check-bounty-groups.js` (24/24) and
+  `check-371-tenri-bounty-fixed-strict.js` (7/7).
+- **372 discard flight**: see the revision note under 327. Every hand-card
+  discard must emit `discardBatch` or `burnCard`; `showDiscard: true` alone
+  is insufficient. The institute has 8 own monsters (4 normal / 2 elite /
+  2 boss), zero overlap with the 9 ruins monsters.
+- **373 skill activation target lines**: see the revision note under 334.
+  Audit by `BattleLines.skill` invocation-name diff plus the three blind
+  categories, not by scanning `type:"skill"` damage payloads only.
+- **376 time-stop ownership + bond tasks**: time-stop guards must check the
+  **skill owner** (the enemy whose passive fires during another unit's turn),
+  not the currently acting unit; `tenri-jamin-combat.js` (2 sites) and
+  `tenri-pakiki-combat.js` (4 sites) now do so, with marks deferred to the next
+  turn and normal institute passives unaffected. A bond task completes only
+  when `run.complete`, `task.missionId === run.missionId`, and the character is
+  in both `run.party` and `run.activeParty` — **not** on clearing any dungeon.
+  All 5 dungeons can host bond tasks once unlocked; the bond pool is unlocked
+  characters only (34 in `GameData.characters`). See
+  `check-bounty-bond-timestop.js` (24/24) and `test-timestop-tenri-live.js`.
+- **381 document-sync discipline**: when a behaviour changes, re-scan old
+  specs, source comments, historical entries and this memory. Historical facts
+  keep their original text plus an appended revision note; current contracts
+  are rewritten in place. Never delete `## NNN ... contract` anchors or other
+  strings asserted by guardrail scripts (25~30 tools read these documents).

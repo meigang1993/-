@@ -8,7 +8,7 @@
 
 - 游戏工作室 Game Studio 项目 `2971485` 的**纯静态 HTML5 卡牌/战斗游戏** + 大型 QA 工具链。
 - `publish/` = 已构建的线上运行时(入口 `publish/index.html`);`src/original/` = 开发期模块化源码(约数百个 JS);工具链把 `src/original/` 打成 `publish/bundles/*.min.js`。
-- 硬约束:禁止服务器/端口/后端框架;横屏为主、基线 1280x720;`publish/` 下路径全 ASCII 且无空格;每个 JS ≤200 行。
+- 硬约束:禁止服务器/端口/后端框架;横屏为主、基线 1280x720;`publish/` 下路径全 ASCII 且无空格;运行时 JS **≤189 行**(`tools/check-static.js` 判定 ≥190 一律拆分,见下方 316 安全拆分纪律;旧口径「≤200 行」已作废)。
 - Git:远端 `origin` = https://github.com/meigang1993/- ;默认分支 **`main`**(2026-09-12 由中文分支名改名,见 `docs/开发日记.md` §33)。`core.hooksPath=.githooks`(git 保存守卫)。推送走 GitHub git data API + 持久卷 `.secrets/github_token` 的 PAT;账号密码 Basic Auth 已被 GitHub 拒绝(401),勿再用。
 
 ## 每次动代码前的必读路由(摘自根 AGENTS.md)
@@ -98,10 +98,10 @@
 
 ## 当前状态指针(只给指针不记流水)
 
-- **远端**: `main` = `395ef28e8e8fd48ca8291146493cdff9389763ea`(331 记账版,父 `ec43c9f5` / 331 业务版)。331 之后的 334 / 335 / 336(含 §336 补记)均为**本地提交,尚未推送**——按「推送流程(用户 329 轮明确要求)」,是否推送由用户决定,不得自动 `git push`。
+- **远端**: `main` = `93a72090fbf690e3564bae0bf6d8f97d651c4ccb`(380 记账版,父 `3f55eff1` / 380 业务版)。331~380 各轮推送回执见下方条目与 `docs/开发日记.md` §331~§380;331 时「334/335/336 尚未推送」是当时状态,已被后续推送覆盖。按「推送流程(用户 329 轮明确要求)」,是否推送由用户决定,不得自动 `git push`。
 - **本地**: 以 `git log -1` / `git status` 为准;本轮收口后工作树应 clean。`.remote_head` 只在推送成功后更新,推送前不动。
-- **版本戳**: `publish/index.html` 里的 `game-build` 由 `build-publish-bundles.js` 按源码指纹自动升版,与文档轮次标签(§336 等)常有差值,**以产物内实际值判断版本**,别写死历史数字。
-- **deliveries/**: 本环境该目录不存在;331 及更早回执里提到的 zip / asar 是当时环境快照,不代表当前工作区有分发包。要分发须按当前源码重新出包。
+- **版本戳**: `publish/index.html` 里的 `game-build` 由 `build-publish-bundles.js` 按源码指纹自动升版,与文档轮次标签(§336 等)常有差值,**以产物内实际值判断版本**,别写死历史数字(380 版现值 `20260915-380`)。
+- **deliveries/**: 在仓库外层工作区 `/data/workspace/deliveries/`(不随仓库推送);当前仅有 342 版整包与 `app.asar`,**380 未出包**。331 及更早回执里提到的 zip / asar 是当时环境快照。要分发须按当前源码重新出包。
 - **推前 / 推后**: 推前 `check:all` 7/7 + lint js/css/html + 护栏默认态 + REVERT 矩阵 + 关键浏览器实机;推后三通道校验(全树 blob SHA / contents 逐字节 / codeload 归档),再补本地记账提交。完整流水一律进 `docs/开发日记.md`,本文件不复述。
 
 - **研究所两精英**: 【魔王军枪炮师杰明】与【影眼组幻梦师帕琦琦】的数值 / 技能 / 饰品口径见 `docs/05`、`docs/12` 与 `docs/reference/`;相关易错点分散在 308 / 310 / 312~336 条目,改杰明或帕琦琦前先按主题检索本文件再动手。
@@ -256,3 +256,5 @@
 - **羁绊任务契约**：`completeDungeon` 必须同时校验 `run.complete`、`task.missionId === run.missionId`、`run.party.includes(charId)` 与 `run.activeParty.includes(charId)`；**不是通关任意副本**。羁绊池 = `state.chars` 里未锁定角色（`state.chars` 严格由 `GameData.characters` 全表构建，34 名），按 `charId` 去重，未解锁角色不入池。改这块必须同步跑 `check-bounty-bond-timestop.js`（B/C 组）。
 
 - **380 推送回执（2026-12-04）**：371~380 累积业务版 commit **`3f55eff18690e4e8a33623cc9fa8f44b6c8697a8`**（父 `532b0f20` / 370 记账版），**PUT 69 / DELETE 0**，与真实 `git status` 69=69 逐项一致、无本地专属文件混入、全库 token 明文 0 命中。三通道验证全绿：全树 1790 blob DIFF 0 / MISSING 0 / EXTRA 0、contents API 69/69 MATCH、codeload 44,560,160 B / 归档 276 文件 = 本地 publish 276 / 15/15 内容断言（ARCHIVE_SHA256 `6bb3d5d7…`）。版本戳 `20260915-380` / electron `26.0915.380`、公告 149 行、运行时源码 527 个 0 个超 189 行。**未出 380 包**；本记账提交是业务版的子提交，`.remote_head` 记业务版单 commit。
+
+- **381 记忆文件 / 设定文档口径同步（2026-12-04，本地未推送）**：按 §336「口径变更时回头扫旧文档」纪律复核 380 版，修正 12 处历史漂移（完整清单见 `docs/开发日记.md` §381）：①本文件状态指针 331→380、硬约束 ≤200→**≤189 行**、deliveries 口径；②英文契约补 327/334 修订尾注、347 补 348 女体徽章、末尾补 371/372/373/376 汇总契约；③`docs/07-UI描述.txt` 与 canonical `interaction-visual-reference.md` 的「悬停预览线 / 确认才画线」改为 379/380「点击指定目标即画指向线、起点为行动者头像」；④`docs/original/tenri-institute.md`、`06-副本.txt`、`docs/README.md` 的 7 只怪 / 1 领主 / devLocked / 4+1 placeholder 改为 8 只 / 2 领主 / 第 5 个正式副本，并写入 380 入口与随机性复核；⑤`docs/05` 保留「女N」原文 + 追加 348「女体N」专属徽章尾注；⑥`docs/12` 与 `reference/README.md` 的 zip / 清单 / 重平衡口径统一到 348/349，合并重复粘贴段。**纪律**：只改当前契约、历史条目保留原文 + 追加修订尾注；`## NNN … contract` 等护栏锚点一字不动（25~30 个护栏脚本按字符串断言读这些文档，§336 曾误删 307/321 锚点导致假红）。改完必须跑受影响护栏 + REVERT 矩阵 + `check:all` + lint 收口。本轮纯文档，未改 `src/`、未重建 bundle、版本戳仍 `20260915-380`、未推送 / 未记账 / 未出包。

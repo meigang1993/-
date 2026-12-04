@@ -38,8 +38,8 @@ revisions.
 | `02-游戏结构.txt` | Runtime environment and architecture |
 | `03-角色与角色技能.txt` | 26 official characters and skills |
 | `04-卡牌.txt` | Card system |
-| `05-怪物与怪物技能与饰品.txt` | 33 monsters and 30 relics |
-| `06-副本.txt` | 4 official dungeons + 1 placeholder (天日国鹰7研究所, devLocked) |
+| `05-怪物与怪物技能与饰品.txt` | Remake handover roster; current exact counts live in `docs/05` and `src/original/` (380: 48 relics) |
+| `06-副本.txt` | 5 official dungeons; 天日国鹰7研究所 is the 5th, opened in 338 (no `devLocked`), 8 own monsters and 2 bosses since 347 |
 | `07-UI描述.txt` | UI spec (24 screens, battle bands, modal stack) |
 | `09-开发风险.txt` | Development risks and mitigations |
 | `10-开发规则与DZMM规则.txt` | Static rules, sandbox, DZMM SDK |
