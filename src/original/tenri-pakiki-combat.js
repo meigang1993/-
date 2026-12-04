@@ -4,6 +4,10 @@ window.TenriPakikiCombat = (() => {
   const Cards = window.TenriPakikiCards;
   const { alive, stat, log, line, units, findPakiki, mark, unmark, pleasureCard } = C;
   const red = card => ["♥", "♦"].includes(card?.suit);
+  // 时停（米尔尤拉【神奇怀表】）：梦判定 / 牌无效化 / 梦穴突袭都是在「别人
+  // 的回合里由帕琦琦发动」，通用中枢按当前行动单位判时停拦不到，须在此按
+  // 技能归属方显式守卫（与废墟凋零者 / 研究所普通怪同一口径）。
+  const stopped = unit => !!window.MieryulaTimeStop?.isSkillDisabled?.(unit);
 
   // 「梦」判定：准备阶段按判定牌颜色结算，判定牌进弃牌堆并播判定动画。
   function prepare(state, unit, damage) {
@@ -23,6 +27,8 @@ window.TenriPakikiCombat = (() => {
       log(state, `${unit.name} 的“梦”标记因施加者${dream.sourceName || "帕琦琦"}离场而清除。`);
       return;
     }
+    // 施加者被时停：本次判定不结算、不播台词、不画线，标记留到下回合再判。
+    if (stopped(pakiki)) return;
     const judge = window.BattleStatusCardTriggers?.drawJudge?.(state, unit, "梦", red);
     if (!judge) return;
     const isRed = red(judge.card);
@@ -32,12 +38,14 @@ window.TenriPakikiCombat = (() => {
       // battle-turn-start.js 里为它保留的一次性回合戳分支也同步删掉。
       const amount = C.pleasureAmount(state, unit, stat(pakiki, "magic"));
       line(state, pakiki, "快乐梦境·红");
+      window.BattleTargetLine?.mark?.(state, pakiki, unit, "快乐梦境");
       log(state, `${unit.name} 的“梦”判定为红色${judge.card.suit}${judge.card.name}：${pakiki.name}对其造成${amount}点快乐属性伤害。`);
       damage?.directDamage?.(state, unit, amount, "快乐梦境", pakiki, 0,
         pleasureCard("快乐梦境"));
     } else {
       const amount = C.pleasureAmount(state, pakiki, stat(unit, "attack"));
       line(state, pakiki, "快乐梦境·黑");
+      window.BattleTargetLine?.mark?.(state, unit, pakiki, "快乐梦境");
       log(state, `${unit.name} 的“梦”判定为黑色${judge.card.suit}${judge.card.name}：其对${pakiki.name}造成${amount}点快乐属性伤害，并清除“梦”标记。`);
       damage?.directDamage?.(state, pakiki, amount, "快乐梦境", unit, 0,
         pleasureCard("快乐梦境"));
@@ -52,7 +60,7 @@ window.TenriPakikiCombat = (() => {
   function dreamVoidsCard(state, actor, target, card) {
     if (!actor?.pakikiDream || !card || card._skill || card.type === "skill") return false;
     const pakiki = findPakiki(state);
-    if (!alive(pakiki) || actor?.side === pakiki.side) return false;
+    if (!alive(pakiki) || stopped(pakiki) || actor?.side === pakiki.side) return false;
     // 【机枪扫杀】等群体 / 无目标攻击牌的 target 会是出牌者自己或 null，
     // 只判 target.uid === pakiki.uid 会让它们绕过「梦」无效化：字面是
     // 「对你使用的实体牌或虚拟牌无效」，全体攻击同样是对帕琦琦使用。
@@ -68,6 +76,7 @@ window.TenriPakikiCombat = (() => {
   function interceptCard(state, actor, target, card) {
     if (!dreamVoidsCard(state, actor, target, card)) return false;
     const pakiki = findPakiki(state);
+    if (stopped(pakiki)) return false;
     // 不要求牌仍在手牌：追魂之刃重放牌、转换牌、响应链里临时构造的实体牌
     // 都可能是「对帕琦琦使用」，按手牌包含关系拦截会漏掉这些场景。
     line(state, pakiki, "快乐梦境·无效");
@@ -89,7 +98,8 @@ window.TenriPakikiCombat = (() => {
   // 否则 hpBefore 比较会读到未落地的 hp，玩家后续选择不用闪时消耗牌已结算完。
   function interceptConsume(state, actor, target, card, api = {}) {
     const pakiki = findPakiki(state);
-    if (!alive(pakiki) || !card || card._pakikiRaided || card._repeat) return null;
+    if (!alive(pakiki) || stopped(pakiki) || !card
+      || card._pakikiRaided || card._repeat) return null;
     if (actor?.side === pakiki.side || card.type !== "consume"
       || card.virtual || card._skill || !!card._entityConversion) return null;
     card._pakikiRaided = true;

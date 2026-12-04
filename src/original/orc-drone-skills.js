@@ -112,6 +112,7 @@ window.OrcDroneSkills = deps => {
     const amount = stat(unit, "attack") + stat(unit, "magic");
     const targets = alive(state.battle.allies);
     window.BattleLines?.skill(state, unit, "自爆倒计时");
+    window.BattleTargetLine?.mark?.(state, unit, targets, "自爆倒计时");
     window.BattleLog.add(state, `${unit.name} 自爆，对我方全体造成${amount}点伤害。`);
     const card = {
       name: "自爆倒计时", type: "skill", magicDamage: true,

@@ -28,11 +28,13 @@ const BOSS_BY_MISSION = {
   underwater_train: ["狂鲨海盗团船长莫迪奥", "天鹰突击队队长莫娜"],
   orc_dungeon: ["魔王巴卡尔", "XX型凋零者1124号"],
   ruins_sand_city: ["机械AI龙", "XX型凋零者1312号"],
+  tenri_institute: ["夏娃重刃", "被合体的食尸鬼少女们"],
 };
 const ELITES = [
   "艾尔拉娜克隆体", "克罗博士", "入侵者橘千樱", "鱼人武士安倍麦克",
   "内英组杀手拉芙", "兽人王邦迪", "特坚组护卫凯丽", "内英组杀手樱羽丽莎",
   "凋零者1124号分裂体", "内英组杀手希尔德", "武装直升机", "装甲运输车",
+  "魔王军枪炮师杰明", "影眼组幻梦师帕琦琦",
 ];
 const HEROES = [
   "罗卡尔", "贝丝妲魔偶", "安洁莉卡", "诺诺卡", "艾尔拉娜", "曼妮", "温蒂",
@@ -41,7 +43,7 @@ const HEROES = [
   "索尼娅", "橘千樱", "亚缇娜", "玛利亚", "小艾尔拉娜", "贝丝妲", "凯瑟琳",
   "希特威", "普雷希", "米尔尤拉", "安倍卡露娜", "怪面诺亚",
 ];
-const MISSION_NAMES = ["魔国机械工厂", "水下列车", "兽人地下城", "废墟沙城"];
+const MISSION_NAMES = ["魔国机械工厂", "水下列车", "兽人地下城", "废墟沙城", "天日国鹰7研究所"];
 const DIFF_NAMES = ["普通级", "冒险级", "勇士级", "王者级", "英雄级"];
 const BUTLER_NAME = "凯瑟琳";
 
@@ -84,13 +86,13 @@ const texts = (page, sel) => page.locator(sel).allTextContents();
     };
   });
 
-  T("四个副本齐全", same(data.missions, MISSION_NAMES), data.missions);
+  T("五个副本齐全（含天日国鹰7研究所）", same(data.missions, MISSION_NAMES), data.missions);
   for (const [mid, names] of Object.entries(BOSS_BY_MISSION)) {
     T(`[${mid}] 首领与清单一致`, same(data.groups[mid]?.boss || [], names),
       data.groups[mid]?.boss || []);
   }
   const allElite = Object.values(data.groups).flatMap(g => g.elite);
-  T("精英共 12 名且与清单一致", allElite.length === 12 && same(allElite, ELITES), allElite);
+  T("精英共 14 名且与清单一致", allElite.length === 14 && same(allElite, ELITES), allElite);
   T("魅魔共 34 名且与清单一致", data.heroes.length === 34 && same(data.heroes, HEROES), data.heroes.length);
   T("满级线为 25 级", data.maxLevel === 25, data.maxLevel);
   T(`管家名为「${BUTLER_NAME}」`, data.butlerName === BUTLER_NAME, data.butlerName);
@@ -112,7 +114,7 @@ const texts = (page, sel) => page.locator(sel).allTextContents();
   // 讨伐目标
   await tab(page, "boss");
   const bossGroups = await page.locator(".butler-group h3").allTextContents();
-  T("讨伐目标按四个副本分组", same(bossGroups, MISSION_NAMES), bossGroups);
+  T("讨伐目标按五个副本分组", same(bossGroups, MISSION_NAMES), bossGroups);
   const bossRows = (await texts(page, ".butler-row b")).map(s => s.trim());
   const wantBoss = Object.values(BOSS_BY_MISSION).flat();
   T("讨伐目标列出全部首领", same(bossRows, wantBoss), bossRows);
@@ -122,7 +124,7 @@ const texts = (page, sel) => page.locator(sel).allTextContents();
   // 精英目标
   await tab(page, "elite");
   const eliteRows = (await texts(page, ".butler-row b")).map(s => s.trim());
-  T("精英目标列出 12 名", same(eliteRows, ELITES), eliteRows);
+  T("精英目标列出 14 名", same(eliteRows, ELITES), eliteRows);
 
   // 魅魔目标
   await tab(page, "hero");
@@ -136,7 +138,7 @@ const texts = (page, sel) => page.locator(sel).allTextContents();
   const exploreRows = (await texts(page, ".butler-row b")).map(s => s.trim());
   const wantExplore = ["完成新手引导首战"];
   MISSION_NAMES.forEach(m => DIFF_NAMES.forEach(d => wantExplore.push(`通关${m} - ${d}`)));
-  T("探索目标为 新手引导首战 + 4 副本 × 5 难度（21 条）", same(exploreRows, wantExplore), exploreRows.length);
+  T("探索目标为 新手引导首战 + 5 副本 × 5 难度（26 条）", same(exploreRows, wantExplore), exploreRows.length);
   const tutDone = await page.evaluate(() => window.ButlerManualProgress.tutorialDone(window.state));
   T("新档时新手引导首战未完成", tutDone === false, { tutDone });
 

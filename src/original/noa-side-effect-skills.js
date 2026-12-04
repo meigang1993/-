@@ -32,6 +32,7 @@ window.NoaSideEffectSkills = (() => {
     // 会经 Math.max(0, target.hp - hpLoss) 变成回血，故在此夹到 0。
     const amount = Math.max(0, (unit.stats?.attack || 0) + (unit.tempAttack || 0));
     window.BattleLines?.skill?.(state, unit, "淫气改造");
+    window.BattleTargetLine?.mark?.(state, unit, males, "淫气改造");
     window.BattleLog?.add?.(state,
       `${unit.name}的淫气改造发作，对我方其他存活男性角色各造成${amount}点伤害。`);
     const damage = api?.damage;

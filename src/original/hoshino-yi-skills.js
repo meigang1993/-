@@ -45,6 +45,8 @@ window.HoshinoYiSkills = (() => {
   function resolveSuitCycle(state, actor, deps) {
     actor.hoshinoSuitSet = [];
     window.BattleLines?.skill(state, actor, "巨蛋演出");
+    window.BattleTargetLine?.mark?.(state, actor,
+      state.battle.enemies.filter(alive), "巨蛋演出");
     const amount = stat(actor, "attack") + stat(actor, "magic");
     const damageCard = {
       name: "巨蛋演出",

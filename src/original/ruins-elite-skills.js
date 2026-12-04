@@ -61,6 +61,7 @@ window.RuinsEliteSkills = (() => {
   function useBackstab(state, actor, target, damage) {
     const amount = stat(actor, "attack");
     window.BattleLines?.skill?.(state, actor, "潜影背刺", target);
+    window.BattleTargetLine?.mark?.(state, actor, target, "潜影背刺");
     damage(state, target, amount, "潜影背刺", actor,
       { name: "潜影背刺", type: "skill", ignoreResponse: true, skipDamageModify: true });
     log(state, `${actor.name} 发动潜影背刺，对${target.name}造成${amount}点物理伤害。`);

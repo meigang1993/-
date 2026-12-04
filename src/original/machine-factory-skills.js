@@ -25,6 +25,7 @@ window.MachineFactorySkills = deps => {
     if (window.BattleReactionQueue?.enqueue?.(state, actions)) window.BattleReactionQueue.flush(state, damage);
     else targets.forEach(target => damage(state, target, amount, "歼灭模式·狂热机枪", unit, window.EnemySkills?.prepareGroupKillTarget?.(state, unit, target, card) || card));
     window.BattleLines?.skill(state, unit, "狂热机枪");
+    window.BattleTargetLine?.mark?.(state, unit, targets, "狂热机枪");
     window.BattleLog.add(state, `${unit.name} 发动狂热机枪，我方全体遭到扫射。`);
     return true;
   }
@@ -37,6 +38,7 @@ window.MachineFactorySkills = deps => {
     window.BattleLines?.skill(state, actor, "恐怖巨锤");
     window.BattleLog.add(state, `${actor.name} 发动恐怖巨锤，我方全体进行拼花。`);
     const targets = alive(state.battle.allies);
+    window.BattleTargetLine?.mark?.(state, actor, targets, "恐怖巨锤");
     const actions = targets.map(target => ({ kind: "machineHammer", actorUid: actor.uid, targetUid: target.uid }));
     if (window.BattleReactionQueue?.enqueue?.(state, actions)) window.BattleReactionQueue.flush(state, damage);
     else targets.forEach(target => resolveHammerTarget(state, actor, target, damage));

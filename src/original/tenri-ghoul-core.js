@@ -87,6 +87,7 @@ window.TenriGhoulCore = (() => {
     const target = foes.slice().sort((a, b) => a.hp - b.hp)[0];
     const roll = window.GameRandom?.sample?.([0, 1, 2], state) ?? 0;
     line(state, unit, "尸鬼飞袭", target);
+    window.BattleTargetLine?.mark?.(state, unit, target, "尸鬼飞袭");
     if (!roll) {
       log(state, `${unit.name} 的尸鬼飞袭指向${target.name}：无事发生（0倍）。`);
       return true;

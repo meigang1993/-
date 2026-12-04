@@ -4,6 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const crypto = require("crypto");
 const ROOT = path.resolve(__dirname, "..");
 const REVERT = process.env.REVERT || "";
 const MAX_LINES = 189;
@@ -92,6 +93,8 @@ const EXPECT = {
   reviveGuard: ["D"], reviveReset: ["D"], idempotent: ["D"],
   docDiscipline: ["E"], docContract: ["E"],
   splitMissingExport: ["H"], splitSignature: ["H"], splitClosureLeak: ["H"],
+  costMissingExport: ["J"], costDupImpl: ["J"], costClosureLeak: ["J"],
+  costSilentFallback: ["J"], costManifestOrder: ["J"], costBodyDrift: ["J"],
 };
 // ---------------- A 通用：行数 / manifest 收录 ----------------
 {
@@ -398,13 +401,17 @@ const EXPECT = {
     return c;
   };
   const onceSrc = src("src/original/skill-once-per-turn.js");
+  // 378 起主文件还依赖费用卡选牌子模块，两个上下文都要按真实 bundle 顺序装配。
+  const costSrc = src("src/original/battle-card-playability-cost.js");
   const ctxSplit = mkCtx(), ctxInline = mkCtx();
   let asmErr = null;
   try {
     vm.runInContext(onceSrc, ctxSplit, { filename: "once.js" });
+    vm.runInContext(costSrc, ctxSplit, { filename: "cost.js" });
     vm.runInContext(handSrc, ctxSplit, { filename: "hand.js" });
     vm.runInContext(mainSrc, ctxSplit, { filename: "main.js" });
     vm.runInContext(onceSrc, ctxInline, { filename: "once.js" });
+    vm.runInContext(costSrc, ctxInline, { filename: "cost.js" });
     if (inlined) vm.runInContext(inlined, ctxInline, { filename: "inlined.js" });
   } catch (e) { asmErr = String(e); }
 
@@ -563,6 +570,211 @@ const EXPECT = {
   check("I", "I3 缺 helpers 时 core 显式抛错、无静默兜底",
     !!missingErr && /辅助模块未装配/.test(missingErr) && !c3.TenriPakikiCore,
     missingErr || "(未抛错)");
+}
+
+// ---------------- J 378 实际拆分：battle-card-playability-cost.js ----------------
+// needsSingleHand / needsHandChoice / standardSuits / canSelectHandCost 同职责整组
+// 搬走后的装配契约 + 等价对照（内联版 / 拆分版 / 工厂二次调用零漂移）。
+{
+  const COST = "src/original/battle-card-playability-cost.js";
+  const MAIN = "src/original/battle-card-playability.js";
+  let costSrc = src(COST), mainSrc = src(MAIN);
+  if (REVERT === "costMissingExport")
+    costSrc = costSrc.replace("  return { needsSingleHand, needsHandChoice, canSelectHandCost };",
+      "  return { needsSingleHand, needsHandChoice };", 1);
+  if (REVERT === "costDupImpl")
+    mainSrc = mainSrc.replace(
+      "  const { needsSingleHand, needsHandChoice, canSelectHandCost } = window.BattleCardPlayabilityCost;",
+      "  const needsSingleHand = () => true, needsHandChoice = () => true, canSelectHandCost = () => true;", 1);
+  if (REVERT === "costClosureLeak")
+    costSrc = costSrc.replace("    if (!candidate || candidate._pendingDraw) return false;",
+      "    if (!candidate || !deps) return false; // 泄漏：引用原工厂闭包变量", 1);
+  if (REVERT === "costSilentFallback")
+    mainSrc = mainSrc.replace(
+      "  if (!window.BattleCardPlayabilityCost?.canSelectHandCost)",
+      "  if (false)", 1);
+  // 搬运时把某个花色判据抄错（结构完全不变）：J7 内联同源仍会判绿，J10 必须打红。
+  if (REVERT === "costBodyDrift")
+    costSrc = costSrc.replace('if (skillCard?.idolKiss) return candidate.suit === "♥";',
+      'if (skillCard?.idolKiss) return candidate.suit === "♦";', 1);
+
+  check("J", "J1 拆出函数签名 (actor, skillCard, candidate, battle, cardIndex) 逐字一致",
+    /function canSelectHandCost\(actor, skillCard, candidate, battle, cardIndex\)/.test(costSrc));
+  const bodyStart = costSrc.indexOf("  const needsSingleHand =");
+  const bodyEnd = costSrc.indexOf("\n  return { needsSingleHand");
+  const fnBody = bodyStart >= 0 && bodyEnd > bodyStart
+    ? costSrc.slice(bodyStart, bodyEnd) : "";
+  const closureVars = ["deps", "sameSideUnits", "opposingUnits", "effectiveCard",
+    "hasVisibleHand", "oncePerTurnRegistry", "timeStopTable",
+    "mieryulaSkillsRegistry", "blockedByHand", "blockedByUsage",
+    "blockedByBattle", "hasNoIntentCost", "canComboAttack", "canBorrowSlash",
+    "canMagicBullet", "canPlay", "activeRelicOf", "hasSkill"];
+  const leaked = closureVars.filter(v => new RegExp("\\b" + v + "\\b").test(fnBody));
+  check("J", "J2 搬走的函数体不引用原工厂任何闭包变量（零隐式依赖）",
+    leaked.length === 0 && fnBody !== "", leaked);
+  check("J", "J3 主文件无残留同名实现，子模块只定义/导出这一组函数",
+    !/function canSelectHandCost\(/.test(mainSrc)
+    && !/const needsSingleHand =/.test(mainSrc)
+    && !/const needsHandChoice =/.test(mainSrc)
+    && !/const standardSuits =/.test(mainSrc)
+    && (costSrc.match(/^  function /gm) || []).length === 1
+    && /return \{ needsSingleHand, needsHandChoice, canSelectHandCost \};/.test(costSrc));
+  check("J", "J4 缺模块时显式抛错而非静默兜底，且用严格解构引用一次",
+    /if \(!window\.BattleCardPlayabilityCost\?\.canSelectHandCost\)\s*throw new Error/.test(mainSrc)
+    && /const \{ needsSingleHand, needsHandChoice, canSelectHandCost \} = window\.BattleCardPlayabilityCost;/.test(mainSrc)
+    && (mainSrc.match(/window\.BattleCardPlayabilityCost/g) || []).length === 2);
+  const jBundle = Object.entries(manifest).find(([, list]) =>
+    list.includes("battle-card-playability.js"));
+  let jList = jBundle ? jBundle[1].slice() : [];
+  if (REVERT === "costManifestOrder") {
+    jList = jList.filter(f => f !== "battle-card-playability-cost.js");
+    jList.splice(jList.indexOf("battle-card-playability.js") + 1, 0,
+      "battle-card-playability-cost.js");
+  }
+  const iCost = jList.indexOf("battle-card-playability-cost.js");
+  const iHand = jList.indexOf("battle-card-playability-hand.js");
+  const iMain = jList.indexOf("battle-card-playability.js");
+  check("J", "J5 子模块与消费者同属 battle-rules，且 cost < hand < main 紧邻装配",
+    !!jBundle && jBundle[0] === "battle-rules"
+    && iCost === iHand - 1 && iHand === iMain - 1
+    && jList.filter(f => f === "battle-card-playability-cost.js").length === 1,
+    { iCost, iHand, iMain });
+  let rules = "";
+  try { rules = fs.readFileSync(path.join(ROOT, "publish/bundles/battle-rules.min.js"), "utf8"); } catch (_) {}
+  const iCostOut = rules.indexOf("BattleCardPlayabilityCost="),
+    iHandOut = rules.indexOf("BattleCardPlayabilityHand="),
+    iMainOut = rules.indexOf("BattleCardPlayability=");
+  check("J", "J6 产物 battle-rules.min.js 同源：cost < hand < main 三者都已打包",
+    iCostOut >= 0 && iHandOut >= 0 && iMainOut >= 0
+    && iCostOut < iHandOut && iHandOut < iMainOut,
+    { iCostOut, iHandOut, iMainOut });
+
+  // J7 等价对照：把 cost 子模块函数体内联回主文件，构造「假设未拆分」版本。
+  const guardStart = mainSrc.indexOf("  // 费用卡选牌条件已整体拆到");
+  const destructure = mainSrc.indexOf(
+    "  const { needsSingleHand, needsHandChoice, canSelectHandCost } = window.BattleCardPlayabilityCost;");
+  const destructureEnd = destructure >= 0 ? mainSrc.indexOf("\n", destructure) + 1 : -1;
+  const inlined = guardStart >= 0 && destructureEnd > guardStart && fnBody !== ""
+    ? mainSrc.slice(0, guardStart) + fnBody + "\n" + mainSrc.slice(destructureEnd)
+    : "";
+
+  const mkCtx = () => {
+    const c = { console, setTimeout, clearTimeout };
+    c.window = c; c.globalThis = c; vm.createContext(c);
+    c.BattleLog = { add: () => {} }; c.BattleLines = { skill: () => {} };
+    c.RelicSystem = { hasEquipped: () => false };
+    c.BattlePlayabilityRegistries = () => ({
+      oncePerTurnRegistry: () => c.SkillOncePerTurn,
+      timeStopTable: () => ({ isSkillDisabled: () => false }),
+      mieryulaSkillsRegistry: () => ({ blocksTactic: () => false }),
+    });
+    c.CardUtils = {
+      battleView: (state, actor, card) => card,
+      isKillCard: cc => cc?.type === "slash" || /杀$/.test(cc?.name || ""),
+      magicBulletCards: () => [],
+    };
+    c.WithererSkills = {}; c.OrcDungeonSkills = {}; c.AbeKarunaBubbleSkills = {};
+    c.NoaCharmSkills = {}; c.AngelicaLukaSkills = {}; c.LokarSkills = {};
+    c.BakarSkills = { armyOrderIndexes: () => [] };
+    c.BattleHealTargetRules = {}; c.BattleStatusCards = {};
+    c.GameRandom = {}; c.CharacterSkillAccess = undefined;
+    return c;
+  };
+  const onceSrc = src("src/original/skill-once-per-turn.js");
+  const handSrc = src("src/original/battle-card-playability-hand.js");
+  const ctxSplit = mkCtx(), ctxInline = mkCtx();
+  let asmErr = null;
+  try {
+    vm.runInContext(onceSrc, ctxSplit, { filename: "once.js" });
+    vm.runInContext(costSrc, ctxSplit, { filename: "cost.js" });
+    vm.runInContext(handSrc, ctxSplit, { filename: "hand.js" });
+    vm.runInContext(mainSrc, ctxSplit, { filename: "main.js" });
+    vm.runInContext(onceSrc, ctxInline, { filename: "once.js" });
+    vm.runInContext(handSrc, ctxInline, { filename: "hand.js" });
+    if (inlined) vm.runInContext(inlined, ctxInline, { filename: "inlined.js" });
+  } catch (e) { asmErr = String(e); }
+
+  const deps = { isKillCard: cc => cc?.type === "slash" || /杀$/.test(cc?.name || "") };
+  const SKILL_CARDS = [
+    {}, { idolKiss: true }, { crazyShooting: true }, { succubusFork: true },
+    { assassinLatex: true }, { demonPoker: true }, { pakikiGlove: true },
+    { mariaHonorBlessing: true }, { armyOrder: true }, { bloodPact: true },
+    { elranaHeal: true }, { elranaBag: true }, { ailengBet: true },
+    { supportChoice: true }, { mariaHonorBlessing: true, armyOrder: true },
+  ];
+  const CANDIDATES = [
+    null,
+    { suit: "♥", type: "slash", _pendingDraw: true },
+    { suit: "♥", type: "slash" }, { suit: "♦", type: "tactic" },
+    { suit: "♠", type: "slash" }, { suit: "♣", type: "consume" },
+    { suit: "★", type: "tactic" }, { suit: "♥", type: "tactic" },
+  ];
+  const HANDS = [
+    [],
+    [{ suit: "♥", type: "slash" }],
+    [{ suit: "♠", type: "tactic" }, { suit: "♥", type: "slash" }],
+    ["♥", "♦", "♠", "♣"].map((suit, i) => ({ suit, type: i % 2 ? "tactic" : "slash" })),
+  ];
+  const PICKS = [[], [0], [0, 1], [0, 1, 2, 3], [1], [2]];
+  const TOTAL = SKILL_CARDS.length * CANDIDATES.length * HANDS.length * PICKS.length;
+  let compared = 0, mismatches = [], evalErr = null;
+  let A = null, A2 = null;
+  try {
+    A = ctxSplit.BattleCardPlayability(deps);
+    const B = ctxInline.BattleCardPlayability(deps);
+    A2 = ctxSplit.BattleCardPlayability(deps);
+    for (const skill of SKILL_CARDS) for (const cand of CANDIDATES)
+      for (const hand of HANDS) for (const picks of PICKS) {
+        const actor = { uid: "u", side: "ally", ref: "u", hp: 100, intent: 2,
+          hand: hand.map(c => ({ ...c })), battleRelics: [], stats: { handLimit: 5 } };
+        const battle = { allies: [actor], enemies: [], turn: 1, phase: 4,
+          locked: false, selectedBagIndexes: picks.slice() };
+        const snap = api => JSON.stringify({
+          needsSingleHand: api.needsSingleHand(skill),
+          needsHandChoice: api.needsHandChoice(skill),
+          canSelectHandCost: api.canSelectHandCost(actor, skill, cand, battle, 1),
+        });
+        const a = snap(A), b = snap(B), a2 = snap(A2);
+        compared += 1;
+        if (a !== b || a !== a2)
+          mismatches.push({ skill: Object.keys(skill).join(","), a, b, a2 });
+      }
+  } catch (e) { evalErr = String(e); }
+  check("J", "J8 聚合层严格转发：三个导出符号与子模块引用同一函数对象，二次调用不漂移",
+    !!A && !!A2
+    && A.needsSingleHand === ctxSplit.BattleCardPlayabilityCost.needsSingleHand
+    && A.needsHandChoice === ctxSplit.BattleCardPlayabilityCost.needsHandChoice
+    && A.canSelectHandCost === ctxSplit.BattleCardPlayabilityCost.canSelectHandCost
+    && A2.canSelectHandCost === A.canSelectHandCost);
+  const cMissing = mkCtx();
+  let missingErr = null;
+  try {
+    vm.runInContext(onceSrc, cMissing, { filename: "once.js" });
+    vm.runInContext(handSrc, cMissing, { filename: "hand.js" });
+    vm.runInContext(mainSrc, cMissing, { filename: "main-no-cost.js" });
+    cMissing.BattleCardPlayability(deps);
+  } catch (e) { missingErr = String(e); }
+  check("J", "J9 缺子模块时主工厂显式抛错、无静默兜底",
+    !!missingErr && /battle-card-playability-cost/.test(missingErr),
+    missingErr || "(未抛错)");
+  check("J", `J7 等价对照：内联版 / 拆分版 / 工厂二次调用，${compared} 组输入逐条一致（零行为漂移）`,
+    !asmErr && !evalErr && inlined !== "" && compared === TOTAL
+    && mismatches.length === 0,
+    { asmErr, evalErr, compared, TOTAL, mismatches: mismatches.slice(0, 3) });
+
+  // J10：固化「378 拆分前原版整组」的 SHA256，堵住 J7 的固有盲区 ——
+  // J7 的 inlined 是从当前 costSrc 构造的，若搬运时抄错一个判据，拆分版与
+  // 内联版会一起错、逐条仍「一致」，等价对照永远判绿。故必须引入不随 git HEAD
+  // 变化的外部基准（HEAD 会随提交前移，不能直接动态读取）。
+  const GOLDEN_COST_SHA256 = "66dd26977a34261053c9c11b03e0c13050ba7274b37a1ae7cce6088ca95217e4";
+  const j10Start = costSrc.indexOf("  const needsSingleHand =");
+  const j10End = costSrc.indexOf("\n  return { needsSingleHand", j10Start);
+  const j10Body = j10Start >= 0 && j10End > j10Start
+    ? costSrc.slice(j10Start, j10End) : "";
+  const j10Sha = crypto.createHash("sha256").update(j10Body).digest("hex");
+  check("J", "J10 搬走的函数体与拆分前原版逐字一致（SHA256 固化基准，防搬运抄错）",
+    j10Sha === GOLDEN_COST_SHA256,
+    { sha: j10Sha, golden: GOLDEN_COST_SHA256 });
 }
 
 const failed = results.filter(r => !r.ok);

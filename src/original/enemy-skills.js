@@ -86,6 +86,7 @@ window.EnemySkills = (() => {
     state.battle.lastClash = event;
     state.battle.animQueue?.push(event);
     window.BattleLines?.skill(state, unit, "爱之鞭挞");
+    window.BattleTargetLine?.mark?.(state, unit, target, "爱之鞭挞");
     window.BattleLog.add(state, `机器魅魔发动爱之鞭挞：${event.a} 对 ${event.t}，${success ? "拼花成功" : "拼花失败"}。`);
     if (success) {
       damage(state, target, unit.hand.filter(card => card.suit === "♥" && !card._pendingDraw).length

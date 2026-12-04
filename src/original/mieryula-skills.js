@@ -102,6 +102,10 @@ window.MieryulaSkills = (() => {
       if (actor.usedMieryulaTimeStop) return true;
       actor.usedMieryulaTimeStop = true;
       line(state, actor, "神奇怀表");
+      // 373：技能卡 target=self，record 拒绝自我目标；效果是对全体敌方施加时停标记
+      // （无伤害载荷），补一条全体线。目标口径与 TS().mark 的 battle.enemies 完全一致。
+      window.BattleTargetLine?.mark?.(state, actor,
+        (state.battle.enemies || []).filter(u => u && u.hp > 0), "神奇怀表");
       const count = TS().mark(state, actor);
       window.BattleLog?.add(state, count
         ? `${actor.name} 发动神奇怀表，${count}名敌方角色被时停，将跳过其回合且技能失效。`

@@ -92,13 +92,13 @@ const openManual = async page => {
   await page.locator("[data-butler-tab='explore']").click();
   await page.waitForTimeout(120);
   const exploreRows = await page.locator(".butler-group").count();
-  // 4 个副本 + 1 个「新手引导」组（完成新手引导首战，单独成组）
-  T("探索目标列出 4 个副本 + 1 个新手引导组", exploreRows === 5, { exploreRows });
+  // 338 起 5 个正式副本（含研究所）+ 1 个「新手引导」组
+  T("探索目标列出 5 个副本 + 1 个新手引导组", exploreRows === 6, { exploreRows });
 
   await page.locator("[data-butler-tab='elite']").click();
   await page.waitForTimeout(120);
   const eliteGroups = await page.locator(".butler-group").count();
-  T("精英目标按副本分组", eliteGroups >= 4, { eliteGroups });
+  T("精英目标按副本分组（5 个副本）", eliteGroups >= 5, { eliteGroups });
 
   await page.locator("[data-butler-tab='boss']").click();
   await page.waitForTimeout(120);

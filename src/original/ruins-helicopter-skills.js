@@ -25,8 +25,9 @@ window.RuinsHelicopterSkills = (() => {
     pair.map(item => item.index).sort((a, b) => b - a)
       .forEach(index => actor.hand.splice(index, 1));
     // 代价牌按原身份入弃牌堆（就地改写会污染牌库，见冰心双刺剑的离手还原说明）
+    // 371：两张代价牌同样是弃置的手牌，须有飞牌动画；整批由 pushDiscardBatch 合并成一段。
     pair.forEach(item => window.BattleCards?.put?.(state.battle, actor, item.card, "discard",
-      { skipAnim: true, showDiscard: true }));
+      { showDiscard: true }));
     const card = window.CardUtils?.fromEntity?.("机枪扫杀", {
       allTargets: targets.map(unit => unit.uid),
       aoeLineShown: true,

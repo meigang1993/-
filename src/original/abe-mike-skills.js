@@ -18,6 +18,8 @@ window.AbeMikeSkills = (() => {
     const shown = window.GameRandom.sample(visible(unit), state);
     if (!shown) return true;
     window.BattleLines?.skill(state, unit, "星光拔刀斩");
+    window.BattleTargetLine?.mark?.(state, unit,
+      alive(state.battle.allies), "星光拔刀斩");
     reveal(state, "星光拔刀斩", [shown]);
     window.BattleLog.add(state, `${unit.name} 展示${shown.suit || ""}${shown.name}发动星光拔刀斩。`);
     const actions = [];

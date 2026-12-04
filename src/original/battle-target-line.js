@@ -36,6 +36,21 @@ window.BattleTargetLine = (() => {
           || (card?._cardResolutionId
             && event.card?._cardResolutionId === card._cardResolutionId)))
     ));
+  // 337~349 新增的「自动发动」技能（准备 / 结束阶段、标记判定、状态触发）
+  // 没有技能卡对象：伤害载荷只是 type:"skill" 的纯结算对象，useCard 与
+  // directDamage 两处挂点都够不到（或载荷不带 skillLike 字段），334 期
+  // 全量审计只覆盖「技能卡 + 虚拟牌」而漏掉了这一整类。这里给有台词、
+  // 有明确目标的独立发动补一条轻量线，复用同一套 record 判据与去重。
+  // 状态 DOT / 连击追加段 / 技能卡内部载荷仍按 334 口径豁免，不画线。
+  function mark(state, actor, targets, cardName) {
+    const list = (Array.isArray(targets) ? targets : [targets])
+      .filter(t => t && t.uid && t.hp > 0 && t.uid !== actor?.uid);
+    if (!actor?.uid || !list.length) return false;
+    const card = { name: cardName, type: "skill", _skill: true,
+      skillName: cardName };
+    if (list.length > 1) card.allTargets = list.map(t => t.uid);
+    return record(state, actor, list[0], card);
+  }
   function record(state, actor, target, card = null) {
     const b = state?.battle;
     if (!b || !b.animQueue || !actor?.uid || !target?.uid || !card) return false;
@@ -66,5 +81,5 @@ window.BattleTargetLine = (() => {
     });
     return true;
   }
-  return { record, isSkillLike, isExcluded, groupUids, HOLD_MS };
+  return { record, mark, isSkillLike, isExcluded, groupUids, HOLD_MS };
 })();

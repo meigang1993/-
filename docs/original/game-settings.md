@@ -1062,5 +1062,72 @@ When a setting changes:
 - `尸女乳房` is an active relic (once per play phase, discard 1 hand card,
   heal attack+magic); `尸女鬼淫手` makes entity-card damage pleasure-typed and
   all kills free of `淫气` cost via the shared `hasNoIntentCost` predicate.
-- New logic lives in five small source files; files already at the 189-line
-  hard cap (battle-combat.js, battle-card-playability.js) must stay untouched.
+- New logic lives in five small source files; `battle-combat.js` is still near
+  the 189-line hard cap and must stay untouched. `battle-card-playability.js`
+  was safely split in 378 (see the contract below) and is no longer at the cap.
+
+## 378 hand-cost safe split contract
+- `battle-card-playability-cost.js` is an IIFE singleton exporting exactly
+  `needsSingleHand`, `needsHandChoice`, `canSelectHandCost`. It has zero
+  factory-closure dependencies: only its own `standardSuits` set and the five
+  call arguments (`actor`, `skillCard`, `candidate`, `battle`, `cardIndex`).
+  `needsHandChoice` depends on `needsSingleHand` from the same moved group.
+- `battle-card-playability.js` keeps only a missing-module guard with an
+  explicit throw and one strict destructure. All 11 exports and the three
+  signatures are unchanged. `hasVisibleHand`, `blockedByBattle`,
+  `timeStopTable()`, `mieryulaSkillsRegistry()` and `blockedByHand` stay in the
+  main factory — they are not part of this group and must not be moved.
+- Assembly order in `tools/publish-bundles.json` (`battle-rules`): registries <
+  cost < hand < playability < targeting. Putting cost before hand preserves the
+  317 H5 adjacency assertion (hand immediately before playability).
+- Verified by `check-safe-split.js` J1~J10 (2880-case inlined vs split vs
+  second-factory equivalence, 6 REVERT cases) and
+  `test-playability-cost-live.js` (9 checks on the real publish bundle).
+- Inlined-equivalence checks are self-referential: the "unsplit" version is
+  built from the current submodule source, so a miscopied predicate makes both
+  sides wrong together and the comparison stays green. J10 therefore pins the
+  SHA256 of the pre-split function group (a fixed constant, not a live git HEAD
+  read) and REVERT `costBodyDrift` proves it turns red on a one-character drift.
+  Independent post-split audit also compared 48384 cases against the original
+  HEAD source in both a Node vm and the real publish bundle: zero differences.
+
+## 379 pointer-line contract
+
+- The **only** pre-play line is the pointer line drawn *after* the player has
+  actually designated a target (click / drag-drop): `BattleEffects.choose →
+  sync` reads only `pendingTargetUids` / `pendingTargetUid`, filters the actor's
+  own uid, and draws one line per designated target. Switching targets redraws;
+  `clearTarget` removes both pending state and lines; moving the pointer away
+  keeps the line (San Guo Sha style, unlike a hover preview).
+- `battle-action-target-bindings.js` no longer registers `onpointerenter` /
+  `onpointerleave`; `previewTarget` / `clearTargetPreview` are deleted entirely
+  (no dead code). The click `onclick` binding is unchanged.
+- `BattleEffects.sync` must not call `BattleEffectPlay.groupTargetUids`:
+  that was the selection-state group preview which drew all-enemy lines before
+  any target existed (machine-gun sweep, meteor kill, demon invasion, grand
+  melee, and Carlos's crazy shooting conversion). Group lines are still drawn
+  at play time by `BattleEffectPlay.playCard` / `groupTargetUids` and by the
+  334/373 `targetLine` animation events; those assets are untouched.
+- Verified by `check-379-pointer-line.js` (source contracts + 5 REVERT cases)
+  and `test-379-pointer-line-live.js` (16 checks on the real publish bundle:
+  whole-card selection matrix, pointer events, click/switch/multi/self/cancel,
+  retained flight and skill lines, zero JS errors).
+
+## 380 pointer-line origin
+
+- The pointer line starts at **the acting unit's own portrait**
+  (`unitArt(actor.uid)`), like the arrow from a player's own general card in
+  San Guo Sha. `BattleEffects.sync` computes `origin = unitArt(actor?.uid) ||
+  card` once and uses `center(origin)` for all four drawing paths (single,
+  multi-target, `setLines` group of chosen targets, combo main line). No
+  `center(card)` remains in `sync`; the fallback only covers a not-yet-rendered
+  portrait DOM.
+- **Not changed**: `BattleEffectPlay.playCard` still computes
+  `from = actor.side === "ally" ? card || unitArt(actor.uid) : ...` — that is the
+  played card's flight animation, not a designation pointer line. The 334/373
+  `BattleEffectTargetLine` handler already starts at `unitArt(event.uid)`.
+- Verified by `check-379-pointer-line.js` B6 + C4 (REVERT `cardOrigin` and
+  `flightOrigin` turn precisely red) and `test-379-pointer-line-live.js`
+  `03c / 06 / 06b / 07 / 08 / 09` (every line's `style.left/top` equals the
+  acting portrait center within 6px across the whole card matrix, and the
+  selected card icon center is clearly far away).

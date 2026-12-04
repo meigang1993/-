@@ -125,6 +125,7 @@ window.HitwellSkills = (() => {
     const amount = attackOf(target);
     if (amount <= 0) return false;
     const text = `${target.name} 触发心血之咒，${actor.name}未能交出♥红桃牌，受到${amount}点伤害。`;
+    window.BattleTargetLine?.mark?.(state, target, actor, "心血之咒");
     // 与疯狂刺刀/幻影剑舞/魔之连杀同一机制：入反应队列，由 requestFlush
     // 在延后回调结束后驱动，多段剩余段不会被打断，伤害也不会滞留。
     const action = window.BattleReactionQueue?.directDamageAction?.(

@@ -21,11 +21,10 @@ window.BattleActionTargetBindings = (() => {
     return null;
   }
 
+  // 379：不再绑定 pointerenter / pointerleave 的「悬停预览线」。
+  // 指向线（三国杀口径）只在玩家真正点击 / 拖放指定了目标之后绘制，由
+  // BattleEffects.choose → sync 负责；出牌时的飞牌线与技能发动目标线照旧。
   function bindTargetActions() {
-    document.querySelectorAll(".selectable-target .unit-art").forEach(art => {
-      art.onpointerenter = () => previewTarget(art);
-      art.onpointerleave = clearTargetPreview;
-    });
     document.querySelectorAll("[data-target]").forEach(target => {
       target.onclick = event => {
         event.stopPropagation();
@@ -71,38 +70,5 @@ window.BattleActionTargetBindings = (() => {
     );
   }
 
-  function previewTarget(art) {
-    const battle = state.battle;
-    const actor = BattleSystem.active(battle);
-    const selected = battle?.selectedSkillCard || actor?.hand[battle?.selectedCardIndex];
-    const card = battleCardView(actor, selected);
-    const choosingPartner = (card?.borrowSlash || card?.comboAttack)
-      && !battle.comboPartnerUid;
-    const choosingTarget = card?.borrowSlash && battle.comboPartnerUid
-      && !battle.pendingTargetUid || card?.comboAttack && battle.comboPartnerUid
-      && !battle.pendingTargetUid;
-    if (battle?.locked || (battle?.selectedCardIndex == null && !battle?.selectedSkillCard)
-      || BattleEffects.animating || card?.soulChain || battle.mantisExtraPickable
-      || choosingPartner || choosingTarget) return;
-    BattleEffects.choose(state, art.closest("[data-target]").dataset.target);
-  }
-
-  function clearTargetPreview() {
-    const battle = state.battle;
-    const actor = BattleSystem.active(battle);
-    const selected = battle?.selectedSkillCard || actor?.hand[battle?.selectedCardIndex];
-    const card = battleCardView(actor, selected);
-    const choosingBorrowTarget = card?.borrowSlash
-      && battle.comboPartnerUid && !battle.pendingTargetUid;
-    const choosingComboTarget = card?.comboAttack
-      && battle.comboPartnerUid && !battle.pendingTargetUid;
-    if ((battle?.selectedCardIndex != null || battle?.selectedSkillCard)
-      && !BattleEffects.animating && !card?.soulChain && !battle.mantisExtraPickable
-      && !choosingBorrowTarget && !choosingComboTarget
-      && !(card?.comboAttack && battle.comboPartnerUid)) {
-      BattleEffects.clearTarget(state);
-    }
-  }
-
-  return { bindTargetActions, previewTarget, clearTargetPreview };
+  return { bindTargetActions };
 })();

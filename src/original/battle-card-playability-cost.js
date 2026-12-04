@@ -1,0 +1,40 @@
+// 出牌阶段「费用卡选牌条件」判定：从 battle-card-playability.js 整体拆出。
+// 378 安全拆分：needsSingleHand / needsHandChoice / standardSuits / canSelectHandCost
+// 是同一职责、且零工厂闭包依赖的一组，按 316 纪律整体搬走，主文件只保留严格转发。
+// 零加载期副作用：只依赖传入的 actor / skillCard / candidate / battle / cardIndex，
+// 以及模块内 standardSuits 常量；不碰 deps、登记表、hasVisibleHand 等主工厂闭包。
+window.BattleCardPlayabilityCost = (() => {
+  const needsSingleHand = card => !!(card?.bloodPact || card?.idolKiss
+    || card?.crazyShooting || card?.demonPoker
+    || card?.succubusFork || card?.assassinLatex
+    || card?.elranaHeal || card?.pakikiGlove);
+  // 【支援】点击即使用并进入 supportHandoff 挂起分牌态，不占用费用卡选牌态，
+  // 也不设 selectedCardIndex；因此不能进 needsHandChoice / needsSingleHand。
+  const needsHandChoice = card => needsSingleHand(card) || !!card?.elranaBag || card?.armyOrder || card?.ailengBet || !!card?.mariaHonorBlessing;
+  const standardSuits = new Set(["♥", "♦", "♠", "♣"]);
+  function canSelectHandCost(actor, skillCard, candidate, battle, cardIndex) {
+    if (!candidate || candidate._pendingDraw) return false;
+    if (skillCard?.idolKiss) return candidate.suit === "♥";
+    if (skillCard?.crazyShooting) return ["♥", "♦"].includes(candidate.suit);
+    if (skillCard?.succubusFork) return candidate.suit === "♥";
+    if (skillCard?.assassinLatex) return candidate.suit === "♠" || candidate.suit === "♣";
+    if (skillCard?.demonPoker) return candidate.type !== "tactic";
+    // 【淫技技师手套】与其它选牌饰品同口径：只允许把红色牌当 cost，
+    // 避免玩家选了黑牌后 useGlove 又静默改用第一张红牌。
+    if (skillCard?.pakikiGlove) return ["♥", "♦"].includes(candidate.suit);
+    if (skillCard?.mariaHonorBlessing) {
+      const picked = battle?.selectedBagIndexes || [];
+      if (picked.includes(cardIndex)) return true;
+      if (!standardSuits.has(candidate.suit) || picked.length >= 4) return false;
+      return !picked.some(index => actor?.hand?.[index]?.suit === candidate.suit);
+    }
+    if (!skillCard?.armyOrder) return true;
+    const picked = battle?.selectedBagIndexes || [];
+    if (picked.includes(cardIndex)) return true;
+    if (!standardSuits.has(candidate.suit) || picked.length >= 2) return false;
+    const first = actor?.hand?.[picked[0]];
+    return !first || standardSuits.has(first.suit) && first.suit === candidate.suit;
+  }
+
+  return { needsSingleHand, needsHandChoice, canSelectHandCost };
+})();

@@ -31,11 +31,20 @@ window.BattleEffects = (() => {
       enemyLine = actor?.side === "enemy",
       source = b?.selectedSkillCard || actor?.hand?.[b?.selectedCardIndex],
       selected = effectiveCard(actor, source),
-      foes = actor?.side === "enemy" ? b?.allies : b?.enemies,
-      groupUids = P.groupTargetUids?.(actor, selected, source, b, foes) || [],
+      // 379 指向线（三国杀口径）：只画「已经点击 / 拖放指定的目标」。
+      // 不再用 groupTargetUids 兜底——那是选中态的群体预览线，会在玩家还没
+      // 指定任何目标（群体牌、疯狂射击转化）时就画出一整片线。出牌时的群体
+      // 飞牌线由 BattleEffectPlay.playCard 自己按 groupTargetUids 绘制，不受影响。
       pendingUids = b?.pendingTargetUids || [],
-      uids = pendingUids.length ? pendingUids : groupUids,
-      arts = uids.map(targetArt).filter(Boolean);
+      uids = (pendingUids.length ? pendingUids
+        : b?.pendingTargetUid ? [b.pendingTargetUid] : [])
+        .filter(uid => uid !== actor?.uid),
+      arts = uids.map(targetArt).filter(Boolean),
+      // 380 三国杀口径：指向线从「行动者自己的头像」画向目标，不再从
+      // 选中的手牌 / 技能图标起。出牌飞牌线仍由 BattleEffectPlay 从牌面
+      // 起飞（那是牌飞出去的动画，不是指定目标的指向线），两者语义不同。
+      // 头像 DOM 未就绪时退回牌面，保证极端情况下不至于整条线消失。
+      origin = unitArt(actor?.uid) || card;
     if (heldLine) {
       const from = unitArt(heldLine.actorUid), to = targetArt(heldLine.targetUid);
       if (from && to) return setLine(
@@ -46,23 +55,20 @@ window.BattleEffects = (() => {
     if (card && art && (selected?.comboAttack || selected?.borrowSlash)
       && b?.comboPartnerUid) {
       const partnerArt = targetArt(b.comboPartnerUid);
-      if (partnerArt) { setComboLines(center(card), center(partnerArt), center(art), false); flashComboPartner(partnerArt); return; }
+      if (partnerArt) { setComboLines(center(origin), center(partnerArt), center(art), false); flashComboPartner(partnerArt); return; }
     }
-    if (card && groupUids.length && arts.length) {
-      return setLines(center(card), arts.map(center), false, enemyLine);
-    }
+    // 多选态（锁魂 / 迅捷螳螂刀）点击几个目标就画几条，不再叠加群体预览。
     if (card && arts.length > 1) {
-      return setLines(center(card), arts.map(center), false, enemyLine);
+      return setLines(center(origin), arts.map(center), false, enemyLine);
     }
     if (card && arts.length === 1) {
-      return setLine(center(card), center(arts[0]), false, enemyLine);
+      return setLine(center(origin), center(arts[0]), false, enemyLine);
     }
     // 自我目标技能（疯狂射击、热血契约、贪玩老虎机…共 15 个 target:"self"）
-    // 会把 pendingTargetUid 设成自己。此时目标线连回自己头像没有信息量，
-    // 反而像"要打自己"——疯狂射击在还没选红色手牌时尤其明显。
-    // 注意：只挡单体兜底分支；群体分支（已选定转化牌后指向全体敌方）不受影响。
+    // 会把 pendingTargetUid 设成自己；已在 uids 里过滤，不会连回自己头像。
+    // 未指定任何目标（含全部 targetless / 群体牌）时一律不画线。
     if (!uid || !card || !art || uid === actor?.uid) return hideLine();
-    setLine(center(card), center(art), false, enemyLine);
+    setLine(center(origin), center(art), false, enemyLine);
   }
   function choose(state, uid) {
     if (!window.BattleSystem.chooseTarget(state, uid)) return false;

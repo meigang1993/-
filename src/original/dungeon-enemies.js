@@ -2,6 +2,15 @@ window.DungeonEnemyGroups = (() => {
   const sample = (list, state) => window.GameRandom.sample(list, state);
   const rand = (min, max, state) => window.GameRandom.int(min, max, state);
   function bossGroup(pool, diff, bosses, state = window.state) {
+    // 347 研究所两位领主：赏金战必须与正常 BOSS 节点同一固定组合。
+    // 通用兜底 ["mecha_minotaur", boss.id, "skeleton_patrol"] 的两个 id 不在
+    // 研究所池里，fixedGroup 会静默 sample(pool) 回退成随机怪，曾出现
+    // 「夏娃+夏娃+被合体少女」三 BOSS 或「突击队+被合体少女+杰明」混编，
+    // 且被合体少女拿不到两只无垢食尸鬼队友（群尸齐攻口径被破坏）。
+    if (bosses.length === 1 && bosses[0].id === "tenri_eva")
+      return fixedGroup(pool, diff, "boss", ["tenri_eva"], state);
+    if (bosses.length === 1 && bosses[0].id === "tenri_merged_ghouls")
+      return fixedGroup(pool, diff, "boss", ["tenri_ghoul", "tenri_merged_ghouls", "tenri_ghoul"], state);
     if (bosses.length === 1 && bosses[0].id === "xx_witherer_1124") return fixedGroup(pool, diff, "boss", [bosses[0].id], state);
     if (bosses.length === 1 && bosses[0].id === "demon_king_bakaar") return fixedGroup(pool, diff, "boss", ["demon_mecha_cerberus", bosses[0].id], state);
     if (bosses.length === 1 && bosses[0].id === "shark_captain_mordio") return fixedGroup(pool, diff, "boss", ["shark_pirate_raider", bosses[0].id, "shark_pirate_crew", "shark_pirate_crew"], state);
@@ -22,6 +31,9 @@ window.DungeonEnemyGroups = (() => {
       assassin_sakura_risa: ["demon_witch", "assassin_sakura_risa", "demon_witch"],
       // orc_king_bondi 若不写会落到 groups[id] || [id] 回退（结果同 [id]），此处显式声明以免歧义。
       orc_king_bondi: ["orc_king_bondi"],
+      // 研究所精英（赏金战与正常精英战共用）：杰明单挑 / 防爆队+帕琦琦+突击队
+      tenri_jamin: ["tenri_jamin"],
+      tenri_pakiki: ["tenri_guard", "tenri_pakiki", "tenri_assault"],
       // 废墟沙城精英三组合（赏金战与正常精英战共用）：
       //   组合一 梅尔卡坦克 + 武装直升机
       //   组合二 梅尔卡坦克 + 装甲运输车 + 贵族军士兵 + 贵族军士兵

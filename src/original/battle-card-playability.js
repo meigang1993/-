@@ -10,37 +10,12 @@ window.BattleCardPlayability = deps => {
     window.CardUtils?.battleView?.(window.state, actor, card)
     || window.WithererSkills?.displayCard?.(actor, card) || card;
   const hasVisibleHand = unit => unit.hand.some(card => !card._pendingDraw);
-  const needsSingleHand = card => !!(card?.bloodPact || card?.idolKiss
-    || card?.crazyShooting || card?.demonPoker
-    || card?.succubusFork || card?.assassinLatex
-    || card?.elranaHeal || card?.pakikiGlove);
-  // 【支援】点击即使用并进入 supportHandoff 挂起分牌态，不占用费用卡选牌态，
-  // 也不设 selectedCardIndex；因此不能进 needsHandChoice / needsSingleHand。
-  const needsHandChoice = card => needsSingleHand(card) || !!card?.elranaBag || card?.armyOrder || card?.ailengBet || !!card?.mariaHonorBlessing;
-  const standardSuits = new Set(["♥", "♦", "♠", "♣"]);
-  function canSelectHandCost(actor, skillCard, candidate, battle, cardIndex) {
-    if (!candidate || candidate._pendingDraw) return false;
-    if (skillCard?.idolKiss) return candidate.suit === "♥";
-    if (skillCard?.crazyShooting) return ["♥", "♦"].includes(candidate.suit);
-    if (skillCard?.succubusFork) return candidate.suit === "♥";
-    if (skillCard?.assassinLatex) return candidate.suit === "♠" || candidate.suit === "♣";
-    if (skillCard?.demonPoker) return candidate.type !== "tactic";
-    // 【淫技技师手套】与其它选牌饰品同口径：只允许把红色牌当 cost，
-    // 避免玩家选了黑牌后 useGlove 又静默改用第一张红牌。
-    if (skillCard?.pakikiGlove) return ["♥", "♦"].includes(candidate.suit);
-    if (skillCard?.mariaHonorBlessing) {
-      const picked = battle?.selectedBagIndexes || [];
-      if (picked.includes(cardIndex)) return true;
-      if (!standardSuits.has(candidate.suit) || picked.length >= 4) return false;
-      return !picked.some(index => actor?.hand?.[index]?.suit === candidate.suit);
-    }
-    if (!skillCard?.armyOrder) return true;
-    const picked = battle?.selectedBagIndexes || [];
-    if (picked.includes(cardIndex)) return true;
-    if (!standardSuits.has(candidate.suit) || picked.length >= 2) return false;
-    const first = actor?.hand?.[picked[0]];
-    return !first || standardSuits.has(first.suit) && first.suit === candidate.suit;
-  }
+  // 费用卡选牌条件已整体拆到 battle-card-playability-cost.js（378 安全拆分），
+  // 这里只做严格转发，保持导出面与调用签名完全一致。缺模块时显式抛错，
+  // 禁止静默兜底 —— 否则所有费用卡选牌判定会一起失效且毫无报错。
+  if (!window.BattleCardPlayabilityCost?.canSelectHandCost)
+    throw new Error("[battle-card-playability-cost] 模块未装配：battle-card-playability-cost.js 必须先于 battle-card-playability.js 加载");
+  const { needsSingleHand, needsHandChoice, canSelectHandCost } = window.BattleCardPlayabilityCost;
   // 免淫气只认 noIntentCost 标记与专属技能判据：普通实体全体【杀】
   // （手牌打出的【机枪扫杀】）与单体杀一样消耗1点淫气，符合设定；
   // 由技能/饰品转化而来的全体杀由转化方自行打上 noIntentCost（疯狂射击、

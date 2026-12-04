@@ -49,6 +49,7 @@ window.TenriEvaSkillEffects = (() => {
       const foes = aliveFoes(state, unit);
       if (foes.length) {
         line(state, unit, "魔王千影杀");
+        window.BattleTargetLine?.mark?.(state, unit, foes, "魔王千影杀");
         log(state, `${unit.name} 发动魔王千影杀：本回合使用过${count}张【杀】，对${foes.length}名敌方各造成${count}次攻击力伤害。`);
         const dmg = api.damage || window.BattleSystem?.damage;
         const payload = { type: "skill", name: "魔王千影杀", magicDamage: false,

@@ -41,6 +41,7 @@ window.UnderwaterTrainPrepareSkills = ({
     const target = window.GameRandom.sample(targets, state);
     const { card, success } = drawJudge(state.battle, unit, "吞食");
     window.BattleLines?.skill(state, unit, "吞食", target);
+    window.BattleTargetLine?.mark?.(state, unit, target, "吞食");
     window.BattleLog.add(state,
       `${unit.name} 对${target.name}发动吞食判定：${card.suit}${card.name}，${success ? "目标立即死亡" : "未触发"}。`);
     if (success) {
@@ -61,6 +62,7 @@ window.UnderwaterTrainPrepareSkills = ({
     const target = alive(state.battle.allies).find(item => item.uid === mark.uid);
     if (!target || !mark.amount) return;
     window.BattleLines?.skill(state, unit, "穿透锚枪", target);
+    window.BattleTargetLine?.mark?.(state, unit, target, "穿透锚枪");
     damage(state, target, mark.amount, "穿透锚枪", unit, {
       name: "穿透锚枪",
       type: "skill",
@@ -79,6 +81,7 @@ window.UnderwaterTrainPrepareSkills = ({
     if (!hit) return;
     card._jokerChecked = true;
     window.BattleLines?.skill(state, raff, "鬼牌狂欢");
+    window.BattleTargetLine?.mark?.(state, raff, actor, "鬼牌狂欢");
     const amount = stat(raff, "magic");
     damage(state, actor, amount, "鬼牌狂欢", raff, {
       name: "鬼牌狂欢",

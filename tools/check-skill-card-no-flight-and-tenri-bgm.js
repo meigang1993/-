@@ -160,15 +160,28 @@ const NORMAL = { name: "杀", type: "slash", power: 0, scale: "attack", suit: "�
     difficulties: { normal: {} }, scaleEnemyStats: e => ({ ...e }),
   };
   load("bgm.js"); // 真实 battleTrack
-  put("D", "D1 研究所怪无各自 bgm，靠 mission.bgm 回落到新曲",
-    tenri.every(e => !e.bgm) && tenriMission.bgm.includes("tenri-institute-battle"));
-  put("D", "D2 battleTrack(tenri_institute, 4 怪) 返回新无缝战斗曲",
-    window.GameBGM.battleTrack("tenri_institute", tenri) === tenriMission.bgm,
-    window.GameBGM.battleTrack("tenri_institute", tenri));
+  // 255 骨架期「研究所怪都没有专属 BGM」的口径已过时：341/347 起夏娃重刃、
+  // 被合体少女、杰明、帕琦琦都有各自的未压缩专属战斗曲，battleTrack 按
+  // boss > elite > 普通 > mission.bgm 优先级取。这里保留「有专属曲优先 /
+  // 无专属曲回落 mission.bgm」两条当前口径。
+  const withBgm = tenri.filter(e => !!e.bgm);
+  const withoutBgm = tenri.filter(e => !e.bgm);
+  const evaBgm = tenri.find(e => e.id === "tenri_eva")?.bgm || "";
+  put("D", "D1 研究所 BOSS/精英有专属未压缩 BGM，mission.bgm 仍是研究所无缝曲",
+    withBgm.length >= 3 && evaBgm.includes("eva.")
+    && withBgm.every(e => e.bgm.endsWith(".ogg"))
+    && tenriMission.bgm.includes("tenri-institute-battle"),
+    { withBgm: withBgm.map(e => [e.id, e.bgm]), mission: tenriMission.bgm });
+  put("D", "D2 battleTrack：含 BOSS 时优先其专属曲，纯普通怪回落 mission.bgm",
+    window.GameBGM.battleTrack("tenri_institute", tenri) === evaBgm
+    && window.GameBGM.battleTrack("tenri_institute", withoutBgm) === tenriMission.bgm,
+    { withBoss: window.GameBGM.battleTrack("tenri_institute", tenri),
+      fallback: window.GameBGM.battleTrack("tenri_institute", withoutBgm) });
   put("D", "D3 battleTrack(machine_factory) 仍是机械工厂曲（既有默认不变）",
     window.GameBGM.battleTrack("machine_factory", [mf]) === "./assets/sounds/machine-factory-battle.ogg");
-  put("D", "D4 新 BGM 资源文件确实存在",
-    fs.existsSync(path.join(ROOT, "publish", tenriMission.bgm.replace("./", ""))));
+  put("D", "D4 研究所无缝曲与各专属 BGM 资源文件确实存在",
+    fs.existsSync(path.join(ROOT, "publish", tenriMission.bgm.replace("./", "")))
+    && withBgm.every(e => fs.existsSync(path.join(ROOT, "publish", e.bgm.replace("./", "")))));
 
   // 真实 startTestBattle 捕获 missionId / primeBattle track
   let captured = null, primed = null;

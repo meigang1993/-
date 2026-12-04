@@ -42,7 +42,8 @@ global.window = global;
   "character-progression.js", "character-enhance.js",
   "data-machine-factory-enemies.js", "data-underwater-train-enemies.js",
   "data-ruins-sand-city-enemies.js", "data-ruins-sand-city.js",
-  "data-tenri-institute-enemies.js", "data-tenri-institute.js", "data-future-dungeons.js",
+  "data-tenri-institute-enemies.js", "data-tenri-institute.js",
+  "data-tenri-ghoul-content.js", "data-future-dungeons.js",
   "data-future-orc-enemies.js", "data-bakar-enemy.js", "data-future-enemies.js",
   "data-orc-bondi.js", "data-guard-kelly.js", "data-sakura-risa.js",
   "data-world.js", "data.js", "butler-manual-progress.js",
@@ -90,8 +91,9 @@ check("B", "探索格子总数 26", P.overall(st).explore.total === 26);
 const bosses = P.bossGroups(st), elites = P.eliteGroups(st);
 const bossIds = bosses.flatMap(g => g.list.map(e => e.id));
 const eliteIds = elites.flatMap(g => g.list.map(e => e.id));
-check("B", "首领 9 名且无重名（含夏娃重刃）",
-  bossIds.length === 9 && new Set(bossIds).size === 9 && bossIds.includes("tenri_eva"));
+check("B", "首领 10 名且无重名（含夏娃重刃 / 被合体的食尸鬼少女们）",
+  bossIds.length === 10 && new Set(bossIds).size === 10
+  && bossIds.includes("tenri_eva") && bossIds.includes("tenri_merged_ghouls"));
 check("B", "精英 14 名且无重名（含杰明 / 帕琦琦）",
   eliteIds.length === 14 && new Set(eliteIds).size === 14
   && eliteIds.includes("tenri_jamin") && eliteIds.includes("tenri_pakiki"));
@@ -102,7 +104,7 @@ check("B", "讨伐 / 精英分组均含研究所，废墟沙城分组不变",
 check("B", "魅魔分母仍为 34", P.overall(st).heroes.total === 34);
 const battleState = state();
 const added = P.recordBattle(battleState, [...bossIds, ...eliteIds], "normal");
-check("B", "真实结算按 5 副本记 23 条", added === 23 && battleState.butlerFeats.length === 23);
+check("B", "真实结算按 5 副本记 24 条（10 首领 + 14 精英）", added === 24 && battleState.butlerFeats.length === 24);
 
 // ---------- C. 反向：注入 devLocked 后自动退出手册 + 两池隔离 ----------
 tenri.devLocked = true;
@@ -111,13 +113,13 @@ const closedTotal = P.overall(state()).explore.total;
 delete tenri.devLocked;
 check("C", "注入 devLocked 后手册自动退回 4 副本 21 格", closed.length === 4
   && !closed.some(m => m.id === "tenri_institute") && closedTotal === 21);
-check("C", "恢复开放后回到 5 副本 26 格 / 首领 9 名", P.missions().length === 5
+check("C", "恢复开放后回到 5 副本 26 格 / 首领 10 名", P.missions().length === 5
   && P.overall(state()).explore.total === 26
-  && P.bossGroups(state()).flatMap(g => g.list.map(e => e.id)).length === 9);
+  && P.bossGroups(state()).flatMap(g => g.list.map(e => e.id)).length === 10);
 const ruinIds = (GD.enemies.ruins_sand_city || []).map(e => e.id);
 const tenriIds = (GD.enemies.tenri_institute || []).map(e => e.id);
-check("C", "研究所自有 7 只怪 / 废墟沙城 9 只怪、两池零重叠",
-  ruinIds.length === 9 && tenriIds.length === 7
+check("C", "研究所自有 8 只怪 / 废墟沙城 9 只怪、两池零重叠",
+  ruinIds.length === 9 && tenriIds.length === 8
   && ruinIds.every(id => !tenriIds.includes(id))
   && tenriIds.every(id => String(id).startsWith("tenri_")));
 

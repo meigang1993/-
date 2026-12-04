@@ -17,6 +17,10 @@ window.TenriJaminCombat = (() => {
   const intentMax = unit => Math.min(99, Math.max(1, (unit?.stats?.bloodlust || 1) + (unit?.intentMaxBonus || 0)));
   const markStatus = (unit, name) => { unit.statuses ||= []; if (!unit.statuses.includes(name)) unit.statuses.push(name); };
   const unmarkStatus = (unit, name) => { if (Array.isArray(unit?.statuses)) unit.statuses = unit.statuses.filter(x => x !== name); };
+  // 时停：射线每回合雷伤 / 火箭筒齐射都在「被标记者的准备阶段」结算，而技能
+  // 归属方是施加者（杰明 / 存储牌持有者）。通用中枢按当前行动单位判时停拦不到，
+  // 须在此按归属方显式守卫；施加者已离场的安全代理不带时停标记，不受影响。
+  const stopped = unit => !!window.MieryulaTimeStop?.isSkillDisabled?.(unit);
   // 显示雷/火属性：牌名「卫星射线」「火龙火箭筒」不在属性判定的兜底正则里，
   // 不显式给 damageTypes 会被判成物理，火伤翻倍 / 雷伤克制等全都不生效。
   const rayCard = () => ({ name: "卫星射线", type: "skill", magicDamage: true,
@@ -39,13 +43,16 @@ window.TenriJaminCombat = (() => {
       tempAttack: 0, tempMagic: 0, statuses: [], skills: [],
       hand: [], battleRelics: [],
     };
+    if (stopped(caster)) return;
     // 「每回合受到等同于你攻击力的雷属性伤害」取实时值：战地功勋等本场加成后
     // 施加者攻击力翻倍，射线伤害必须同步放大，不能锁死在发动时的快照。
     const amount = Math.max(0, stat(caster, "attack"));
     log(state, `${unit.name} 身上的“射线”标记生效，受到${amount}点雷属性伤害。`);
+    window.BattleTargetLine?.mark?.(state, caster, unit, "卫星射线");
     damage?.directDamage?.(state, unit, amount, "卫星射线", caster, 0, rayCard());
   }
   function rocketPrepare(state, unit, damage) {
+    if (stopped(unit)) return;
     const entries = window.BattleCharacterCardStorage?.take?.(unit,
       entry => entry.source === "火龙火箭筒") || [];
     if (!entries.length) return;
@@ -54,6 +61,7 @@ window.TenriJaminCombat = (() => {
     const amount = stat(unit, "attack");
     const targets = foesOf(state, unit).filter(alive);
     log(state, `${unit.name} 弃置角色牌上的${cards.length}张存储【杀】，火龙火箭筒齐射：对${targets.length}名敌方各造成${amount}点火属性伤害。`);
+    window.BattleTargetLine?.mark?.(state, unit, targets, "火龙火箭筒");
     targets.forEach(enemy => damage?.directDamage?.(state, enemy, amount, "火龙火箭筒", unit, 0, rocketCard()));
   }
   function prepare(state, unit, damage) {

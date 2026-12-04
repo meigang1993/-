@@ -17,10 +17,12 @@ const T = (name, cond, extra) => {
   return !!cond;
 };
 
+// 338/347 起 5 个正式副本 + 10 首领（含夏娃重刃、被合体的食尸鬼少女们）
+// + 14 精英（含杰明、帕琦琦）。
 const EXPECT = {
-  boss: 8, elite: 12, missions: 4, heroes: 34, diffs: 5,
-  // 探索目标 = 4 副本 × 5 难度 + 新手引导首战 1 条
-  explore: 4 * 5 + 1,
+  boss: 10, elite: 14, missions: 5, heroes: 34, diffs: 5,
+  // 探索目标 = 5 副本 × 5 难度 + 新手引导首战 1 条
+  explore: 5 * 5 + 1,
 };
 
 (async () => {
@@ -77,7 +79,7 @@ const EXPECT = {
     chain.every(d => src.diffUnlock[d] && src.diffs.includes(src.diffUnlock[d])), src.diffUnlock);
   // 每个副本都必须能在 5 档难度下通关（否则探索目标有死条目）
   // 副本自身解锁条件只影响"何时能打"，不影响"能否打"，故只校验副本都在 missions() 里
-  T("四个副本都在手册探索目标内",
+  T("五个副本都在手册探索目标内",
     src.missions.length === EXPECT.missions && src.missions.every(m => !!m.id), src.missions);
   // 首领/精英 id 必须唯一且与所在副本敌人池一致（结算靠 defeatedEnemyIds 匹配）
   const dup = (arr) => {
@@ -139,8 +141,10 @@ const EXPECT = {
     return { ...o, line: P.line(state), comment: P.comment(state), heroCells: P.heroList(state).length };
   });
   console.log(`   ${JSON.stringify(ov.boss)} ${JSON.stringify(ov.elite)} ${JSON.stringify(ov.explore)} ${JSON.stringify(ov.heroes)} pct=${ov.pct}`);
-  T("首领 40/40", ov.boss.done === 40 && ov.boss.total === 40, ov.boss);
-  T("精英 60/60", ov.elite.done === 60 && ov.elite.total === 60, ov.elite);
+  T(`首领 ${EXPECT.boss * EXPECT.diffs}/${EXPECT.boss * EXPECT.diffs}`,
+    ov.boss.done === EXPECT.boss * EXPECT.diffs && ov.boss.total === EXPECT.boss * EXPECT.diffs, ov.boss);
+  T(`精英 ${EXPECT.elite * EXPECT.diffs}/${EXPECT.elite * EXPECT.diffs}`,
+    ov.elite.done === EXPECT.elite * EXPECT.diffs && ov.elite.total === EXPECT.elite * EXPECT.diffs, ov.elite);
   T(`探索 ${EXPECT.explore}/${EXPECT.explore}`, ov.explore.done === EXPECT.explore && ov.explore.total === EXPECT.explore, ov.explore);
   T(`魅魔 ${EXPECT.heroes}/${EXPECT.heroes}`, ov.heroes.done === EXPECT.heroes && ov.heroes.total === EXPECT.heroes, ov.heroes);
   T("总完成度 100%", ov.pct === 100, { pct: ov.pct });
@@ -162,7 +166,8 @@ const EXPECT = {
   }));
   T(`讨伐页签 ${EXPECT.boss} 行全部点亮`, bossUi.rows === EXPECT.boss && bossUi.allDone === EXPECT.boss, bossUi);
   T(`讨伐页签 ${EXPECT.boss * 5} 个难度标记全亮`,
-    bossUi.marks === 40 && bossUi.marksDone === 40, bossUi);
+    bossUi.marks === EXPECT.boss * EXPECT.diffs
+    && bossUi.marksDone === EXPECT.boss * EXPECT.diffs, bossUi);
 
   await tab("elite");
   const eliteUi = await page.evaluate(() => ({
@@ -173,7 +178,8 @@ const EXPECT = {
   }));
   T(`精英页签 ${EXPECT.elite} 行全部点亮`, eliteUi.rows === EXPECT.elite && eliteUi.allDone === EXPECT.elite, eliteUi);
   T(`精英页签 ${EXPECT.elite * 5} 个难度标记全亮`,
-    eliteUi.marks === 60 && eliteUi.marksDone === 60, eliteUi);
+    eliteUi.marks === EXPECT.elite * EXPECT.diffs
+    && eliteUi.marksDone === EXPECT.elite * EXPECT.diffs, eliteUi);
 
   await tab("hero");
   const heroUi = await page.evaluate(() => ({

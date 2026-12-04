@@ -85,6 +85,9 @@ window.TenriPakikiCore = (() => {
     target.pakikiFood = true;
     mark(target, "食能");
     line(state, pakiki || holder, "贪食之梦");
+    // 373：转移「食能」是纯标记效果，没有伤害载荷，334 的两处结算挂点完全够不到；
+    // 玩家面板与敌方 AI 自动转移共用本函数，补一处覆盖两条路径。
+    window.BattleTargetLine?.mark?.(state, pakiki || holder, target, "贪食之梦");
     log(state, `${pakiki?.name || "帕琦琦"} 发动贪食之梦，将“食能”标记转移给${target.name}。`);
     return true;
   }

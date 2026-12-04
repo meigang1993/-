@@ -25,8 +25,9 @@ window.RuinsCarrierRam = (() => {
     const index = (actor.hand || []).indexOf(card);
     if (index < 0) return null;
     actor.hand.splice(index, 1);
+    // 371：代价牌是弃置的手牌，须有飞牌动画（showDiscard 只写出牌区，不代替飞行）。
     window.BattleCards?.put?.(state.battle, actor, card, "discard",
-      { skipAnim: true, showDiscard: true });
+      { showDiscard: true });
     const ram = window.CardUtils?.convertAs?.("撞杀", card,
       { noIntentCost: true, convertedFrom: card.name, ramKill: true });
     if (!ram) return null;

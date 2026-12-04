@@ -50,6 +50,9 @@ window.TenriJaminCore = (() => {
     log(state, `${actor.name} 发动离子导弹：坐标已锁定，托马斯发射离子导弹，歼灭敌军！`);
     const amount = stat(actor, "attack");
     const targets = foesOf(state, actor).filter(alive);
+    // 373：技能卡【离子导弹】以自己为目标（record 拒绝自我目标），发射载荷
+    // missileCard() 不带 skillLike 字段，directDamage 挂点判据直接挡掉，补一条全体线。
+    window.BattleTargetLine?.mark?.(state, actor, targets, "离子导弹");
     targets.forEach(unit => {
       api?.damage?.directDamage?.(state, unit, amount, "离子导弹", actor, 0, missileCard());
       window.EnemySkills?.addShock?.(state, unit, 1, actor);

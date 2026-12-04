@@ -20,6 +20,9 @@ loadRuntime();
   "data-future-dungeons.js", "data-guard-kelly.js", "data-orc-bondi.js",
   "data-sakura-risa.js", "data-bakar-enemy.js",
   "data-ruins-content.js", "data-ruins-sand-city.js",
+  // 338/347 研究所：第 5 个正式副本 + 第二位领主，赏金路径必须一起对比
+  "data-tenri-institute-enemies.js", "data-tenri-institute.js",
+  "data-tenri-ghoul-content.js",
 ].forEach(f => vm.runInThisContext(fs.readFileSync(`./src/original/${f}`, "utf8"), { filename: f }));
 
 for (const m of (window.GameDataFutureDungeons || [])) {
@@ -29,6 +32,10 @@ Object.assign(GameData.enemies, window.GameDataFutureEnemies || {});
 if (window.GameDataRuinsSandCity?.mission && !GameData.missions.some(x => x.id === "ruins_sand_city")) {
   GameData.missions.push(window.GameDataRuinsSandCity.mission);
 }
+if (window.GameDataTenriInstitute?.mission && !GameData.missions.some(x => x.id === "tenri_institute")) {
+  GameData.missions.push(window.GameDataTenriInstitute.mission);
+}
+GameData.enemies.tenri_institute = window.GameDataTenriInstituteEnemies || [];
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = "") => {

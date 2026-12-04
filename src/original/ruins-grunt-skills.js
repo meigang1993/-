@@ -116,6 +116,9 @@ window.RuinsGruntSkills = (() => {
     const targets = C.alive(state.battle.allies);
     if (!targets.length) return;
     window.BattleLines?.skill?.(state, unit, "坦克炮弹");
+    // 373：准备阶段独立发射，载荷是 type:"skill" 的纯结算对象且走 damage 主链，
+    // 不经过 useCard / utils.directDamage 两处 334 挂点，也不推 virtualPlay，补一条全体线。
+    window.BattleTargetLine?.mark?.(state, unit, targets, "坦克炮弹");
     C.log(state, `${unit.name} 发射坦克炮弹，对所有敌方角色各造成${amount}点伤害，每名角色需打出2张【闪】才能抵消。`);
     const card = {
       name: "坦克炮弹", type: "skill", sweep: true, targetless: true,

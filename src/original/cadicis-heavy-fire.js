@@ -23,6 +23,7 @@ window.CadicisHeavyFire = (() => {
     };
     card.cadicisHeavyFireDone = true;
     line(state, actor, "重火力支援");
+    window.BattleTargetLine?.mark?.(state, actor, targets, "重火力支援");
     window.BattleLog.add(state,
       `${actor.name} 触发重火力支援，对所有敌方造成${amount}点${damageLabel}无视护甲伤害。`);
     targets.forEach(enemy => deps.damage?.(

@@ -15,6 +15,9 @@
 //   手牌时 convertedGroupAttack 为 false，走不到群体分支，落到单体兜底
 //   setLine(card, 自己头像)。修复前沿线终点距自己头像仅 11px。
 //   修法：单体兜底分支遇到 uid === actor.uid 直接 hideLine。
+//   379 追加口径：选中态（含已选定红色转化牌）一律不画线；群体指向线只在
+//   真正出牌时由 BattleEffectPlay 绘制，故 C 组改为「选中态零线 + 出牌路径
+//   groupTargetUids 仍覆盖全体存活敌方」。
 //
 // 问题三（用户报）：删除"保留原牌"文案 —— 实际文案是"保留该牌原有花色"与
 //   "保留原花色"，已从技能 text 与卡牌 text 中移除。
@@ -160,18 +163,31 @@ function check(name, cond, extra = "") {
   check("B2 未选定手牌时完全没有多余目标线",
     bRes.ends.length === 0, `端点 ${bRes.ends.length}`);
 
-  // C：选定红色手牌后，群体线仍应指向全体敌方（防止过度修复）
+  // C（379 口径）：选中态一律不画线；群体指向线只在真正出牌时绘制。
+  // 历史上这里断言「选定转化牌后仍绘制群体目标线」，379 取消了选中态预览线，
+  // 改为验证出牌路径 groupTargetUids 仍覆盖全体存活敌方（能力不丢）。
   await page.evaluate(setup.replace(
     "b.pendingTargetUid = actor.uid;",
     "b.pendingTargetUid = actor.uid; b.selectedCardIndex = 0;"));
   await page.evaluate("window.render(); window.BattleEffects?.sync?.(window.state);");
   await page.waitForTimeout(200);
   const cRes = await page.evaluate(probe.replace("$1", "(window.state.battle.allies[0].uid)"));
-  console.log(`--- 疯狂射击（已选定红色手牌）--- 线端点 ${cRes.ends.length} 个`);
-  check("C1 选定转化牌后仍绘制群体目标线", cRes.enemyEnds.length > 0,
-    `指向敌方 ${cRes.enemyEnds.length} 条`);
-  check("C2 群体线不含指向自己的端点", cRes.selfEnds.length === 0,
+  console.log(`--- 疯狂射击（已选定红色手牌）--- 选中态线端点 ${cRes.ends.length} 个`);
+  check("C1 379 口径：选定转化牌后选中态不画预览线",
+    cRes.ends.length === 0, `端点 ${cRes.ends.length}`);
+  check("C2 选中态不含指向自己的端点", cRes.selfEnds.length === 0,
     JSON.stringify(cRes.selfEnds));
+  const cPlay = await page.evaluate(`(() => {
+    const W = window, b = W.state.battle, actor = b.allies[0];
+    const card = { name: "疯狂射击", type: "tactic",
+      crazyShooting: true, targetless: true };
+    const foes = b.enemies.filter(u => u.hp > 0);
+    return { foes: foes.map(u => u.uid),
+      uids: W.BattleEffectPlay.groupTargetUids(actor, card, card, b, foes) };
+  })()`);
+  check("C3 出牌路径仍绘制全体目标线（groupTargetUids 覆盖全部存活敌方）",
+    cPlay.foes.length > 0 && cPlay.foes.every(uid => cPlay.uids.includes(uid)),
+    `存活 ${cPlay.foes.length} / 目标 ${cPlay.uids.length}`);
 
   // ---------- D：描述文案已移除 ----------
   const text = await page.evaluate(`(() => {
