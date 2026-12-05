@@ -556,6 +556,10 @@ const groups = Object.freeze({
     "test-389-eva-extra-turn-live.js",
     "check-390-eva-shadow-once.js",
     "test-390-eva-shadow-once-live.js",
+    "check-391-eva-shadow-leak.js",
+    "test-391-eva-shadow-leak-live.js",
+    "check-392-ghoul-swarm-audit.js",
+    "test-392-ghoul-swarm-live.js",
   ],
   characters: [
     "test-382-noa-charm-drag-live.js",

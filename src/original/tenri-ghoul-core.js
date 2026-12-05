@@ -61,6 +61,12 @@ window.TenriGhoulCore = (() => {
   function beforeKillTargeted(state, actor, target, card) {
     if (!isBoss(actor) || actor.hp <= 0 || !alive(target) || stopped(actor)) return;
     const C = window.CardUtils;
+    // 392：isEntitySingleKill 只排除 virtual，不排除 type:"skill"。技能伤害载荷
+    // （如【魔王千影杀】，牌名以「杀」结尾）若经「使用牌」链走到这里会被误判成
+    // 单体实体杀，生成两张「虚拟魔王千影杀」。341（撕裂伤口）/ 391（千影杀计数）
+    // 已在各自调用点补同款排除，这里补齐第三处，保持单一口径。必须写在
+    // _ghoulSwarmDone 赋值之前，否则会先污染原牌对象的标记。
+    if (card.type === "skill" || card._evaShadowSlash) return;
     if (!C?.isEntitySingleKill?.(card) || card._ghoulSwarmDone
       || card._ghoulSwarmVirtual) return;
     card._ghoulSwarmDone = true;
@@ -79,6 +85,10 @@ window.TenriGhoulCore = (() => {
     for (let i = 0; i < mates.length; i++) {
       const mate = mates[i], virtual = virtualOf();
       if (!virtual) continue;
+      // 392：上一只队友的虚拟杀可能已把目标打死，useVirtualKill 会因
+      // target.hp <= 0 直接返回 false。此前仍无条件写「视为使用」战报，
+      // 等于虚报一段根本没结算的攻击。日志与实际结算同生共死。
+      if (!alive(target)) break;
       log(state, `${actor.name} 的群尸齐攻触发，${mate.name}对${target.name}视为使用一张虚拟${card.name}。`);
       window.BattleSystem?.useVirtualKill?.(state, mate, target, virtual);
       if (state.battle?.locked) {
@@ -101,6 +111,10 @@ window.TenriGhoulCore = (() => {
     for (let i = 0; i < pending.mateUids.length; i++) {
       const mate = units.find(u => u.uid === pending.mateUids[i] && u.hp > 0);
       if (!mate) continue;
+      // 392：入口的 target.hp > 0 只挡住「续算开始前目标已死」；385 挂起补跑时
+      // 上一只队友同样可能打死目标，循环里必须再判一次，否则续算链也会虚报。
+      // 待续算标记已在函数开头清空，这里直接 return 不会留残留。
+      if (!alive(target)) return;
       const virtual = C?.copyPlayable?.(pending.card, {
         virtual: true, temporary: true, void: true, noIntentCost: true,
         _skipHandMove: true, generatedBySkill: "群尸齐攻",

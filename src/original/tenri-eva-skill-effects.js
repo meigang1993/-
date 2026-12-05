@@ -30,6 +30,10 @@ window.TenriEvaSkillEffects = (() => {
   // 本回合使用的【杀】牌数（魔王千影杀用）。afterCardPlayed 由续跑钩子转发。
   function afterCardPlayed(state, actor, target, card) {
     if (!isEva(actor) || !card || card._evaCounted) return;
+    // 391：isKill 按「牌名以杀结尾」判定，会把 type:"skill" 的技能伤害载荷
+    // （【魔王千影杀】自己 / 其它技能直伤）误计成用杀数；341 已在撕裂伤口
+    // 补过同款排除，这里补齐。技能载荷不是「使用的牌」，绝不计入。
+    if (card.type === "skill" || card._evaShadowSlash) return;
     card._evaCounted = true;
     if (!isKill(card) || card._skipUseKillTriggers) return;
     actor.evaSlashThisTurn = (actor.evaSlashThisTurn || 0) + 1;
@@ -51,6 +55,10 @@ window.TenriEvaSkillEffects = (() => {
     // 390 用户拍板：每轮只在【主回合】结束阶段发动一次。额外回合是独立回合、
     // 也有自己的结束阶段，旧口径会一轮发动两次（主 + 额外），等于一轮两次全体攻击。
     // 额外回合的用杀数照常清零（不计入下一轮），但不在这里发动。
+    // 391：清零仍保留在结束阶段，但真正的跨回合防线在回合开始
+    // BattleTurnState.resetBeginTurn（与全库 ...ThisTurn 同口径）。结束阶段被
+    // 时停整段跳过 / 单位阵亡提前 return / 弹窗挂起后丢失时，只有回合开始清零
+    // 才能保证下一轮不读到残留，不在本模块另造轮次判据（会与夹具直接赋值冲突）。
     const count = unit.evaSlashThisTurn || 0;
     unit.evaSlashThisTurn = 0;
     if (count > 0 && !isExtraTurn && unit.evaShadowRoundNo !== roundNo) {
