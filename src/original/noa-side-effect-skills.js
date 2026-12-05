@@ -37,10 +37,19 @@ window.NoaSideEffectSkills = (() => {
       `${unit.name}的淫气改造发作，对我方其他存活男性角色各造成${amount}点伤害。`);
     const damage = api?.damage;
     if (typeof damage !== "function") return true;
-    males.forEach(target => {
+    // 385：全体伤害动作入反应队列；受击方弹窗挂起时剩余目标留队列，
+    // 解锁后补跑，避免裸 forEach 把后续目标整段吞掉。
+    const payload = { name: "淫气改造", type: "skill",
+      ignoreResponse: true, skipDamageModify: true };
+    const actions = males.filter(alive).map(target =>
+      window.BattleReactionQueue?.damageAction?.(unit, target, amount,
+        "淫气改造", { ...payload }));
+    if (actions.length && actions.every(Boolean)
+      && window.BattleReactionQueue?.enqueue?.(state, actions))
+      window.BattleReactionQueue.flush?.(state, damage);
+    else males.forEach(target => {
       if (!alive(target)) return;
-      damage(state, target, amount, "淫气改造", unit,
-        { name: "淫气改造", type: "skill", ignoreResponse: true, skipDamageModify: true });
+      damage(state, target, amount, "淫气改造", unit, { ...payload });
     });
     return true;
   }

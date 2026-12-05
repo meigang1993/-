@@ -68,16 +68,53 @@ window.TenriGhoulCore = (() => {
     if (!mates.length) return;
     line(state, actor, "群尸齐攻", target);
     const base = { ...C.clean(card), name: card.name, type: "slash" };
-    mates.forEach(mate => {
-      const virtual = C.copyPlayable(base, {
+    const virtualOf = () => C.copyPlayable(base, {
+      virtual: true, temporary: true, void: true, noIntentCost: true,
+      _skipHandMove: true, generatedBySkill: "群尸齐攻",
+      _ghoulSwarmVirtual: true,
+    });
+    // 385：与【疯狂屠戮】同口径。受击方弹窗置 battle.locked 后，
+    // 后续队友的 useVirtualKill 会被吞（裸 forEach 无续算）。把剩余队友挂起，
+    // 解锁后由 resumeInterruptedActions → resumeGhoulSwarm 补跑。
+    for (let i = 0; i < mates.length; i++) {
+      const mate = mates[i], virtual = virtualOf();
+      if (!virtual) continue;
+      log(state, `${actor.name} 的群尸齐攻触发，${mate.name}对${target.name}视为使用一张虚拟${card.name}。`);
+      window.BattleSystem?.useVirtualKill?.(state, mate, target, virtual);
+      if (state.battle?.locked) {
+        const left = mates.slice(i + 1).map(u => u.uid);
+        if (left.length) state.battle.ghoulSwarmResume = {
+          actorUid: actor.uid, targetUid: target.uid, mateUids: left, card: base };
+        break;
+      }
+    }
+  }
+  // 解锁后补跑剩余虚拟杀；再次挂起时按剩余队友继续挂，不丢段。
+  function resumeGhoulSwarm(state, ctx = window.BattleSystem) {
+    const b = state.battle, pending = b?.ghoulSwarmResume;
+    if (!pending || b.locked) return;
+    b.ghoulSwarmResume = null;
+    const units = (b.allies || []).concat(b.enemies || []);
+    const target = units.find(u => u.uid === pending.targetUid && u.hp > 0);
+    if (!target) return;
+    const C = window.CardUtils;
+    for (let i = 0; i < pending.mateUids.length; i++) {
+      const mate = units.find(u => u.uid === pending.mateUids[i] && u.hp > 0);
+      if (!mate) continue;
+      const virtual = C?.copyPlayable?.(pending.card, {
         virtual: true, temporary: true, void: true, noIntentCost: true,
         _skipHandMove: true, generatedBySkill: "群尸齐攻",
         _ghoulSwarmVirtual: true,
       });
-      if (!virtual) return;
-      log(state, `${actor.name} 的群尸齐攻触发，${mate.name}对${target.name}视为使用一张虚拟${card.name}。`);
-      window.BattleSystem?.useVirtualKill?.(state, mate, target, virtual);
-    });
+      if (!virtual) continue;
+      log(state, `${mate.name} 的群尸齐攻续算，对${target.name}视为使用一张虚拟${virtual.name}。`);
+      ctx?.useVirtualKill?.(state, mate, target, virtual);
+      if (b.locked) {
+        const left = pending.mateUids.slice(i + 1);
+        if (left.length) b.ghoulSwarmResume = { ...pending, mateUids: left };
+        return;
+      }
+    }
   }
   // 准备阶段自动（battle-turn-start.js → tenri-institute-skills.beginTurn）。
   function beginTurn(state, unit) {
@@ -100,5 +137,5 @@ window.TenriGhoulCore = (() => {
     return true;
   }
   return { ID, isBoss, battleStart, preventDeath, beforeKillTargeted,
-    beginTurn, badge, bodies };
+    resumeGhoulSwarm, beginTurn, badge, bodies };
 })();

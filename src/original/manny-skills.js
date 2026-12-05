@@ -67,7 +67,9 @@ window.MannySkills = (() => {
     const b = state.battle, manny = b?.allies.find(u => u.ref === "manny" && u.hp > 0);
     if (target?.side !== "ally" || !manny || !entitySingleSlash(card) || card.dimensionTransferred) return false;
     const hasCost = manny.hand.some(c => black(c) && !c._pendingDraw), foes = b.enemies.filter(e => e.hp > 0);
-    if (!hasCost || !foes.length) return false;
+    // 385：场上只剩一名存活敌人时不触发——此时可指定的敌人必然就是打出这张
+    // 【杀】的伤害来源本人，转移过去等于让攻击者自己承受自己造成的伤害。
+    if (!hasCost || foes.length < 2) return false;
     const transferCard = { ...card, dimensionTransferred: true, skipDamageModify: true, _entitySourceCard: card._entitySourceCard || card };
     if (card.lockSuitResponse) { delete transferCard.ignoreResponse; delete transferCard.lockSuitResponse; }
     b.dimensionTransfer = { actorUid: actor?.uid, targetUid: target.uid, mannyUid: manny.uid, amount, source, costIndex: null, card: transferCard };
@@ -75,7 +77,8 @@ window.MannySkills = (() => {
     // 非锁定技：只挂起「可发动」提示，不播台词、不显示「发动了」字幕、
     // 不写「发动技能」战报。玩家点「跳过（不发动）」时必须完全没有这些表现。
     // 台词/字幕统一放到 resolveDimensionTransfer 里真正弃牌转移的分支。
-    window.BattleLog.add(state, `${manny.name} 可发动次元转移保护${target.name}：请选择1张黑色手牌，再指定一名敌人承受${source}。`);
+    // 385：黑色牌不再指定伤害来源——转移目标只认除 actor 外的存活敌人。
+    window.BattleLog.add(state, `${manny.name} 可发动次元转移保护${target.name}：请选择1张黑色手牌，再指定一名敌人（不能是伤害来源本人）承受${source}。`);
     return true;
   }
   function selectDimensionTransferCard(state, index) {
@@ -89,7 +92,9 @@ window.MannySkills = (() => {
   function resolveDimensionTransfer(state, targetUid, damage) {
     const b = state.battle, p = b?.dimensionTransfer, units = b?.allies.concat(b.enemies) || [];
     const manny = units.find(u => u.uid === p?.mannyUid), actor = units.find(u => u.uid === p?.actorUid), originalTarget = units.find(u => u.uid === p?.targetUid);
-    const target = targetUid ? b?.enemies.find(e => e.uid === targetUid && e.hp > 0) : originalTarget;
+    // 385：黑色牌不再指定伤害来源——点伤害来源本人（打出这张杀的敌人）不算合法转移目标。
+    const target = targetUid ? b?.enemies.find(e => e.uid === targetUid
+      && e.hp > 0 && e.uid !== p?.actorUid) : originalTarget;
     if (!b || !p || !dimensionTransferVisible(b)
       || !manny || !originalTarget || !target) return false;
     let cost = null;

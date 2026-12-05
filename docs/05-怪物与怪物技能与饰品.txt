@@ -894,3 +894,8 @@ AI 逻辑（2026-11-25 落地，实现见 src/original/tenri-institute-ai.js）�
 - **怪物池**：研究所自有 8 只（4 普通 + 2 精英 + 2 领主），BOSS 节点在「tenri_eva」与「tenri_ghoul + tenri_merged_ghouls + tenri_ghoul」间等概率随机；与废墟沙城 9 只怪零重叠。讨伐任务（hasHuntDrop）与管家手册 boss 列表自动纳入。
 - **资源**：立绘 merged-ghouls.1a7ef581.png（472361 B）与 BGM merged-ghouls.c9517ec8.ogg（1850335 B）逐字节落盘，未压缩未转码（OggS 头、SHA256 自洽校验见 tools/check-347-merged-ghouls.js A5）。按用户 347 收尾指令，原始压缩包「天日国鹰7研究所.zip」已从仓库与工作区删除；14 个解压素材仍保留在 `研究所素材/`，SHA256 与命名配对见 docs/reference/研究所立绘与BGM素材清单.md，历史远端提交可取回原包。两张新卡图 card-art-poop-ball.15aa6f96.webp / card-art-aphrodisiac.a8cf0c91.webp，card-art 65→67。
 - **实现**：新建 data-tenri-ghoul-content.js / tenri-ghoul-core.js / tenri-ghoul-cards.js / tenri-ghoul-skills.js / tenri-ghoul-ai.js 五个源文件，既有文件仅少量单行接入（battle-combat.js 等 189 行硬约束文件零改动）。
+
+
+## 384 修订（一次性指定全体 / 尸女乳房 AI，2026-12-04）
+- 【大乱杀】与【魔王千影杀】结算口径改为参考【机枪扫杀】的「一次性指定所有敌方角色」：出牌／发动瞬间取存活敌方 uid 构造 `allTargets/targetUids` 数组、推一条群体目标线／飞牌事件、逐目标带 `nextTargetIndex` 并接群体续算；技能描述（复合伤害、1 杀+1 闪响应、按本回合用杀数造成等量次数攻击力伤害、不可响应）不变。上文 337/341 期流水保留原文。
+- 【尸女乳房】上文「生命值受损时发动」的 AI 口径不变，补齐两处守卫：通用饰品技能评分对 `ghoulBreast` 也判「生命值受损 + 本出牌阶段限一次 + 有可弃牌」，结算层满血直接不发动（此前会白弃 1 张牌恢复 0 点）。残血发动一次后本阶段不再给，下一个出牌阶段可再发动。

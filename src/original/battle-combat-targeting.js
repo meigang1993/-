@@ -42,7 +42,10 @@ window.BattleCombatTargeting = (deps, hooks) => {
     if (source?.supportChoice) return startSupportHandoff(state, cardIndex);
     if (b.selectedSkillCard?.elranaBag || b.selectedSkillCard?.armyOrder || b.selectedSkillCard?.ailengBet || b.selectedSkillCard?.mariaHonorBlessing) { const list = b.selectedBagIndexes || [], i = list.indexOf(cardIndex); if (i >= 0) list.splice(i, 1); else { if (!canSelectHandCost(actor, b.selectedSkillCard, source, b, cardIndex)) return false; b.selectedBagIndexes ||= list; list.push(cardIndex); } b.pendingTargetUid = actor.uid; return true; }
     if (b.selectedSkillCard?.elranaHeal) { b.selectedCardIndex = b.selectedCardIndex === cardIndex ? null : cardIndex; return true; }
-    if (needsSingleHand(b.selectedSkillCard)) { const selected = b.selectedCardIndex === cardIndex; if (!selected && !canSelectHandCost(actor, b.selectedSkillCard, source, b, cardIndex)) return false; if (b.selectedSkillCard?.crazyShooting && selected) return canSelectHandCost(actor, b.selectedSkillCard, source, b, cardIndex) && playSelectedCard(state); b.selectedCardIndex = selected ? null : cardIndex; b.pendingTargetUid = b.selectedSkillCard?.demonPoker || b.selectedSkillCard?.idolKiss ? b.pendingTargetUid : actor.uid; return true; }
+    // 386：淫技技师手套把红牌当【淫杀】打敌人，不能像其它费用卡那样默认指向自己；
+    // 保留 pendingTargetUid 让玩家再点敌方目标，避免点「确定」时把淫杀打到自己身上。
+    // 其它副本 needsHandChoice 刻意不含 pakikiGlove，正是为了不在点牌时自动发动。
+    if (needsSingleHand(b.selectedSkillCard)) { const selected = b.selectedCardIndex === cardIndex; if (!selected && !canSelectHandCost(actor, b.selectedSkillCard, source, b, cardIndex)) return false; if (b.selectedSkillCard?.crazyShooting && selected) return canSelectHandCost(actor, b.selectedSkillCard, source, b, cardIndex) && playSelectedCard(state); b.selectedCardIndex = selected ? null : cardIndex; const keepTarget = b.selectedSkillCard?.demonPoker || b.selectedSkillCard?.idolKiss || b.selectedSkillCard?.pakikiGlove; b.pendingTargetUid = keepTarget ? b.pendingTargetUid : actor.uid; return true; }
     if (!canPlay(actor, source, b)) return false; const toggled = b.selectedCardIndex === cardIndex; clearSelection(b); b.selectedCardIndex = toggled ? null : cardIndex;
     // 340【迅捷螳螂刀】：玩家佩戴且场上≥2 名存活敌方时，进入「主目标 + 可选额外目标」多选态。
     b.mantisExtraPickable = !toggled && !!window.TenriEvaSkills?.mantisExtraPickable?.(state, actor, source);
@@ -75,8 +78,10 @@ window.BattleCombatTargeting = (deps, hooks) => {
     if (card.discardTarget || card.stealCard) { if (target.uid === actor.uid || !hasVisibleHand(target)) return false; b.pendingTargetUid = targetUid; return true; }
     if (card.statusKey) { if (target.side === actor.side || window.BattleStatusCards?.has?.(target, card.statusKey)) return false; b.pendingTargetUid = targetUid; return true; }
     if (card.soulChain) { if (target.side !== "enemy") return false; const list = b.pendingTargetUids ||= []; const i = list.indexOf(targetUid); i >= 0 ? list.splice(i, 1) : list.length < soulChainNeed(b, actor) && list.push(targetUid); b.pendingTargetUid = list[0] || null; return true; }
-    // 340【迅捷螳螂刀】：玩家手动多选——第 1 个是主目标，第 2 个是额外目标（可不选）。
-    // 点已选中的目标沿用 toggle 语义；点第 3 名敌人只替换额外目标，不挤掉主目标。
+    // 340/387【迅捷螳螂刀】：玩家手动多选——第 1 个是主目标，第 2 个是额外目标（可不选）。
+    // 点第 3 名敌人只替换额外目标，不挤掉主目标；DOM 点击已选目标的「再次点击
+    // 确认出牌」由 battle-action-selection.js 在调用本函数前截获（387 起不再
+    // toggle 取消额外目标）。本函数仍保留 toggle 供拖放 / 直接 API 路径使用。
     if (b.mantisExtraPickable || window.TenriEvaSkills?.mantisExtraPickable?.(state, actor, source)) {
       if (target.side === actor.side || target.uid === actor.uid) return false;
       const list = b.pendingTargetUids ||= [];

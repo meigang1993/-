@@ -48,13 +48,24 @@ window.GuestCharacterSkills = (() => {
     if (!cards.length) { window.BattleLog.add(state, `${actor.name} 发动终焉鬼影斩失败：没有可转化的黑色牌。`); return false; }
     if (!state.battle.enemies.some(alive)) { window.BattleLog.add(state, `${actor.name} 发动终焉鬼影斩失败：没有可攻击目标。`); return false; }
     actor.usedBestaEndSlash = true; line(state, actor, "终焉鬼影斩");
+    // 386 补齐：逐张黑色牌转化的多段伤害动作整体入反应队列，受击方弹窗
+    // 置 battle.locked 时剩余段留队列、解锁后补跑（与终焉回旋斩同口径），
+    // 不再被裸 forEach 把后续魔杀整段吞成 0；队列不可用时保留直接调用兜底。
+    const hits = [];
     cards.forEach(card => {
       actor.hand.splice(actor.hand.indexOf(card), 1); window.BattleCards?.put(state.battle, actor, card, "discard", { showDiscard: true });
       const foes = state.battle.enemies.filter(alive), target = window.GameRandom.sample(foes, state); if (!target) return;
       const slash = window.CardUtils.convertAs("魔杀", card, { dark: true, _entitySourceCard: card });
       state.battle.animQueue?.push({ type: "virtualPlay", id: window.GameRandom.id("be"), uid: actor.uid, side: actor.side, targetUid: target.uid, card: slash, slashText: true });
-      deps.damage(state, target, stat(actor, "magic"), "终焉鬼影斩", actor, slash);
+      hits.push({ target, slash, amount: stat(actor, "magic") });
     });
+    const actions = hits.map(hit => window.BattleReactionQueue?.damageAction?.(
+      actor, hit.target, hit.amount, "终焉鬼影斩", hit.slash));
+    if (actions.length && actions.every(Boolean)
+      && window.BattleReactionQueue?.enqueue?.(state, actions))
+      window.BattleReactionQueue.flush?.(state, deps.damage);
+    else hits.forEach(hit => deps.damage(state, hit.target, hit.amount,
+      "终焉鬼影斩", actor, hit.slash));
     window.BattleLog.add(state, `${actor.name} 发动终焉鬼影斩，将${cards.length}张黑色手牌转化为魔杀。`); return true;
   }
   function modifySlashDamage(state, actor, target, amount, card) {

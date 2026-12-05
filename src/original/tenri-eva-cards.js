@@ -35,19 +35,36 @@ window.TenriEvaCards = (() => {
   // 响应规则由 CardUtils.canRespondTo / BattleDamage.responseRule 的 slashAndDodge
   // 与 BattleDodgeDeflect.autoDodge 的「两张且类型不同」共同保证；forceAutoResponse
   // 让响应同步结算，避免手动面板挂起打断全体逐人结算。
+  // 384：按【机枪扫杀】口径改为「一次性指定全体」——出牌瞬间取存活敌方 uid
+  // 构造 allTargets/targetUids 数组、推一条群体 virtualPlay、逐目标带 nextTargetIndex
+  // 并接 captureHitContinuation 群体续算（此前只逐人直伤，交牌弹窗会吞掉后续目标）。
   function useRampageKill(state, actor, target, card, api = {}) {
     const foes = aliveFoes(state, actor);
+    const targetUids = foes.map(u => u.uid);
     const amount = stat(actor, "attack") + stat(actor, "magic");
-    log(state, `${actor.name} 使用大乱杀，对${foes.length}名敌方角色各造成${amount}点攻击力与魔力复合伤害（需1张单体【杀】和1张【闪】抵消）。`);
+    log(state, `${actor.name} 使用大乱杀，一次性指定${foes.length}名敌方角色为目标，各造成${amount}点攻击力与魔力复合伤害（需1张单体【杀】和1张【闪】抵消）。`);
     const payload = { ...card, name: "大乱杀", type: "slash", evaRampage: true,
-      sweep: true, allTargets: true, targetless: true, hybridAttack: true,
-      forceAutoResponse: true, ignoreResponse: false, skipDamageModify: false,
-      _evaRampagePay: true };
+      sweep: true, allTargets: targetUids, targetUids, aoeLineShown: true,
+      targetless: true, hybridAttack: true, forceAutoResponse: true,
+      ignoreResponse: false, skipDamageModify: false,
+      _entitySourceCard: card, _evaRampagePay: true };
     if (payload._evaRampagePay) payRampageIntent(state, actor, card, api);
+    // 与 BattleCardSpecials.sweepDamage 同款：一条群体事件画全体线，而非逐目标补线。
+    if (!card._playedFlightDone && !state.battle?._manualGroupFlightShown) {
+      state.battle?.animQueue?.push({ type: "virtualPlay",
+        id: window.GameRandom?.id?.("aoe") || `aoe${Date.now()}`,
+        uid: actor.uid, side: actor.side, targetUids, card: payload,
+        enemyLine: actor.side === "enemy", show: false, slashText: true });
+    }
     const dmg = api.damage || window.BattleSystem?.damage;
-    foes.forEach(foe => {
-      dmg?.(state, foe, amount, "大乱杀", actor, { ...payload });
-    });
+    for (let ti = 0; ti < foes.length; ti++) {
+      const foe = foes[ti];
+      const hitCard = { ...payload, nextTargetIndex: ti + 1 };
+      dmg?.(state, foe, amount, "大乱杀", actor, hitCard);
+      const group = { card: payload, targetUids, nextTargetIndex: ti + 1 };
+      if (window.BattleReactionQueue?.captureHitContinuation?.(
+        state.battle, actor, foe, amount, "大乱杀", hitCard, 0, group)) return true;
+    }
     return true;
   }
 
@@ -98,7 +115,20 @@ window.TenriEvaCards = (() => {
     const base = Number.isFinite(baseAmount) ? baseAmount : amount;
     const extraAmount = window.BattleCombatAttackValues?.applyTargetRules?.(
       state, actor, extra, extraCard, base) ?? base;
-    damage?.(state, extra, extraAmount, card.name || "杀", actor, extraCard);
+    const source = card.name || "杀";
+    // 387：主目标受击类弹窗（半魅魔血交牌、复仇反击 / 刺刀AK47 面板等）会在
+    // 伤害出口前把 battle.locked 置起；伤害入口在 locked 时直接返回 hpLoss:0，
+    // 此前裸调 damage 会把这唯一一名额外目标整段吞掉，且没有任何续算标记，
+    // 解锁后也不会补跑（与【魔之连杀】修复前同源）。locked 时改为把这一击
+    // 入反应队列，解锁后由 resumeInterruptedActions → flush 补跑；
+    // 未挂起时保持原来的同步结算，双重打杀 / 连杀链的时序不受影响。
+    if (state.battle?.locked && window.BattleReactionQueue?.damageAction
+      && window.BattleReactionQueue?.enqueue) {
+      window.BattleReactionQueue.enqueue(state, [
+        window.BattleReactionQueue.damageAction(
+          actor, extra, extraAmount, source, extraCard),
+      ]);
+    } else damage?.(state, extra, extraAmount, source, actor, extraCard);
   }
 
   // ⚔️【魔王名器】：弃置手牌里所有消耗牌 → 摸等量牌 → 重置淫气，出牌阶段限一次。

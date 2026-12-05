@@ -139,11 +139,12 @@ window.GameUIBattleTargeting = (() => {
       && unitData.side === "enemy";
     const transferReady = battle.dimensionTransfer?.costIndex != null
       && window.MannySkills?.dimensionTransferVisible?.(battle) !== false
-      && unitData.side === "enemy";
+      && unitData.side === "enemy"
+      && unitData.uid !== battle.dimensionTransfer?.actorUid;
     const opheliaGuardReady = battle.opheliaGuard
       && window.GuestCharacterSkills?.guardVisible?.(battle) !== false
       && unitData.side === "ally" && unitData.ref !== "ophelia";
-    return extractReady || mimicReady || speedReady || transferReady || opheliaGuardReady;
+    return !!(extractReady || mimicReady || speedReady || transferReady || opheliaGuardReady);
   }
 
   return { prepareTargetReady, targetAllowed };

@@ -42,37 +42,75 @@ window.TenriEvaSkillEffects = (() => {
     if (!isEva(unit) || !alive(unit)) return true;
     const b = state?.battle;
     if (!b) return true;
+    const roundNo = b.roundNo || 1;
+    // 390：本次结束阶段是否属于「同轮的额外回合」。必须在 389 守卫清理
+    // tenriEvaExtraTurnUid 之前取，否则读不到。
+    const isExtraTurn = b.tenriEvaExtraTurnUid === unit.uid
+      && b.tenriEvaExtraRoundNo === roundNo;
     // 🔵 魔王千影杀：按本回合使用过的【杀】牌数，对全体敌方造成等量次攻击力伤害。
+    // 390 用户拍板：每轮只在【主回合】结束阶段发动一次。额外回合是独立回合、
+    // 也有自己的结束阶段，旧口径会一轮发动两次（主 + 额外），等于一轮两次全体攻击。
+    // 额外回合的用杀数照常清零（不计入下一轮），但不在这里发动。
     const count = unit.evaSlashThisTurn || 0;
     unit.evaSlashThisTurn = 0;
-    if (count > 0) {
+    if (count > 0 && !isExtraTurn && unit.evaShadowRoundNo !== roundNo) {
+      unit.evaShadowRoundNo = roundNo;
       const foes = aliveFoes(state, unit);
       if (foes.length) {
+        // 384：按【机枪扫杀】口径「一次性指定所有敌方角色」——发动瞬间把全体
+        // 存活敌方 uid 写进载荷，一段伤害就是全体各挨一次，共 count 段；
+        // 不再是「按目标分组把同一名敌人连打 count 次」。目标线由 mark 一次画全。
+        const targetUids = foes.map(u => u.uid);
         line(state, unit, "魔王千影杀");
         window.BattleTargetLine?.mark?.(state, unit, foes, "魔王千影杀");
-        log(state, `${unit.name} 发动魔王千影杀：本回合使用过${count}张【杀】，对${foes.length}名敌方各造成${count}次攻击力伤害。`);
+        log(state, `${unit.name} 发动魔王千影杀：本回合使用过${count}张【杀】，一次性指定${foes.length}名敌方角色，各造成${count}次攻击力伤害。`);
         const dmg = api.damage || window.BattleSystem?.damage;
         const payload = { type: "skill", name: "魔王千影杀", magicDamage: false,
-          skipDamageModify: true, ignoreResponse: true, _evaShadowSlash: true };
+          skipDamageModify: true, ignoreResponse: true, _evaShadowSlash: true,
+          allTargets: targetUids, targetUids, aoeLineShown: true };
         const amount = stat(unit, "attack");
-        foes.forEach(foe => {
-          for (let i = 0; i < count && alive(foe); i++) {
-            dmg?.(state, foe, amount, "魔王千影杀", unit, { ...payload });
-          }
-        });
+        // 385：count 段 × 全体目标的伤害动作整体入反应队列。裸双重循环在
+        // 受击方弹窗置 locked 后，后续段/目标会被 damage 的 locked 分支吞成 0；
+        // 入队后解锁由 resumeInterruptedActions 补跑，段数与目标数都不丢。
+        const actions = [];
+        for (let i = 0; i < count; i++) {
+          const living = foes.filter(alive);
+          if (!living.length) break;
+          living.forEach((foe, ti) => {
+            actions.push(window.BattleReactionQueue?.damageAction?.(unit, foe,
+              amount, "魔王千影杀", { ...payload, nextTargetIndex: ti + 1 }));
+          });
+        }
+        const queued = actions.length && actions.every(Boolean)
+          && window.BattleReactionQueue?.enqueue?.(state, actions);
+        if (queued) window.BattleReactionQueue.flush?.(state, dmg);
+        else for (let i = 0; i < count; i++) {
+          const living = foes.filter(alive);
+          if (!living.length) break;
+          living.forEach(foe => dmg?.(state, foe, amount,
+            "魔王千影杀", unit, { ...payload }));
+        }
       }
     }
     // ⭐ 斯安威斯坦：额外行动回合。
+    // 389：标记按轮次绑定。额外回合若因时停跳过 / 阵亡 / 读档等原因没走到
+    // 自己的结束阶段，tenriEvaExtraTurnUid 会残留到下一轮；旧逻辑无条件
+    // return，会把下一轮本该有的额外回合吞掉，且 suppressesResponse 会
+    // 拿残留标记误压主回合的实体杀牌。同轮才是「额外回合正常收尾」。
+    // roundNo 已在函数开头统一取（390 千影杀判据与这里共用同一轮次口径）。
     if (b.tenriEvaExtraTurnUid === unit.uid) {
       delete b.tenriEvaExtraTurnUid;
-      return true;
+      const sameRound = b.tenriEvaExtraRoundNo === roundNo;
+      delete b.tenriEvaExtraRoundNo;
+      if (sameRound) return true;
+      // 跨轮残留：只清理，继续本轮的额外回合判定，不吞掉本轮。
     }
-    const roundNo = b.roundNo || 1;
     if (unit.evaExtraRoundNo === roundNo || !Array.isArray(b.roundOrder)) return true;
     unit.evaExtraRoundNo = roundNo;
     const index = Number.isInteger(b.roundIndex) ? b.roundIndex : b.roundOrder.length;
     b.roundOrder.splice(index, 0, unit.uid);
     b.tenriEvaExtraTurnUid = unit.uid;
+    b.tenriEvaExtraRoundNo = roundNo;
     line(state, unit, "斯安威斯坦");
     log(state, `${unit.name} 发动斯安威斯坦，结束阶段后额外获得一个行动回合。`);
     return true;
@@ -83,6 +121,8 @@ window.TenriEvaSkillEffects = (() => {
   function suppressesResponse(state, actor, card) {
     const b = state?.battle;
     if (!b || b.tenriEvaExtraTurnUid !== actor?.uid || !isEva(actor)) return false;
+    // 389：额外回合标记必须属于当前轮，跨轮残留不能误压主回合的实体杀牌。
+    if (b.tenriEvaExtraRoundNo !== (b.roundNo || 1)) return false;
     if (!card || !window.CardUtils?.isEntityCard?.(card) || !isKill(card)) return false;
     if (!card._evaNoResponseLogged) {
       card._evaNoResponseLogged = true;

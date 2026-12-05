@@ -18,6 +18,13 @@ function loadCheckpointCore() {
 
 function loadTurnRuntime() {
   [
+    // 390：回合输入链路 L47 统一走 NoaCharmSkills.enterPlayPhase（设 phase=4 +
+    // 手牌平衡 + 狂暴 skipPlayPhase 拦截）。此前夹具只装了 turn 相关模块，
+    // 漏掉这两个，enterPlayPhase 可选链拿到 undefined → `!undefined` 为真，
+    // advanceToInput 在敌方回合开始前直接 return，恢复后敌方回合永远不跑。
+    // 补装载真实模块（discard 工厂必须先于 skills 装配），不再是 stub 兜底。
+    "noa-charm-discard.js",
+    "noa-charm-skills.js",
     "battle-runtime-helpers.js",
     "battle-turn-input.js",
     "battle-turn-state.js",

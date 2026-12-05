@@ -56,11 +56,17 @@ window.HoshinoYiSkills = (() => {
       hybridAttack: true,
       skipDamageModify: true,
     };
-    state.battle.enemies.filter(alive).forEach(enemy => {
-      if (alive(enemy)) {
-        deps.damage(state, enemy, amount, "巨蛋演出", actor, damageCard);
-      }
-    });
+    // 385：全体伤害动作入反应队列；受击方弹窗挂起时剩余目标留队列，
+    // 解锁后由 resumeInterruptedActions 补跑，避免裸 forEach 把后续目标吞掉。
+    const cycleTargets = state.battle.enemies.filter(alive);
+    const cycleActions = cycleTargets.map(enemy =>
+      window.BattleReactionQueue?.damageAction?.(actor, enemy, amount,
+        "巨蛋演出", { ...damageCard }));
+    const queued = cycleActions.length && cycleActions.every(Boolean)
+      && window.BattleReactionQueue?.enqueue?.(state, cycleActions);
+    if (queued) window.BattleReactionQueue.flush?.(state, deps.damage);
+    else cycleTargets.forEach(enemy => deps.damage(
+      state, enemy, amount, "巨蛋演出", actor, damageCard));
     window.BattleLog.add(state, `${actor.name}集齐四种花色，巨蛋演出对敌方全体造成${amount}点物理魔法复合伤害。`);
     if (actor.hoshinoMissionResult !== "failure") return;
     state.battle.enemies.filter(alive).forEach(enemy => {

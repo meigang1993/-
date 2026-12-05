@@ -27,7 +27,8 @@ async function tryDimensionTransfer(targetUid) {
     const actionState = state, b = actionState.battle;
     if (!b?.dimensionTransfer
       || window.MannySkills?.dimensionTransferVisible?.(b) === false) return false;
-    const target = targetUid == null ? null : b.enemies.find(u => u.uid === targetUid && u.hp > 0);
+    const target = targetUid == null ? null : b.enemies.find(u => u.uid === targetUid
+      && u.hp > 0 && u.uid !== b.dimensionTransfer?.actorUid);
     if (targetUid != null && !target) return false;
     if (!await BattleSystem.resolveDimensionTransfer(actionState, targetUid, render)) return false;
     if (window.state !== actionState) return true;

@@ -39,6 +39,19 @@ window.BattleAISkillEvaluation = (() => {
       return skillCost(actor, card) ? 50 : 0;
     }
     if (card.allyTarget) return low ? 80 : 0;
+    // 384【尸女乳房】：饰品主动卡是 targetless，通用评分原本无条件给 60 分，
+    // 绕过 TenriGhoulAI 的「生命值受损 + 本出牌阶段限一次 + 有可弃牌」判据。
+    // 满血或本阶段已发动时 AI 仍返回乳房决策，结算层只写「已发动过」，
+    // 表现为合成少女满血也一直发动。与专属 AI 同一口径，这里直接判 0 分。
+    if (card.ghoulBreast) {
+      const b = window.state?.battle;
+      const turn = b?.turn ?? 0;
+      const maxHp = window.BattleHpValue?.maxHp?.(actor)
+        ?? actor.maxHp ?? actor.stats?.maxHp ?? 0;
+      const canDiscard = (actor.hand || []).some(c => c && !c._pendingDraw
+        && !c._skill && !c._pakikiHappyToy);
+      return actor.hp < maxHp && actor.ghoulBreastTurn !== turn && canDiscard ? 60 : 0;
+    }
     if (card.block || card.charge || card.drawCards || card.targetless
       || card.mannyArmory || card.mannyBarrett || card.millerSlot
       || card.wendyTutor) return 60;

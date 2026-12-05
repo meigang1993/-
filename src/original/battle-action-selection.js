@@ -37,11 +37,13 @@ async function selectBattleTarget(targetUid) {
   );
   const pickedTargets = state.battle?.pendingTargetUids || [];
   const soulNeed = Math.min(2, state.battle.enemies.filter(unit => unit.hp > 0).length);
-  // 340【迅捷螳螂刀】：不追加也能出牌，所以不能靠「点满目标」自动确认；
-  // 再点一次已选中的主目标即确认，或直接点【确定使用】按钮。
+  // 340/387【迅捷螳螂刀】：选满主+额外目标后，再点任意已选目标（含第二名敌人）
+  // 即确认出牌（不再 toggle 取消）；只选主目标时再点主目标仍可出牌，或点【确定使用】。
+  const mantisConfirm = state.battle?.mantisExtraPickable
+    && (pickedTargets[0] === targetUid || pickedTargets.length >= 2);
   if (pickedTargets.includes(targetUid)
     && (pickedCard?.soulChain && pickedTargets.length >= soulNeed
-      || state.battle?.mantisExtraPickable && pickedTargets[0] === targetUid)) {
+      || mantisConfirm)) {
     await confirmBattleCard();
     return;
   }
@@ -53,7 +55,7 @@ async function selectBattleTarget(targetUid) {
   }
   if (pickedCard?.borrowSlash && !beforePartner && state.battle?.comboPartnerUid) return render();
   if (!beforePartner && state.battle?.comboPartnerUid && !pickedCard?.borrowSlash) return render();
-  // 多选态（锁魂 / 螳螂刀额外目标）只更新选中，点目标本身不立即出牌。
+  // 多选态点「新」目标只更新选中；已选目标的再次点击已在上面确认出牌。
   if (pickedCard?.soulChain || state.battle?.mantisExtraPickable) return render();
   if (state.battle?.pendingTargetUid === targetUid) await confirmBattleCard();
 }
@@ -103,7 +105,7 @@ async function confirmBattleCard() {
 function needsHandChoice(card) {
   return !!(card?.bloodPact || card?.elranaBag
     || card?.armyOrder || card?.elranaHeal || card?.idolKiss || card?.crazyShooting
-    || card?.demonPoker);
+    || card?.demonPoker || card?.ghoulBreast);
 }
 
 async function quickPlayTargetless(index) {

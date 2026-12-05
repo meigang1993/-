@@ -91,9 +91,24 @@ const setup = `(() => {
   T("B3 真实点击黑色牌后进入第二步", picked.costIndex === 0
     && (picked.bar || "").includes("敌方角色"), picked);
 
+  // 386：黑色牌不再指定伤害来源——点打出这张【杀】的敌人本人应被拒，
+  // 挂起态、黑牌与锁定全部保留，且不产生任何伤害。
+  const rejected = await page.evaluate(`(() => {
+    const st = window.state, b = st.battle, manny = b.allies[1];
+    let calls = 0;
+    const ok = window.MannySkills.resolveDimensionTransfer(st, b.enemies[0].uid,
+      () => { calls += 1; });
+    return { ok, calls, pending: !!b.dimensionTransfer, locked: !!b.locked,
+      hand: manny.hand.length };
+  })()`);
+  T("B3b 点伤害来源本人被拒：无伤害、挂起与黑牌保留",
+    rejected.ok === false && rejected.calls === 0
+    && rejected.pending && rejected.locked && rejected.hand === 2, rejected);
+
   const done = await page.evaluate(`(() => {
     const st = window.state, b = st.battle;
-    const foe = b.enemies[0], manny = b.allies[1];
+    // 386：转移目标改为「除伤害来源外的另一名存活敌人」。
+    const foe = b.enemies[1] || b.enemies[0], manny = b.allies[1];
     const hpBefore = foe.hp, handBefore = manny.hand.length;
     window.MannySkills.resolveDimensionTransfer(st, foe.uid,
       (s, t, amount) => { t.hp -= amount; });
@@ -103,7 +118,7 @@ const setup = `(() => {
       cleared: !b.dimensionTransfer, locked: !!b.locked,
       bar: bar ? (bar.textContent || "").trim() : null };
   })()`);
-  T("B4 转移结算：敌人承受伤害、黑牌弃置、解锁",
+  T("B4 转移结算：另一敌人承受伤害、黑牌弃置、解锁",
     done.hpAfter === done.hpBefore - 5 && done.handAfter === done.handBefore - 1
     && done.cleared && !done.locked && !(done.bar || "").includes("次元转移"), done);
 

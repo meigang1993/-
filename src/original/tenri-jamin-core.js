@@ -53,10 +53,19 @@ window.TenriJaminCore = (() => {
     // 373：技能卡【离子导弹】以自己为目标（record 拒绝自我目标），发射载荷
     // missileCard() 不带 skillLike 字段，directDamage 挂点判据直接挡掉，补一条全体线。
     window.BattleTargetLine?.mark?.(state, actor, targets, "离子导弹");
-    targets.forEach(unit => {
-      api?.damage?.directDamage?.(state, unit, amount, "离子导弹", actor, 0, missileCard());
-      window.EnemySkills?.addShock?.(state, unit, 1, actor);
-    });
+    // 385：一次性指定全体后逐目标结算；伤害动作排进反应队列，受击方弹窗
+    // 置 battle.locked 时剩余目标不会像裸 forEach 那样被静默吞掉，解锁后由
+    // resumeInterruptedActions / requestFlush 补跑（与机尾机枪、狂热机枪同口径）。
+    const directDamage = api?.damage?.directDamage;
+    const actions = targets.map((unit, i) =>
+      window.BattleReactionQueue?.directDamageAction?.(actor, unit, amount,
+        "离子导弹", { ...missileCard(), nextTargetIndex: i + 1 }, 0));
+    const queued = actions.length === targets.length && actions.every(Boolean)
+      && window.BattleReactionQueue?.enqueue?.(state, actions);
+    if (queued) window.BattleReactionQueue.flush?.(state, { directDamage });
+    else targets.forEach((unit, i) => directDamage?.(state, unit, amount,
+      "离子导弹", actor, 0, { ...missileCard(), nextTargetIndex: i + 1 }));
+    targets.forEach(unit => window.EnemySkills?.addShock?.(state, unit, 1, actor));
     log(state, `离子导弹对${targets.length}名敌方角色各造成${amount}点雷属性伤害，并各施加1枚感电标记。`);
     return true;
   }

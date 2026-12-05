@@ -110,15 +110,32 @@ window.BattleDamageTriggers = (api) => {
   function triggerSoulScythe(state, actor) {
     const amount = ctx.statOf(actor, "magic");
     if (!amount) return;
+    const card = { name: "锁魂镰刀", type: "skill", soulScythe: true,
+      magicDamage: true, ignoreBlock: true, skipDamageModify: true };
+    const chainActions = (chain, units) => units.map(({ enemy }) =>
+      window.BattleReactionQueue?.directDamageAction?.(actor, enemy, amount,
+        "锁魂镰刀", { ...card }, chain * 180)).filter(Boolean);
     for (let chain = 0; chain < 4; chain++) {
       const before = state.battle.enemies.filter(e => e.hp > 0).map(e => ({ enemy: e, hp: e.hp }));
       if (!before.length) return;
       window.BattleLines?.skill(state, actor, "锁魂镰刀");
       window.CharacterSkinFX?.soulScythe?.(state, actor, before.map(({ enemy }) => enemy), chain);
       ctx.queueSlashPlay(state, actor, before.map(({ enemy }) => enemy.uid), { name: "锁魂镰刀", type: "slash", virtual: true, targetless: true });
-      before.forEach(({ enemy }) => { if (enemy.hp > 0) directDamage(state, enemy, amount, "锁魂镰刀", actor, chain * 180, { name: "锁魂镰刀", type: "skill", soulScythe: true, magicDamage: true, ignoreBlock: true, skipDamageModify: true }); });
+      // 385：每链全体伤害入反应队列；受击方弹窗置 locked 时剩余段留队列，
+      // 解锁后补跑，不再被 directDamage 的 locked 分支整段吞成 0。
+      const actions = chainActions(chain, before);
+      if (actions.length && window.BattleReactionQueue?.enqueue?.(state, actions))
+        window.BattleReactionQueue.flush?.(state, { directDamage });
+      else before.forEach(({ enemy }) => { if (enemy.hp > 0) directDamage(state, enemy, amount, "锁魂镰刀", actor, chain * 180, { ...card }); });
+      if (state.battle?.locked) {
+        const rest = [], aliveNow = state.battle.enemies.filter(e => e.hp > 0);
+        for (let c = chain + 1; c < 4 && aliveNow.length; c++)
+          rest.push(...chainActions(c, aliveNow.map(enemy => ({ enemy }))));
+        if (rest.length) window.BattleReactionQueue?.enqueue?.(state, rest);
+        return;
+      }
       if (!before.some(({ enemy, hp }) => hp > 0 && enemy.hp <= 0)) return;
     }
   }
-  return { afterDodged, afterDamage };
+  return { afterDodged, afterDamage, triggerSoulScythe };
 };

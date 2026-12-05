@@ -14,6 +14,7 @@ window.TenriGhoulSkills = (() => {
       C()?.beforeKillTargeted?.(state, actor, target, card),
     handleSkillCard: (state, actor, target, card, api) =>
       !!K()?.handleSkillCard?.(state, actor, target, card, api),
+    resumeGhoulSwarm: (state, ctx) => C()?.resumeGhoulSwarm?.(state, ctx),
     aiMove: (...args) => A()?.aiMove?.(...args) || null,
   };
 })();

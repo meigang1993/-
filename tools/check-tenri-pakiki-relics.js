@@ -21,9 +21,12 @@ const REPL = {
   onceDream: ["src/original/skill-once-per-turn.js",
     '    ["pakikiHappyDream", (actor, battle) => actor.usedHappyDreamTurn === battle?.turn],',
     "    // removed"],
-  needsHand: ["src/original/battle-card-playability.js",
-    "    || card?.elranaHeal || card?.pakikiGlove);", "    || card?.elranaHeal);"],
-  redCost: ["src/original/battle-card-playability.js",
+  // 378 拆分后 needsSingleHand / canSelectHandCost 已搬到 cost 子模块；
+  // 384 乳房接入后该行末尾多了 ghoulBreast，锚点同步更新。
+  needsHand: ["src/original/battle-card-playability-cost.js",
+    "    || card?.elranaHeal || card?.pakikiGlove || card?.ghoulBreast);",
+    "    || card?.elranaHeal || card?.ghoulBreast);"],
+  redCost: ["src/original/battle-card-playability-cost.js",
     '    if (skillCard?.pakikiGlove) return ["♥", "♦"].includes(candidate.suit);',
     "    // removed"],
   activeRelic: ["src/original/battle-card-playability.js",
@@ -100,6 +103,9 @@ Ctx.RuinsEnemySkills = {}; Ctx.PreshiSkills = {}; Ctx.CatherineSkills = {};
 Ctx.TenriInstituteSkills = {};
 const LOAD = [
   "src/original/skill-once-per-turn.js",
+  // 378 安全拆分：cost / hand 两个子模块必须先于主工厂装配，
+  // 否则 Ctx.BattleCardPlayability 会在调用时显式抛错（历史遗留空跑）。
+  "src/original/battle-card-playability-cost.js",
   "src/original/battle-card-playability-hand.js",
   "src/original/battle-card-playability.js",
   "src/original/tenri-pakiki-core-helpers.js",

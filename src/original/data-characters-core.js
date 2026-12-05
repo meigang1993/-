@@ -24,7 +24,7 @@ window.GameDataCharactersCore = [
     stats: { attack: 10, magic: 10, speed: 13, maxHp: 124, bloodlust: 1, handLimit: 4, drawPerTurn: 2, initialDraw: 3 },
     evaluation: "伤害转移与重火器支援角色。次元转移可用黑色手牌改写友方受到的实体单体【杀】伤害目标，次元军火库则按战况选择单体、群体或属性火力。",
     skills: [
-      { name: "次元转移", type: "trigger", icon: "🔵", text: "非锁定技，当一名友方角色即将受到实体单体【杀】的伤害时，你可以选择并弃置1张黑色手牌，再指定一名敌方角色，将此次伤害转移给该角色。转移后的伤害不能再次触发此技能；虚拟【杀】与技能伤害不触发。" },
+      { name: "次元转移", type: "trigger", icon: "🔵", text: "非锁定技，当一名友方角色即将受到实体单体【杀】的伤害时，你可以选择并弃置1张黑色手牌，再指定一名除伤害来源外的敌方角色，将此次伤害转移给该角色；场上只剩一名存活敌人时不触发。转移后的伤害不能再次触发此技能；虚拟【杀】与技能伤害不触发。" },
       { name: "次元军火库", type: "active", icon: "⚔️", text: "出牌阶段限一次，你可以从刺刀AK47、巴特雷、反坦克炮和聚焦喷火器中选择1种重火器，并立即获得所选效果。", card: { name: "次元军火库", type: "tactic", mannyArmory: true, targetless: true, icon: "⚔️", text: "从4种重火器中选择1种，并立即获得所选效果。" } }
     ]
   },

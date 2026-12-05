@@ -62,7 +62,17 @@ window.TenriJaminCombat = (() => {
     const targets = foesOf(state, unit).filter(alive);
     log(state, `${unit.name} 弃置角色牌上的${cards.length}张存储【杀】，火龙火箭筒齐射：对${targets.length}名敌方各造成${amount}点火属性伤害。`);
     window.BattleTargetLine?.mark?.(state, unit, targets, "火龙火箭筒");
-    targets.forEach(enemy => damage?.directDamage?.(state, enemy, amount, "火龙火箭筒", unit, 0, rocketCard()));
+    // 385：与【离子导弹】同口径，全体伤害动作入反应队列；受击方弹窗挂起时
+    // 剩余目标保留在队列里，解锁后补跑，避免裸 forEach 把后续目标整段吞掉。
+    const directDamage = damage?.directDamage;
+    const actions = targets.map((enemy, i) =>
+      window.BattleReactionQueue?.directDamageAction?.(unit, enemy, amount,
+        "火龙火箭筒", { ...rocketCard(), nextTargetIndex: i + 1 }, 0));
+    const queued = actions.length === targets.length && actions.every(Boolean)
+      && window.BattleReactionQueue?.enqueue?.(state, actions);
+    if (queued) window.BattleReactionQueue.flush?.(state, { directDamage });
+    else targets.forEach((enemy, i) => directDamage?.(state, enemy, amount,
+      "火龙火箭筒", unit, 0, { ...rocketCard(), nextTargetIndex: i + 1 }));
   }
   function prepare(state, unit, damage) {
     if (!unit || unit.hp <= 0) return;

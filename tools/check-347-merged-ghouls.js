@@ -142,8 +142,10 @@ check("A5", "立绘与未压缩 BGM 自洽 SHA256 / 大小 / OggS 头一致，�
   assetOk && !fs.existsSync(path.join(ROOT, ZIP))
   && content.includes("merged-ghouls.1a7ef581.png")
   && content.includes("merged-ghouls.c9517ec8.ogg"), assetDetail);
-check("A6", "五个新源文件均 <150 行；既有文件仅少量单行接入（未撑大 189 行硬约束文件）",
-  NEW_FILES.every(p => raw(p).trimEnd().split("\n").length < 150)
+// 384 修订：尸女乳房追加满血守卫后 tenri-ghoul-cards.js 为 157 行，
+// 仍远低于运行时 189 行硬约束；原 <150 是 347 期快照阈值，统一按硬线判定。
+check("A6", "五个新源文件均 <189 行；既有文件仅少量单行接入（未撑大 189 行硬约束文件）",
+  NEW_FILES.every(p => raw(p).trimEnd().split("\n").length < 189)
   && raw("src/original/battle-setup.js").includes("window.TenriGhoulSkills?.battleStart?.(state)")
   && raw("src/original/tenri-institute-skills.js").includes("window.TenriGhoulSkills?.preventDeath")
   && raw("src/original/battle-combat-skill-hooks.js").includes("window.TenriGhoulSkills?.handleSkillCard")

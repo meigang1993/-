@@ -59,7 +59,7 @@ window.GameStoreCompact = (() => {
     "mieryulaBloodthirstPicker", "cadicisResponsibilityResume",
     "manualDodge", "manualDodgeResume", "manualCounter", "counterTrigger",
     "recklessPrompt", "risaEyePrompt", "landmineRpsPrompt", "thunderHammer",
-    "greenGatlingResume", "crazySlaughterResume", "demonInvasionResume",
+    "greenGatlingResume", "crazySlaughterResume", "ghoulSwarmResume", "demonInvasionResume",
     "groupHealResume", "comboAttackResume", "krowRepeatResume",
     "dimensionTransfer", "newMoonShare", "gerdaComfort", "millerShare",
     "kaiichiShare", "kaiichiShareScheduled", "awaitingExtractUid",

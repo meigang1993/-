@@ -26,7 +26,15 @@ window.CadicisHeavyFire = (() => {
     window.BattleTargetLine?.mark?.(state, actor, targets, "重火力支援");
     window.BattleLog.add(state,
       `${actor.name} 触发重火力支援，对所有敌方造成${amount}点${damageLabel}无视护甲伤害。`);
-    targets.forEach(enemy => deps.damage?.(
+    // 385：全体伤害动作入反应队列；受击方弹窗挂起时剩余目标留队列，
+    // 解锁后补跑，避免裸 forEach 把后续目标整段吞掉。
+    const actions = targets.map(enemy =>
+      window.BattleReactionQueue?.damageAction?.(actor, enemy, amount,
+        "重火力支援", { ...damageCard }));
+    const queued = actions.length === targets.length && actions.every(Boolean)
+      && window.BattleReactionQueue?.enqueue?.(state, actions);
+    if (queued) window.BattleReactionQueue.flush?.(state, deps.damage);
+    else targets.forEach(enemy => deps.damage?.(
       state, enemy, amount, "重火力支援", actor, { ...damageCard }));
   }
 

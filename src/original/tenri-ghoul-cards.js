@@ -57,13 +57,27 @@ window.TenriGhoulCards = (() => {
   // 【尸女乳房】：出牌阶段限一次，弃 1 张手牌，恢复攻击力+魔力值生命。
   // 用户稿「7AI逻辑：0以下生命值会发动」按「生命值受损即发动」实现
   // （生命值 0 以下已是阵亡，不可能再发动），口径已写入开发日记 §347。
-  function useBreast(state, actor) {
+  function useBreast(state, actor, api = {}) {
     const turn = state?.battle?.turn ?? 0;
     if (actor.ghoulBreastTurn === turn) {
       log(state, `${actor.name} 的尸女乳房本出牌阶段已发动过。`);
       return true;
     }
-    const cost = visible(actor).find(card => !card._skill && !card._pakikiHappyToy);
+    // 384：满血时 healCap 会算成 0，原实现仍弃 1 张牌并写「恢复0点」，
+    // 属白丢牌。与 AI 守卫同口径：生命值已满直接不发动，也不消耗限一次。
+    const maxHp = window.BattleHpValue?.maxHp?.(actor)
+      ?? actor.maxHp ?? actor.stats?.maxHp ?? 0;
+    if (maxHp && actor.hp >= maxHp) {
+      log(state, `${actor.name} 生命值已满，尸女乳房不发动。`);
+      return true;
+    }
+    // 384：玩家侧走费用卡选牌态，弃「手牌区里选中的那张」；
+    // AI / 没有选中牌的路径仍回退到原来的「第一张可见牌」自动判据。
+    const picked = api?.selectedHand?.(state, actor)?.card || actor?._activeCostCard;
+    const usable = card => card && !card._pendingDraw && !card._skill
+      && !card._pakikiHappyToy && (actor.hand || []).includes(card);
+    const cost = usable(picked) ? picked
+      : visible(actor).find(card => !card._skill && !card._pakikiHappyToy);
     if (!cost) {
       log(state, `${actor.name} 发动尸女乳房失败：没有可弃置的手牌。`);
       return true;
@@ -100,9 +114,9 @@ window.TenriGhoulCards = (() => {
   const noIntentCost = (actor, card) =>
     hasRelic(window.state, actor, "尸女鬼淫手")
     && !!window.CardUtils?.isKillCard?.(card);
-  function handleSkillCard(state, actor, target, card) {
+  function handleSkillCard(state, actor, target, card, api = {}) {
     if (card?.ghoulAphrodisiac) return useAphrodisiac(state, actor);
-    if (card?.ghoulBreast) return useBreast(state, actor);
+    if (card?.ghoulBreast) return useBreast(state, actor, api);
     return false;
   }
 

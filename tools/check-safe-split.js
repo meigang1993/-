@@ -766,15 +766,28 @@ const EXPECT = {
   // J7 的 inlined 是从当前 costSrc 构造的，若搬运时抄错一个判据，拆分版与
   // 内联版会一起错、逐条仍「一致」，等价对照永远判绿。故必须引入不随 git HEAD
   // 变化的外部基准（HEAD 会随提交前移，不能直接动态读取）。
+  // 384 有意扩展：尸女乳房接入费用卡选牌态，cost 模块新增两处判据。
+  // 基准仍锁死「除这两处外逐字不变」——先把扩展行剔除再与 378 原版比对，
+  // 任何搬运抄错（含扩展行被改坏）都会打红，不接受整段换基准。
   const GOLDEN_COST_SHA256 = "66dd26977a34261053c9c11b03e0c13050ba7274b37a1ae7cce6088ca95217e4";
+  const GOLDEN_COST_SHA256_384 = "5b800715e4e44469a7cb53edfddc6974e682cb4aa2367a06455225eecc94f24b";
   const j10Start = costSrc.indexOf("  const needsSingleHand =");
   const j10End = costSrc.indexOf("\n  return { needsSingleHand", j10Start);
   const j10Body = j10Start >= 0 && j10End > j10Start
     ? costSrc.slice(j10Start, j10End) : "";
   const j10Sha = crypto.createHash("sha256").update(j10Body).digest("hex");
-  check("J", "J10 搬走的函数体与拆分前原版逐字一致（SHA256 固化基准，防搬运抄错）",
-    j10Sha === GOLDEN_COST_SHA256,
-    { sha: j10Sha, golden: GOLDEN_COST_SHA256 });
+  const j10Canonical = j10Body
+    .replace(" || card?.ghoulBreast);", ");")
+    .replace("    if (skillCard?.ghoulBreast) return !candidate._skill && !candidate._pakikiHappyToy;\n", "");
+  const j10CanonicalSha = crypto.createHash("sha256").update(j10Canonical).digest("hex");
+  check("J", "J10 384 扩展后的函数体 SHA256 与固化值一致",
+    j10Sha === GOLDEN_COST_SHA256_384,
+    { sha: j10Sha, golden384: GOLDEN_COST_SHA256_384 });
+  check("J", "J11 剔除两处 384 显式扩展后与 378 原版逐字一致（防搬运抄错）",
+    j10CanonicalSha === GOLDEN_COST_SHA256
+    && j10Body.includes("|| card?.ghoulBreast);")
+    && j10Body.includes("if (skillCard?.ghoulBreast) return !candidate._skill"),
+    { sha: j10CanonicalSha, golden378: GOLDEN_COST_SHA256 });
 }
 
 const failed = results.filter(r => !r.ok);

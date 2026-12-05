@@ -44,10 +44,19 @@ if (window.GameDataCards) {
   };
   const cards = window.GameDataRuinsContent.cards.flatMap(expand);
   window.GameDataCards.eliteCards.push(...cards);
-  // 注意：本文件可能先于 GameData 初始化被加载，必须整体可选链，
-  // 只写 window.GameData.enemies || {} 会在 window.GameData 未定义时抛错。
-  const enemyName = id => Object.values(window.GameData?.enemies || {})
-    .flat().find(item => item.id === id)?.name || id;
+  // 388：本文件在 data-world.js / data.js 之前加载，此时 window.GameData 还没
+  // 装配 enemies，靠可选链反查必然落回 enemy id，图鉴「来源」会显示成
+  // 「废墟沙城·mech_ai_dragon」这类英文 id 而不是怪物名。改为本文件内的本地
+  // 映射，名字与 data-ruins-sand-city-enemies.js 逐字一致，和研究所四个 content
+  // 的硬编码中文 source 同口径，不受加载顺序影响。
+  const ruinsEnemyNames = {
+    mech_ai_dragon: "机械AI龙",
+    witherer_1312: "XX型凋零者1312号",
+    hilde: "内英组杀手希尔德",
+    attack_helicopter: "武装直升机",
+    armored_carrier: "装甲运输车",
+  };
+  const enemyName = id => ruinsEnemyNames[id] || id;
   window.GameDataCards.cardCodex.push(...window.GameDataRuinsContent.cards.map(card => ({
     ...cardEntry(card), suitsText: Object.entries(card.suits).map(([s, n]) => `${s}×${n}`).join(" "),
     source: `废墟沙城·${enemyName(card.enemy)}`,

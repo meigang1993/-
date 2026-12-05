@@ -12,14 +12,17 @@ window.UISelectionTip = (() => {
     if (card?.elranaHeal) return "选择一张手牌弃置，再指定我方角色发动回春之手；满血目标不可指定（弃牌后手牌全红转全体恢复时除外）";
     if (card?.idolKiss) return "选择一张♥红桃手牌，再指定我方其他角色发动偶像之吻；双方满血时不可指定";
     if (card?.crazyShooting) return "选择一张红色手牌，转化为机枪扫杀使用";
+    if (card?.pakikiGlove) return "选择一张红色手牌当【淫杀】使用，再指定一名敌方角色；不消耗淫气";
+    if (card?.ghoulBreast) return "选择一张手牌弃置，恢复攻击力+魔力值生命；满血时不会发动";
     if (card?.armyOrder) return `选择2张花色完全相同的手牌当【魔王军入侵】使用；当前已选${(battle.selectedBagIndexes || []).length}张`;
     if (card?.elranaBag) return `选择任意张手牌弃置后摸等量牌；当前已选${(battle.selectedBagIndexes || []).length}张`;
     if (card?.mariaHonorBlessing) return `选择1至4张花色各不相同的手牌弃置；当前已选${(battle.selectedBagIndexes || []).length}张`;
     if (card?.taunt) return "选择一名有手牌的敌方角色令其对你出杀；空手敌人不可指定";
-    // 340【迅捷螳螂刀】：玩家手动指定额外目标，可不追加。
+    // 340/387【迅捷螳螂刀】：玩家手动指定额外目标，可不追加；
+    // 选满两名后再次点击任意已选目标（含第二名敌人）即出牌。
     if (battle?.mantisExtraPickable) return (battle.pendingTargetUids || []).length >= 2
-      ? "已指定主目标与额外目标；点【确定使用】或再次点击主目标出牌"
-      : "选择主目标；可再点另一名敌方作为【迅捷螳螂刀】额外目标（不选则只打主目标），点【确定使用】出牌";
+      ? "已指定主目标与额外目标；点【确定使用】或再次点击任意已选目标出牌"
+      : "选择主目标；可再点另一名敌方作为【迅捷螳螂刀】额外目标（不选则只打主目标），再次点击主目标或点【确定使用】出牌";
     if (handChoice) return "选择一张手牌作为转化或消耗，再点击使用";
     if (card?.comboAttack) return battle.comboPartnerUid
       ? battle.pendingTargetUid

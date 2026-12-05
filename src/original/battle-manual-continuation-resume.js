@@ -63,6 +63,14 @@ window.BattleManualContinuationResume = deps => {
         await resumeCrazySlaughter(state, onStep, current);
         continue;
       }
+      // 385【群尸齐攻】：受击方弹窗挂起时剩余队友的虚拟杀补跑。
+      if (battle.ghoulSwarmResume) {
+        window.TenriGhoulSkills?.resumeGhoulSwarm?.(state);
+        onStep?.();
+        await waitEffects();
+        if (!current() || !state.battle || state.battle.locked) return false;
+        continue;
+      }
       if (cardTail) continue;
       return true;
     }
