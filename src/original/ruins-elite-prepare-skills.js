@@ -76,16 +76,26 @@ window.RuinsElitePrepareSkills = (() => {
     const before = unit.hp;
     window.BattleHpValue.applyDamage(unit, loss); window.SakuraRisaSkills?.preventDeath?.(state, unit);
     const lost = before - unit.hp;
-    if (lost > 0) window.BattleSystem?.pushFloat?.(state.battle, unit.uid, "hp-loss", lost);
     window.BattleLines?.skill?.(state, unit, "增援部队");
     const rest = dead.length - revived.length;
     log(state, `${unit.name} 发动增援部队，满血复活${revived.length}名友军，弃置其所有手牌并摸至手牌上限，损失${lost}点生命。`
       + (rest > 0 ? `剩余${rest}名因生命值不足未能复活。` : ""));
-    // 车被自己的代价扣死：必须走正规阵亡结算与结束判定，不能把 hp 直接夹到 0
-    // 就丢在那里，否则回合流程与胜利结算都收不了口。
+    // 393 现场：车 10% 血复活 1 名队友后自损致死，玩家再击杀那名复活的队友，
+    // 胜利界面出不来、「继续」点不动。382 在这里补的 checkDefeat + checkEnd
+    // 实际一次都没生效，根因是本技能自己推的 hp-loss 浮字：
+    // BattleCombatVisuals.pendingFatalAnim 把「animQueue 里指向 hp<=0 单位的
+    // float(damage|hp-loss)」当作死亡动画未播完，checkDefeat 与 checkEnd 都据此
+    // 直接 return。车被代价扣到 0 后还有刚复活的队友活着，胜利判定本应留到那名
+    // 队友被击杀时再跑；而这条指向死车的浮字会一直挂在 animQueue 里（实测击杀
+    // 队友 3 秒后仍在，drain 始终 animating/draining），把后续所有结束判定挡死。
+    // 修法：自损致死的单位不推 hp-loss 浮字（技能日志已写明损失生命，死亡灰化
+    // 由 hp<=0 驱动，不依赖飘字），让结算链先跑；存活时才保留原飘字表现。
     if (unit.hp <= 0) {
       window.BattleSystem?.checkDefeat?.(state);
       window.BattleSystem?.checkEnd?.(state);
+    }
+    if (lost > 0 && unit.hp > 0) {
+      window.BattleSystem?.pushFloat?.(state.battle, unit.uid, "hp-loss", lost);
     }
   }
 

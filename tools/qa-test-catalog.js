@@ -560,6 +560,13 @@ const groups = Object.freeze({
     "test-391-eva-shadow-leak-live.js",
     "check-392-ghoul-swarm-audit.js",
     "test-392-ghoul-swarm-live.js",
+  "check-393-carrier-reinforce-settle.js",
+  "test-393-carrier-reinforce-settle-live.js",
+  "test-393-virtual-aoe-halfblood-live.js",
+  "check-394-ghoul-swarm-share.js",
+  "test-394-ghoul-swarm-share-live.js",
+  "check-395-carrier-dungeon-continue.js",
+  "test-395-carrier-dungeon-continue-live.js",
   ],
   characters: [
     "test-382-noa-charm-drag-live.js",

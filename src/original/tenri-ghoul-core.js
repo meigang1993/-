@@ -79,25 +79,46 @@ window.TenriGhoulCore = (() => {
       _skipHandMove: true, generatedBySkill: "群尸齐攻",
       _ghoulSwarmVirtual: true,
     });
-    // 385：与【疯狂屠戮】同口径。受击方弹窗置 battle.locked 后，
-    // 后续队友的 useVirtualKill 会被吞（裸 forEach 无续算）。把剩余队友挂起，
-    // 解锁后由 resumeInterruptedActions → resumeGhoulSwarm 补跑。
-    for (let i = 0; i < mates.length; i++) {
-      const mate = mates[i], virtual = virtualOf();
-      if (!virtual) continue;
-      // 392：上一只队友的虚拟杀可能已把目标打死，useVirtualKill 会因
-      // target.hp <= 0 直接返回 false。此前仍无条件写「视为使用」战报，
-      // 等于虚报一段根本没结算的攻击。日志与实际结算同生共死。
-      if (!alive(target)) break;
-      log(state, `${actor.name} 的群尸齐攻触发，${mate.name}对${target.name}视为使用一张虚拟${card.name}。`);
-      window.BattleSystem?.useVirtualKill?.(state, mate, target, virtual);
-      if (state.battle?.locked) {
-        const left = mates.slice(i + 1).map(u => u.uid);
-        if (left.length) state.battle.ghoulSwarmResume = {
-          actorUid: actor.uid, targetUid: target.uid, mateUids: left, card: base };
-        break;
+    // 385：受击方弹窗置 locked 后剩余队友会被吞，挂 ghoulSwarmResume 解锁后续算。
+    // 394：本钩子在 prepareSlash（主杀伤害之前）同步跑虚拟杀；第一段命中
+    // 【半魅魔血】即置 locked，攻击流程 L33 会把施术者自己的实体杀整段吞掉，
+    // 385 续算只补队友、不补主杀（2/3/4 人实测 12/18/24，应为 18/24/30）。
+    // 按【百眼魅魔】范式在整段驱动期间推迟交牌提示：只入队不置锁，N 段虚拟杀
+    // 与主杀都落地。不能 finally 后立即 activateShare（会当场置锁再吞主杀），
+    // 改用 scheduleShare 的 setTimeout(0) 延后到同步结算栈结束再逐个弹出。
+    const battle = state.battle;
+    battle._deferSharePrompts = true;
+    try {
+      for (let i = 0; i < mates.length; i++) {
+        const mate = mates[i], virtual = virtualOf();
+        if (!virtual) continue;
+        // 392：上一只队友的虚拟杀可能已把目标打死，useVirtualKill 会因
+        // target.hp <= 0 直接返回 false。此前仍无条件写「视为使用」战报，
+        // 等于虚报一段根本没结算的攻击。日志与实际结算同生共死。
+        if (!alive(target)) break;
+        log(state, `${actor.name} 的群尸齐攻触发，${mate.name}对${target.name}视为使用一张虚拟${card.name}。`);
+        window.BattleSystem?.useVirtualKill?.(state, mate, target, virtual);
+        if (battle.locked) {
+          const left = mates.slice(i + 1).map(u => u.uid);
+          if (left.length) battle.ghoulSwarmResume = {
+            actorUid: actor.uid, targetUid: target.uid, mateUids: left, card: base };
+          break;
+        }
       }
+    } finally {
+      delete battle._deferSharePrompts;
+      scheduleDeferredShares(state, battle);
     }
+  }
+  // 394：驱动结束后统一排交牌提示。工厂需传 deps；只调度不激活，
+  // 避免同步栈内重新置锁吞掉尚未结算的主杀。
+  function scheduleDeferredShares(state, battle) {
+    if (!battle?.kaiichiShareQueue?.length) return;
+    const deps = {
+      alive: unit => !!unit && unit.hp > 0,
+      allUnits: field => (field?.allies || []).concat(field?.enemies || []),
+    };
+    window.HoshinoKaiichiShareQueue?.(deps)?.scheduleShare?.(state);
   }
   // 解锁后补跑剩余虚拟杀；再次挂起时按剩余队友继续挂，不丢段。
   function resumeGhoulSwarm(state, ctx = window.BattleSystem) {
@@ -108,26 +129,33 @@ window.TenriGhoulCore = (() => {
     const target = units.find(u => u.uid === pending.targetUid && u.hp > 0);
     if (!target) return;
     const C = window.CardUtils;
-    for (let i = 0; i < pending.mateUids.length; i++) {
-      const mate = units.find(u => u.uid === pending.mateUids[i] && u.hp > 0);
-      if (!mate) continue;
-      // 392：入口的 target.hp > 0 只挡住「续算开始前目标已死」；385 挂起补跑时
-      // 上一只队友同样可能打死目标，循环里必须再判一次，否则续算链也会虚报。
-      // 待续算标记已在函数开头清空，这里直接 return 不会留残留。
-      if (!alive(target)) return;
-      const virtual = C?.copyPlayable?.(pending.card, {
-        virtual: true, temporary: true, void: true, noIntentCost: true,
-        _skipHandMove: true, generatedBySkill: "群尸齐攻",
-        _ghoulSwarmVirtual: true,
-      });
-      if (!virtual) continue;
-      log(state, `${mate.name} 的群尸齐攻续算，对${target.name}视为使用一张虚拟${virtual.name}。`);
-      ctx?.useVirtualKill?.(state, mate, target, virtual);
-      if (b.locked) {
-        const left = pending.mateUids.slice(i + 1);
-        if (left.length) b.ghoulSwarmResume = { ...pending, mateUids: left };
-        return;
+    // 394：续算链同样是批量驱动，同口径推迟交牌提示。
+    b._deferSharePrompts = true;
+    try {
+      for (let i = 0; i < pending.mateUids.length; i++) {
+        const mate = units.find(u => u.uid === pending.mateUids[i] && u.hp > 0);
+        if (!mate) continue;
+        // 392：入口的 target.hp > 0 只挡住「续算开始前目标已死」；385 挂起补跑时
+        // 上一只队友同样可能打死目标，循环里必须再判一次，否则续算链也会虚报。
+        // 待续算标记已在函数开头清空，这里直接 return 不会留残留。
+        if (!alive(target)) return;
+        const virtual = C?.copyPlayable?.(pending.card, {
+          virtual: true, temporary: true, void: true, noIntentCost: true,
+          _skipHandMove: true, generatedBySkill: "群尸齐攻",
+          _ghoulSwarmVirtual: true,
+        });
+        if (!virtual) continue;
+        log(state, `${mate.name} 的群尸齐攻续算，对${target.name}视为使用一张虚拟${virtual.name}。`);
+        ctx?.useVirtualKill?.(state, mate, target, virtual);
+        if (b.locked) {
+          const left = pending.mateUids.slice(i + 1);
+          if (left.length) b.ghoulSwarmResume = { ...pending, mateUids: left };
+          return;
+        }
       }
+    } finally {
+      delete b._deferSharePrompts;
+      scheduleDeferredShares(state, b);
     }
   }
   // 准备阶段自动（battle-turn-start.js → tenri-institute-skills.beginTurn）。
