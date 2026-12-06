@@ -30,9 +30,9 @@ window.GameDataTenriInstituteEnemies = [
 
   // 2026-12-02：领主【夏娃重刃】落地，BOSS 节点为单人战（见 dungeon-enemies.js）。
   // 用户稿的旧资源名一律写作「淫气」；摸牌字段存加成值 N（实摸 2+N / 4+N）。
-  { id: "tenri_eva", name: "夏娃重刃", type: "boss", role: "义体连击与千影压制领主", gender: "female", face: "夏", art: "./assets/tenri-enemies/eva.fe640be6.png", bgm: "./assets/new-bgm/eva.c7fe06c3.ogg", hp: 800, attack: 50, magic: 38, speed: 52, bloodlust: 2, handLimit: 4, drawPerTurn: 1, initialDraw: 1, entrance: "老鼠进来了吗？看起来非常强呀，开始清理这群老鼠，她们要求一个都不放过，但是你这小哥哥很好看，留下来做我的玩具吧。", evaluation: "魔国前任魔王，被三川集团改造成杀戮机器。撕裂伤口对残血目标的单体杀伤翻倍；斯安威斯坦在结束阶段额外获得一个行动回合且该回合实体杀不可响应；魔王千影杀按本回合用过的杀牌数对全体敌方连击。掉落【拳斗杀】【大乱杀】与【迅捷螳螂刀】【魔王名器】。", skills: [
+  { id: "tenri_eva", name: "夏娃重刃", type: "boss", role: "义体连击与千影压制领主", gender: "female", face: "夏", art: "./assets/tenri-enemies/eva.fe640be6.png", bgm: "./assets/new-bgm/eva.c7fe06c3.ogg", hp: 800, attack: 50, magic: 38, speed: 52, bloodlust: 2, handLimit: 4, drawPerTurn: 1, initialDraw: 1, entrance: "老鼠进来了吗？看起来非常强呀，开始清理这群老鼠，她们要求一个都不放过，但是你这小哥哥很好看，留下来做我的玩具吧。", evaluation: "魔国前任魔王，被三川集团改造成杀戮机器。撕裂伤口对残血目标的单体杀伤翻倍；斯安威斯坦在结束阶段额外获得一个行动回合且该回合实体【杀】不可响应；魔王千影杀按本回合用过的杀牌数对全体敌方连击。掉落【拳斗杀】【大乱杀】与【迅捷螳螂刀】【魔王名器】。", skills: [
     { name: "撕裂伤口", type: "passive", icon: "⭐", text: "锁定技，当你使用单体【杀】牌对生命值不满的目标角色造成伤害时，此伤害翻倍。" },
-    { name: "斯安威斯坦", type: "passive", icon: "⭐", text: "锁定技，结束阶段每回合限一次，你额外获得一个行动回合。在额外回合里，你使用实体杀牌时，敌方角色不可响应。" },
+    { name: "斯安威斯坦", type: "passive", icon: "⭐", text: "锁定技，结束阶段每回合限一次，你额外获得一个行动回合。在额外回合里，你使用实体【杀】牌时，敌方角色不可响应。" },
     { name: "魔王千影杀", type: "active", icon: "🔵", text: "非锁定技，结束阶段，根据你本回合使用的【杀】牌数，你可以对所有敌方角色造成等量次数的攻击力伤害。" },
   ], ai: "tenri_eva", aiLogic: "撕裂伤口优先攻击生命值不满的敌方角色；斯安威斯坦结束阶段自动触发额外回合；魔王千影杀按本回合用杀数自动发动；迅捷螳螂刀场上有多个敌人时自动追加目标；魔王名器手牌有消耗牌时即可发动（淫气耗尽时收益最大），出牌阶段限一次。" },
 

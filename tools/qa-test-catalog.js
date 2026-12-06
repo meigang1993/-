@@ -221,6 +221,8 @@ const timeouts = Object.freeze({
   "test-ruins-drop-card-effects-strict.js": 180,
   // 257 版：枪林弹雨复合伤害 / 流星杀 / 魅杀 浏览器真实点击验证
   "test-ruins-gun-rain-hybrid-live.js": 240,
+  // 398 食尸鬼/丽莎复活链：5 场景各走完整出征→节点→复活→胜利→点继续，需 300s
+  "test-398-ghoul-risa-revival-dungeon-continue-live.js": 300,
   // 397 连续 3 回合发动：真实流转 3 次额外回合 + 敌方 AI 动画 + 再流转窗口
   "test-397-queen-decree-3rounds-live.js": 300,
 });
@@ -574,6 +576,11 @@ const groups = Object.freeze({
   "check-397-queen-decree.js",
   "test-397-queen-decree-live.js",
   "test-397-queen-decree-3rounds-live.js",
+  "check-398-ghoul-risa-revival-dungeon-continue.js",
+  "test-398-ghoul-risa-revival-dungeon-continue-live.js",
+  // 399 全库三国杀式技能描述总护栏（29 数据源 175 技能 + 40 饰品 + 12 组反向）
+  "check-399-skill-description-style.js",
+  "test-399-skill-description-panel-live.js",
   ],
   characters: [
     "test-382-noa-charm-drag-live.js",

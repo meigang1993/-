@@ -75,7 +75,7 @@ for (const f of files().filter(f => /ui-|bindings|response-ui/.test(f))) {
   while ((m = re.exec(t))) skipButtons.push({ attr: "data-" + m[1], file: f });
 }
 check("A0", `数据源覆盖：${blue.length} 个 🔵 非锁定技 / ${relicNames.length} 个饰品（3 个数据源）/ ${new Set(skipButtons.map(x => x.attr)).size} 个跳过/取消入口`,
-  blue.length === 23 && relicNames.length === 40
+  blue.length === 24 && relicNames.length === 40
   && new Set(skipButtons.map(x => x.attr)).size >= 10,
   { blue: blue.length, relics: relicNames.length, skips: [...new Set(skipButtons.map(x => x.attr))] });
 
@@ -292,13 +292,13 @@ try {
   check("B0", "vm 装配未抛异常", false, { error: String(e).slice(0, 220) });
 }
 
-// ── F. 逐项清单（19 技 + 28 饰品）落地，供人工复核 ──
+// ── F. 逐项清单（24 技 + 40 饰品）落地，供人工复核 ──
 const playerOptional = ["榨取精华", "次元转移", "指挥官责任", "为我护驾", "战斗演练",
   "终焉回旋斩", "复仇反击", "萌虎慰劳", "半魅魔血", "记忆泡泡", "突破重围",
-  "兽女王之命"];
+  "兽女王之命", "收获分享"];
 const report = blue.map(b => `${b.name}:${playerOptional.includes(b.name) ? "玩家可选(已纳入护栏)" : "敌方AI自动/无挂起(不适用)"}`);
-check("A7", `23 个 🔵 非锁定技逐项归类，玩家可选 ${report.filter(x => x.includes("玩家可选")).length} 个`,
-  report.length === 23 && report.filter(x => x.includes("玩家可选")).length === 12, report);
+check("A7", `24 个 🔵 非锁定技逐项归类，玩家可选 ${report.filter(x => x.includes("玩家可选")).length} 个`,
+  report.length === 24 && report.filter(x => x.includes("玩家可选")).length === 13, report);
 check("A8", `40 件饰品（3 个数据源）全部纳入字幕守门覆盖，含 2 件 🔵 非锁定饰品`,
   relicNames.length === 40 && relicNames.includes("霹雳之锤")
   && relicNames.includes("血色刺伞")

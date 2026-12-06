@@ -76,7 +76,7 @@ window.AbeKarunaBubbleZone = (() => {
     const slots = bubble.map((card, index) => `<span class="karuna-bubble-slot${usable ? "" : " karuna-bubble-slot-idle"}" data-bubble-index="${index}">${U.card(card, false, {
       index: null, selected: card === picked, actor: unit, disabled: false,
     })}</span>`).join("");
-    return `<div class="karuna-bubble-zone" title="记忆泡泡：泡泡手牌区${bubble.length}/${MAX}张，出牌阶段可点击直接使用；回合结束后普通牌进入弃牌堆、消耗牌被消耗"><span class="karuna-bubble-label">泡泡手牌区 ${bubble.length}/${MAX}</span><div class="karuna-bubble-cards">${slots || '<span class="karuna-bubble-empty">空</span>'}</div></div>`;
+    return `<div class="karuna-bubble-zone" title="记忆泡泡：泡泡手牌区${bubble.length}/${MAX}张，出牌阶段可直接使用；回合结束后普通牌进入弃牌堆、消耗牌被消耗"><span class="karuna-bubble-label">泡泡手牌区 ${bubble.length}/${MAX}</span><div class="karuna-bubble-cards">${slots || '<span class="karuna-bubble-empty">空</span>'}</div></div>`;
   }
 
   return {

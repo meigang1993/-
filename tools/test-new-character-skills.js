@@ -37,7 +37,7 @@ assert(yiData.role === "XX型凋零者" && yiData.combatRoles[0] === "输出", "
 assert(yiData.entrance === "晚上好，我是A小町，星野依，天才般偶像，今天演唱新曲。", "Hoshino Yi entrance line mismatch");
 assert(idolSkill?.text === "锁定技，当你使用的实体牌与上一次使用的实体牌颜色不同时，你摸一张牌。", "Idol Star wording mismatch");
 assert(yiData.skills.find(skill => skill.name === "巨蛋演出")?.text === "锁定技，你每使用四种不同花色的实体牌，你对所有敌方角色造成等同于你攻击力+魔力数值的物理魔法复合伤害。", "Dome Performance wording mismatch");
-assert(truthSkill?.text.startsWith("使命技。3回合内你使用的实体牌达到20张成功，3回合后未达到20张失败。"), "Dream Truth wording mismatch");
+assert(truthSkill?.text.startsWith("使命技，3回合内你使用的实体牌达到20张成功，3回合后未达到20张失败。"), "Dream Truth wording mismatch");
 assert(truthSkill?.text.includes("成功：当你使用的实体牌与上一次使用的实体牌花色不同时，你本回合内攻击力和魔力各+10%（按当前属性四舍五入，单次至少1点）。"), "Dream Truth wording must explain the success suit growth");
 assert(truthSkill?.text.includes("失败：你每使用四种不同花色的实体牌，弃置所有敌方角色各一张牌。"), "Dream Truth wording must explain the failure suit discard");
 assert(comfortSkill?.type === "trigger" && !comfortSkill.card

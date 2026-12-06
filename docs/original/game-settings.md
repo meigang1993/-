@@ -500,7 +500,7 @@ gameplay values and behavior remain here rather than being duplicated in
 
 ### 内英组杀手伊迪斯
 
-- 伊迪斯的机制型身份名称固定为`连锁追击封疗Boss`；角色定位必须按实际技能概括实体杀牌连锁追击、超出手牌上限的原目标追加结算、无限暗刃恢复封锁与拷贝魔眼实体牌复制，不得使用组织头衔或“蓄力链锯追杀Boss”作为战斗身份。
+- 伊迪斯的机制型身份名称固定为`连锁追击封疗Boss`；角色定位必须按实际技能概括实体【杀】牌连锁追击、超出手牌上限的原目标追加结算、无限暗刃恢复封锁与拷贝魔眼实体牌复制，不得使用组织头衔或“蓄力链锯追杀Boss”作为战斗身份。
 - 伊迪斯当前默认战场与角色详情立绘使用压缩资源`./assets/images/pursuer-edis.8d1fc755.8d1fc755.webp`，保持`2048×2048`方形构图；旧`pursuer-edith.webp`不再保留。
 - 伊迪斯普通难度基础攻击力为`3`、基础魔力为`2`。
 - 伊迪斯三项角色技能的图标固定为锁定技星形`⭐`；无限暗刃不得使用蓝色触发图标。
@@ -631,6 +631,7 @@ gameplay values and behavior remain here rather than being duplicated in
 - 曼妮军火库衍生的`巴特雷`属于角色衍生技能，来源固定为`derived`，不得伪装成饰品技能或进入饰品主动技选择链。诺诺卡的`新月之歌`固定为被动技能，角色主动技可用性与AI不得保留不存在的`newMoonSong`主动牌分支。
 - 索尼娅与凋零者的`杀欲窥视`为主动技且每回合限一次；指定一名敌方角色后，直接复制其每张可见【杀】为同名同花色的临时消耗牌，不打开或排队任何展示手牌界面。复制牌保留`generatedBySkill`来源且不消耗淫气。首次执行后，可用性层、AI与执行器都必须读取`usedWithererPeek`并拒绝同回合再次发动，重复调用不得再次生成临时【杀】。
 - 2026-11-26 口径统一：**所有带 `🔵` 图标的技能，公开描述一律以「非锁定技，」开头**（权威源为 `src/original/data-*.js` 的 `skills[].text`；卡牌子对象 `card.text` 是出牌卡面说明，不加前缀）。敌方 `🔵` 技能同样带该文案，但由敌方 AI 自动决定是否发动，玩家侧不需要跳过入口。玩家可选择发动的 `🔵` 技能必须提供「跳过 / 放弃 / 不交 / 取消」入口：现有实现分三类——① 通用反击面板 `battle-response-ui.js` 的「发动 / 跳过」（`data-counter-trigger-skip`，被复仇反击、终焉回旋斩、护母反击、刺刀AK47、血色刺伞共用；螺旋桨 290 后续已改锁定技，不再共用）；② `ui-hand-controls.js` 中各技能专属提示条按钮（`data-skip-extract`、`data-dimension-transfer-skip`、`data-cadicis-responsibility-skip`、`data-aileng-drill-skip`、`data-gerda-comfort-skip`、`data-kaiichi-share-skip`、`data-karuna-bubble-skip`、`data-new-moon-skip`、`data-mieryula-skip` 等）；③ 转换技（突破重围）与强制选目标技（为我护驾）不设独立跳过按钮——前者「不用即跳过」，后者必须指定目标。各跳过入口的恢复链各不相同，**不强行复用次元转移那套专用提示条代码**。
+- 2026-12-06 399 canonical 三国杀-style description cleanup: all 29 `data-*.js` skill bodies (175) and 40 relic effects are audited by `tools/check-399-skill-description-style.js` with source-level REVERT groups. ⭐ and icon-less passives start with 「锁定技，」 and never contain 「你可以」; 🔵 starts with 「非锁定技，」 (enemy AI-auto 🔵 skills are exempt from 「你可以」 per §286); ⚔️ active skills carry no lock prefix; 🔺/🔄/💰 use 「限定技，」/「转换技，」/「觉醒技，」/「使命技，」. One explicit whitelist: 狂战意志 (⚔️, merged passive-marker + optional active) keeps a 「锁定技，」 prefix because its first half is mandatory; no other ⚔️ skill may carry one. 收获分享 changed ⭐→🔵 and its existing `data-miller-discard` button is now registered as the decline entry. 梦想真理 uses 「使命技，」. Player-visible skill texts and evaluations use 「实体【杀】牌」 instead of bare 实体杀牌, and §322 forbids UI/operation words such as 「点击」 in descriptions and tooltips.
 - 技能图标按已确认语义保持：普通主动技`⚔️`、自动锁定技默认`⭐`、可选触发/响应技可使用`🔵`、限定技`🔺`、觉醒/使命技`💰`、转换技`🔄`。已记录的专用图标优先，例如榨取精华固定为`🔵`；【次元转移】作为可选发动的非锁定技，图标亦由`⭐`统一改为`🔵`（与【榨取精华】【复仇之刃】等蓝色非锁定技同口径），不能仅根据`type`字段批量覆盖这些例外。
 - 芙萝娅的`神速之翼`、`神速飞剑`，卡迪西斯的`重火力支援`，拉芙的`鬼牌狂欢`均为自动锁定技，固定使用`⭐`。我方的`复仇之刃`、`终焉回旋斩`、`刺刀AK47`及`血色刺伞`为蓝色非锁定技，由玩家决定是否发动；敌方的`剑盾反攻`等反击效果也使用蓝色非锁定技图标和文案，但仍由敌方 AI 自动决定。机器魅魔的`爱之鞭挞`由准备阶段自动执行，数据类型固定为`passive`并使用`⭐`，不得显示为可主动发动的`⚔️`技能。
 - 卡迪西斯的`重火力支援`只由其使用实体【杀】触发，对所有存活敌人造成等同于其攻击力的无视护甲伤害。该附加伤害继承触发【杀】的毒、雷、火、圣、暗、冰等伤害属性及物理/魔法类别，用于伤害反馈和对应防御判定；不重复附加原【杀】的中毒、感电、圣痕等后续状态效果。

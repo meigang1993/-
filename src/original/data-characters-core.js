@@ -34,7 +34,7 @@ window.GameDataCharactersCore = [
     evaluation: "随机摸牌与手牌转移辅助。贪玩老虎机提供波动较大的补牌量，收获分享可将弃牌阶段需要弃置的手牌转交给其他友方角色。",
     skills: [
       { name: "贪玩老虎机", type: "active", icon: "⚔️", text: "出牌阶段限一次，你可以随机转动3格老虎机：3格均不同时摸1张牌，2格相同时摸4张牌，3格均相同时摸8张牌。", card: { name: "贪玩老虎机", type: "tactic", millerSlot: true, targetless: true, icon: "⚔️", text: "转动3格老虎机，并根据图标组合摸1张、4张或8张牌。" } },
-      { name: "收获分享", type: "trigger", icon: "⭐", text: "弃牌阶段，当你因手牌上限需要弃置手牌时，你可以改为将这些牌交给一名其他友方角色。" }
+      { name: "收获分享", type: "trigger", icon: "🔵", text: "非锁定技，弃牌阶段，当你因手牌上限需要弃置手牌时，你可以改为将这些牌交给一名其他友方角色。" }
     ]
   },
   {
@@ -81,7 +81,7 @@ window.GameDataCharactersCore = [
   {
     id: "cadicis", name: "卡迪西斯", gender: "male", face: "卡", art: "./assets/images/cadicis-portrait.0c2fa8f8.webp", avatar: "./assets/images/cadicis-portrait.0c2fa8f8.webp", role: "教师之子", locked: true,
     stats: { attack: 10, magic: 10, speed: 11, maxHp: 124, bloodlust: 1, handLimit: 4, drawPerTurn: 2, initialDraw: 1 },
-    evaluation: "单体杀牌与全体直伤输出角色。指挥官责任在队友受击前调配手牌，重火力支援使实体杀牌附带继承其伤害属性的全体直伤。",
+    evaluation: "单体杀牌与全体直伤输出角色。指挥官责任在队友受击前调配手牌，重火力支援使实体【杀】牌附带继承其伤害属性的全体直伤。",
     skills: [
       { name: "指挥官责任", type: "trigger", icon: "🔵", text: "非锁定技，当一名其他友方角色成为单体【杀】的目标时，你可以摸1张牌，然后交给其1张手牌。若该角色为温蒂，改为摸2张牌并交给其2张手牌。" },
       { name: "重火力支援", type: "passive", icon: "⭐", text: "锁定技，当你使用一张实体【杀】后，你对所有存活的敌方角色各造成等同于你攻击力的无视护甲伤害；该伤害继承此【杀】的伤害属性与物理/魔法类别。" }
