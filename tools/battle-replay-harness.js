@@ -158,6 +158,8 @@ async function autoPlay(state) {
     if (battle.awaitingSpeedAssaultUid) { bs.skipPrepareSkill(state); actions += 1; continue; }
     if (battle.awaitingExtractUid) { bs.skipExtract(state); actions += 1; continue; }
     if (battle.awaitingMimicUid) { bs.skipPrepareSkill(state); actions += 1; continue; }
+    // 【兽女王之命】准备阶段挂起：不登记跳过动作会让自动播放在 phase 1 直接收尾。
+    if (battle.awaitingQueenDecreeUid) { bs.skipPrepareSkill(state); actions += 1; continue; }
     // The mock never runs BattleEffectDrain (battle-presentation bundle is not
     // loaded), so the animQueue accumulates and the battle stays locked waiting
     // for animations; drawn cards also stay _pendingDraw. Simulate drain

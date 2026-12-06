@@ -26,7 +26,11 @@ const RESET = (extra) => `(() => {
   b.skillCaptions = []; b.skillCaption = null;
   b.relicCaptions = []; b.relicCaption = null; b.speech = null;
   st.battleLog = []; st.log = [];
-  window.BattleEffects.animating = false; window.BattleEffects.draining = false;
+  // BattleEffects.animating / draining 只有 getter，直接赋值是无效的：
+  // 上一个场景若真的发动了技能并起了一轮特效，这两个标志会残留成 true，
+  // 让下一个场景的「提示可见」判据恒 false（A4 修好后 A5 曾因此变红）。
+  // 必须走 recover 清 runtime，再继续摆场景。
+  window.BattleEffects.recover(st);
   b.allies.forEach((a, i) => { a.hp = 100; a.maxHp = 100; a.hand = []; a.statuses = [];
     a.battleRelics = []; a.skills = []; a.ref = "ally" + i; a.name = "队友" + i; });
   b.enemies.forEach((e, i) => { e.hp = 100; e.maxHp = 100; e.hand = []; e.name = "敌人" + i; });
@@ -105,7 +109,10 @@ const u = b.allies[0]; u.name = "曼妮"; u.ref = "manny";
     window.MannySkills.transferSlash(st, b.enemies[0], b.allies[1], 7, "测试杀",
       { name: "杀", type: "slash", suit: "♠", scale: "attack" });
     b.dimensionTransfer.costIndex = 0;
-    window.MannySkills.resolveDimensionTransfer(st, b.enemies[0].uid,
+    // 385 起黑色牌不能把伤害转回来源本人：b.enemies[0] 就是这次【杀】的
+    // actorUid，必须指定另一名存活敌人，否则 resolve 直接 return false，
+    // 台词/字幕根本不会播（旧用例把目标写死成 enemies[0]，恒红）。
+    window.MannySkills.resolveDimensionTransfer(st, b.enemies[1].uid,
       (ss, t, amt) => ({ hpLoss: amt }));
   `));
   const a4 = await snap(page);

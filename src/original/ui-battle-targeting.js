@@ -144,7 +144,12 @@ window.GameUIBattleTargeting = (() => {
     const opheliaGuardReady = battle.opheliaGuard
       && window.GuestCharacterSkills?.guardVisible?.(battle) !== false
       && unitData.side === "ally" && unitData.ref !== "ophelia";
-    return !!(extractReady || mimicReady || speedReady || transferReady || opheliaGuardReady);
+    // 【兽女王之命】：准备阶段指定我方一名「其他存活」角色。
+    const queenDecreeReady = battle.phase === 1 && battle.awaitingQueenDecreeUid
+      && unitData.side === "ally" && unitData.hp > 0
+      && unitData.uid !== battle.awaitingQueenDecreeUid;
+    return !!(extractReady || mimicReady || speedReady || transferReady
+      || opheliaGuardReady || queenDecreeReady);
   }
 
   return { prepareTargetReady, targetAllowed };

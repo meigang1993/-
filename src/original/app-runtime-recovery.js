@@ -11,6 +11,9 @@ window.AppRuntimeRecovery = (() => {
   ];
   const preparePromptKeys = [
     "awaitingExtractUid", "awaitingMimicUid", "awaitingSpeedAssaultUid",
+    // 【兽女王之命】准备阶段挂起：报错恢复时必须认作可恢复提示，
+    // 否则 recoverBattle 会直接 cancel 特效、把待选队友的提示丢掉。
+    "awaitingQueenDecreeUid",
   ];
 
   function report(label, error) {

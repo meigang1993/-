@@ -1,3 +1,17 @@
+// 【兽女王之命】准备阶段非锁定技：点击一名其他存活我方角色发动。
+// 放弃走底部提示条的 data-skip-extract → BattleSystem.skipPrepareSkill。
+async function tryDirectQueenDecree(targetUid) {
+  try {
+    const b = state.battle, actor = BattleSystem.active(b);
+    const target = b?.allies.find(u => u.uid === targetUid
+      && u.uid !== actor?.uid && u.hp > 0);
+    if (!b || b.phase !== 1 || b.awaitingQueenDecreeUid !== actor?.uid
+      || b.selectedCardIndex != null || b.selectedSkillCard || !target
+      || BattleEffects.animating) return false;
+    await BattleSystem.resolveQueenDecree(state, targetUid, render);
+    return true;
+  } catch (err) { battleActionError("兽女王之命处理失败", err); return false; }
+}
 async function tryDirectExtract(targetUid) {
   try {
     const b = state.battle, actor = BattleSystem.active(b), target = b?.allies.find(u => u.uid === targetUid);

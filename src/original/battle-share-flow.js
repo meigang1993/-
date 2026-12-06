@@ -69,7 +69,8 @@ window.BattleShareFlow = deps => {
     if (unit.hp <= 0) { await advanceToInput(state, onStep, current); return; }
     if (battle.awaitingExtractUid === unit.uid
       || battle.awaitingMimicUid === unit.uid
-      || battle.awaitingSpeedAssaultUid === unit.uid) return;
+      || battle.awaitingSpeedAssaultUid === unit.uid
+      || battle.awaitingQueenDecreeUid === unit.uid) return;
     if (unit.skipPlayPhase) {
       record(state, `${unit.name} 因${unit.skipPlayReason || "状态牌"}跳过出牌阶段。`);
       const done = finishTurn(state);

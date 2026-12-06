@@ -23,6 +23,9 @@ vm.runInThisContext(fs.readFileSync("src/original/mieryula-time-stop.js", "utf8"
 vm.runInThisContext(fs.readFileSync("src/original/mieryula-tactic-immunity.js", "utf8"));
 vm.runInThisContext(fs.readFileSync("src/original/mieryula-skills.js", "utf8"));
 vm.runInThisContext(fs.readFileSync("src/original/battle-playability-registries.js", "utf8"));
+// 378 安全拆分后的两个子模块必须先于主工厂装配（与 publish-bundles.json 同序）。
+vm.runInThisContext(fs.readFileSync("src/original/battle-card-playability-cost.js", "utf8"));
+vm.runInThisContext(fs.readFileSync("src/original/battle-card-playability-hand.js", "utf8"));
 vm.runInThisContext(fs.readFileSync("src/original/battle-card-playability.js", "utf8"));
 vm.runInThisContext(fs.readFileSync("src/original/wendy-skills.js", "utf8"));
 vm.runInThisContext(fs.readFileSync("src/original/cadicis-skill-utils.js", "utf8"));
@@ -383,6 +386,8 @@ window.GameUIBattlePickers = () => ({
   cadicisResponsibilityPicker: () => "", dimensionPicker: () => "",
   opheliaGuardPicker: () => "", newMoonPicker: () => "", gerdaComfortPicker: () => "",
   kaiichiSharePicker: () => "", millerSlot: () => "",
+  // 【贪食之梦】后来新增的两个面板；桩里漏了会让 ui-battle-overlays 直接抛错。
+  pakikiProfitPicker: () => "", pakikiGluttonyPicker: () => "",
 });
 window.GameUIBattleUnits = () => ({ unit: () => "", activeInfo: () => "" });
 window.GameUIHand = { render: () => "" };

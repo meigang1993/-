@@ -54,6 +54,9 @@ window.BattleEndPhase = deps => {
     // cleanupTurn 之前无条件执行（挂起返回 false 时不会走到这里）。
     // ElranaAceNanaliSkills.endTurn / NanaliSealed.returnSealed 转发层保留，
     // 供预览 spec 与既有调用方直接使用。
+    // 【兽女王之命】：等所有结束阶段技能（含挂起选人）结算完、回合真正收口，
+    // 才登记额外回合；时停清空 steps 时不授予，与结束阶段技同口径。
+    if (!timeStopped) window.GerdaSkills?.resolveQueenDecreeEndTurn?.(state, unit);
     window.BattleCharacterCardStorage?.endTurn?.(state);
     window.BattleTurnState.cleanupTurn(b, unit, true, allUnits(b));
     return true;

@@ -34,10 +34,11 @@ window.GameDataNewCharacters = [
     sourceDungeon: "兽人地下城",
     entrance: "兽人公主格尔达，来帮你们打赢这一战！",
     stats: { attack: 10, magic: 10, speed: 13, maxHp: 138, bloodlust: 1, handLimit: 4, drawPerTurn: 1, initialDraw: 1 },
-    evaluation: "队友摸牌支援与杀牌防御核心。结束阶段可与一名其他队友各摸2张牌；敌方使用【杀】指定她时，必须额外弃置1张响应牌，否则该【杀】无效。",
+    evaluation: "回合让渡与队友摸牌支援核心。准备阶段可跳过自己的出牌阶段，本回合结束时令一名其他队友获得额外回合；结束阶段可与一名其他队友各摸2张牌；敌方使用【杀】指定她时，伤害来源须交给她任意1张手牌，否则该【杀】对她无效。",
     skills: [
+      { name: "兽女王之命", type: "trigger", icon: "🔵", text: "非锁定技，准备阶段，你可以跳过本回合的出牌阶段。若如此做，本回合结束时，你令我方一名其他角色获得一个额外回合。" },
       { name: "萌虎慰劳", type: "trigger", icon: "🔵", text: "非锁定技，结束阶段，你可以指定一名其他友方角色，你与该角色各摸2张牌。" },
-      { name: "萌虎跑跑", type: "passive", icon: "⭐", text: "锁定技，当你成为【杀】的目标时，伤害来源需额外弃置1张响应牌，否则此【杀】对你无效。" },
+      { name: "萌虎跑跑", type: "passive", icon: "⭐", text: "锁定技，当你成为【杀】的目标时，伤害来源需交给你任意1张手牌，否则此【杀】对你无效。" },
     ],
   },
   {

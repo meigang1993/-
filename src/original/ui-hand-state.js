@@ -47,6 +47,8 @@ window.GameUIHandState = (() => {
       karunaBubble: battle.karunaBubble?.actorUid === actor.uid,
       extractStart: battle.phase === 1 && battle.awaitingExtractUid === actor.uid,
       mimicStart: battle.phase === 1 && battle.awaitingMimicUid === actor.uid,
+      queenDecreeStart: battle.phase === 1
+        && battle.awaitingQueenDecreeUid === actor.uid,
       speedStart: [1, 6].includes(battle.phase)
         && battle.awaitingSpeedAssaultUid === actor.uid,
     };
@@ -60,7 +62,7 @@ window.GameUIHandState = (() => {
     modes.discard = (battle.phase === 5 || charmDiscard)
       && !modes.share && !modes.cadicisShare || modes.hammer;
     modes.playable = battle.phase === 4 || modes.extractStart || modes.mimicStart
-      || modes.speedStart || modes.dimensionTransfer || modes.share || modes.kaiichiShare
+      || modes.queenDecreeStart || modes.speedStart || modes.dimensionTransfer || modes.share || modes.kaiichiShare
       || modes.cadicisShare || modes.millerShare || modes.borrowChoice
       || modes.supportHandoff;
 

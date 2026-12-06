@@ -130,6 +130,7 @@ module.exports = ({ assert, unit }) => {
   });
   const expectedTriggerIcons = new Set([
     "指挥官责任", "复仇反击", "终焉回旋斩", "萌虎慰劳", "半魅魔血", "剑盾反攻",
+    "兽女王之命",
   ]);
   expectedTriggerIcons.forEach(name => {
     const skill = skills.find(entry => entry.name === name);

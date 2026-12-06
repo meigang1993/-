@@ -28,6 +28,7 @@ window.BattleTurnFlow = deps => {
     ...completion,
     resolveReckless: preparation.resolveReckless,
     skipExtract: preparation.skipExtract,
+    resolveQueenDecree: preparation.resolveQueenDecree,
     skipTimedSkill,
     triggerReckless: preparation.triggerReckless,
     advanceToInput: preparation.advanceToInput,

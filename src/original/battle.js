@@ -124,6 +124,7 @@ window.BattleSystem = (() => {
     resumeInterruptedActions: turnFlow.manualFlow.resumeInterruptedActions,
     resolveReckless: turnFlow.resolveReckless,
     skipExtract: turnFlow.skipExtract,
+    resolveQueenDecree: turnFlow.resolveQueenDecree,
     skipPrepareSkill: turnFlow.skipTimedSkill,
     playActiveCard: combat.playActiveCard,
     useCard: combat.useCard,

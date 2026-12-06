@@ -30,8 +30,29 @@ window.BattleTurnState = (() => {
     b.selectedCardIndex = null; b.selectedCostCardIndex = null; b.selectedSkillCard = null; b.selectedBagIndexes = null; b.pendingTargetUid = null; b.pendingTargetUids = null; b.comboPartnerUid = null; b.discardPick = null; b.noaCharmDiscard = null;
     // 准备阶段幂等 token 随回合开始重置，避免上一回合（或上一场战斗）残留。
     delete b._startPhaseToken;
+    // 【兽女王之命】一次性回合标记：新回合开始一律清残留，避免跨回合重复跳过。
+    b.awaitingQueenDecreeUid = null;
+    delete b.queenDecreeSkipUid;
+    delete b.queenDecree;
+    delete b.queenDecreePrompted;
   }
   function cleanupTurn(b, unit, counted, units) {
+    // 【兽女王之命】收口兜底：时停 / 翻面 / 阵亡等绕过结束阶段的路径
+    // 不留「待授予额外回合」或「跳过出牌」的跨回合残留。
+    // 注意不能清 queenDecreeExtraUid：它刚由结束阶段登记，下一步就要被
+    // nextRoundUnit 取走，清掉等于把额外回合吞掉。
+    if (b) {
+      delete b.queenDecree;
+      delete b.queenDecreeSkipUid;
+      delete b.queenDecreePrompted;
+    }
+    // 【兽女王之命】发动者回合结束后清掉 unit 上的一次性跳过标记：
+    // 否则别的角色行动时若手牌面板切到格尔达，会挂出过期的
+    // 「本回合跳过出牌阶段」标签（眩晕 / 麻痹 / 狂暴的标记不在此清）。
+    if (unit?.skipPlayReason === "兽女王之命") {
+      unit.skipPlayPhase = false;
+      delete unit.skipPlayReason;
+    }
     if (unit) { if (counted) unit.actionCount = (unit.actionCount || 0) + 1; if (unit.ai === "shark_captain_mordio" && unit.rageExpireTurn != null && (unit.actionCount || 0) >= unit.rageExpireTurn) { unit.intentMaxBonus = 0; unit.rageExpireTurn = null; } else if (unit.ai !== "shark_captain_mordio") unit.intentMaxBonus = unit.opheliaIntentBonus || 0; unit.intent = 0; unit.tempMagic = 0; unit.tempAttack = 0; unit.extractMagicAttack = false; unit.skipDrawPhase = false; unit.drawLockedThisTurn = false; delete unit.usedTakeFood; }
     window.BattleCardAnimationEvents?.queueTurnTrailExit?.(b, units);
     b.thinkingUid = null; b.millerSlot = null; b.played = []; b.shownPlayed = []; delete b.endPhaseStep; delete b.endPhaseUnitUid; b.mimicLinks = (b.mimicLinks || []).filter(x => units.some(u => u.uid === x.ownerUid && u.hp > 0)); b.turn += 1; b.combo = 0;

@@ -63,7 +63,9 @@ window.GameStoreCompact = (() => {
     "groupHealResume", "comboAttackResume", "krowRepeatResume",
     "dimensionTransfer", "newMoonShare", "gerdaComfort", "millerShare",
     "kaiichiShare", "kaiichiShareScheduled", "awaitingExtractUid",
-    "awaitingMimicUid", "awaitingSpeedAssaultUid", "prepareUnitUid",
+    "awaitingMimicUid", "awaitingSpeedAssaultUid", "awaitingQueenDecreeUid",
+    "queenDecree", "queenDecreeSkipUid", "queenDecreeExtraUid",
+    "queenDecreePrompted", "prepareUnitUid",
     "endPhaseUnitUid", "pendingVictory", "pendingDefeat", "victoryScreen",
     "lastClash", "karunaBubble", "karunaBubblePending", "opheliaGuard",
     // 【红缨连鬼斩】挂起的虚拟杀链：只在该回合内有效，跨存档补跑会凭空打出一串杀。

@@ -221,6 +221,8 @@ const timeouts = Object.freeze({
   "test-ruins-drop-card-effects-strict.js": 180,
   // 257 版：枪林弹雨复合伤害 / 流星杀 / 魅杀 浏览器真实点击验证
   "test-ruins-gun-rain-hybrid-live.js": 240,
+  // 397 连续 3 回合发动：真实流转 3 次额外回合 + 敌方 AI 动画 + 再流转窗口
+  "test-397-queen-decree-3rounds-live.js": 300,
 });
 
 const timeoutFor = (file, fallback) => timeouts[file] || fallback;
@@ -567,6 +569,11 @@ const groups = Object.freeze({
   "test-394-ghoul-swarm-share-live.js",
   "check-395-carrier-dungeon-continue.js",
   "test-395-carrier-dungeon-continue-live.js",
+  "check-396-gerda-run-any-card.js",
+  "test-396-gerda-run-live.js",
+  "check-397-queen-decree.js",
+  "test-397-queen-decree-live.js",
+  "test-397-queen-decree-3rounds-live.js",
   ],
   characters: [
     "test-382-noa-charm-drag-live.js",

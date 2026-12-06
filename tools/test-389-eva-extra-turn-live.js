@@ -93,7 +93,9 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
       "demonInvasionResume", "groupHealResume", "comboAttackResume", "dimensionTransfer",
       "newMoonShare", "gerdaComfort", "millerShare", "kaiichiShare", "kaiichiShareQueue",
       "supportHandoff", "reactionQueue", "cardResumeQueue", "awaitingExtractUid",
-      "awaitingMimicUid", "awaitingSpeedAssaultUid", "prepareUnitUid", "endPhaseUnitUid",
+      "awaitingMimicUid", "awaitingSpeedAssaultUid", "awaitingQueenDecreeUid",
+      "queenDecree", "queenDecreeSkipUid", "queenDecreeExtraUid",
+      "queenDecreePrompted", "prepareUnitUid", "endPhaseUnitUid",
       "pendingVictory", "pendingDefeat", "victoryScreen", "chiyoChain",
       "noaUltimateChain", "endPhaseStep"];
     const mkSave = order => {

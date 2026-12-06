@@ -83,13 +83,27 @@ function testCardMovementAndPayments() {
   duelTactics.duel(duelState, duelActor, duelTarget, duelCard);
   assert(duelDamage.join(",") === "5,3", "Duel damage must equal the last card player's attack");
 
+  // 396：萌虎跑跑改为「交给格尔达任意 1 张手牌」，不再弃置响应牌。
   const gerda = { uid: "gerda-run", ref: "gerda", side: "ally", name: "格尔达", hp: 10, hand: [], skills: [{ name: "萌虎跑跑" }] };
-  const runner = { uid: "runner", side: "enemy", name: "攻击者", hp: 10, hand: [{ name: "闪", type: "response", suit: "♥" }], discard: [], consumed: [] };
+  const tactic = { name: "战术牌", type: "tactic", suit: "♠" };
+  const runner = { uid: "runner", side: "enemy", name: "攻击者", hp: 10, hand: [tactic], discard: [], consumed: [] };
   const runBattle = { allies: [gerda], enemies: [runner], animQueue: [], played: [] };
   const runState = { battle: runBattle };
-  assert(GerdaSkills.allowKill(runState, runner, gerda, { name: "杀（普攻）", type: "slash" }), "Gerda Run must accept a kill after its response-card payment");
-  assert(runBattle.played[0]?.name === "闪" && runBattle.played[0]?._playedByName === runner.name && runBattle.played[0]?._playedAction === "弃置了", "Gerda Run payment must appear in the public trail");
-  assert(!runBattle.played[0]?.dismantled, "Gerda Run payment must not be marked as a forced dismantle");
+  const runKill = { name: "杀（普攻）", type: "slash" };
+  assert(GerdaSkills.allowKill(runState, runner, gerda, runKill), "Gerda Run must accept a kill after giving any one hand card");
+  assert(gerda.hand.includes(tactic) && !runner.hand.includes(tactic), "Gerda Run must transfer the card into 格尔达's hand, not discard it");
+  assert(tactic.stolenFromUid === runner.uid, "Gerda Run transfer must keep the original owner for cross-side return");
+  assert(runBattle.played.length === 0, "Gerda Run transfer must not appear as a public discard trail");
+  const transfer = runBattle.animQueue.find(event => event.type === "stealCard");
+  assert(transfer?.cards?.[0] === tactic && transfer.fromUid === runner.uid && transfer.toUid === gerda.uid,
+    "Gerda Run must push one cross-side transfer animation event");
+  assert(GerdaSkills.allowKill(runState, runner, gerda, runKill) && gerda.hand.length === 1,
+    "One kill-card instance must pay at most once for the same 格尔达 target");
+  const pendingOnly = { uid: "pending-runner", side: "enemy", name: "待摸攻击者", hp: 10, hand: [{ name: "待摸牌", type: "tactic", _pendingDraw: true }] };
+  const pendingBattle = { allies: [gerda], enemies: [pendingOnly], animQueue: [], played: [] };
+  assert(GerdaSkills.allowKill({ battle: pendingBattle }, pendingOnly, gerda, { name: "杀（普攻）", type: "slash" }) === false,
+    "Gerda Run must invalidate the kill when the source has no visible hand card");
+  assert(gerda.hand.length === 1, "Gerda Run must not transfer a pending-draw card");
 }
 
 function testRecklessResponse() {

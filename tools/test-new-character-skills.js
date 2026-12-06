@@ -12,6 +12,9 @@ vm.runInThisContext(fs.readFileSync("./src/original/mieryula-time-stop.js", "utf
 vm.runInThisContext(fs.readFileSync("./src/original/mieryula-tactic-immunity.js", "utf8"), { filename: "mieryula-tactic-immunity.js" });
 vm.runInThisContext(fs.readFileSync("./src/original/mieryula-skills.js", "utf8"), { filename: "mieryula-skills.js" });
 vm.runInThisContext(fs.readFileSync("./src/original/battle-playability-registries.js", "utf8"), { filename: "battle-playability-registries.js" });
+// 378 安全拆分后的两个子模块必须先于主工厂装配（与 publish-bundles.json 同序）。
+vm.runInThisContext(fs.readFileSync("./src/original/battle-card-playability-cost.js", "utf8"), { filename: "battle-card-playability-cost.js" });
+vm.runInThisContext(fs.readFileSync("./src/original/battle-card-playability-hand.js", "utf8"), { filename: "battle-card-playability-hand.js" });
 vm.runInThisContext(fs.readFileSync("./src/original/battle-card-playability.js", "utf8"), { filename: "battle-card-playability.js" });
 vm.runInThisContext(fs.readFileSync("./src/original/battle-combat-targeting.js", "utf8"), { filename: "battle-combat-targeting.js" });
 vm.runInThisContext(fs.readFileSync("./src/original/battle-turn-state.js", "utf8"), { filename: "battle-turn-state.js" });
@@ -76,8 +79,9 @@ const originalHooks = {
   SakuraRisaSkills, NonokaLokiSkills, GuestCharacterSkills, HoshinoSkills,
   BertisGerlotSkills, CharacterSkinFX: window.CharacterSkinFX,
   EnemySkills, UnderwaterTrainSkills, ElranaAceNanaliSkills,
+  BattleCharacterCardStorage: window.BattleCharacterCardStorage,
 };
-let beforeComfortCalls = 0, afterComfortCalls = 0;
+let beforeComfortCalls = 0, afterComfortCalls = 0, storageEndTurnCalls = 0;
 window.SakuraRisaSkills = { endTurn() { beforeComfortCalls += 1; } };
 window.NonokaLokiSkills = { endTurn() { beforeComfortCalls += 1; return true; } };
 window.GuestCharacterSkills = { endTurn() { beforeComfortCalls += 1; } };
@@ -86,6 +90,19 @@ window.BertisGerlotSkills = { endTurn() { afterComfortCalls += 1; } };
 window.CharacterSkinFX = { endTurn() { afterComfortCalls += 1; } };
 window.EnemySkills = { endTurn() { afterComfortCalls += 1; } };
 window.UnderwaterTrainSkills = { endTurn() { afterComfortCalls += 1; } };
+// 293 起「任意角色回合结束返还存储牌」不再挂在 steps 里的转发层，
+// 而是所有结束步骤跑完后由 BattleCharacterCardStorage.endTurn 无条件调用一次。
+// 夹具仍按「第 5 个 after 钩子」计数，必须包住新入口而不是旧转发层，
+// 否则期望 5 的断言会恒为 4（改动前即存在的红项）。
+const storageEndTurn = window.BattleCharacterCardStorage.endTurn;
+window.BattleCharacterCardStorage = {
+  ...window.BattleCharacterCardStorage,
+  endTurn(state) {
+    storageEndTurnCalls += 1;
+    afterComfortCalls += 1;
+    return storageEndTurn(state);
+  },
+};
 window.ElranaAceNanaliSkills = { endTurn() { afterComfortCalls += 1; } };
 const endPhase = BattleEndPhase({
   allUnits: battle => battle.allies.concat(battle.enemies),
@@ -115,7 +132,7 @@ assert(discardFlow.completeDiscardPhase(gerdaState, gerda) === false && gerdaSta
 assert(beforeComfortCalls === 3 && afterComfortCalls === 0, "End-phase hooks before Gerda must run exactly once before the picker");
 assert(GerdaSkills.resolveComfort(gerdaState, comfortTarget.uid, { draw }), "Gerda Comfort must accept another living ally regardless of gender");
 assert(endPhase.run(gerdaState, gerda), "Gerda Comfort resolution must resume and finish the same end phase");
-assert(beforeComfortCalls === 3 && afterComfortCalls === 5, "Resuming Gerda Comfort must not repeat earlier end-phase hooks");
+assert(beforeComfortCalls === 3 && afterComfortCalls === 5 && storageEndTurnCalls === 1, "Resuming Gerda Comfort must not repeat earlier end-phase hooks or the card-storage return");
 assert(gerda.hand.length === gerdaHandBefore + 2 && comfortTarget.hand.length === comfortHandBefore + 2, "Gerda Comfort must draw two cards for both units");
 assert(gerda.hand.length > gerda.stats.handLimit && gerdaState.battle.turn === 1 && gerdaState.battle.phase === 6, "End-phase draws must not create a second discard phase");
 Object.assign(window, originalHooks);

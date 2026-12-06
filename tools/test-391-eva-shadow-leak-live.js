@@ -218,7 +218,9 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
       "selectedBagIndexes", "pendingTargetUid", "pendingTargetUids", "comboPartnerUid",
       "discardPick", "noaCharmDiscard", "handReveal", "ghoulSwarmResume",
       "reactionQueue", "cardResumeQueue", "awaitingExtractUid", "awaitingMimicUid",
-      "awaitingSpeedAssaultUid", "prepareUnitUid", "endPhaseUnitUid", "pendingVictory",
+      "awaitingSpeedAssaultUid", "awaitingQueenDecreeUid",
+      "queenDecree", "queenDecreeSkipUid", "queenDecreeExtraUid",
+      "queenDecreePrompted", "prepareUnitUid", "endPhaseUnitUid", "pendingVictory",
       "pendingDefeat", "victoryScreen", "endPhaseStep"];
     const mkSave = order => {
       const s = { view: "battle", battleLog: [], battle: {

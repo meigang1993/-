@@ -28,7 +28,8 @@ window.BattleTurnInput = ({
       }
       if (state.battle.awaitingExtractUid === unit.uid
         || state.battle.awaitingMimicUid === unit.uid
-        || state.battle.awaitingSpeedAssaultUid === unit.uid) {
+        || state.battle.awaitingSpeedAssaultUid === unit.uid
+        || state.battle.awaitingQueenDecreeUid === unit.uid) {
         onStep?.();
         return;
       }

@@ -58,7 +58,7 @@ for (const rel of DATA) {
   let m;
   while ((m = SKILL_RE.exec(t))) skills.push({ rel, name: m[1], type: m[2], text: m[3] });
 }
-check("A1", `共 ${skills.length} 个 🔵 技能本体（预期 19）`, skills.length === 19, { got: skills.length });
+check("A1", `共 ${skills.length} 个 🔵 技能本体（预期 20）`, skills.length === 20, { got: skills.length });
 const missing = skills.filter(s => !s.text.startsWith("非锁定技，")).map(s => s.name);
 check("A2", "全部以「非锁定技，」开头", missing.length === 0, { missing });
 const core = read("src/original/data-characters-core.js");
@@ -113,6 +113,7 @@ const SKIP_MAP = [
   ["指挥官责任",   "data-cadicis-responsibility-skip"],
   ["战斗演练",     "data-aileng-drill-skip"],
   ["萌虎慰劳",     "data-gerda-comfort-skip"],
+  ["兽女王之命",   "data-skip-extract"],
   ["半魅魔血",     "data-kaiichi-share-skip"],
   ["记忆泡泡",     "data-karuna-bubble-skip"],
   ["新月之歌",     "data-new-moon-skip"],
@@ -123,7 +124,7 @@ let badSkip = [];
 for (const [name, attr] of SKIP_MAP) {
   if (!ui.includes(attr) || !binds.includes(attr)) badSkip.push(name + ":" + attr);
 }
-check("B1", "10 个专属提示条按钮在渲染与绑定两侧齐全", badSkip.length === 0, { badSkip });
+check("B1", "11 个专属提示条按钮在渲染与绑定两侧齐全", badSkip.length === 0, { badSkip });
 
 // 通用反击面板：多个 🔵 技复用同一「发动 / 跳过」
 const counter = read("src/original/battle-counter-triggers.js");

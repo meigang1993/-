@@ -22,9 +22,7 @@ async function selectBattleTarget(targetUid) {
     return;
   }
   if (state.battle?.locked) return;
-  if (await tryDirectSpeedAssault(targetUid)
-    || await tryDirectMimic(targetUid)
-    || await tryDirectExtract(targetUid)) return;
+  if (await tryDirectQueenDecree(targetUid) || await tryDirectSpeedAssault(targetUid) || await tryDirectMimic(targetUid) || await tryDirectExtract(targetUid)) return;
   if (state.battle?.selectedCardIndex == null && !state.battle?.selectedSkillCard) {
     state.infoUnit = targetUid;
     state.infoTab = "stats";
@@ -63,8 +61,7 @@ async function selectBattleTarget(targetUid) {
 async function confirmBattleCard() {
   try {
     const battle = state.battle;
-    const preparePhase = battle?.phase === 1
-      && (battle.awaitingExtractUid || battle.awaitingMimicUid || battle.awaitingSpeedAssaultUid);
+    const preparePhase = battle?.phase === 1 && (battle.awaitingExtractUid || battle.awaitingMimicUid || battle.awaitingSpeedAssaultUid || battle.awaitingQueenDecreeUid);
     const endSpeedPhase = battle?.phase === 6 && battle.awaitingSpeedAssaultUid;
     if (battle?.locked || battle?.newMoonShare || battle?.millerShare
       || battle?.supportHandoff

@@ -63,6 +63,9 @@ window.GameUIHandControls = ({ selectionTip }) => {
       const label = pickedCard?.targetless || context.handChoice || pickedCard?.comboAttack ? "使用" : "确定";
       return `<button data-confirm-target="1" ${ready && !battle.locked ? "" : "disabled"}>${label}</button><button class="ghost" data-cancel-target="1" ${disabled}>取消</button><span class="muted">${selectionTip(context)}</span>`;
     }
+    if (modes.queenDecreeStart) {
+      return `<button data-skip-extract="1">跳过兽女王之命</button><span class="muted">准备阶段：点击一名其他我方角色发动兽女王之命（跳过本回合出牌阶段，回合结束时令其获得一个额外回合），或跳过继续结算。</span>`;
+    }
     if (modes.speedStart) {
       const phase = battle.phase === 6 ? "结束阶段" : "准备阶段";
       return `<button data-skip-extract="1">跳过神速之袭</button><span class="muted">${phase}：点击敌方角色可发动神速之袭，或跳过继续结算。</span>`;

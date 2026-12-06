@@ -39,6 +39,21 @@ window.BattleRuntimeHelpers = () => {
   function nextRoundUnit(battle) {
     while (battle) {
       if (!order(battle).length) return null;
+      // 【兽女王之命】：回合结束时登记的额外回合优先于 roundOrder 的下一位。
+      // 不改 roundOrder / roundIndex，队友回合结束后自然回到原本顺序；
+      // 也避开「同一 uid 必须连续成段」的存档顺序校验交错重复陷阱。
+      const extra = battle.queenDecreeExtraUid;
+      if (extra) {
+        delete battle.queenDecreeExtraUid;
+        const granted = allUnits(battle).find(item =>
+          item.uid === extra.uid && turnEligible(item));
+        if (granted) return granted;
+        // 日志只写进当前这场战斗，避免 window.state 指向别的战斗时串台。
+        const logState = window.state?.battle === battle ? window.state
+          : { battle, battleLog: [], log: [] };
+        window.BattleLog?.add?.(logState,
+          `${extra.name || "被指定的队友"}已无法行动，兽女王之命的额外回合失效。`);
+      }
       if (!battle.roundOrder?.length || battle.roundIndex == null) resetRound(battle);
       while (battle.roundIndex < battle.roundOrder.length) {
         const uid = battle.roundOrder[battle.roundIndex++];

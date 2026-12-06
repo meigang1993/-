@@ -1,25 +1,57 @@
 window.GerdaSkills = (() => {
   const alive = unit => unit && unit.hp > 0;
   const hasSkill = (unit, name) => (unit?.skills || []).some(skill => skill.name === name);
-  const visibleResponses = unit => (unit?.hand || []).filter(card => !card._pendingDraw && card.type === "response");
+  // 396：萌虎跑跑由「额外弃置 1 张响应牌」改为「交给格尔达任意 1 张手牌」。
+  // 可见手牌（排除待摸牌）即可，不再限定 type:"response"；交出的牌进格尔达
+  // 手牌而非弃置堆，跨阵营沿用【心血之咒】的归属/状态牌/动画链。
+  const visibleHand = unit => (unit?.hand || []).filter(card => !card._pendingDraw);
   const isKill = card => window.CardUtils?.isKillCard?.(card) || card?.type === "slash" || /杀(?:（[^）]*）)?$/.test(card?.name || "");
   function allowKill(state, actor, target, card) {
     if (!alive(target) || target.ref !== "gerda" || !hasSkill(target, "萌虎跑跑") || !isKill(card) || actor?.uid === target.uid) return true;
     const paid = card._gerdaRunPaid ||= {};
     if (Object.hasOwn(paid, target.uid)) return paid[target.uid];
-    const response = visibleResponses(actor)[0];
-    if (!response) {
+    const given = visibleHand(actor)[0];
+    if (!given) {
       paid[target.uid] = false;
       window.BattleLines?.skill(state, target, "萌虎跑跑", actor);
-      window.BattleLog.add(state, `${actor?.name || "伤害来源"}没有可额外弃置的响应牌，本次【杀】对${target.name}无效。`);
+      window.BattleLog.add(state, `${actor?.name || "伤害来源"}没有可交给${target.name}的手牌，本次【杀】对${target.name}无效。`);
       return false;
     }
-    actor.hand.splice(actor.hand.indexOf(response), 1);
-    window.BattleCards?.put(state.battle, actor, response, "discard", { showDiscard: true });
+    const battle = state?.battle;
+    actor.hand.splice(actor.hand.indexOf(given), 1);
+    // 标明原主：跨阵营交牌，牌弃置时须回到原主牌堆，不变成我方资源。
+    if (!given.stolenFromUid) given.stolenFromUid = actor.uid;
+    if (battle?.animQueue) given._pendingDraw = true;
+    target.hand.push(given);
+    window.NoaCharmSkills?.onHandGained?.(state, target);
+    window.BattleCards?.syncStatusCards?.(target);
+    battle?.animQueue?.push({
+      type: "stealCard", fromUid: actor.uid, fromSide: actor.side,
+      toUid: target.uid, toSide: target.side, count: 1, cards: [given],
+    });
+    window.BattleCards?.afterHandLost?.(battle, actor);
     paid[target.uid] = true;
     window.BattleLines?.skill(state, target, "萌虎跑跑", actor);
-    window.BattleLog.add(state, `${actor.name}为使【杀】对${target.name}生效，额外弃置了${response.suit || ""}${response.name}。`);
+    window.BattleLog.add(state, `${actor.name}为使【杀】对${target.name}生效，交给${target.name}了一张${given.suit || ""}${given.name}。`);
     return true;
+  }
+  // 【兽女王之命】：所有结束阶段技能（含【萌虎慰劳】的玩家选人挂起）跑完、
+  // 回合真正收口时才登记额外回合；不插入 roundOrder，由 nextRoundUnit 优先取。
+  function resolveQueenDecreeEndTurn(state, unit) {
+    const b = state?.battle;
+    if (!b) return;
+    const decree = b.queenDecree;
+    delete b.queenDecreeSkipUid;
+    if (!decree) return;
+    delete b.queenDecree;
+    if (decree.unitUid !== unit?.uid || decree.roundNo !== (b.roundNo || 1)) return;
+    const target = b.allies.find(item => item.uid === decree.targetUid && alive(item));
+    if (!target) {
+      window.BattleLog.add(state, `${decree.targetName || "被指定的队友"}已无法行动，兽女王之命的额外回合失效。`);
+      return;
+    }
+    b.queenDecreeExtraUid = { uid: target.uid, name: target.name };
+    window.BattleLog.add(state, `${unit.name}的回合结束，${target.name}因兽女王之命获得一个额外回合。`);
   }
   function endTurn(state, unit) {
     const b = state.battle;
@@ -52,5 +84,5 @@ window.GerdaSkills = (() => {
     window.BattleLog.add(state, `${unit.name}对${target.name}发动萌虎慰劳，${window.BattleDrawFeedback.team(entries, 2, "双方")}。`);
     return true;
   }
-  return { allowKill, endTurn, resolveComfort };
+  return { allowKill, endTurn, resolveComfort, resolveQueenDecreeEndTurn };
 })();
