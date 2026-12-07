@@ -41,6 +41,7 @@ window.GameUIHandState = (() => {
         && battle.wendyTutorPicker?.uid === actor.uid,
       mieryulaBloodthirst: !!battle.mieryulaBloodthirstPicker?.cardName
         && battle.mieryulaBloodthirstPicker?.uid === actor.uid,
+      romanRage: battle.romanRagePicker?.uid === actor.uid,
       borrowChoice,
       gerdaComfort: battle.gerdaComfort?.unitUid === actor.uid,
       hammer: battle.thunderHammer?.actorUid === actor.uid,

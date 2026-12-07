@@ -58,6 +58,7 @@ window.VillaUI = (() => {
       preshiUnlock: state => window.NewCharacterUnlockEvents?.preshiUnlock?.(state) || "",
       mieryulaUnlock: state => window.NewCharacterUnlockEvents?.mieryulaUnlock?.(state) || "",
       tenriInstituteUnlock: state => window.TenriInstituteUnlockEvents?.tenriInstituteUnlock?.(state) || "",
+      romanNurseryUnlock: state => window.RomanUnlockEvents?.romanUnlock?.(state) || "",
       newGameIntro: state => window.VillaStoryEvents?.newGameIntro?.(state) || "",
       firstVictory: state => window.VillaStoryEvents?.firstVictory?.(state) || "",
     };

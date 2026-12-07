@@ -48,6 +48,12 @@ window.BattleEndPhase = deps => {
     }
     delete b.endPhaseStep;
     delete b.endPhaseUnitUid;
+    // 400 复查：【血之狂暴】的淫气上限加成清理是「回合口径收口」，不是技能发动。
+    // 时停会清空整个 steps（结束阶段技能全禁），若挂在 steps 里就会漏清，
+    // 让上一回合 +8 的加成残留到下一回合（真实实机 9/1 超额淫气）。
+    // 与存储牌返还同款位置：挂起（return false）时不到这里，回合仍在进行、加成该留；
+    // 所有步骤跑完或时停清空步骤后都无条件执行。
+    window.RomanSkills?.clearRageBonus?.(unit);
     // 角色牌上的存储牌「回合结束回归」是牌临时移出游戏后的规则清算，不是
     // 技能发动：时停会清空上面整个 steps，若挂在 steps 里会漏返还，牌会滞留
     // 到下个非时停回合甚至战斗结束。故放在所有结束步骤成功跑完之后、

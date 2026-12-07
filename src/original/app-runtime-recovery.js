@@ -4,7 +4,7 @@ window.AppRuntimeRecovery = (() => {
     "recklessPrompt", "risaEyePrompt", "landmineRpsPrompt",
     "handReveal", "thunderHammer", "dimensionTransfer", "opheliaGuard",
     "cadicisResponsibility", "wendyTutorPicker", "ailengDrillPicker", "catherineStealPicker",
-    "mieryulaBloodthirstPicker",
+    "mieryulaBloodthirstPicker", "romanRagePicker",
     "mannyArmoryPicker", "gerdaComfort", "kaiichiShare", "newMoonShare",
     "millerShare", "supportHandoff", "discardPick", "noaCharmDiscard", "pendingVictory", "pendingDefeat",
     "victoryScreen", "defeat", "testComplete",

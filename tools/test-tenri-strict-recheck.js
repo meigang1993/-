@@ -209,6 +209,7 @@ check("F", "六处静态入口守卫齐全", ["villa-team.js", "hall-party-actio
 check("G", "手册纳入 5 个正式副本（含研究所）", (() => {
   const sandbox = { window: { GameData: GD, CharacterProgression: P }, Object, Array, JSON, String, Number, Math, Set, Map };
   sandbox.window.window = sandbox.window;
+  vm.runInNewContext(source("butler-manual-feats.js"), sandbox, { filename: "butler-manual-feats.js" });
   vm.runInNewContext(source("butler-manual-progress.js"), sandbox, { filename: "butler-manual-progress.js" });
   const M = sandbox.window.ButlerManualProgress;
   return M.missions().length === 5 && M.missions().some(m => m.id === "tenri_institute")
@@ -217,6 +218,7 @@ check("G", "手册纳入 5 个正式副本（含研究所）", (() => {
 check("G", "手册 MAX_LEVEL 动态跟随成长模块", (() => {
   const sandbox = { window: { GameData: GD, CharacterProgression: P }, Object, Array, JSON, String, Number, Math, Set, Map };
   sandbox.window.window = sandbox.window;
+  vm.runInNewContext(source("butler-manual-feats.js"), sandbox, { filename: "butler-manual-feats.js" });
   vm.runInNewContext(source("butler-manual-progress.js"), sandbox, { filename: "butler-manual-progress.js" });
   return sandbox.window.ButlerManualProgress.MAX_LEVEL === P.maxLevel;
 })());

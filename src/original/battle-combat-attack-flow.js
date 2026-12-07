@@ -115,6 +115,7 @@ window.BattleCombatAttackFlow = (api, values) => {
     if (!card.virtual) specials.prepareGreenGatling(state, actor, target, card);
     // 【战斗之勇】是角色技能（非饰品），归属 actor：被时停时不得发动
     if (!actorStopped && !card.virtual) specials.queueBattleCourage(state, actor, target, card);
+    if (!actorStopped) window.RomanSkills?.markBloodDrink?.(state, actor, target, card);
     if (!actorStopped) window.UnderwaterTrainSkills?.prepareKill?.(state, actor, target, card);
     if (!actorStopped) window.GuestCharacterSkills?.prepareQueenTail?.(actor, card);
     window.BattleAttackAnimations?.ensureInitialFlight?.(

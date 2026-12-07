@@ -47,6 +47,7 @@ window.BattleTurnInput = ({
       // 狂暴 skipPlayPhase 拦截），避免旁路把狂暴回合又开成可出牌。
       if (!window.NoaCharmSkills?.enterPlayPhase?.(state, unit, draw, onStep)) return;
       window.SakuraRisaSkills?.playPhaseStart?.(state, unit); window.RuinsEnemySkills?.landmineRps?.playPhaseStart?.(state, unit);
+    window.RomanSkills?.playPhaseStart?.(state, unit);
       record(state, `${unit.name} 可以出牌。`);
       onStep?.();
       if (unit.side === "ally") return;

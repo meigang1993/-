@@ -18,6 +18,7 @@
     "data-characters-extra.js",
     "data-future-characters.js",
     "data-new-characters.js",
+    "data-roman.js",
     "data-characters.js",
     "character-progression.js",
     "character-enhance.js",
@@ -202,8 +203,10 @@
     "update-notice-archive.js",
     "update-notice-rules.js",
     "update-notice.js",
+    "butler-manual-feats.js",
     "butler-manual-progress.js",
-    "butler-manual.js"
+    "butler-manual.js",
+    "roman-unlock-events.js"
   ],
   "battle-rules": [
     "hp-value.js",
@@ -422,7 +425,8 @@
     "noa-ultimate-blade-skills.js",
     "tenri-ghoul-core.js",
     "tenri-ghoul-cards.js",
-    "tenri-ghoul-skills.js"
+    "tenri-ghoul-skills.js",
+    "roman-skills.js"
   ],
   "battle-flow": [
     "battle-counter-triggers.js",

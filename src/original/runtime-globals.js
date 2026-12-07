@@ -25,7 +25,7 @@
     "GuestCharacterSkills", "GuestOpheliaGuard", "HallUnlockEvents", "LocalCore", "LocalCoreUtils", "LokarSkills",
     "MachineFactorySkills", "MannyGunSkinActions", "MannySkills", "MillerSkills", "NanaliSealed", "NonokaLokiSkills", "OrcDungeonSkills", "OrcUnlockEvents", "RelicBindings", "RelicSystem", "RelicUI", "RelicUIBindings", "RelicUICodexInteractions", "RelicUIPicker",
     "ReceiptLedger", "SakuraRisaCombatSkills", "SakuraRisaEye", "SakuraRisaLifecycleSkills", "SakuraRisaSkills", "SaveSlots", "SaveSlotsActions", "SaveSlotsBindings", "SaveSlotsView", "ServerCore", "ServerCoreApply", "SettlementRecovery", "ShopSystem", "SkinSystem",
-    "ButlerManual", "ButlerManualProgress", "CharacterProgression", "HoshinoKaiichiShare", "HoshinoKaiichiShareQueue", "HoshinoKaiichiShareResolution", "LocalCoreBountyOps", "PreshiSkills", "StoreCharacterMigrations", "StoreMigrationNormalizers", "StoreRepairs", "StoreRunMigrations", "StoreUnlockMigrations", "GameStoreMainCopyInspection", "GameStoreMainLoad", "GameStoreMainRecovery", "GameStoreMainSave", "GameStoreMainSaveQueue", "GameStoreMainSaveScheduler", "GameStoreMainSaveSupport", "GameStoreMainSaveWriter", "GameStoreMainSnapshot", "GameStoreSlotsData", "SuccubusCodex", "UICommon", "UICommonArt", "UICommonCards", "UICommonRelics", "UICommonSkillModel", "UICommonSkillView", "UICommonSkills", "UnderwaterTrainAttackSkills", "UnderwaterTrainBiteSkills", "UnderwaterTrainCombatSkills", "UnderwaterTrainControlSkills",
+    "ButlerManual", "ButlerManualFeats", "ButlerManualProgress", "CharacterProgression", "HoshinoKaiichiShare", "HoshinoKaiichiShareQueue", "HoshinoKaiichiShareResolution", "LocalCoreBountyOps", "PreshiSkills", "StoreCharacterMigrations", "StoreMigrationNormalizers", "StoreRepairs", "StoreRunMigrations", "StoreUnlockMigrations", "GameStoreMainCopyInspection", "GameStoreMainLoad", "GameStoreMainRecovery", "GameStoreMainSave", "GameStoreMainSaveQueue", "GameStoreMainSaveScheduler", "GameStoreMainSaveSupport", "GameStoreMainSaveWriter", "GameStoreMainSnapshot", "GameStoreSlotsData", "SuccubusCodex", "UICommon", "UICommonArt", "UICommonCards", "UICommonRelics", "UICommonSkillModel", "UICommonSkillView", "UICommonSkills", "UnderwaterTrainAttackSkills", "UnderwaterTrainBiteSkills", "UnderwaterTrainCombatSkills", "UnderwaterTrainControlSkills",
     "UnderwaterTrainDamageSkills", "UnderwaterTrainPrepareSkills", "UnderwaterTrainSkills", "UnderwaterTrainTargetActions", "UnderwaterTrainTargetCounters", "UnderwaterTrainTargetSkills", "VillaCollectionUI", "VillaDefeatEvents", "VillaEventRenderer", "VillaEvents", "VillaFamilyEvents", "VillaStoryEvents", "VillaTeamUI", "VillaTestUI", "VillaUI", "WendyCadicisSkills", "bindBattleActionButtons",
     "bindDungeonActions", "completeAceUnlockEvent", "completeBestaNurseryUnlockEvent",
     "completeLittleElranaUnlockEvent", "completeOpheliaUnlockEvent", "completeOrcDungeonUnlockEvent", "completeUnderwaterTrainUnlockEvent",
@@ -33,7 +33,8 @@
     "preserveNextScroll", "releaseScrollLock", "render", "restoreScrollInstant", "startOpen", "state",
     "triggerAceUnlockEvent", "triggerOrcDungeonUnlockEvent", "triggerPostUnderwaterTrainClearEvents", "triggerUnderwaterTrainUnlockEvent",
     "triggerTenriInstituteUnlockEvent", "completeTenriInstituteUnlockEvent",
-    "tryLittleElranaEncounter", "tryAbeKarunaEncounter", "WithererSkills"
+    "tryLittleElranaEncounter", "tryAbeKarunaEncounter", "WithererSkills",
+    "GameDataRoman", "RomanSkills", "RomanUnlockEvents", "completeRomanNurseryUnlockEvent"
   ];
 
   names.forEach((name) => {

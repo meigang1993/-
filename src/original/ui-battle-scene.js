@@ -89,9 +89,11 @@ window.GameUIBattleScene = (U, I) => {
     // 必须和次元转移一样纳入 hand-sharing，否则 battle-overlays.css 第 68/70 行
     // 的 :not(.hand-sharing) 仍会命中，把 .hand-panel 与按钮置灰 + pointer-events:none
     // （实测按钮 opacity .35、被 .battle-screen 拦截，玩家点不动）。
+    // 400 血之狂暴四档按钮同在底部提示条：挂起时必须一并放开手牌面板，
+    // 否则 .battle-locked 的 pointer-events:none 会让四个档位全点不动（实机复现）。
     const handSharing = visible.kaiichiVisible || visible.responsibilityVisible
       || visible.dimensionVisible || visible.guardVisible
-      || borrowChoice || allyPicking || enemyPicking;
+      || borrowChoice || allyPicking || enemyPicking || !!battle.romanRagePicker;
     const headshotPending = battle.judgement?.skill === "爆头一击"
       || battle.animQueue?.some(event => event.type === "judgement" && event.skill === "爆头一击");
     return `${battle.locked ? "battle-locked" : ""} ${headshotPending ? "headshot-pending" : ""} ${visible.dimensionVisible ? "dimension-transfering" : ""} ${visible.guardVisible ? "ophelia-guarding" : ""} ${battle.gerdaComfort ? "gerda-comforting" : ""} ${visible.kaiichiVisible ? "kaiichi-sharing" : ""} ${visible.reactionPending ? "reaction-prompt-pending" : ""} ${handSharing ? "hand-sharing" : ""} ${allyPicking ? "ally-picking" : ""} ${enemyPicking ? "enemy-picking" : ""} ${hammerPicking ? "hammer-picking" : ""} ${karunaBubblePicking ? "karuna-bubble-picking" : ""} ${battle.manualDodge || battle.manualCounter || battle.counterTrigger || battle.recklessPrompt || battle.risaEyePrompt || battle.landmineRpsPrompt || ["magicBullet", "magicBulletReveal"].includes(battle.handReveal?.mode) ? "manual-dodge-active" : ""}`;

@@ -1,5 +1,5 @@
 // 管家手册「魅魔目标」分母恒为全部可培养角色数检查（浏览器）
-// 分母取自 GameData.characters 模板（当前 34 名），不随解锁进度增长。
+// 分母取自 GameData.characters 模板（400 后 35 名），不随解锁进度增长。
 // 需求：未解锁的魅魔也要占位显示灰剪影，分母不能随解锁进度增长。
 // 场景：新档（仅 2 名解锁）/ 全解锁 0 级 / 部分满级 / 满级后无灰剪影。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
@@ -17,7 +17,7 @@ const T = (name, cond, extra) => {
   return !!cond;
 };
 
-const EXPECT_TOTAL = 34;
+const EXPECT_TOTAL = 35;
 
 (async () => {
   const browser = await chromium.launch();
@@ -131,8 +131,8 @@ const EXPECT_TOTAL = 34;
   await refresh();
   s = await snapshot();
   console.log(`   ${JSON.stringify(s)}`);
-  T(`存档不完整时仍为 ${EXPECT_TOTAL} 个头像（27 个灰剪影补齐）`, s.cells === EXPECT_TOTAL, s);
-  T("灰剪影数为 27", s.locked === EXPECT_TOTAL - 2, s);
+  T(`存档不完整时仍为 ${EXPECT_TOTAL} 个头像（${EXPECT_TOTAL - 2} 个灰剪影补齐）`, s.cells === EXPECT_TOTAL, s);
+  T(`灰剪影数为 ${EXPECT_TOTAL - 2}`, s.locked === EXPECT_TOTAL - 2, s);
   T("已解锁的 2 名仍计满级", s.maxed === 2, s);
   T(`底部仍为「已满级：2 / ${EXPECT_TOTAL}」`, s.sum === `已满级：2 / ${EXPECT_TOTAL}`, s);
 

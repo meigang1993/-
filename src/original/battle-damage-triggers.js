@@ -99,6 +99,8 @@ window.BattleDamageTriggers = (api) => {
     // 时整条链不执行，额外目标会全部丢失。现改由 battle-damage.js 的伤害出口统一触发。
     window.BertisGerlotSkills?.refreshArrogance?.(state);
     window.BertisGerlotSkills?.afterAnyDeath?.(state);
+    // 400【罗曼·准备杀戮】：actor 为伤害来源，敌方真死（非待复活）时觉醒。
+    window.RomanSkills?.afterDamage?.(state, actor, target, card, hpLoss);
     // 锁魂镰刀由「实体单体【杀】造成生命伤害」触发：技能生成的虚拟【杀】不触发。
     // 转换杀由手牌实体牌转换而来（convertedFrom，非 virtual），仍算实体牌。
     // 【追魂之刃】重放的杀不是额外结算，是原实体【杀】的再次使用，按同一口径放行；

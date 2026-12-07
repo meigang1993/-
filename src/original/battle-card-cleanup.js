@@ -62,6 +62,17 @@ window.BattleCardCleanup = (() => {
   }
   delete card._ghoulSwarmDone;
   delete card._ghoulSwarmVirtual;
+  // 400【罗曼·饮欲而战】：指定目标时写在牌上的一次性标记，出牌收尾必须清，
+  // 否则牌洗回牌库后被别的角色使用仍会翻倍且不可响应。
+  // _romanFlowDoubled 是「攻击流程已负责翻倍」的本次使用标记，同口径清理，
+  // 否则洗牌重抽后直伤链补判定会误以为仍由攻击流程负责而漏翻倍。
+  delete card._romanBloodDrink;
+  delete card._romanFlowDoubled;
+  // 400 复查四：【战斗之勇】的 battleCourageDone 是「本次出牌去重」标记，
+  // 此前全库没有任何清理点。牌是共享牌堆里的原对象，洗牌重抽 / 重放后
+  // 带着旧标记 → queueBattleCourage 直接 return，这张牌对持有者永久不再摸牌。
+  // 与上面所有一次性标记同口径，在每次出牌收尾清掉。
+  delete card.battleCourageDone;
   }
   return { clearPlayFlags };
 })();

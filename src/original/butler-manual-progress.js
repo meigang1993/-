@@ -1,53 +1,15 @@
 window.ButlerManualProgress = (() => {
   const BUTLER_NAME = "凯瑟琳";
+  // 400 复查 · 316 安全拆分：成果记录（feats/valid/key/has/record/legacy/doneDiffs）
+  // 整体搬到 butler-manual-feats.js，本文件只做严格转发聚合。
+  // 装配缺失时显式抛错而非 || {} 兜底：兜底会让讨伐/通关记录静默不落盘。
+  const F = window.ButlerManualFeats;
+  if (!F || typeof F.feats !== "function") {
+    throw new Error("butler-manual-progress: 缺少子模块 ButlerManualFeats");
+  }
+  const { DIFFS } = F;
   // 等级上限跟随成长模块，避免手册与成长表各自硬编码（25 级由 character-progression.js 提供）。
   const maxLevel = () => Math.floor(Number(window.CharacterProgression?.maxLevel)) || 25;
-  const DIFFS = ["normal", "adventure", "warrior", "king", "hell"];
-  // 成果记录形如 "boss:mechanical_bull_king@normal"，三类前缀：boss / elite / clear。
-  const KINDS = ["boss", "elite", "clear"];
-
-  function feats(state) {
-    const raw = Array.isArray(state?.butlerFeats) ? state.butlerFeats : [];
-    const seen = new Set();
-    return raw.filter(item => {
-      const key = String(item || "");
-      if (!valid(key)) return false;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  }
-  function valid(key) {
-    const [head, diff] = String(key).split("@");
-    const [kind, id] = String(head).split(":");
-    return KINDS.includes(kind) && !!id && DIFFS.includes(diff);
-  }
-  function key(kind, id, difficulty) { return `${kind}:${id}@${difficulty}`; }
-
-  function has(state, kind, id, difficulty) {
-    return feats(state).includes(key(kind, id, difficulty));
-  }
-  function record(state, kind, id, difficulty) {
-    if (!KINDS.includes(kind) || !id || !DIFFS.includes(difficulty)) return false;
-    if (!Array.isArray(state.butlerFeats)) state.butlerFeats = [];
-    const k = key(kind, id, difficulty);
-    if (state.butlerFeats.includes(k)) return false;
-    state.butlerFeats.push(k);
-    return true;
-  }
-  // 老存档只有"是否击败过"，回填为普通级，避免手册从全空白开始。
-  function legacy(state, kind, id) {
-    return (state?.defeatedElites || []).includes(id) ? ["normal"] : [];
-  }
-  function doneDiffs(state, kind, id) {
-    const set = new Set(legacy(state, kind, id));
-    feats(state).forEach(item => {
-      const [head, diff] = item.split("@");
-      const [k, i] = head.split(":");
-      if (k === kind && i === id) set.add(diff);
-    });
-    return DIFFS.filter(d => set.has(d));
-  }
 
   function missions() {
     // devLocked 副本不进手册：入口锁着时无目标可完成；去掉标记后自动纳入。338 起研究所已去掉 devLocked，作为第 5 个正式副本纳入（自有怪物池，无重名）。
@@ -69,7 +31,7 @@ window.ButlerManualProgress = (() => {
     missions().forEach(m => {
       ["boss", "elite"].forEach(kind => {
         enemiesOf(m.id, kind).forEach(e => {
-          if (ids.includes(e.id) && record(state, kind, e.id, diff)) added += 1;
+          if (ids.includes(e.id) && F.record(state, kind, e.id, diff)) added += 1;
         });
       });
     });
@@ -77,7 +39,7 @@ window.ButlerManualProgress = (() => {
   }
   function recordClear(state, missionId, difficulty) {
     const diff = DIFFS.includes(difficulty) ? difficulty : "normal";
-    return record(state, "clear", missionId, diff);
+    return F.record(state, "clear", missionId, diff);
   }
 
   function bossGroups(state) {
@@ -85,7 +47,7 @@ window.ButlerManualProgress = (() => {
       id: m.id, name: m.name,
       list: enemiesOf(m.id, "boss").map(e => ({
         id: e.id, name: e.name,
-        diffs: difficulties().map(d => ({ ...d, done: doneDiffs(state, "boss", e.id).includes(d.id) })),
+        diffs: difficulties().map(d => ({ ...d, done: F.doneDiffs(state, "boss", e.id).includes(d.id) })),
       })),
     })).filter(g => g.list.length);
   }
@@ -94,12 +56,12 @@ window.ButlerManualProgress = (() => {
       id: m.id, name: m.name,
       list: enemiesOf(m.id, "elite").map(e => ({
         id: e.id, name: e.name,
-        diffs: difficulties().map(d => ({ ...d, done: doneDiffs(state, "elite", e.id).includes(d.id) })),
+        diffs: difficulties().map(d => ({ ...d, done: F.doneDiffs(state, "elite", e.id).includes(d.id) })),
       })),
     })).filter(g => g.list.length);
   }
   // 以角色模板为基准列出全部可培养魅魔：未解锁的也要占位（灰剪影），
-  // 保证「已满级 X / 总数」的分母恒为全部可培养角色（当前 34），而不是随解锁进度增长。
+  // 保证「已满级 X / 总数」的分母恒为全部可培养角色（当前 35），而不是随解锁进度增长。
   function heroList(state) {
     const cap = maxLevel();
     const chars = Array.isArray(state?.chars) ? state.chars : [];
@@ -132,7 +94,7 @@ window.ButlerManualProgress = (() => {
     };
     return [tutorial, ...missions().map(m => ({
       id: m.id, name: m.name,
-      diffs: difficulties().map(d => ({ ...d, done: doneDiffs(state, "clear", m.id).includes(d.id) })),
+      diffs: difficulties().map(d => ({ ...d, done: F.doneDiffs(state, "clear", m.id).includes(d.id) })),
     }))];
   }
 
@@ -172,7 +134,9 @@ window.ButlerManualProgress = (() => {
   }
 
   return {
-    BUTLER_NAME, get MAX_LEVEL() { return maxLevel(); }, DIFFS, feats, has, record, recordBattle, recordClear, doneDiffs,
+    BUTLER_NAME, get MAX_LEVEL() { return maxLevel(); }, DIFFS,
+    feats: F.feats, has: F.has, record: F.record, doneDiffs: F.doneDiffs,
+    recordBattle, recordClear,
     missions, enemiesOf, difficulties, bossGroups, eliteGroups, heroList, exploreList, tutorialDone,
     overall, line, comment,
   };

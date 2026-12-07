@@ -7,6 +7,9 @@ window.BattleTurnState = (() => {
     const hadLandminePrompt = !!b.landmineRpsPrompt;
     const hadStealPicker = !!b.catherineStealPicker;
     const hadBloodthirstPicker = !!b.mieryulaBloodthirstPicker;
+    // 400 复查：血之狂暴挂起面板同样要随回合流转清空，否则读档或异常残留会
+    // 让 playPhaseStart 的 `if (b.romanRagePicker) return` 永久吞掉后续弹窗。
+    const hadRomanRage = !!b.romanRagePicker;
     b.selectedCardIndex = null; b.selectedCostCardIndex = null; b.selectedSkillCard = null; b.selectedBagIndexes = null; b.pendingTargetUid = null; b.pendingTargetUids = null; b.comboPartnerUid = null;
     b.mannyArmoryPicker = null; b.wendyTutorPicker = null; b.ailengDrillPicker = null; b.cadicisResponsibility = null; b.cadicisResponsibilityResume = null; b.millerSlot = null;
     // 【窃取】接收者选择已改为点击我方角色（弹窗删除），picker 必须随回合流转清空：
@@ -16,11 +19,22 @@ window.BattleTurnState = (() => {
     // 【渴血杀戮】同理：选牌名/点敌方阶段会锁界面，picker 必须随回合流转清空，
     // 否则残留的 picker 会在下一回合劫持玩家对敌方角色的点击，locked 也会残留。
     b.mieryulaBloodthirstPicker = null;
+    b.romanRagePicker = null;
     b.manualDodge = null; b.manualDodgeResume = null; b.manualCounter = null; b.counterTrigger = null; b.counterTriggerQueue = null; delete b._counterTriggerResolving; b.recklessPrompt = null; b.risaEyePrompt = null; b.landmineRpsPrompt = null; b.thunderHammer = null; b.greenGatlingResume = null; b.crazySlaughterResume = null; b.ghoulSwarmResume = null; b.krowRepeatResume = null; b.demonInvasionResume = null; b.bakarInvasionCapture = null; b.comboAttackResume = null; b.opheliaGuard = null; b.opheliaGuardUid = null; b.opheliaGuardRedirectUid = null; b.opheliaGuardRepeats = 0; b.dimensionTransfer = null; b.newMoonShare = null; b.gerdaComfort = null; b.millerShare = null; b.kaiichiShare = null; b.kaiichiShareQueue = null; b.kaiichiShareScheduled = false; b.reactionQueue = null; delete b._reactionFlushing; delete b._reactionNested; b.discardPick = null; b.noaCharmDiscard = null; delete b.endPhaseStep; delete b.endPhaseUnitUid; delete b.prepareUnitUid; delete b.prepareStep; delete b.enemyPrepareUnitUid; delete b.enemyPrepareStep; delete b.enemyPrepareHandled;
-    if ((hadLandminePrompt || hadStealPicker || hadBloodthirstPicker) && !b.pendingVictory && !b.pendingDefeat
+    if ((hadLandminePrompt || hadStealPicker || hadBloodthirstPicker || hadRomanRage) && !b.pendingVictory && !b.pendingDefeat
       && !b.victoryScreen && !b.defeat) b.locked = false;
   }
   function resetBeginTurn(unit, b, intent) {
+    // 400：血之狂暴的本回合淫气上限加成在回合开始也清一次，
+    // 防时停/阵亡跳过结束阶段时残留到下一回合（391 同款口径）。
+    if (unit?.ref === "roman") unit.intentMaxBonus = 0;
+    // 400 复查：intent 由调用方按「清理前」的上限算好（battle-turn-start.js 的
+    // intentMax(unit) 在 resetBeginTurn 之前求值）。结束阶段被时停 / 复活链跳过时，
+    // 上回合 +8 加成会让 intent=9 而清理后的新上限只有 1 → 显示 9/1、白送 8 点淫气。
+    // 清完加成后按基础上限重新钳制，任何跳过结束阶段的路径都不残留超额淫气。
+    if (unit?.ref === "roman") {
+      intent = Math.min(intent, Math.min(99, Math.max(1, unit.stats?.bloodlust || 1)));
+    }
     unit.intent = intent; unit.charge = 0; unit.tempMagic = 0; unit.tempAttack = 0; unit.skipDrawPhase = false; unit.drawLockedThisTurn = false; unit.usedExtract = false; unit.extractMagicAttack = false; unit.usedBloodPact = false; unit.usedSpeedAssault = false; unit.usedSpeedAssaultPrepare = false; unit.usedSpeedAssaultEnd = false; unit.usedCrazyShooting = false; unit.usedKrowRecord = false; unit.usedMannyArmory = false; unit.usedBarrett = false; unit.usedMillerSlot = false; unit.usedBertisWhip = false; unit.usedWendyTutor = false; unit.usedElranaHeal = false; unit.usedAceContribution = false; unit.usedFlashbang = false; unit.usedPreshiDrain = false; unit.wendyTutorResetDone = false; unit.wendyDiscardSuits = {}; unit.usedNewMoon = false; unit.usedMimic = false; unit.usedIdolKiss = false; unit.usedBerserkWill = false; unit.usedCrimsonRampage = false; unit.usedArtinaSniper = false; unit.usedMariaHonorBlessing = false; unit.usedControlEye = false; unit.usedDemonPoker = false; unit.usedDragonSlash = false; unit.usedGreenGatling = false; unit.usedAilengBet = false; unit.usedAilengCharge = false; unit.usedBestaEndSlash = false; unit.usedCatherineSteal = false; unit.usedDroneExtract = false; unit.usedMagicMissile = false; unit.usedSuccubusFork = false; unit.usedAssassinLatex = false; unit.usedArsenal = false; unit.usedWithererPeek = false; unit.usedWithererShift = false; unit.usedWithererTongue = false; unit.pursueFreeThisTurn = false; unit.withererMode = null; unit.withererModeMajority = null; unit.magicMissileStopped = false; unit.ailengDamageHits = 0; unit.monaPiercingUsed = false; unit.monaPiercingReady = false; unit.entitySlashThisTurn = 0; unit.samuraiArmorUsed = false; unit.kellyCardsUsed = 0; // 391【魔王千影杀】：本回合用杀数与其它 ...ThisTurn 计数同口径，回合开始无条件清零。结束阶段可能被时停整段跳过 / 单位阵亡提前 return / 弹窗挂起后丢失，只在 endTurn 清零会残留到下一轮，导致「没使用杀也发动」。额外回合也走这里，清零符合 390「额外回合用杀不计入下一轮」。
     unit.evaSlashThisTurn = 0; if (unit.shockHandCannonReady) unit.shockHandCannonExpiresThisTurn = true;
     unit.newMoonActive = false; unit.newMoonSuits = []; unit.mimicUid = null; unit.mimicName = null; unit.mannyBarrettSuit = null; unit.playedSlashThisTurn = false; unit.recklessPromptDone = false; unit.angelicaSlashCount = 0; unit.angelicaMightBonus = 0; unit.angelicaMightTurn = null; unit.usedUltimateBlade = false; unit.noaSlashCount = 0; unit.noaSlashTurn = null; delete unit.noaUltimateBladePending; delete unit.noaUltimateBladeTurn;

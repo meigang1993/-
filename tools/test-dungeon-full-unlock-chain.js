@@ -32,6 +32,7 @@ function load(file) {
   "data-world.js", "data.js", "data-future-relics.js", "data-relics.js",
   "dungeon-unlocks.js", "butler-man-progress.js",
 ].filter(f => f !== "butler-man-progress.js").forEach(load);
+load("butler-manual-feats.js");
 load("butler-manual-progress.js");
 [
   "relics.js", "bounty-ledger.js", "receipt-ledger.js",

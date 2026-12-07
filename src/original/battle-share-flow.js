@@ -81,6 +81,7 @@ window.BattleShareFlow = deps => {
     }
     if (!window.NoaCharmSkills?.enterPlayPhase?.(state, unit, draw, onStep)) return;
     window.SakuraRisaSkills?.playPhaseStart?.(state, unit); window.RuinsEnemySkills?.landmineRps?.playPhaseStart?.(state, unit);
+    window.RomanSkills?.playPhaseStart?.(state, unit);
     record(state, `${unit.name} 可以出牌。`);
     if (onStep) onStep();
     if (unit.side === "ally") return;

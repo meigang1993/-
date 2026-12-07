@@ -74,7 +74,7 @@ global.persist = async () => true;
   "dungeon-unlocks.js", "dungeon-map.js", "dungeon-enemies.js", "dungeon-events.js",
   "dungeon-reward-core.js", "dungeon-settlement-actions.js", "dungeon-run-rewards.js",
   "local-core-dungeon.js", "local-core-events.js", "data-world.js",
-  "butler-manual-progress.js", "tenri-institute-unlock-events.js",
+  "butler-manual-feats.js", "butler-manual-progress.js", "tenri-institute-unlock-events.js",
 ].forEach(load);
 window.GameData = { ...window.GameDataWorld };
 window.DungeonNodeRewards = {

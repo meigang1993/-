@@ -578,8 +578,18 @@ const groups = Object.freeze({
   "test-397-queen-decree-3rounds-live.js",
   "check-398-ghoul-risa-revival-dungeon-continue.js",
   "test-398-ghoul-risa-revival-dungeon-continue-live.js",
-  // 399 全库三国杀式技能描述总护栏（29 数据源 175 技能 + 40 饰品 + 12 组反向）
+  // 399 全库三国杀式技能描述总护栏（400 后 30 数据源 180 技能 + 40 饰品 + 12 组反向）
   "check-399-skill-description-style.js",
+  // 400 罗曼：静态 + VM 行为护栏 / publish 实机 / 管家手册与羁绊复查实机
+  "check-400-roman.js",
+  "test-400-roman-live.js",
+  "test-400-butler-bond-live.js",
+  "test-400-roman-unlock-click-live.js",
+  "test-400-roman-skill-fixes-live.js",
+  "test-400-roman-skill-fixes2-live.js",
+  "test-400-queen-decree-residue-live.js",
+  "test-400-battle-courage-all-kills-live.js",
+  "check-split-assembly.js",
   "test-399-skill-description-panel-live.js",
   ],
   characters: [

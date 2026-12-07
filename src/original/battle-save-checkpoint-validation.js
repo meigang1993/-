@@ -4,7 +4,7 @@ window.BattleSaveCheckpointValidation = (() => {
     "selectedBagIndexes", "pendingTargetUid", "pendingTargetUids",
     "comboPartnerUid", "discardPick", "noaCharmDiscard", "handReveal", "mannyArmoryPicker",
     "wendyTutorPicker", "ailengDrillPicker", "catherineStealPicker", "cadicisResponsibility",
-    "mieryulaBloodthirstPicker",
+    "mieryulaBloodthirstPicker", "romanRagePicker",
     "cadicisResponsibilityResume", "manualDodge", "manualDodgeResume",
     "manualCounter", "counterTrigger", "counterTriggerQueue",
     "recklessPrompt", "risaEyePrompt", "landmineRpsPrompt", "thunderHammer",

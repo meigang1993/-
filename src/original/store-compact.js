@@ -56,7 +56,7 @@ window.GameStoreCompact = (() => {
     "selectedBagIndexes", "pendingTargetUid", "comboPartnerUid", "discardPick",
     "noaCharmDiscard", "handReveal", "mannyArmoryPicker", "wendyTutorPicker",
     "ailengDrillPicker", "catherineStealPicker", "cadicisResponsibility",
-    "mieryulaBloodthirstPicker", "cadicisResponsibilityResume",
+    "mieryulaBloodthirstPicker", "romanRagePicker", "cadicisResponsibilityResume",
     "manualDodge", "manualDodgeResume", "manualCounter", "counterTrigger",
     "recklessPrompt", "risaEyePrompt", "landmineRpsPrompt", "thunderHammer",
     "greenGatlingResume", "crazySlaughterResume", "ghoulSwarmResume", "demonInvasionResume",

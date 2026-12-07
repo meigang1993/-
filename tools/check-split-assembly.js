@@ -62,6 +62,8 @@ const SPLITS = [
   { main: "artina-maria-skills.js", deps: ["MariaHonorBlessing"] },
   { main: "ruins-witherer-skills.js", deps: ["RuinsWithererVirtualKill"] },
   { main: "store-repairs.js", deps: ["StoreMergedSkillsRepair"] },
+  // 400 复查：管家手册成果记录底座（预防性拆分，180 行 → 约 140 行）。
+  { main: "butler-manual-progress.js", deps: ["ButlerManualFeats"] },
   // 2026-11-26 预防性拆分：3 个逼近 189 行硬约束的低风险文件各拆出一个子模块。
   { main: "ruins-dragon-skills.js", deps: ["RuinsDragonTailGun"] },
   { main: "local-core-dungeon.js", deps: ["LocalCoreDungeonSettlement"] },
@@ -150,6 +152,7 @@ if (!fs.existsSync(bundlesPath)) {
     "ruins-dragon-skills.js": ["ruins-dragon-tailgun.js"],
     "local-core-dungeon.js": ["local-core-dungeon-settlement.js"],
     "ruins-elite-skills.js": ["ruins-elite-prepare-skills.js"],
+    "butler-manual-progress.js": ["butler-manual-feats.js"],
   };
   // 共享模块必须同时出现在两个消费方所在的 bundle，否则跨包依赖并未消除
   const sharedCross = {

@@ -57,6 +57,7 @@ window.BattleManualContinuation = deps => {
     }
     if (!window.NoaCharmSkills?.enterPlayPhase?.(state, unit, undefined, onStep)) return false;
     window.SakuraRisaSkills?.playPhaseStart?.(state, unit); window.RuinsEnemySkills?.landmineRps?.playPhaseStart?.(state, unit);
+    window.RomanSkills?.playPhaseStart?.(state, unit);
     record(state, `${unit.name} 可以出牌。`);
     onStep?.();
     return true;

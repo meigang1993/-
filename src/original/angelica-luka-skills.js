@@ -2,6 +2,7 @@ window.AngelicaLukaSkills = (() => {
   const alive = u => u && u.hp > 0;
   const RAGE_MAX = 10;
   const isKill = c => c?.type === "slash" || /杀(?:（[^）]*）)?$/.test(c?.name || "");
+  const hasSkill = (unit, name) => (unit?.skills || []).some(s => s && s.name === name);
   const isEntitySlash = card => window.CardUtils.isKillCard(card)
     && !card.virtual && !card.convertedFrom && !card.withererBerserkKill;
   const line = (state, unit, name, target) => window.BattleLines?.skill(state, unit, name, target);
@@ -109,7 +110,10 @@ window.AngelicaLukaSkills = (() => {
       if (typeof schedule === "function") schedule(award);
       else award();
     }
-    if (actor?.ref === "luka" && isKill(card)) bloodSlaughter(state, actor, hpLoss, deps);
+    // 400【罗曼·准备杀戮】觉醒后也获得【嗜血杀戮】：按技能本体判定，
+    // 不再只认 luka，避免「有技能文本、无技能效果」。
+    if ((actor?.ref === "luka" || hasSkill(actor, "嗜血杀戮")) && isKill(card))
+      bloodSlaughter(state, actor, hpLoss, deps);
   }
   function gainRage(state, unit, lineName, target) {
     if (!alive(unit) || unit.ref !== "angelica") return;

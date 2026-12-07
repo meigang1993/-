@@ -134,6 +134,16 @@ window.BattleCardSpecials = (deps, ctx) => {
     if (state.battle?.locked || state.battle?.supportHandoff) return pendRepeatTactic(state, actor, target, card); actor.usedKrowRecord = true; if (target?.hp <= 0) { log(state, `${actor.name} 的克罗研究记录触发，但目标已倒下，${card.name}不再额外结算。`); return false; } log(state, `${actor.name} 的克罗研究记录触发，${card.name}额外结算一次。`); ctx.useCard(state, actor, target, { ...card, _entitySourceCard: card._entitySourceCard || card, _skill: true, _repeat: true }); return true; }
   function queueBattleCourage(state, actor, target, card) { if (!actor || !target || !ctx.hasSkill(actor, "战斗之勇") || card.battleCourageDone || card.virtual) return; if (!deps.isKillCard(card) && card.name !== "与我一战") return; card.battleCourageDone = true; window.BattleLines?.skill(state, actor, "战斗之勇"); state.battle.animQueue?.push({ type: "battleCourage", uid: actor.uid, targetUid: target.uid, card }); }
   function triggerBattleCourage(state, evt) { const b = state.battle, owner = b?.allies.concat(b.enemies).find(u => u.uid === evt.uid), card = evt.card; if (!owner || !card) return null; const drawn = deps.draw(owner, 1, b) || [], hit = drawn.some(c => deps.isKillCard(c) || c.name === "与我一战"), before = owner.intent || 0; if (hit) owner.intent = Math.min(deps.intentMax(owner), before + 1); const restored = hit && owner.intent > before, result = drawn[0] ? `摸到${drawn[0].suit}${drawn[0].name}` : window.BattleDrawFeedback.action(owner, 1, drawn); log(state, `${owner.name} 触发战斗之勇，${result}${restored ? "，恢复1点淫气" : ""}。`); return { owner, restored }; }
+  // 400 复查四：直连伤害的技能牌（【淫杀】等）在 useCard 的 handleSkillCard
+  // 出口就 return，绕过攻击流程 prepareSlash，【战斗之勇】会完全漏触发。
+  // 这里按「原 card」补挂一次：幂等标记写在同一实例上，连锁 / 多目标生成的
+  // spread payload 不会各自再挂，避免【大乱杀】【魔之连杀】重复摸牌。
+  // targetless 牌兜底取第一个存活敌方，仅供动画事件 targetUid，不改变效果。
+  function queueDirectCourage(state, actor, target, card) {
+    const foes = state?.battle?.enemies || [];
+    return queueBattleCourage(state, actor,
+      target || foes.find(unit => unit.hp > 0) || actor, card);
+  }
   return {
     extractEssence, bloodPact,
     demonPoker: activeRelics.demonPoker,
@@ -153,6 +163,6 @@ window.BattleCardSpecials = (deps, ctx) => {
     counterTactic: interactions.counterTactic,
     healBySyringe, repeatTactic,
     resolveClash: interactions.resolveClash,
-    queueBattleCourage, triggerBattleCourage,
+    queueBattleCourage, queueDirectCourage, triggerBattleCourage,
   };
 };

@@ -20,7 +20,7 @@ const T = (name, cond, extra) => {
 // 338/347 起 5 个正式副本 + 10 首领（含夏娃重刃、被合体的食尸鬼少女们）
 // + 14 精英（含杰明、帕琦琦）。
 const EXPECT = {
-  boss: 10, elite: 14, missions: 5, heroes: 34, diffs: 5,
+  boss: 10, elite: 14, missions: 5, heroes: 35, diffs: 5,
   // 探索目标 = 5 副本 × 5 难度 + 新手引导首战 1 条
   explore: 5 * 5 + 1,
 };

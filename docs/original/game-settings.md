@@ -1254,3 +1254,113 @@ keeps its original text; the rules below are the current ones.
 - **394 ghoul swarm share defer**: 【群尸齐攻】 drives its N virtual kills inside `beforeKillTargeted` (`prepareSlash`), i.e. **before** the triggering entity slash resolves. If the first virtual hit triggers 【半魅魔血】, `activateShare` sets `battle.locked` synchronously and `battle-combat-attack-flow.js` `if (checkDefeat || battle.locked) return` drops the caster's own slash entirely; the 385 `ghoulSwarmResume` only replays the remaining mates, never the main slash. Measured 2/3/4 mates: 12/18/24 damage instead of 18/24/30. Both the main loop and the resume chain must set `battle._deferSharePrompts = true` (same pattern as 【百眼魅魔】), clear it in `finally`, and then call `scheduleDeferredShares` which uses `HoshinoKaiichiShareQueue(deps).scheduleShare(state)` (setTimeout 0). **Do not** call `activateShare` immediately in `finally` (it re-locks and drops the main slash again) and **do not** leave the defer flag into the next macro task (the queued `activateShare` would be rejected and all prompts lost). 【心血之咒】 never sets `battle.locked`, so 2/3/4 mates resolve fully with N+1 triggers; it is the control group, not a bug. Static guard `check-394-ghoul-swarm-share.js` + live 42/42 (`test-394-ghoul-swarm-share-live.js`, real DOM clicks).
 
 - **395 carrier dungeon continue**: any skill that writes `unit.hp` directly (typically 【增援部队】's 10% HP cost) bypasses `damage` / `directDamage`, so it never appends to `battle.defeatedEnemyIds`. `ServerCore.settleDungeon` requires the defeated id list to be **exactly equal** to `node.enemies` in both directions; a missing `armored_carrier` rejects the settlement, `completeBattle` returns false, `finishBattle` reopens the victory screen with "副本结算失败，请在胜利界面重试。", and clicking 「继续探索」 never returns to the dungeon map. The same missing id also drops first-elite-clear unlocks (物资私分 / 枪林弹雨). `battle-session-settlement.finishBattle` now calls `syncDefeatedEnemies(battle)` on the win branch before the `pendingVictory` check, using the exact same guard as `lifecycle.markDefeated` (enemy side, `hp <= 0`, has `id`, not `pendingRevival`, deduped), covering every direct-HP-loss kill path. Note 393 fixed the victory screen not appearing (no `hp-loss` float for the dead caster); 395 fixes the **post-click** dungeon settlement. Guard `check-395-carrier-dungeon-continue.js` + live 19/19 (`test-395-carrier-dungeon-continue-live.js`, real sortie / node click / DOM click).
+
+- 2026-12-07 400 follow-up (butler manual / bond tasks / safe split / codex): both chains are
+  fully data-driven (`state.chars = GameData.characters.map(...)`, `heroList` reads the template
+  list, `bondTask` filters `!character.locked`), so no per-character whitelist exists; live
+  regression `test-400-butler-bond-live.js` covers lock/unlock, save repair, completion, fallen
+  failure and zero JS errors (12/12). Seven stale 400/338 fixtures were synced (34 heroes -> 35,
+  4 dungeons/21 cells -> 5 dungeons/26 cells). 316 safe split moved the feat-record group from
+  `butler-manual-progress.js` (180 -> 144 lines by `line-count.js`; 143 by `wc -l`) into
+  the new `butler-manual-feats.js` (54 lines; 53 by `wc -l`);
+  the main module forwards all 20 exports and throws when the sub-module is missing, and ten vm
+  fixtures plus the bundle manifest, runtime globals and `check-split-assembly.js` were updated.
+  The codex now lists Roman in the fixed genealogy with `mother: "普雷希"`.
+- 2026-12-07 400 follow-up (unlock click + growth): ADV unlock stories need
+  three pieces, not two: `buttonAttribute` in the view, `complete()` on the
+  server, AND a matching `bind("[data-...-complete]", window.completeXxxEvent)`
+  in `app-hall-bindings.js` plus a `runtime-globals.js` registration. Roman's
+  `data-roman-nursery-unlock-complete` was missing the binding: the dialog and
+  button rendered, but clicking did nothing, `romanNurseryUnlocked` was never
+  written and the nursery never offered him. `check-400-roman.js` F1 now
+  collects all 26 `-complete` selectors across `src/original` and asserts each
+  has a bind entry. Roman also received a dedicated growth profile
+  `{ maxHp: 280, attack: 82, magic: 16, speed: 51 }` instead of falling back
+  to the generic `{234,38,39,20}`; at level 25 (x1.3) his stats are
+  439 / 112 / 22 / 70. `test-all-stats-integer.js` uses
+  `growthEntries.length === chars.length + 1` because its FILES load only the
+  34 historical data sources.
+- 2026-12-07 400 follow-up 2 (three real bugs): `romanRagePicker` was missing
+  from all three transient-state registries (`store-compact.js`
+  `transientStateKeys`, `BattleTurnState.cleanupPrompts`, and the checkpoint
+  `blockingKeys`), so a save/load left it behind and `playPhaseStart` silently
+  skipped Blood Rage on every later Roman turn. The end-phase `clearRageBonus`
+  sat inside `steps`, which time-stop empties, leaving a +8 intent cap and a
+  9/1 intent display; it now runs unconditionally after all steps finish and
+  `resetBeginTurn` clamps intent to the base cap. Finally, `淫杀` (Pleasure
+  Kill) calls `BattleSystem.damage` directly and bypassed the attack flow, so
+  饮欲而战 never fired even though `CardUtils.isEntityKillCard` accepts it;
+  `resolveDamage` now calls `RomanSkills.resolveDirectDrink` once and skips
+  cards already marked (no double x2). Live checks cover real DOM clicks on
+  all four options / decline / disabled options, end-phase clearing including
+  time-stop, save/load re-arming, and the direct-damage path.
+- 2026-12-07 400 follow-up 3 (four more gaps + Queen Decree residue audit):
+  `romanRagePicker` was also missing from `AppRuntimeRecovery.blockingBattleKeys`
+  and `BattleCounterTriggers.hasPromptLock`, and `hasPromptLock` was never
+  exported at all (the two `tenri-pakiki-cards.js` call sites silently got
+  `undefined`), so an error-recovery or a concurrent picker resolution could
+  clear `battle.locked` while the Blood Rage prompt was still up, letting the
+  player play hand cards. Both registries now include it and the method is
+  exported. `战斗之勇` (Battle Courage) was queued only in `prepareSlash`, so
+  direct-damage entity kills such as `淫杀` showed the skill text but never
+  drew; `resolveDamage` now queues it once from the unified chain (idempotent
+  via `card.battleCourageDone`). Multi-segment direct damage on one card used
+  to double only the first hit; `modifySlashDamage` now stamps
+  `_romanFlowDoubled` so `resolveDirectDrink` can tell "attack flow owns the
+  doubling" from "direct path owns it", and every segment doubles exactly once
+  with a single log line. `准备杀戮` no longer awakens on a zero-damage hit
+  against an already-dead target. Separately, a dedicated live audit of
+  `兽女王之命` (Queen Decree) over two real turns confirms the extra turn
+  granted to a different ally leaves no `skipPlayPhase`/`skipPlayReason`
+  residue on that ally, all five battle-level one-shot keys are cleared at
+  the extra turn start, Gerda's skip tag never leaks into the ally's hand
+  panel, `roundOrder` is untouched, and both save-compaction and stable
+  checkpoints strip every key.
+- 2026-12-07 400 follow-up 4 (Battle Courage, all kill cards): the
+  `queueBattleCourage` call added to `resolveDamage` in follow-up 3 made
+  multi-target kill cards (`大乱杀`, `魔之连杀`) push two `battleCourage`
+  events, because chain payloads are freshly spread objects that do not carry
+  the original card's `battleCourageDone`. The call was removed from the damage
+  chain and consolidated into the single `useCard` success exit, using the
+  original card instance (via `BattleCardSpecials.queueDirectCourage`, which
+  also supplies a fallback target for targetless cards). This also fixes two
+  pre-existing gaps: `与我一战` is explicitly named in the skill text and in
+  `queueBattleCourage`'s predicate but was never passed to it from any call
+  site, so it never triggered; and `battleCourageDone` had no cleanup point at
+  all, so a kill card reshuffled and drawn again stayed permanently flagged
+  and never triggered again. `BattleCardCleanup.clearPlayFlags` now deletes it.
+  A dedicated live test walks all 24 entity kill cards through real `useCard`
+  and asserts exactly one trigger each, while converted kills trigger, virtual
+  kills and time-stopped actors do not, and event consumption really draws one
+  card and restores 1 intent when that card is a kill.
+- 2026-12-06 400 Roman (pure-blood prince): new playable male character in
+  `src/original/data-roman.js`, merged into `GameDataCharacters` by
+  `data-characters.js`. Level-0 stats attack 5 / magic 1 / speed 4 / maxHp 75 /
+  bloodlust 1 / handLimit 4; `drawPerTurn: 3` and `initialDraw: 2` are the
+  additive values N (engine resolves 2+N / 4+N), matching the user draft
+  "base 2+3 / base 4+2". Player-visible text uses 淫气, never the old 杀意.
+  Skills: 血之狂暴 (⚔️, play-phase start, four options losing 20/40/60/80% of
+  CURRENT hp for +2/+4/+6/+8 bloodlust cap this turn and full intent reset;
+  an option is disabled when the loss would leave hp<=0; player may decline);
+  饮欲而战 (⭐ locked, entity slash damage x2 and unresponsive when visible
+  hand count < hand limit, marked on the card at target designation so clean()
+  strips it); 准备杀戮 (💰 awakening, gains the existing 战斗之勇 +
+  嗜血杀戮 skill effects after killing an enemy, or immediately at battle start
+  when 普雷希 is in the party). Awakening swaps `unit.art` to the slaughter
+  portrait, or the special-skin slaughter portrait when a `specialIllustration`
+  skin is equipped; only battle units are mutated, never `state.chars` (286
+  archive-pollution rule). Unlock: first defeat of `tenri_eva` triggers a
+  10-line hall dialogue (`roman-unlock-events.js`), then nursery exchange for
+  120 essence; `roman_nursery` is registered in UnlockEventProgress /
+  LocalCoreEventOps / LocalCoreCharacter. Bond tasks and butler-manual hero
+  roster pick the character up automatically from `state.chars` /
+  `GameData.characters`. Runtime lives in `roman-skills.js`; hooks are wired
+  into battleStart, the four playPhaseStart bypasses, beforeKillTargeted,
+  modifyAttackAmount, suppressesResponse, afterDamage, endTurn and
+  resetBeginTurn. Live regression caught and fixed three issues: the rage picker
+  was blocked by `.battle-locked` (added `battle.romanRagePicker` to `handSharing`
+  in `ui-battle-scene.js`), 嗜血杀戮 was hard-coded to `actor.ref === "luka"` so
+  Roman had the skill text but no effect (now also `hasSkill(actor, "嗜血杀戮")`,
+  Luka behavior regression-tested), and `_romanBloodDrink` is cleared by
+  `BattleCardCleanup.clearPlayFlags` so a reshuffled card cannot keep the buff.
+  `playPhaseStart` only opens the picker for the ally side.

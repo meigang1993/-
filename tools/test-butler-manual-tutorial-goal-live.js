@@ -1,7 +1,7 @@
 // 管家手册「完成新手引导首战」目标（浏览器，真实 UI 路径）
 // 覆盖：
 //   1. 探索目标页签新增该条，且排在副本条目之前
-//   2. 完成总数同步：explore.total 由 20 变 21，总完成度 pct 随之变化
+//   2. 完成总数同步：338 起 5 副本 ×5 + 引导 1 = 26，总完成度 pct 随之变化
 //   3. 新档未完成 → 真实打完首战并确认奖励后点亮（走 Onboarding.complete 真实入口）
 //   4. 跳过引导（skipped）不算完成，避免出现永远打不掉的死目标之外的反向遗漏
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
@@ -49,9 +49,9 @@ const T = (name, cond, extra) => {
   T("探索目标第一条是「完成新手引导首战」",
     src.first && src.first.name === "完成新手引导首战" && src.first.tutorial === true, src.first);
   T("该条只有一档（无难度标记）", src.first && src.first.diffs.length === 1, src.first);
-  T("探索目标总数 = 4 副本 ×5 + 1 = 21", src.total === 21, src);
+  T("探索目标总数 = 5 副本 ×5 + 1 = 26", src.total === 26, src);
   T("新档时该条未完成", src.tutorialDone === false && src.done === 0, src);
-  T("副本条目仍为 4 条", src.missionIds.length === 4, src.missionIds);
+  T("副本条目仍为 5 条", src.missionIds.length === 5, src.missionIds);
 
   // ============ 二、界面：新档未点亮 ============
   console.log("—— 二、界面（新档未点亮） ——");
@@ -69,7 +69,7 @@ const T = (name, cond, extra) => {
       pct: document.querySelector(".butler-progress span")?.textContent || "",
     };
   });
-  T("探索页签共 21 行", uiBefore.rows === 21, uiBefore);
+  T("探索页签共 26 行", uiBefore.rows === 26, uiBefore);
   T("首行为「完成新手引导首战」", uiBefore.firstText === "完成新手引导首战", uiBefore);
   T("新档时首行未点亮", uiBefore.firstDone === false, uiBefore);
   const pctBefore = parseInt((uiBefore.pct.match(/(\d+)%/) || [0, "0"])[1], 10);
@@ -140,8 +140,8 @@ const T = (name, cond, extra) => {
   });
   T("奖励确认后引导完成", after.completed === true, after);
   T("手册认定首战目标已完成", after.tutorialDone === true, after);
-  T("完成总数同步（探索 1 / 21）",
-    after.exploreDone === 1 && after.exploreTotal === 21, after);
+  T("完成总数同步（探索 1 / 26）",
+    after.exploreDone === 1 && after.exploreTotal === 26, after);
 
   // ============ 五、界面：已点亮 + 总完成度上升 ============
   console.log("—— 五、界面（打完后点亮） ——");
@@ -170,7 +170,7 @@ const T = (name, cond, extra) => {
   });
   T("打完后首行点亮（all-done + ✓）",
     uiAfter.firstDone === true && uiAfter.firstBox === "✓", uiAfter);
-  T("探索页签仍为 21 行", uiAfter.rows === 21, uiAfter);
+  T("探索页签仍为 26 行", uiAfter.rows === 26, uiAfter);
   const pctAfter = parseInt((uiAfter.pct.match(/(\d+)%/) || [0, "0"])[1], 10);
   T(`总完成度同步上升（${pctBefore}% → ${pctAfter}%）`, pctAfter > pctBefore,
     { pctBefore, pctAfter, uiAfter });

@@ -36,6 +36,15 @@ window.GameUIHandControls = ({ selectionTip }) => {
     if (modes.share) {
       return `<span class="discard-prompt">新月之歌：已选${picks.share.length}/${battle.newMoonShare.count}张，选满后点击一名其他我方角色交出，或不交。</span><button data-new-moon-skip="1">不交</button>`;
     }
+    if (modes.romanRage) {
+      // 400：四档按「损失后必须存活」置灰；选完或放弃即解锁出牌阶段。
+      const opts = [20, 40, 60, 80].map((pct, i) => {
+        const st = window.RomanSkills?.rageOptionState?.(actor, i);
+        const bonus = 2 * (i + 1);
+        return `<button data-roman-rage="${i}" ${st?.disabled ? "disabled" : ""} title="损失${pct}%当前生命值（${st?.loss ?? 0}点）">${pct}%（+${bonus}）</button>`;
+      }).join("");
+      return `<span class="discard-prompt">血之狂暴：选择损失当前生命值的比例，本回合淫气上限提升并重置淫气；生命值不足的选项不可用。</span>${opts}<button class="ghost" data-roman-rage-skip="1">不发动</button>`;
+    }
     if (modes.millerShare) {
       return `<span class="discard-prompt">收获分享：已选${picks.miller.length}/${needDiscard}张，点队友交出，或直接弃置。</span><button data-miller-discard="1" ${picks.miller.length ? "" : "disabled"}>直接弃置</button>`;
     }

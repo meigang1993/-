@@ -31,6 +31,7 @@ function load(file) {
   "relics.js", "bounty-ledger.js", "receipt-ledger.js",
   "unlock-event-progress.js", "save-epoch.js", "store-state-factory.js",
   "orc-unlock-events.js",
+  "butler-manual-feats.js",
   "butler-manual-progress.js",
 ].forEach(file => load(`./src/original/${file}`));
 

@@ -69,6 +69,9 @@ window.AppHallBindings = (() => {
     bind("[data-preshi-unlock-complete]", window.completePreshiUnlockEvent);
     bind("[data-mieryula-unlock-complete]", window.completeMieryulaUnlockEvent);
     bind("[data-tenri-institute-unlock-complete]", window.completeTenriInstituteUnlockEvent);
+    // 400：罗曼剧情结尾按钮。漏绑时对话能渲染、按钮能点但无响应，
+    // romanNurseryUnlocked 永远不写 → 孕育殿堂永不开放兑换（400 复查补）。
+    bind("[data-roman-nursery-unlock-complete]", window.completeRomanNurseryUnlockEvent);
     bind("[data-new-game-intro-complete]", window.completeNewGameIntroEvent);
     bind("[data-first-victory-complete]", window.completeFirstVictoryEvent);
   }

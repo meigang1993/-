@@ -29,6 +29,7 @@ window.BattlePreparePrompts = (api) => {
     }
     if (!window.NoaCharmSkills?.enterPlayPhase?.(state, unit, undefined, onStep)) return true;
     window.SakuraRisaSkills?.playPhaseStart?.(state, unit);
+    window.RomanSkills?.playPhaseStart?.(state, unit);
     window.RuinsEnemySkills?.landmineRps?.playPhaseStart?.(state, unit);
     record(state, `${unit.name} 可以出牌。`);
     if (onStep) onStep();

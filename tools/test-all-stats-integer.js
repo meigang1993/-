@@ -117,8 +117,15 @@ T("A4 淫气/手牌/摸牌字段同样是整数",
 T("A5 角色 id 唯一", new Set(chars.map(c => c.id)).size === 34);
 
 // ---------- B. 成长表 ----------
+// 本夹具 FILES 只装配 34 个历史数据源（data-roman.js 不在其中），
+// 但 character-progression.js 的 growth 表含第 35 名罗曼，故断言 chars + 1。
 const growthEntries = Object.entries(P.growth);
-T("B1 成长表覆盖 34 名角色", growthEntries.length === 34, growthEntries.length);
+T("B1 成长表覆盖 34 名夹具角色 + 罗曼", growthEntries.length === chars.length + 1, growthEntries.length);
+T("B1b 罗曼有专属成长表（不再走 fallback）",
+  !!P.growth.roman && JSON.stringify(P.profile("roman")) !== JSON.stringify(P.profile("__missing__")),
+  P.profile("roman"));
+T("B1c 罗曼专属成长四项为整数且落在档位网格",
+  KEYS.every(k => Number.isInteger(P.growth.roman?.[k])));
 T("B2 成长表四项全为整数",
   growthEntries.every(([, g]) => KEYS.every(k => Number.isInteger(g[k]))),
   growthEntries.filter(([, g]) => KEYS.some(k => isFrac(g[k]))).map(([id]) => id));
@@ -157,6 +164,13 @@ T("C3 0 级属性等于角色基值", zeroBad.length === 0, zeroBad);
 T("C4 满级属性 = 基值 + 成长表×1.3（四舍五入）", twentyBad.length === 0, twentyBad);
 T("C5 罗卡尔 0/25 级生命 124/488",
   P.statsAt(chars[0], 0).maxHp === 124 && P.statsAt(chars[0], P.maxLevel).maxHp === Math.round(124 + P.growth.lokar.maxHp * P.growthScale));
+// 罗曼（第 35 名）不在本夹具的 34 个数据源里，单独按数据表基值验算插值。
+const romanTpl = { id: "roman", stats: { maxHp: 75, attack: 5, magic: 1, speed: 4 } };
+const romanFull = P.statsAt(romanTpl, P.maxLevel);
+T("C6 罗曼 25 级插值全整数且 = 基值 + 专属成长×1.3",
+  KEYS.every(k => Number.isInteger(romanFull[k])
+    && romanFull[k] === Math.round(romanTpl.stats[k] + P.growth.roman[k] * P.growthScale)),
+  romanFull);
 
 // ---------- D. 角色强化加成 ----------
 const bonusBad = [];

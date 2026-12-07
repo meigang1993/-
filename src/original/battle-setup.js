@@ -86,6 +86,7 @@ window.BattleSetup = () => {
     setAssetFailures(state.battle, failedAssets, preloadError);
     window.BattleStats?.initialize?.(state.battle);
     window.AngelicaLukaSkills?.battleStart?.(state);
+    window.RomanSkills?.battleStart?.(state);
     window.OrcDungeonSkills?.battleStart?.(state);
     window.RuinsEnemySkills?.battleStart?.(state);
     // 【贪食之梦】战斗开始自动获得“食能”标记 + 登场台词。

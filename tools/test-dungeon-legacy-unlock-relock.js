@@ -31,7 +31,7 @@ function load(file) {
   "data-machine-factory-enemies.js", "data-underwater-train-enemies.js",
   "data-ruins-sand-city-enemies.js",
   "data-world.js", "data.js", "data-future-relics.js", "data-relics.js",
-  "dungeon-unlocks.js", "butler-manual-progress.js",
+  "dungeon-unlocks.js", "butler-manual-feats.js", "butler-manual-progress.js",
   "relics.js", "bounty-ledger.js", "receipt-ledger.js",
   "unlock-event-progress.js", "save-epoch.js", "store-state-factory.js",
   "store-save-schema.js", "local-core-utils.js",

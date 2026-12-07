@@ -103,10 +103,13 @@ window.BattleCounterTriggers = (() => {
       || battle.handReveal || battle.manualCounter
       || battle.mannyArmoryPicker || battle.wendyTutorPicker
       || battle.ailengDrillPicker || battle.cadicisResponsibility
-      || battle.catherineStealPicker);
+      || battle.catherineStealPicker
+      // 400 复查三：血之狂暴挂起面板必须参与「是否仍有其它挂起」重算，
+      // 否则并发弹窗解决时 locked 被误清，玩家能在弹窗期间点手牌出牌。
+      || battle.romanRagePicker);
   }
   return {
-    open, resolve, activatePending: activateNext,
+    open, resolve, activatePending: activateNext, hasPromptLock,
     pending: battle => !!(battle?.counterTrigger
       || battle?.counterTriggerQueue?.length),
   };

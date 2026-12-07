@@ -46,7 +46,7 @@ global.window = global;
   "data-tenri-ghoul-content.js", "data-future-dungeons.js",
   "data-future-orc-enemies.js", "data-bakar-enemy.js", "data-future-enemies.js",
   "data-orc-bondi.js", "data-guard-kelly.js", "data-sakura-risa.js",
-  "data-world.js", "data.js", "butler-manual-progress.js",
+  "data-world.js", "data.js", "butler-manual-feats.js", "butler-manual-progress.js",
 ].forEach(load);
 
 const P = window.ButlerManualProgress;

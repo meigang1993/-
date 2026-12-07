@@ -1,4 +1,4 @@
-// 【角色强化·整数收口 / 适用范围】浏览器实机：小数金币面板与真实扣费、34 名角色页签，并输出截图。
+// 【角色强化·整数收口 / 适用范围】浏览器实机：小数金币面板与真实扣费、35 名角色页签，并输出截图。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
   || "/data/workspace/.pw-browsers";
 const path = require("path");
@@ -66,7 +66,7 @@ function check(name, cond, extra) {
     if (await popup.count()) await popup.screenshot({ path: SHOT_AFTER });
     else await page.screenshot({ path: SHOT_AFTER });
 
-    // ---------- B. 34 名可玩角色适用范围（解锁后逐个渲染） ----------
+    // ---------- B. 35 名可玩角色适用范围（解锁后逐个渲染） ----------
     const scope = await page.evaluate(() => {
       const s = window.state;
       s.view = "hall"; s.hallModal = null; s.resources.gold = 25000;
@@ -83,8 +83,8 @@ function check(name, cond, extra) {
       }
       return { count: ids.length, missing, special };
     });
-    check("B1 34 名可玩角色（解锁后）全部显示「角色强化」页签",
-      scope.count === 34 && scope.missing.length === 0, scope);
+    check("B1 35 名可玩角色（解锁后）全部显示「角色强化」页签",
+      scope.count === 35 && scope.missing.length === 0, scope);
     check("B2 自动解锁/特殊角色（凯瑟琳·诺亚·魔偶·曼妮）同样可强化",
       scope.special.length === 4, scope.special);
     const locked = await page.evaluate(() => {

@@ -125,8 +125,8 @@ for (const s of skills) {
   if (bad.length) violations.push({ name: s.name, file: s.file.split("/").pop(),
     icon, bad, head: text.slice(0, 70) });
 }
-check("A1", `扫描 ${dataFiles.length} 个数据源、${skills.length} 个技能本体（175）`,
-  dataFiles.length === 29 && skills.length === 175,
+check("A1", `扫描 ${dataFiles.length} 个数据源、${skills.length} 个技能本体（180，含 400 罗曼 5 条）`,
+  dataFiles.length === 30 && skills.length === 180,
   { files: dataFiles.length, skills: skills.length });
 check("A2", "全库技能描述符合三国杀式标签契约（唯一白名单：狂战意志复合技）",
   violations.length === 0, violations.slice(0, 8));
