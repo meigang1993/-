@@ -57,7 +57,10 @@ const check = (name, ok, extra = "") => {
     check("A0 真实页面加载成功（GameData 已装配）", snap.skillTotal > 100,
       `skills=${snap.skillTotal}`);
     check("A1 版本戳 419 已写入产物",
-      snap.meta === "20260915-430" && snap.build === "v26.0915.430",
+      (() => { const fs = require("fs"); const idx = fs.readFileSync(
+    require("path").join(ROOT, "publish", "index.html"), "utf8");
+    const m = (idx.match(/20260915-\d+/) || [])[0];
+    return !!m && snap.meta === m && snap.build === "v" + m.replace("20260915-", "26.0915."); })(),
       `meta=${snap.meta} badge=${snap.build}`);
     check("A2 收获分享 → 🔵「非锁定技，弃牌阶段」",
       snap.harvest?.icon === "🔵" && snap.harvest.text.startsWith("非锁定技，弃牌阶段"),

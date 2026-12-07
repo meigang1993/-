@@ -29,6 +29,10 @@ window.RomanSkills = (() => {
   // ── 准备杀戮：只给战斗单位挂两个既有技能效果，不改角色模板 ──
   function awaken(state, unit, viaPreshi) {
     if (!isRoman(unit) || unit.romanAwakened || !hasSkill(unit, "准备杀戮")) return false;
+    // 400 复查五：时停按技能归属方禁用全部三个技能。普雷希在队「开局直接觉醒」
+    // 走 battleStart，此前没经过 afterDamage 的 stopped 检查；不在这里补，
+    // 被时停的罗曼开局照样拿到两个派生技能与觉醒立绘。
+    if (stopped(unit)) return false;
     const d = D(); if (!d) return false;
     unit.romanAwakened = true;
     const gained = (d.derivedSkills || []).map(s => ({ ...s }));
@@ -49,7 +53,8 @@ window.RomanSkills = (() => {
     const b = state?.battle; if (!b) return;
     const preshi = (b.allies || []).some(u => u && u.ref === D()?.PRESH_ID && u.hp > 0);
     if (!preshi) return;
-    (b.allies || []).filter(isRoman).forEach(u => awaken(state, u, true));
+    (b.allies || []).filter(u => isRoman(u) && !stopped(u))
+      .forEach(u => awaken(state, u, true));
   }
 
   // ── 出牌阶段开始：挂起四档选择（玩家可放弃） ──
@@ -82,6 +87,15 @@ window.RomanSkills = (() => {
     const b = state?.battle, p = b?.romanRagePicker;
     if (!p) return false;
     const unit = unitOf(b, p.uid);
+    // 400 复查五：picker 挂起期间才被施加时停（敌方时停 / 恢复链 / 剧情预设）
+    // 时，playPhaseStart 那道守卫已经过去，chooseRage 必须补判；同时清掉
+    // 挂起与锁定，否则战斗会卡在「有弹窗但没人能解」的 locked 状态。
+    if (unit && stopped(unit)) {
+      b.romanRagePicker = null;
+      b.locked = false;
+      log(state, `${unit.name} 被时停，无法发动血之狂暴。`);
+      return true;
+    }
     let picked = null;
     if (index != null) {
       picked = rageOptionState(unit, Number(index));

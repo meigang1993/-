@@ -589,6 +589,7 @@ const groups = Object.freeze({
   "test-400-roman-skill-fixes2-live.js",
   "test-400-queen-decree-residue-live.js",
   "test-400-battle-courage-all-kills-live.js",
+  "test-400-roman-timestop-guard-live.js",
   "check-split-assembly.js",
   "test-399-skill-description-panel-live.js",
   ],

@@ -1333,6 +1333,16 @@ keeps its original text; the rules below are the current ones.
   and asserts exactly one trigger each, while converted kills trigger, virtual
   kills and time-stopped actors do not, and event consumption really draws one
   card and restores 1 intent when that card is a kill.
+- 2026-12-07 400 follow-up 5 (time-stop guard + new dated notice entry):
+  `RomanSkills.awaken` and `battleStart` now check `stopped(unit)` so a
+  time-stopped Roman does not awaken from 普雷希's battle-start shortcut, and
+  `chooseRage` re-checks `stopped(unit)` when the four-tier picker was already
+  suspended before time stop was applied (clearing both `romanRagePicker` and
+  `battle.locked` so no unsolvable dialog remains). The update notice now has
+  a new first section titled `2026年12月7日 · 今日更新` carrying the full Roman
+  character; the 12月3日 section is demoted to second and its previously
+  merged 400 paragraphs moved out. `update-notice.js` `latest` is the single
+  date source (`2026.12.07`). The recent-notice file stays at 150 lines.
 - 2026-12-06 400 Roman (pure-blood prince): new playable male character in
   `src/original/data-roman.js`, merged into `GameDataCharacters` by
   `data-characters.js`. Level-0 stats attack 5 / magic 1 / speed 4 / maxHp 75 /

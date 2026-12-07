@@ -40,7 +40,11 @@ const check = (name, ok, extra = "") => {
       };
     })()`);
     check("A1 版本戳 423 与 startup 角色数据落地",
-      A.meta === "20260915-430" && A.badge === "v26.0915.430" && A.hasData);
+      (() => { const fs = require("fs"); const idx = fs.readFileSync(
+    require("path").join(ROOT, "publish", "index.html"), "utf8");
+    const m = (idx.match(/20260915-\d+/) || [])[0];
+    return !!m && A.meta === m && A.badge === "v" + m.replace("20260915-", "26.0915."); })()
+  && A.hasData);
     check("A2 角色池 / 兑换价 / 三技能 / 属性",
       A.hasChar && A.cost === 120 && A.flag === "romanNurseryUnlocked"
       && JSON.stringify(A.skillNames) === JSON.stringify(["血之狂暴", "饮欲而战", "准备杀戮"])

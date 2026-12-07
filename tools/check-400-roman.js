@@ -79,6 +79,24 @@ const INJECT = {
     '    if (!(hpLoss > 0)) return false;\n', '']] },
   noBCCleanup: { "src/original/battle-card-cleanup.js": [[
     '  delete card.battleCourageDone;\n', '']] },
+  noRomanAwakenStop: { "src/original/roman-skills.js": [[
+    '    if (stopped(unit)) return false;\n', '']] },
+  noRomanBattleStartStop: { "src/original/roman-skills.js": [[
+    '    (b.allies || []).filter(u => isRoman(u) && !stopped(u))\n'
+    + '      .forEach(u => awaken(state, u, true));',
+    '    (b.allies || []).filter(isRoman).forEach(u => awaken(state, u, true));']] },
+  noRomanChooseRageStop: { "src/original/roman-skills.js": [[
+    '    if (unit && stopped(unit)) {\n'
+    + '      b.romanRagePicker = null;\n'
+    + '      b.locked = false;\n'
+    + '      log(state, `${unit.name} 被时停，无法发动血之狂暴。`);\n'
+    + '      return true;\n'
+    + '    }\n', '']] },
+  noNoticeNewDate: { "src/original/update-notice-recent.js": [[
+    'title: "2026年12月7日 · 今日更新"', 'title: "2026年11月23日 · 今日更新"']],
+    "src/original/update-notice.js": [[
+      'iso: "2026-12-07", label: "2026年12月7日", badge: "2026.12.07"',
+      'iso: "2026-12-03", label: "2026年12月3日", badge: "2026.12.03"']] },
 };
 const read = rel => { let t = fs.readFileSync(path.join(ROOT, rel), "utf8");
   for (const [a, b] of (INJECT[REVERT] || {})[rel] || []) t = t.replace(a, b); return t; };
@@ -454,6 +472,34 @@ check("H8", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复
   && has("docs/original/game-settings.md", "400 follow-up 4")
   && has("tools/qa-test-catalog.js", '"test-400-battle-courage-all-kills-live.js"'));
 
+// ── I. 400 复查五：时停守卫 + 新日期公告条目 ──
+check("I1", "【准备杀戮】觉醒入口补时停守卫（普雷希在队开局不绕过）",
+  /if \(!isRoman\(unit\) \|\| unit\.romanAwakened \|\| !hasSkill\(unit, "准备杀戮"\)\) return false;\n    \/\/ 400 复查五/.test(romanSrc)
+  && /if \(stopped\(unit\)\) return false;/.test(romanSrc)
+  && /filter\(u => isRoman\(u\) && !stopped\(u\)\)/.test(romanSrc));
+check("I2", "【血之狂暴】弹窗已挂起后才被时停时 chooseRage 拒绝并清挂起/锁定",
+  /if \(unit && stopped\(unit\)\) \{/.test(romanSrc)
+  && /b\.romanRagePicker = null;\s*b\.locked = false;/.test(romanSrc)
+  && /被时停，无法发动血之狂暴/.test(romanSrc)
+  && /return true;/.test(romanSrc));
+check("I3", "公告新建 2026年12月7日 日期条目且罗曼新角色写进新条目、不写进旧条目",
+  /window\.UpdateNoticeRecent = \[\{ title: "2026年12月7日 · 今日更新"/.test(noticeSrc)
+  && /title: "2026年12月3日 · 今日更新"/.test(noticeSrc)
+  && noticeSrc.indexOf('title: "2026年12月7日') < noticeSrc.indexOf('title: "2026年12月3日')
+  && (() => { const i = noticeSrc.indexOf('title: "2026年12月3日');
+    const j = noticeSrc.indexOf('] }, {', i);
+    return j > 0 && !noticeSrc.slice(i, j).includes("【400 罗曼】"); })()
+  && noticeSrc.split("\n").length === 150);
+check("I4", "单一日期源 latest 与大厅徽标同步到 2026.12.07",
+  has("src/original/update-notice.js", 'iso: "2026-12-07", label: "2026年12月7日", badge: "2026.12.07"')
+  && has("src/original/villa.js", "window.UpdateNotice?.latest?.()"));
+check("I5", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复查五",
+  has("src/original/update-notice-recent.js", "400 复查五")
+  && has("docs/开发日记.md", "§400 复查五")
+  && has(".ohmyagent/AGENTS.md", "400 复查五")
+  && has("docs/original/game-settings.md", "400 follow-up 5")
+  && has("tools/qa-test-catalog.js", '"test-400-roman-timestop-guard-live.js"'));
+
 const red = results.filter(r => !r.ok).map(r => r.id);
 console.log(`\nREVERT=${REVERT || "none"} RED=${JSON.stringify(red)}`);
 if (!REVERT) {
@@ -475,6 +521,8 @@ if (!REVERT) {
     noRomanDirectCourage: ["H3", "H7"], noRomanMultiHit: ["G4", "H4"],
     noRomanFlowCleanup: ["H5"], noRomanKillEdge: ["H4"],
     noBCCleanup: ["H7"],
+    noRomanAwakenStop: ["I1"], noRomanBattleStartStop: ["I1"],
+    noRomanChooseRageStop: ["I2"], noNoticeNewDate: ["I3", "I4"],
   }[REVERT] || [];
   const same = JSON.stringify(red) === JSON.stringify(EXPECT);
   console.log(`EXPECTED=${JSON.stringify(EXPECT)} ${same ? "PRECISE_OK" : "PRECISE_FAIL"}`);

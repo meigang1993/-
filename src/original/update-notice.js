@@ -1,6 +1,6 @@
 window.UpdateNotice = (() => {
   // 最新更新日期：公告标题、页脚时间与大厅按钮徽标统一以此为准，修改时只改这里。
-  const latest = { iso: "2026-12-03", label: "2026年12月3日", badge: "2026.12.03" };
+  const latest = { iso: "2026-12-07", label: "2026年12月7日", badge: "2026.12.07" };
     // 公告条目按「常改 / 归档 / 规则」拆成数据文件，避免单文件超过 189 行硬约束：
   //   update-notice-recent.js  —— 最近几期，新内容另起新日期条目、旧期不改
   //   update-notice-archive.js —— 按期历史归档，条目只增不改

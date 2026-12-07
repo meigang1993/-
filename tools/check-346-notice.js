@@ -1,4 +1,6 @@
 // 346 公告口径护栏：按键徽标 / 页脚日期 / 新日期条目 / 历史条目零改动。
+// 400 复查五：新一期（2026年12月7日）成为数组首位，346 的 12月3日 条目
+// 顺延为第二期历史条目；日期断言与反向组同步到新一期，历史区零改动口径不变。
 //
 // 用户 346 轮要求：新副本内容必须写进「新日期条目（页面）」，
 // 不得塞进旧日期条目，也不得修改旧日期。实现方式：
@@ -23,6 +25,7 @@ const MANIFEST = "tools/publish-bundles.json";
 const HALL = "publish/bundles/hall.min.js";
 
 const OLD_TITLES = [
+  "2026年12月3日 · 今日更新",
   "2026年11月23日 · 今日更新", "2026年11月17日 · 今日更新",
   "2026年11月10日 · 今日更新", "2026年10月26日 · 今日更新",
   "2026年10月25日 · 今日更新", "2026年10月24日 · 今日更新",
@@ -34,23 +37,23 @@ const OLD_TITLES = [
 // 反向组：只改内存里的文本，不落盘；对应断言应精确变红。
 const REPL = {
   date: [NOTICE,
-    'const latest = { iso: "2026-12-03", label: "2026年12月3日", badge: "2026.12.03" };',
+    'const latest = { iso: "2026-12-07", label: "2026年12月7日", badge: "2026.12.07" };',
     'const latest = { iso: "2026-11-23", label: "2026年11月23日", badge: "2026.11.23" };'],
   section: [RECENT,
-    'window.UpdateNoticeRecent = [{ title: "2026年12月3日 · 今日更新", items: [',
+    'window.UpdateNoticeRecent = [{ title: "2026年12月7日 · 今日更新", items: [',
     'window.UpdateNoticeRecent = [{ title: "2026年11月23日 · 今日更新", items: ['],
-  oldappend: [RECENT, "11 项英雄级真实战斗断言。\",",
-    "11 项英雄级真实战斗断言。；【344 修复】新内容误写进旧日期条目。\","],
-  newdate: [RECENT, 'title: "2026年12月3日 · 今日更新"',
+  oldappend: [RECENT, "11 项英雄级真实战斗断言。",
+    "11 项英雄级真实战斗断言。；【344 修复】新内容误写进旧日期条目。"],
+  newdate: [RECENT, 'title: "2026年12月7日 · 今日更新"',
     'title: "2026年11月23日 · 今日更新"'],
   badge: [VILLA, "window.UpdateNotice?.latest?.() || \"\"",
     '"2026.11.23"'],
 };
 const EXPECT = {
   date: ["A1", "A2", "A11"],
-  section: ["A3", "A4", "A11"],
+  section: ["A3", "A4", "A5", "A11"],
   oldappend: ["A6"],
-  newdate: ["A3", "A4", "A11"],
+  newdate: ["A3", "A4", "A5", "A11"],
   badge: ["A8"],
 };
 
@@ -78,8 +81,9 @@ const check = (id, name, ok, extra) => {
   console.log(`${ok ? "✅" : "❌"} ${id} ${name}${ok ? "" : "  ← " + JSON.stringify(extra || {})}`);
 };
 
-let U = null, html = "", newest = null;
-try { U = boot().window.UpdateNotice; html = U.render(); newest = boot().window.UpdateNoticeRecent[0]; }
+let U = null, html = "", newest = null, second = null;
+try { const w = boot().window; U = w.UpdateNotice; html = U.render();
+  newest = w.UpdateNoticeRecent[0]; second = w.UpdateNoticeRecent[1]; }
 catch (e) { console.log("装配失败: " + e.message); }
 
 const notice = text(NOTICE), recent = text(RECENT), villa = text(VILLA);
@@ -88,28 +92,32 @@ const oldSection = recentLines.slice(6).join("\n");
 const firstH3 = (html.match(/<h3>([^<]*)<\/h3>/) || [])[1] || "";
 const secondH3 = (html.match(/<h3>[^<]*<\/h3>[\s\S]*?<h3>([^<]*)<\/h3>/) || [])[1] || "";
 
-check("A1", "按钮徽标 / 页脚元信息统一为 2026-12-03（latest() = 2026.12.03）",
-  /iso: "2026-12-03", label: "2026年12月3日", badge: "2026\.12\.03"/.test(notice)
-  && U?.latest?.() === "2026.12.03"
-  && U?.latestDate?.().iso === "2026-12-03",
+check("A1", "按钮徽标 / 页脚元信息统一为 2026-12-07（latest() = 2026.12.07）",
+  /iso: "2026-12-07", label: "2026年12月7日", badge: "2026\.12\.07"/.test(notice)
+  && U?.latest?.() === "2026.12.07"
+  && U?.latestDate?.().iso === "2026-12-07",
   { badge: U?.latest?.(), iso: U?.latestDate?.().iso });
 check("A2", "公告面板页脚 datetime 与「更新至」均为新日期",
-  html.includes('datetime="2026-12-03"') && html.includes("更新至2026年12月3日")
+  html.includes('datetime="2026-12-07"') && html.includes("更新至2026年12月7日")
+  && !html.includes("更新至2026年12月3日")
   && !html.includes("更新至2026年11月23日"),
   { has: html.match(/<time[^>]*>[^<]*<\/time>/)?.[0] || "" });
-check("A3", "页面第一期为新日期条目，第二期仍是旧日期（旧期未被顶替/改写）",
-  firstH3 === "2026年12月3日 · 今日更新"
-  && secondH3 === "2026年11月23日 · 今日更新",
+check("A3", "页面第一期为 12月7日 新条目，第二期仍是 12月3日 原条目（旧期未被顶替/改写）",
+  firstH3 === "2026年12月7日 · 今日更新"
+  && secondH3 === "2026年12月3日 · 今日更新",
   { firstH3, secondH3 });
-check("A4", "新日期条目写进【天日国鹰7研究所】新副本与 344/345 修复摘要",
-  !!newest && newest.title === "2026年12月3日 · 今日更新"
+check("A4", "12月7日 新条目写进【罗曼】新角色与解锁/复查，12月3日 原条目零改动",
+  !!newest && newest.title === "2026年12月7日 · 今日更新"
   && newest.items.length >= 6
-  && newest.items[0].includes("新增副本【天日国鹰7研究所】")
-  && newest.items.join("").includes("废墟沙城")
-  && newest.items.join("").includes("夏娃重刃")
+  && newest.items[0].includes("新增可玩角色【罗曼】")
+  && ["血之狂暴", "饮欲而战", "准备杀戮", "夏娃重刃", "120", "战斗之勇", "时停"]
+    .every(k => newest.items.join("").includes(k))
+  && !!second && second.title === "2026年12月3日 · 今日更新"
+  && second.items[0].includes("新增副本【天日国鹰7研究所】")
+  && second.items.join("").includes("废墟沙城")
   && ["渴血杀戮", "女王之尾", "神速之翼", "机械牛头王"]
-    .every(k => newest.items.join("").includes(k)),
-  { title: newest?.title, n: newest?.items?.length });
+    .every(k => second.items.join("").includes(k)),
+  { title: newest?.title, n: newest?.items?.length, second: second?.title });
 check("A5", "11 个历史日期条目全部保留、顺序不变",
   OLD_TITLES.every(t => recent.includes(`title: "${t}"`))
   && OLD_TITLES.every((t, i) =>
@@ -144,14 +152,14 @@ check("A10", "文件头旧日期范围注释与全部旧日期字样保持原样
   && recent.includes("历史条目与日期只增不改")
   && notice.includes("新内容另起新日期条目、旧期不改"),
   null);
-check("A11", "新条目日期与 latest 元信息一致（均 2026-12-03 / 2026年12月3日）",
-  recent.includes('title: "2026年12月3日 · 今日更新"')
-  && notice.includes('iso: "2026-12-03"') && firstH3.includes("2026年12月3日"),
+check("A11", "新条目日期与 latest 元信息一致（均 2026-12-07 / 2026年12月7日）",
+  recent.includes('title: "2026年12月7日 · 今日更新"')
+  && notice.includes('iso: "2026-12-07"') && firstH3.includes("2026年12月7日"),
   { firstH3 });
 const hall = fs.existsSync(path.join(ROOT, HALL)) ? raw(HALL) : "";
-check("A12", "发布产物 hall bundle 已含新日期条目与新副本（构建同源）",
-  hall.includes("2026年12月3日") && hall.includes("新增副本【天日国鹰7研究所】")
-  && hall.includes("2026.12.03"),
+check("A12", "发布产物 hall bundle 已含 12月7日 新条目与罗曼（构建同源）",
+  hall.includes("2026年12月7日") && hall.includes("新增可玩角色【罗曼】")
+  && hall.includes("2026.12.07") && hall.includes("新增副本【天日国鹰7研究所】"),
   { len: hall.length });
 
 const red = results.filter(x => !x.ok).map(x => x.id);
