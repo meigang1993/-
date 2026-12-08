@@ -62,7 +62,9 @@ window.RuinsElitePrepareSkills = (() => {
     const draw = window.BattleSystem?.draw;
     revived.forEach(enemy => {
       const cards = (enemy.hand || []).splice(0);
-      if (cards.length) window.BattleCards?.putMany?.(state.battle, enemy, cards, "discard", { skipAfterHandLost: true });
+      // 403：复活补弃的手牌也要飞入出牌区，与阵亡弃牌同口径。
+    if (cards.length) window.BattleCards?.putMany?.(state.battle, enemy, cards, "discard",
+      { skipAfterHandLost: true, showDiscard: true });
       delete enemy.deathDiscarded;
       enemy.hp = window.BattleHpValue.maxHp(enemy);
       const limit = window.NoaSideEffectSkills?.handLimit?.(enemy)

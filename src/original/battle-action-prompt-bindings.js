@@ -60,7 +60,7 @@ window.BattleActionPromptBindings = (() => {
         () => resolveSupportHandoff(null),
       ),
     );
-    // 400【罗曼·血之狂暴】：四档 + 不发动，统一走 queuePrompt 的空闲守卫。
+    // 402【罗曼·血之狂暴】：发动 + 不发动，统一走 queuePrompt 的空闲守卫。
     document.querySelectorAll("[data-roman-rage]").forEach(button => {
       button.addEventListener("click", event => queuePrompt(
         event, "血之狂暴处理失败", "romanRagePicker", () => {

@@ -3,7 +3,7 @@
 // battle-effect-card-transfers-exit.js，由本文件在返回前组装回来。
 window.BattleEffectCardTransfers = U => {
   const {
-    publicZone, drawOrigin, pileZone, unitArt, handSpot, center,
+    publicZone, drawOrigin, unitArt, handSpot, center,
   } = U;
   const flight = window.BattleEffectCardMotion(U);
   // 缺失时显式抛错而非 || {} 兜底：兜底会让封印/燃烧/公共区回收动画
@@ -126,11 +126,12 @@ window.BattleEffectCardTransfers = U => {
     });
   }
   async function discardBatch(event, renderStep, active) {
+    // 403：所有弃牌都飞入出牌区（技能 / 饰品 / 卡牌 / 弃牌阶段 / 阵亡 / 溢出
+    // 一视同仁），不再把暗弃甩向弃牌堆堆位——玩家看不到被弃的牌。明弃
+    // （showDiscard / forcedDiscard）停留展示，暗弃飞入后淡出，快照语义不变。
     await flight.transfer(event,
       handSpot(event.uid, event.side) || unitArt(event.uid),
-      event.toPublic
-        ? publicZone()
-        : pileZone(event.side, "discard") || publicZone(),
+      publicZone(),
       "discard-card-fly", renderStep, false, active, {
         face: "front", fadeOut: !event.toPublic,
         // 同摸牌：整批同时起飞，弃得再多也只有一段飞行时长。

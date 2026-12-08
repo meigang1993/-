@@ -62,36 +62,39 @@ const check = (name, ok, extra = "") => {
     check("A4 4 张立绘在 publish 里全部可加载",
       A.arts.length === 4 && artOk.every(Boolean), JSON.stringify(artOk));
 
-    // ── B 真实战斗 DOM：血之狂暴四档 + 置灰 + 真实点击 ──
+    // ── B 真实战斗 DOM：402 血之狂暴单档发动 + 未满血置灰 + 真实点击 ──
     await startRegressionBattle(page);
     await page.evaluate(`(() => {
       const st = window.state, b = st.battle, a = b.allies[0];
       a.ref = "roman"; a.name = "罗曼"; a.hp = 75; a.maxHp = 75;
       a.stats = Object.assign({}, a.stats, { bloodlust: 1, handLimit: 4 });
       a.skills = window.GameDataRoman.characters[0].skills.map(s => ({ ...s }));
+      a.hand = [{ name: "杀", type: "slash", suit: "♠" },
+        { name: "闪", type: "tactic", suit: "♥" },
+        { name: "淫杀", type: "slash", suit: "♣" }];
       a.intent = 0; a.intentMaxBonus = 0; delete a.romanAwakened;
       b.activeUid = a.uid; b.phase = 4; b.roundNo = 1;
       b.locked = true; b.romanRagePicker = { uid: a.uid, roundNo: 1 };
       st.equippedSkins = {};
       window.render();
     })()`);
-    check("B1 提示条渲染四档 + 不发动",
-      await page.locator("[data-roman-rage]").count() === 4
+    check("B1 提示条渲染单档发动 + 不发动",
+      await page.locator("[data-roman-rage]").count() === 1
       && await page.locator("[data-roman-rage-skip]").count() === 1);
-    check("B2 hp=75 时四档全可选",
+    check("B2 hp=75 满血时发动按钮可选",
       await page.locator("[data-roman-rage][disabled]").count() === 0);
     check("B2b battle-locked 时底部提示条已放行（hand-sharing）",
       /hand-sharing/.test(await page.locator(".battle-screen").getAttribute("class") || ""));
     await page.evaluate(`(() => {
       window.state.battle.allies[0].hp = 1; window.render();
     })()`);
-    check("B3 hp=1 时至少高档置灰（损失后必须存活）",
-      await page.locator("[data-roman-rage][disabled]").count() >= 1);
+    check("B3 hp=1（未满血）时发动按钮置灰",
+      await page.locator("[data-roman-rage][disabled]").count() === 1);
     await page.evaluate(`(() => {
       const a = window.state.battle.allies[0];
       a.hp = 75; a.intent = 0; a.intentMaxBonus = 0; window.render();
     })()`);
-    await page.locator('[data-roman-rage="2"]').click();
+    await page.locator('[data-roman-rage="0"]').click();
     await page.waitForTimeout(350);
     const B = await page.evaluate(`(() => {
       const st = window.state, b = st.battle, a = b.allies[0];
@@ -99,8 +102,8 @@ const check = (name, ok, extra = "") => {
         picker: b.romanRagePicker || null, locked: b.locked,
         log: (st.log || []).slice(0, 12).join(" | ") };
     })()`);
-    check("B4 真实点击 60% 档：扣 45 血 / 上限+6 / 淫气重置 / 解锁",
-      B.hp === 30 && B.bonus === 6 && B.intent === 7
+    check("B4 真实点击发动：扣 38 血 / 弃非杀 / 上限+2 / 淫气 3/3 / 解锁",
+      B.hp === 37 && B.bonus === 2 && B.intent === 3
       && B.picker === null && B.locked === false && /血之狂暴/.test(B.log),
       JSON.stringify(B).slice(0, 180));
 

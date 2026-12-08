@@ -1383,6 +1383,29 @@ keeps its original text; the rules below are the current ones.
   use active skills, active relic skills and prepare-phase relics; the
   only "cannot click" window is the prepare-phase animation while
   `battle.phase === 3`, which applies to every turn, not just extra ones.
+- 2026-12-08 401 save migration (R2 verified, no migration code needed):
+  A 433-era mid-battle save with Roman's old draw bonus (`3`/`2`), a
+  valid `saveEpoch:2` and a legal stable checkpoint marker + `checkpointPiles`
+  was loaded through the real `GameStore.load()` -> `inspectCopy` ->
+  `GameStoreMigrations.migrate` -> `BattleSaveCheckpoint.restore` chain in a
+  browser (`tools/test-401-roman-save-migration-live.js`, 10/10, zero JS
+  errors). Out-of-battle `state.chars` is always rebuilt from
+  `GameData.characters.map(...)` + `applyProgression(character, template)`,
+  and every write path goes through `compactSaveData`, whose
+  `compactCharacter` stores only `{id,locked,level,exp,hp,enhance}` - no
+  `stats`. Roman therefore reads back as `drawPerTurn:1` / `initialDraw:1`
+  (3 per turn / 5 opening), with no legacy value to migrate; the
+  `Math.max(template.drawPerTurn, ...)` guard runs *after*
+  `applyProgression` and reads the recomputed template value. Saves from
+  before Roman existed also gain him at the new values. The checkpoint
+  restores piles and clears transient state only: an in-progress battle
+  keeps its opening `unit.stats` snapshot (Roman draws 5 / 6 for that
+  battle), which is intended turn-based behaviour, not a bug - the next
+  battle uses the new values. `saveEpoch` stays 2, so 433 and 439 saves
+  are mutually compatible. `check-400-roman.js` O1~O5 plus four REVERT
+  groups lock these source-level invariants. Any future *downward* stat
+  bonus adjustment must ship a matching old-save mid-battle live test.
+
 - 2026-12-08 401 roman draw adjustment + 401 lossless WebP pixel audit:
   Roman's draw bonus changed from `drawPerTurn: 3` / `initialDraw: 2`
   (base 2+3 / 4+2) to `1` / `1` (base 2+1 / 4+1, i.e. 3 cards per
@@ -1401,9 +1424,11 @@ keeps its original text; the rules below are the current ones.
   bloodlust 1 / handLimit 4; `drawPerTurn: 1` and `initialDraw: 1` are the
   additive values N (engine resolves 2+N / 4+N), matching the user draft
   "base 2+1 / base 4+1" (401 balance adjustment). Player-visible text uses 淫气, never the old 杀意.
-  Skills: 血之狂暴 (⚔️, play-phase start, four options losing 20/40/60/80% of
-  CURRENT hp for +2/+4/+6/+8 bloodlust cap this turn and full intent reset;
-  an option is disabled when the loss would leave hp<=0; player may decline);
+  Skills: 血之狂暴 (⚔️ non-locked, 402 rework: at play-phase start, if hp is
+  full you may lose 50% of CURRENT hp, discard all non-【杀】 hand cards, gain
+  +X bloodlust cap this turn and reset intent, where X is the number of 【杀】
+  cards kept this way; disabled while hp is not full and re-enabled on the next
+  render once hp is back to full; player may decline);
   饮欲而战 (⭐ locked, entity slash damage x2 and unresponsive when visible
   hand count < hand limit, marked on the card at target designation so clean()
   strips it); 准备杀戮 (💰 awakening, gains the existing 战斗之勇 +
@@ -1426,3 +1451,105 @@ keeps its original text; the rules below are the current ones.
   Luka behavior regression-tested), and `_romanBloodDrink` is cleared by
   `BattleCardCleanup.clearPlayFlags` so a reshuffled card cannot keep the buff.
   `playPhaseStart` only opens the picker for the ally side.
+- 2026-12-08 402 blood rage rework (canonical, user draft): the ⚔️ 血之狂暴
+  skill is rebuilt from the 400 four-option self-loss into a single
+  non-locked option at play-phase start, gated on FULL hp: lose 50% of
+  CURRENT hp, discard all non-【杀】 hand cards (kept cards go through
+  `CardUtils.isKillCard`), then gain +X bloodlust cap this turn and reset
+  intent, where X is the number of 【杀】 cards actually kept AFTER the
+  discard, not the pre-discard preview. Player-visible term is 淫气, never
+  the draft's 杀意. The prompt text is rewritten for the new mechanic; the
+  activate button is disabled while hp is not full and re-enabled on the
+  next render once hp is restored to full — `rageOptionState(unit)` reads
+  live hp on every render, never a snapshot, and `chooseRage` re-checks the
+  full-hp gate at settlement so a greyed button cannot be bypassed.
+  Supplementary UI notes (rewrite / greying / un-greying) are NOT written
+  into the in-game skill description (§322). The 399 description-style
+  whitelist becomes a name→prefix map (狂战意志 → 锁定技, 血之狂暴 →
+  非锁定技). Reserved unchanged: the battle line, the 400 picker five
+  cleanup registrations, begin/end turn cap clearing and the time-stop
+  guard. New live spec `tools/test-402-blood-rage-rework-live.js`; five 400
+  live specs retargeted; `check-400-roman.js` P1~P10 + REVERT groups;
+  docs/03, the notice (same 2026-12-07 period, still 150 lines), AGENTS
+  and 开发日记 §402 synced. Supplementary notes stay out of the game.
+- 2026-12-08 402 wrap-up (safe split + two real BUGs + discard preview):
+  `roman-skills.js` hit the 189-line hard cap, so the blood-rage logic was
+  moved to `src/original/roman-rage.js` following the 378 split discipline —
+  the child is listed before the aggregator in `tools/publish-bundles.json`,
+  registered in `runtime-globals.js` as `RomanRage`, covered by a
+  `dep → dependent` rule in `check-test-module-deps.js`, and a missing child
+  throws explicitly in the aggregator; the three public entry points stay
+  same-name forwards, so no caller changed. Two real BUGs found by live
+  review: (1) full-hp gating compared raw `unit.hp`, so an IEEE754 tail such
+  as `74.99999999999999` greyed out a visually full-health Roman — now both
+  sides go through `BattleHpValue.maxHp/hp` (clean to 2 decimals) and the
+  loss is written back via `BattleHpValue.applyDamage`; (2) discarded cards
+  were pushed straight into the pile, but `BattleCards.put` only calls
+  `revertConvertedCopy`, never `CardUtils.clean`, so `_romanBloodDrink` /
+  `battleCourageDone` survived into the discard pile and revived after a
+  reshuffle (wrong x2 damage and unresponsive). Cards are now reverted from
+  `_revertSnapshot` FIRST (cleaning directly would lose the snapshot and let
+  a converted 【刺杀】 leak into the deck, losing the original card forever),
+  THEN `clean`-ed; stale `selectedCardIndex` / `selectedCostCardIndex` /
+  `discardPick` indexes are cleared after rebuilding `unit.hand`, and
+  `CatherineSkills.syncMagic` re-syncs the tactical-card magic bonus.
+  While the picker is pending, the hand view marks non-【杀】 cards that will
+  be discarded with a red `rage-discard` badge — pure UI preview, not written
+  into the skill text (§322), and the cards still leave the hand and fly to
+  the public zone on activation. Live spec gained I1~I4; `check-400-roman.js`
+  gained P11~P14 plus 6 REVERT groups. Notice / AGENTS / 开发日记 §402 收尾
+  synced.
+
+- 2026-12-08 403 all discards fly to the public zone (canonical): the
+  `discardBatch` animation in `battle-effect-card-transfers.js` used to
+  branch on `event.toPublic` — public discards (`showDiscard` /
+  `forcedDiscard`) flew to `publicZone()` while dark discards flew to
+  `pileZone(side, "discard")`. The destination is now unconditionally
+  `publicZone()` for EVERY discard, so skills, relics, cards, the discard
+  phase, hand overflow, defeat discards, the bubble-hand clear and
+  reinforce-revival compensation all share one fly-in animation.
+  `fadeOut: !event.toPublic` is kept (dark discards fade after arrival),
+  and `b.played` snapshot semantics are unchanged. `pileZone` is removed
+  from the destructuring. `BattleCards.put/putMany` still push
+  `discardBatch` for every `pile === "discard"`; `skipAnim:true`
+  responses / duel slashes / already-flown played cards / judgement and
+  deck-reveal cards remain explicit exemptions with their own animations.
+  Two former dark-discard hand paths (`abe-karuna-bubble-zone.js`,
+  `ruins-elite-prepare-skills.js`) now pass `showDiscard: true`.
+  Blood-rage popup recheck: both 发动 and 不发动 buttons clickable at
+  full hp, 发动 discards N non-【杀】 cards with a public `discardBatch`
+  and `b.played` snapshots, 不发动 changes nothing; below full hp the
+  activate button is disabled, re-enabled on the next render once healed.
+  Fixed a real visibility issue: the `hand-sharing` unlock rule forced
+  `opacity:1` on every `.hand-panel button` including disabled ones, so
+  the greyed-out button looked identical to the enabled one — it is now
+  `button:not(:disabled)` plus an explicit `[data-roman-rage]:disabled`
+  style, asserted by computed opacity in the live spec. New guard
+  `tools/check-403-discard-flight.js` (incl. a repo-wide scan for dark
+  hand discards outside the exemption list) and live spec
+  `tools/test-403-discard-flight-live.js` (20/20, two popup screenshots).
+  Notice / AGENTS / 开发日记 §403 synced.
+
+- 2026-12-08 404 short activate label + full blood-rage recheck (canonical):
+  the blood-rage activate button used to read
+  `发动（保留N张【杀】·淫气上限+N）`, which crowded the prompt bar. It now
+  shows only the two characters `发动`; `不发动` is unchanged (already short).
+  All live numbers — hp loss, discard count, kept 【杀】 count and the
+  `+N` intent cap — moved into the button `title`, recomputed by
+  `rageOptionState` on every render, so shortening the label loses no
+  information. A disabled button does not show its browser title, so the
+  fixed prompt text still states the not-full-hp restriction and the
+  definition of X. Twelve boundary groups were rechecked in a real
+  `file://` battle: clicking a hand card or an end-turn button while the
+  picker is up is swallowed; full-hp low-hp edges 1/2/3/5 (1 hp correctly
+  refuses because the 50% self-loss would kill); giving up does not re-prompt
+  in the same round but does next round; healing back to full re-enables,
+  taking damage re-greys; a stolen 【杀】 updates discard counts live;
+  all-kill / no-kill hands; self-loss does not fire damage-response hooks;
+  `clearRageBonus` at end phase plus `resetBeginTurn` at round start both
+  clear the intent bonus (the 391-style leak is closed, verified by a
+  forced 5 -> 0 reset). **No new functional BUG found**; the only real gap
+  was that shortening the label would hide live X, now carried by `title`.
+  Live specs 402 A2/A2b and 403 A1b plus guard `check-403-discard-flight.js`
+  E3 (with REVERT `no404ShortLabel`) lock the two-character label and the
+  migrated title. Notice / AGENTS / 开发日记 §404 synced.

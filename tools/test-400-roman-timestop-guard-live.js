@@ -115,7 +115,7 @@ const check = (name, ok, extra) => {
         hasCourage: (a.skills || []).some(s => s.name === "战斗之勇"),
         art: a.art, expectSpecial: D.ARTS.awakenedSpecial };
 
-      // B4 对照：非时停四档弹窗仍精确（20% 档）
+      // B4 对照：非时停 402 单档弹窗仍精确（空手牌 X=0）
       reset();
       st.equippedSkins.roman = undefined;
       R.playPhaseStart(st, a);
@@ -148,16 +148,16 @@ const check = (name, ok, extra) => {
       && r.B1.hp === 75 && r.B1.bonus === 0
       && r.B1.pickerAfter === false && r.B1.lockedAfter === false
       && r.B1.log.includes("被时停"), r.B1);
-    check("B1b 时停解除后同一轮可重新弹出四档弹窗",
+    check("B1b 时停解除后同一轮可重新弹出弹窗",
       r.B1b.rePicked === true, r.B1b);
     check("B2 普雷希在队开局直接觉醒：真实时停的罗曼不觉醒、不拿派生技能、不换立绘",
       r.B2.stopped && r.B2.awakened === false && r.B2.hasCourage === false
       && r.B2.art === "./assets/new-portraits/roman.30d1548a.webp", r.B2);
     check("B3 对照组：非时停且装备特殊立绘时，开局觉醒仍走专属觉醒图",
       r.B3.awakened && r.B3.hasCourage && r.B3.art === r.B3.expectSpecial, r.B3);
-    check("B4 对照组：非时停四档弹窗仍精确（20% 档扣 15、淫气 3/3、解锁）",
-      r.B4.ret === true && r.B4.hp === 60 && r.B4.bonus === 2
-      && r.B4.intent === 3 && r.B4.max === 3
+    check("B4 对照组：非时停 402 弹窗仍精确（扣 38、空手牌 X=0、淫气 1/1、解锁）",
+      r.B4.ret === true && r.B4.hp === 37 && r.B4.bonus === 0
+      && r.B4.intent === 1 && r.B4.max === 1
       && !r.B4.pickerAfter && !r.B4.lockedAfter, r.B4);
     check("B5 时停直接挂起时出牌阶段开始就不弹 picker",
       r.B5.picker === false && r.B5.locked === false, r.B5);

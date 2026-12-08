@@ -12,7 +12,9 @@
 //   🔵                          → 「非锁定技，」开头（敌方 AI 自动技豁免「你可以」，§286）
 //   ⚔️ / 勾玉 /（无 icon + active）→ 不带锁定/非锁定前缀
 //   🔺 / 🔄 / 💰                → 「限定技，」/「转换技，」/「觉醒技，」/「使命技，」
-//   唯一白名单：狂战意志（⚔️ 复合技，前半段强制被动，用户 399 拍板保留「锁定技，」）
+//   白名单表（402 起由「单个名字」改为「名字 → 允许的前缀」映射）：
+//     狂战意志（⚔️ 复合技，用户 399 拍板保留「锁定技，」）
+//     血之狂暴（⚔️ 主动技，用户 402 原稿明确「非锁定技，」，语义为可放弃发动）
 //   §322：描述只写规则，不写「点击 / 按钮 / 自动发动」等触发方式或 UI 词
 //   术语：玩家可见技能描述用「实体【杀】牌」，不用裸名「实体杀牌」
 const fs = require("fs");
@@ -69,13 +71,17 @@ const INJECT = {
     ['  "check-399-skill-description-style.js",\n', '']] },
   noBlueGuard: { "tools/check-blue-skill-nonlocked-and-skip.js": [
     ['  ["收获分享",     "data-miller-discard"],', '']] },
+  noBloodRagePrefix: { "src/original/data-roman.js": [
+    ['text: "非锁定技，出牌阶段开始时，若你的生命值为满', 'text: "出牌阶段开始时，若你的生命值为满']] },
 };
 const read = rel => {
   let t = fs.readFileSync(path.join(ROOT, rel), "utf8");
   for (const [a, b] of (INJECT[REVERT] || {})[rel] || []) t = t.replace(a, b);
   return t;
 };
-const WHITELIST = REVERT === "noWhitelist" ? new Set() : new Set(["狂战意志"]);
+const WHITELIST = REVERT === "noWhitelist" ? {} : {
+  "狂战意志": "锁定技，", "血之狂暴": "非锁定技，",
+};
 const dataFiles = fs.readdirSync(path.join(ROOT, "src/original"))
   .filter(f => /^data-.*\.js$/.test(f))
   .map(f => "src/original/" + f).sort();
@@ -112,11 +118,11 @@ for (const s of skills) {
     if (!["觉醒技，", "使命技，"].includes(pre)) bad.push("💰觉醒/使命技标签异常");
   } else {
     // ⚔️ / 勾玉 / 无 icon 的 active：普通主动技不带标签前缀。
-    if (["锁定技，", "非锁定技，"].includes(pre) && !WHITELIST.has(s.name)) {
+    if (["锁定技，", "非锁定技，"].includes(pre) && !WHITELIST[s.name]) {
       bad.push("主动技误带「" + pre + "」前缀");
     }
-    if (WHITELIST.has(s.name) && pre !== "锁定技，") {
-      bad.push("白名单复合技缺少「锁定技，」前缀");
+    if (WHITELIST[s.name] && pre !== WHITELIST[s.name]) {
+      bad.push("白名单技缺少「" + WHITELIST[s.name] + "」前缀");
     }
   }
   const hits = BAN_WORDS.filter(w => text.includes(w));
@@ -128,15 +134,25 @@ for (const s of skills) {
 check("A1", `扫描 ${dataFiles.length} 个数据源、${skills.length} 个技能本体（180，含 400 罗曼 5 条）`,
   dataFiles.length === 30 && skills.length === 180,
   { files: dataFiles.length, skills: skills.length });
-check("A2", "全库技能描述符合三国杀式标签契约（唯一白名单：狂战意志复合技）",
+check("A2", "全库技能描述符合三国杀式标签契约（白名单表：狂战意志 / 血之狂暴）",
   violations.length === 0, violations.slice(0, 8));
-check("A3", "唯一白名单项「狂战意志」仍保留「锁定技，」且不再含表现层说明",
-  WHITELIST.has("狂战意志")
+check("A3", "白名单项「狂战意志」仍保留「锁定技，」且不再含表现层说明",
+  WHITELIST["狂战意志"] === "锁定技，"
   && (() => {
     const w = skills.find(s => s.name === "狂战意志");
     return w && w.icon === "⚔️" && w.text.startsWith("锁定技，当你造成或受到伤害后")
       && w.text.includes("出牌阶段限一次，你可以")
       && !w.text.includes("头像旁") && w.text.includes("至多10枚");
+  })(), {});
+
+check("A4", "402 白名单项「血之狂暴」⚔️ +「非锁定技，」+ 新机制描述 + 淫气术语",
+  WHITELIST["血之狂暴"] === "非锁定技，"
+  && (() => {
+    const w = skills.find(s => s.name === "血之狂暴");
+    return w && w.icon === "⚔️" && w.text.startsWith("非锁定技，出牌阶段开始时，若你的生命值为满")
+      && w.text.includes("损失当前50%的生命值") && w.text.includes("弃置所有非【杀】牌手牌")
+      && w.text.includes("淫气上限+X") && w.text.includes("X为你以此法保留的【杀】牌数")
+      && !w.text.includes("杀意") && !w.text.includes("你可以选择一项");
   })(), {});
 
 // ── B. 40 件饰品 effect（vm 真实加载 3 个数据源）──
@@ -232,8 +248,9 @@ if (!REVERT) {
     noHarvestPrefix: ["A2", "C1", "D1"], noHarvestIcon: ["A2", "C1"],
     noHarvestSkip: ["C3"], noBerserkClean: ["A3", "C2", "D1"],
     noDreamComma: ["A2", "C4", "D1"], noBubbleRule: ["A2", "C5"],
-    noEvaBrackets: ["A2", "C6"], noWhitelist: ["A2", "A3"],
+    noEvaBrackets: ["A2", "C6"], noWhitelist: ["A2", "A3", "A4"],
     noDocs: ["D1"], noNotice: ["D3"], noCatalog: ["D4"], noBlueGuard: ["C3"],
+    noBloodRagePrefix: ["A2", "A4"],
   }[REVERT] || [];
   const same = JSON.stringify(red) === JSON.stringify(EXPECT);
   console.log(`EXPECTED=${JSON.stringify(EXPECT)} ${same ? "PRECISE_OK" : "PRECISE_FAIL"}`);

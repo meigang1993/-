@@ -1,18 +1,19 @@
-// 400【罗曼】技能运行时：血之狂暴四档弹窗 / 饮欲而战翻倍不可响应 / 准备杀戮觉醒。
+// 400/402【罗曼】技能运行时聚合层：血之狂暴已拆到 roman-rage.js（378 安全拆分），
+// 这里只做同名转发；饮欲而战翻倍不可响应 / 准备杀戮觉醒 / 回合清理仍在本文件。
 // 设计纪律：① 觉醒只改战斗单位 unit.skills / unit.art，绝不改 state.chars 模板
 // （286 征服欲望曾因改模板造成存档里角色永久觉醒态）；② 血之狂暴的淫气上限加成
 // 用 intentMaxBonus（battle-ai-tactics 的同一字段），回合开始与结束都清；
 // ③ 饮欲而战条件在「指定目标」时一次性标记到 card 上，下划线字段由
 // CardUtils.clean 剥除，不会污染弃牌堆重洗；④ 时停归属方禁用全部三个技能。
 window.RomanSkills = (() => {
+  // 378 拆分纪律：取不到子模块必须抛错，静默放行会让血之狂暴整个弹窗凭空消失。
+  if (!window.RomanRage) throw new Error("[roman-rage] 模块未装配：roman-rage.js 必须先于 roman-skills.js 加载");
   const D = () => window.GameDataRoman;
   const hasSkill = (unit, name) => !!unit
     && (unit.skills || []).some(s => s && s.name === name);
   const stopped = unit => !!window.MieryulaTimeStop?.isSkillDisabled?.(unit);
   const log = (state, text) => window.BattleLog?.add?.(state, text);
   const line = (state, unit, name) => window.BattleLines?.skill?.(state, unit, name);
-  const unitOf = (b, uid) => b?.allies?.concat(b?.enemies || [])
-    .find(u => u && u.uid === uid);
   const handLimit = unit => window.BattleRuntimeHelpers?.handLimit?.(unit)
     ?? Math.max(0, unit?.stats?.handLimit || 0);
   const visibleHand = unit => (unit?.hand || [])
@@ -57,65 +58,8 @@ window.RomanSkills = (() => {
       .forEach(u => awaken(state, u, true));
   }
 
-  // ── 出牌阶段开始：挂起四档选择（玩家可放弃） ──
-  function playPhaseStart(state, unit) {
-    const b = state?.battle;
-    // 只对玩家侧弹窗：敌方侧（剧情镜像/测试）不挂 picker，
-    // 否则 advanceToInput 会继续跑 AI 出牌，locked 却没人来解。
-    if (!isRoman(unit) || unit.side !== "ally" || !b || stopped(unit)
-      || !hasSkill(unit, "血之狂暴")) return;
-    if (b.romanRagePicker || unit.romanRageRoundNo === b.roundNo) return;
-    b.romanRagePicker = { uid: unit.uid, roundNo: b.roundNo };
-    b.locked = true;
-    log(state, `${unit.name} 可以发动血之狂暴：选择损失当前生命值的比例。`);
-  }
-
-  // 生命值不足以支付（扣完必须存活）的档位返回 null，UI 据此置灰。
-  function lossOf(unit, opt) {
-    if (!unit || !opt) return null;
-    const loss = Math.max(1, Math.round(unit.hp * opt.pct / 100));
-    return unit.hp - loss > 0 ? loss : null;
-  }
-  function rageOptionState(unit, index) {
-    const opt = D()?.rageOptions?.[index];
-    if (!opt) return null;
-    return { ...opt, loss: lossOf(unit, opt), disabled: lossOf(unit, opt) == null };
-  }
-
-  // index=null 为放弃；返回 true 表示本次选择被消费。
-  function chooseRage(state, index) {
-    const b = state?.battle, p = b?.romanRagePicker;
-    if (!p) return false;
-    const unit = unitOf(b, p.uid);
-    // 400 复查五：picker 挂起期间才被施加时停（敌方时停 / 恢复链 / 剧情预设）
-    // 时，playPhaseStart 那道守卫已经过去，chooseRage 必须补判；同时清掉
-    // 挂起与锁定，否则战斗会卡在「有弹窗但没人能解」的 locked 状态。
-    if (unit && stopped(unit)) {
-      b.romanRagePicker = null;
-      b.locked = false;
-      log(state, `${unit.name} 被时停，无法发动血之狂暴。`);
-      return true;
-    }
-    let picked = null;
-    if (index != null) {
-      picked = rageOptionState(unit, Number(index));
-      if (!picked || picked.disabled) return false;
-    }
-    b.romanRagePicker = null;
-    b.locked = false;
-    if (!unit) return true;
-    unit.romanRageRoundNo = p.roundNo;
-    if (!picked) { log(state, `${unit.name} 放弃发动血之狂暴。`); return true; }
-    unit.hp -= picked.loss;
-    unit.intentMaxBonus = (unit.intentMaxBonus || 0) + picked.bonus;
-    unit.intent = intentMax(unit);
-    window.BattleEffects?.pushFloat?.(b, unit.uid, "hp-loss", picked.loss);
-    line(state, unit, "血之狂暴");
-    log(state, `${unit.name} 发动血之狂暴，损失${picked.pct}%当前生命值`
-      + `（${picked.loss}点），本回合淫气上限+${picked.bonus}并重置淫气`
-      + `（当前淫气 ${unit.intent}/${intentMax(unit)}）。`);
-    return true;
-  }
+  // ── 血之狂暴：转发到独立子模块，对外 API 与行为一字未变 ──
+  const { playPhaseStart, rageOptionState, chooseRage } = window.RomanRage;
 
   // ── 饮欲而战：指定目标时判定并标记该实体【杀】 ──
   function markBloodDrink(state, actor, target, card) {

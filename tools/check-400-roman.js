@@ -85,10 +85,9 @@ const INJECT = {
     '    (b.allies || []).filter(u => isRoman(u) && !stopped(u))\n'
     + '      .forEach(u => awaken(state, u, true));',
     '    (b.allies || []).filter(isRoman).forEach(u => awaken(state, u, true));']] },
-  noRomanChooseRageStop: { "src/original/roman-skills.js": [[
+  noRomanChooseRageStop: { "src/original/roman-rage.js": [[
     '    if (unit && stopped(unit)) {\n'
-    + '      b.romanRagePicker = null;\n'
-    + '      b.locked = false;\n'
+    + '      b.romanRagePicker = null; b.locked = false;\n'
     + '      log(state, `${unit.name} 被时停，无法发动血之狂暴。`);\n'
     + '      return true;\n'
     + '    }\n', '']] },
@@ -160,6 +159,59 @@ const INJECT = {
   noLosslessPixelGuard: { "tools/check-asset-budget.js": [[
     'fc9e11ecfb87bc6836301b7ca94dae516bc586762d31aeec217756e7cc7b1b6f',
     '0000000000000000000000000000000000000000000000000000000000000000']] },
+  noSaveCharsRemap: { "src/original/store-migrations.js": [[
+    'state.chars = GameData.characters.map(template =>',
+    'state.chars = oldCharacters.map(template =>']] },
+  noCompactCharacter: { "src/original/store-compact.js": [[
+    'return { id:c.id, locked:!!c.locked, level:safeNumber(c.level), exp:safeNumber(c.exp), hp:safeNumber(c.hp), enhance };',
+    'return c;']] },
+  noCheckpointRestore: { "src/original/store-migrations.js": [[
+    'window.BattleSaveCheckpoint?.restore?.(state) === true', 'false']] },
+  noSaveMigrationCatalog: { "tools/qa-test-catalog.js": [[
+    '  "test-401-roman-save-migration-live.js",\n', '']] },
+  // ── 402 血之狂暴重做：13 组源码级反向验证 ──
+  no402DataDesc: { "src/original/data-roman.js": [[
+    'X为你以此法保留的【杀】牌数', 'X为你保留的牌数']] },
+  no402Rule: { "src/original/data-roman.js": [[
+    'const rageRule = { lossPct: 50 };', 'const rageRule = { lossPct: 20 };']] },
+  no402FullGate: { "src/original/roman-rage.js": [[
+    'const full = maxHp > 0 && hp >= maxHp;', 'const full = maxHp > 0;']] },
+  no402Recheck: { "src/original/roman-rage.js": [[
+    '    if (picked && (!preview || preview.disabled)) return false;\n', '']] },
+  no402DiscardChain: { "src/original/roman-rage.js": [[
+    '{ showDiscard: true }', '{ showDiscard: false }']] },
+  no402Ui: { "src/original/ui-hand-controls.js": [[
+    'st?.disabled ? "disabled" : ""', '""']] },
+  no402Notice: { "src/original/update-notice-recent.js": [[
+    '【402 血之狂暴重做】', '【402 描述】']] },
+  no402Docs03: { "docs/03-角色与角色技能.txt": [[
+    '非锁定技，出牌阶段开始时，若你的生命值为满', '出牌阶段开始时，若你的生命值为满']] },
+  no402Settings: { "docs/original/game-settings.md": [[
+    '402 blood rage rework (canonical', '402 canonical MISSING']] },
+  no402Agents: { ".ohmyagent/AGENTS.md": [[
+    '402 · 血之狂暴重做纪律', '401 · 血之狂暴纪律']] },
+  no402Diary: { "docs/开发日记.md": [[
+    '§402（血之狂暴重做', '§402 普通']] },
+  no402Catalog: { "tools/qa-test-catalog.js": [[
+    '  "test-402-blood-rage-rework-live.js",\n', '']] },
+  no402Style399: { "tools/check-399-skill-description-style.js": [[
+    '"血之狂暴": "非锁定技，"', '"血之狂暴": "锁定技，"']] },
+  no402Legacy: { "tools/test-400-roman-live.js": [[
+    "'[data-roman-rage=\"0\"]'", "'[data-roman-rage=\"2\"]'"]] },
+  // ── 402 收尾：拆分 / 真 BUG 修复 / 手牌区预览 反向验证 ──
+  no402SplitBundle: { "tools/publish-bundles.json": [[
+    '"roman-rage.js",', '"roman-skills.js",']] },
+  no402SplitGuard: { "src/original/roman-skills.js": [[
+    '  if (!window.RomanRage) throw new Error(', '  if (false) throw new Error(']] },
+  no402SplitGlobal: { "src/original/runtime-globals.js": [[
+    ', "RomanRage"', '']] },
+  no402HpClean: { "src/original/roman-rage.js": [
+    ['const H = window.BattleHpValue;', 'const H = null;'],
+    ['const H = window.BattleHpValue;', 'const H = null;']] },
+  no402SafeDiscard: { "src/original/roman-rage.js": [[
+    'discards.map(safeDiscard)', 'discards']] },
+  no402IndexReset: { "src/original/roman-rage.js": [[
+    '    b.selectedCardIndex = null; b.selectedCostCardIndex = null;\n', '']] },
 };
 const read = rel => { let t = fs.readFileSync(path.join(ROOT, rel), "utf8");
   for (const [a, b] of (INJECT[REVERT] || {})[rel] || []) t = t.replace(a, b); return t; };
@@ -180,17 +232,18 @@ check("A2", "0 级属性 / 摸牌加成值 / 120 宝珠 / 解锁标记",
   /attack: 5, magic: 1, speed: 4, maxHp: 75, bloodlust: 1/.test(data)
   && /handLimit: 4, drawPerTurn: 1, initialDraw: 1/.test(data)
   && /unlockCost: 120, unlockFlag: "romanNurseryUnlocked"/.test(data));
-check("A3", "三技能图标与三国杀式标签：⚔️ 无前缀 / ⭐ 锁定技 / 💰 觉醒技",
-  /name: "血之狂暴", type: "active", icon: "⚔️",\s*text: "出牌阶段开始时，你可以选择一项/.test(data)
+check("A3", "三技能图标与三国杀式标签：⚔️ 血之狂暴（402 白名单「非锁定技，」）/ ⭐ 锁定技 / 💰 觉醒技",
+  /name: "血之狂暴", type: "active", icon: "⚔️",\s*text: "非锁定技，出牌阶段开始时，若你的生命值为满/.test(data)
   && /name: "饮欲而战", type: "passive", icon: "⭐",\s*text: "锁定技，/.test(data)
   && /name: "准备杀戮", type: "awakening", icon: "💰",\s*text: "觉醒技，/.test(data)
   && !/杀意/.test(data));
-check("A4", "两句台词与普雷希开局台词、四档系数齐备",
+check("A4", "两句台词与普雷希开局台词、402 新规则 lossPct 50 齐备",
   /一想到母亲身体，我的血就在燃烧/.test(src("src/original/battle-line-data.js"))
   && /为了和母亲天天结合/.test(src("src/original/battle-line-data.js"))
   && /哈哈哈哈！战斗爽！！/.test(src("src/original/battle-line-data.js"))
   && /我等不及想和母亲大人亲密相处了/.test(src("src/original/battle-line-data.js"))
-  && /pct: 20, bonus: 2/.test(data) && /pct: 80, bonus: 8/.test(data));
+  && /const rageRule = \{ lossPct: 50 \};/.test(data)
+  && !/rageOptions|pct: 20, bonus: 2/.test(data));
 
 // ── B. 装配 / 钩子 / 解锁链 / 羁绊 / 管家手册 ──
 const bundles = JSON.parse(src("tools/publish-bundles.json"));
@@ -214,7 +267,7 @@ check("B4", "指定目标 / 伤害翻倍 / 不可响应 / 击杀觉醒 / 回合�
   && has("src/original/battle-damage-triggers.js", "RomanSkills?.afterDamage")
   && has("src/original/battle-end-phase.js", "RomanSkills?.clearRageBonus")
   && has("src/original/battle-turn-state.js", 'unit?.ref === "roman") unit.intentMaxBonus = 0'));
-check("B5", "UI 四档按钮（含置灰）/ 放弃入口 / 绑定",
+check("B5", "UI 单档发动按钮（含满血动态置灰）/ 放弃入口 / 绑定",
   has("src/original/ui-hand-controls.js", "data-roman-rage=")
   && has("src/original/ui-hand-controls.js", "data-roman-rage-skip")
   && has("src/original/ui-hand-state.js", "romanRage:")
@@ -253,10 +306,12 @@ ctx.BattleEffects = { pushFloat: () => {} };
 ctx.SkinSystem = { byId: id => id === "roman_level_10_special" ? { specialIllustration: true } : null };
 ctx.MieryulaTimeStop = { isSkillDisabled: u => !!u?._stopped };
 ctx.CardUtils = { isKillCard: c => c?.type === "slash" };
+ctx.BattleCards = { putMany: (b, u, cards) => { (b.discarded ||= []).push(...cards); return cards.length; } };
 ctx.BattleRuntimeHelpers = { handLimit: u => u?.stats?.handLimit || 5 };
 ctx.SakuraRisaSkills = { pendingRevival: u => !!u?._pendingRevival };
 vm.createContext(ctx);
 vm.runInContext(src("src/original/data-roman.js"), ctx);
+vm.runInContext(src("src/original/roman-rage.js"), ctx);
 vm.runInContext(src("src/original/roman-skills.js"), ctx);
 const R = ctx.RomanSkills, D = ctx.GameDataRoman;
 const mkUnit = (over = {}) => ({ uid: "a0", ref: "roman", name: "罗曼", side: "ally",
@@ -266,31 +321,43 @@ const mkState = (unit, allies = [unit]) => ({ battle: { roundNo: 1, locked: fals
   allies, enemies: [{ uid: "e0", side: "enemy", hp: 50 }] }, lines: [], log: [],
   equippedSkins: {} });
 let u = mkUnit(), st = mkState(u);
-check("C1", "血之狂暴四档系数与置灰判据（hp=75 全可选，hp=1 高档置灰）",
-  [0, 1, 2, 3].every(i => !R.rageOptionState(u, i).disabled)
-  && R.rageOptionState(mkUnit({ hp: 1 }), 0).disabled
-  && R.rageOptionState(u, 0).loss === 15 && R.rageOptionState(u, 3).loss === 60);
+check("C1", "402 满血判据 / 50% 损失 / 保留杀牌数 X / 未满血置灰",
+  !R.rageOptionState(u).disabled && R.rageOptionState(u).loss === 38
+  && R.rageOptionState(mkUnit({ hp: 60 })).disabled === true
+  && R.rageOptionState(mkUnit({ hp: 1 })).disabled === true
+  && (() => { const r = R.rageOptionState(mkUnit({ hand: [
+    { name: "杀", type: "slash" }, { name: "闪" }, { name: "杀", type: "slash" }] }));
+    return r.keepKills === 2 && r.bonus === 2 && r.discardCount === 1; })());
 R.playPhaseStart(st, u);
 check("C2", "出牌阶段开始挂起 picker + locked，每回合仅一次",
   !!st.battle.romanRagePicker && st.battle.locked === true
   && (R.playPhaseStart(st, u), (st.battle.romanRagePicker?.uid === "a0")));
-const ok = R.chooseRage(st, 2);
-check("C3", "选 60% 档：扣 45 血、上限 +6、淫气重置为 7、解锁",
-  ok && u.hp === 30 && u.intentMaxBonus === 6 && u.intent === 7
+u = mkUnit({ hand: [{ name: "杀", type: "slash" }, { name: "闪" },
+  { name: "杀", type: "slash" }, { name: "战术牌" }] });
+st = mkState(u); R.playPhaseStart(st, u);
+const ok = R.chooseRage(st, 0);
+check("C3", "402 发动：扣 38 血、弃 2 张非杀、保留 2 张杀 → 上限+2、淫气 3/3、解锁",
+  ok && u.hp === 37 && u.intentMaxBonus === 2 && u.intent === 3
+  && u.hand.length === 2 && u.hand.every(c => c.type === "slash")
+  && (st.battle.discarded || []).length === 2
   && !st.battle.romanRagePicker && st.battle.locked === false
-  && st.lines.includes("血之狂暴"));
+  && st.lines.includes("血之狂暴")
+  && st.log.some(t => t.includes("保留2张【杀】牌")));
 R.clearRageBonus(u);
-check("C4", "回合清理只清本回合上限加成，不动其他字段",
-  u.intentMaxBonus === 0 && u.hp === 30 && !!u.romanAwakened === false);
+check("C4", "回合清理只清本回合上限加成，不动血量 / 手牌 / 觉醒态",
+  u.intentMaxBonus === 0 && u.hp === 37 && u.hand.length === 2
+  && !!u.romanAwakened === false);
 u = mkUnit(); st = mkState(u);
 R.playPhaseStart(st, u);
 check("C5", "放弃发动：picker 清空、不扣血、不加成",
   R.chooseRage(st, null) && u.hp === 75 && !u.intentMaxBonus
   && st.battle.locked === false && st.log.some(t => t.includes("放弃发动")));
-u = mkUnit({ hp: 1 }); st = mkState(u);
+u = mkUnit({ hp: 60 }); st = mkState(u);
 R.playPhaseStart(st, u);
-check("C6", "生命值不足的档位拒绝选择且 picker 保留",
-  R.chooseRage(st, 3) === false && !!st.battle.romanRagePicker && u.hp === 1);
+check("C6", "402 生命值未满时结算入口拒绝发动且 picker 保留（置灰不可绕过）",
+  R.chooseRage(st, 0) === false && !!st.battle.romanRagePicker && u.hp === 60
+  && !u.intentMaxBonus
+  && (u.hp = 75, R.rageOptionState(u).disabled === false));
 // 饮欲而战
 u = mkUnit({ hand: [{ name: "杀" }] }); st = mkState(u);
 const card = { name: "杀（普攻）", type: "slash" };
@@ -540,12 +607,12 @@ check("I1", "【准备杀戮】觉醒入口补时停守卫（普雷希在队开�
   /if \(!isRoman\(unit\) \|\| unit\.romanAwakened \|\| !hasSkill\(unit, "准备杀戮"\)\) return false;\n    \/\/ 400 复查五/.test(romanSrc)
   && /if \(stopped\(unit\)\) return false;/.test(romanSrc)
   && /filter\(u => isRoman\(u\) && !stopped\(u\)\)/.test(romanSrc));
+const rageImplSrc = src("src/original/roman-rage.js");
 check("I2", "【血之狂暴】弹窗已挂起后才被时停时 chooseRage 拒绝并清挂起/锁定",
-  /if \(unit && stopped\(unit\)\) \{/.test(romanSrc)
-  && /b\.romanRagePicker = null;\s*b\.locked = false;/.test(romanSrc)
-  && /被时停，无法发动血之狂暴/.test(romanSrc)
-  && /return true;/.test(romanSrc));
-check("I3", "公告新建 2026年12月7日 日期条目且罗曼新角色写进新条目、不写进旧条目",
+  /if \(unit && stopped\(unit\)\) \{/.test(rageImplSrc)
+  && /b\.romanRagePicker = null;\s*b\.locked = false;/.test(rageImplSrc)
+  && /被时停，无法发动血之狂暴/.test(rageImplSrc)
+  && /return true;/.test(rageImplSrc));check("I3", "公告新建 2026年12月7日 日期条目且罗曼新角色写进新条目、不写进旧条目",
   /window\.UpdateNoticeRecent = \[\{ title: "2026年12月7日 · 今日更新"/.test(noticeSrc)
   && /title: "2026年12月3日 · 今日更新"/.test(noticeSrc)
   && noticeSrc.indexOf('title: "2026年12月7日') < noticeSrc.indexOf('title: "2026年12月3日')
@@ -805,6 +872,146 @@ check("N5", "压缩素材零损坏：清单 8 项像素一致 + 3 张未压缩�
   && bgmWhite.every(x => sha256File(x.file) === x.sha)
   && exists("tools/check-401-lossless-pixels.py"));
 
+// ── O. 401 存档迁移（R2 已验证关闭）：旧罗曼值 3/2 对局中途存档 → 439 读档 ──
+const migSrc = src("src/original/store-migrations.js");
+const migCharSrc = src("src/original/store-migration-characters.js");
+const compactSrcO = src("src/original/store-compact.js");
+const snapshotSrcO = src("src/original/battle-save-checkpoint-snapshot.js");
+const epochSrc = src("src/original/save-epoch.js");
+check("O1", "局外角色一律按 GameData 模板重映射 + applyProgression 重算 stats（旧档不带旧加成值）",
+  /state\.chars = GameData\.characters\.map\(/.test(migSrc)
+  && /applyProgression\(character, template\)/.test(migCharSrc)
+  && /const stats = \{ \.\.\.\(template\?\.stats \|\| \{\}\) \};/
+    .test(src("src/original/character-progression.js")));
+check("O2", "所有落盘经 compactSaveData；compactCharacter 只存 6 字段、不持久化 stats",
+  /compactSaveData\(stripTemporaryCards\(snapshot\)\)/
+    .test(src("src/original/store-main-snapshot.js"))
+  && /return \{ id:c\.id, locked:!!c\.locked, level:safeNumber\(c\.level\), exp:safeNumber\(c\.exp\), hp:safeNumber\(c\.hp\), enhance \};/.test(compactSrcO));
+check("O3", "migrate 调 checkpoint.restore；restore 只恢复牌堆 / 清瞬态，不改 unit.stats（战斗内快照语义）",
+  /BattleSaveCheckpoint\?\.restore\?\.\(state\)/.test(migSrc)
+  && /restorePiles\(battle, marker\)/.test(snapshotSrcO)
+  && !/unit\.stats\s*=/.test(snapshotSrcO));
+check("O4", "saveEpoch 仍为 2 且仅按 epoch 判 legacy（433 / 439 存档互通，不会被误清）",
+  /const epoch = 2;/.test(epochSrc)
+  && /Number\(raw\?\.\[field\] \|\| 0\) !== epoch/.test(epochSrc)
+  && !/saveEpoch/.test(migSrc));
+check("O5", "存档迁移实机落盘 + QA catalog + AGENTS / 日记 / 英文契约同步",
+  exists("tools/test-401-roman-save-migration-live.js")
+  && has("tools/qa-test-catalog.js", '"test-401-roman-save-migration-live.js"')
+  && has(".ohmyagent/AGENTS.md", "401 存档迁移")
+  && has("docs/开发日记.md", "§401 存档迁移")
+  && has("docs/original/game-settings.md", "401 save migration"));
+
+// ── P. 402 血之狂暴重做（用户原稿 / 弹窗 / 文档 / 护栏同步）──
+const rageSrc = src("src/original/roman-rage.js");
+const uiSrc = src("src/original/ui-hand-controls.js");
+const notice402 = src("src/original/update-notice-recent.js");
+const docs03 = src("docs/03-角色与角色技能.txt");
+const settings402 = src("docs/original/game-settings.md");
+const agents402 = src(".ohmyagent/AGENTS.md");
+const diary402 = src("docs/开发日记.md");
+const style399 = src("tools/check-399-skill-description-style.js");
+const live402 = src("tools/test-402-blood-rage-rework-live.js");
+const catalog402 = src("tools/qa-test-catalog.js");
+const romanDoc = docs03.slice(docs03.indexOf("【27. roman - 罗曼】"));
+const legacyLives = ["test-400-roman-live.js", "test-400-roman-skill-fixes-live.js",
+  "test-400-roman-skill-fixes2-live.js", "test-400-roman-timestop-guard-live.js",
+  "test-400-roman-bgm-live.js"];
+
+check("P1", "402 数据表：单档 lossPct 50 + 非锁定技描述 + 淫气术语 + 四档系数零残留",
+  data.includes("const rageRule = { lossPct: 50 };")
+  && data.includes('text: "非锁定技，出牌阶段开始时，若你的生命值为满，你可以损失当前50%的生命值，弃置所有非【杀】牌手牌，使你本回合淫气上限+X并重置你的淫气（X为你以此法保留的【杀】牌数）。"')
+  && !/rageOptions|pct: 20, bonus: 2|你可以选择一项|杀意/.test(data));
+check("P2", "402 运行时：满血实时判据 / 结算入口复核 / 弃所有非杀 / X 按弃置后实际保留算",
+  rageSrc.includes("const full = maxHp > 0 && hp >= maxHp;")
+  && rageSrc.includes("disabled: !full || loss >= hp")
+  && rageSrc.includes("if (picked && (!preview || preview.disabled)) return false;")
+  && rageSrc.includes("discards.map(safeDiscard)")
+  && rageSrc.includes('"discard", { showDiscard: true }')
+  && rageSrc.includes("const keepKills = visibleHand(unit)")
+  && rageSrc.includes("unit.intentMaxBonus = (unit.intentMaxBonus || 0) + keepKills;")
+  && !rageSrc.includes("rageOptions"));
+check("P3", "402 弹窗：说明重写 + 单发动按钮 + 每次 render 实时算满血置灰（回满自动解禁）",
+  uiSrc.includes("血之狂暴：损失当前50%生命值，弃置所有非【杀】牌手牌；本回合淫气上限+X并重置淫气（X为保留的【杀】牌数）。生命值未满时不可发动。")
+  && uiSrc.includes('data-roman-rage="0"')
+  && uiSrc.includes("window.RomanSkills?.rageOptionState?.(actor)")
+  && uiSrc.includes('st?.disabled ? "disabled" : ""')
+  && !uiSrc.includes("20, 40, 60, 80") && !uiSrc.includes("选择损失当前生命值的比例")
+  && has("src/original/battle-action-prompt-bindings.js", "402【罗曼·血之狂暴】"));
+check("P4", "402 公告：当日条目末尾追加 + 首期描述同步 + 旧四档沿革留档 + 仍 150 行",
+  notice402.includes("【402 血之狂暴重做】")
+  && notice402.indexOf("【402 血之狂暴重做】") < notice402.indexOf('title: "2026年12月3日')
+  && notice402.includes("⚔️【血之狂暴】非锁定技，出牌阶段开始时若生命值为满")
+  && notice402.includes("（402 已重做，沿革留档）")
+  && notice402.split("\n").length === 150);
+check("P5", "docs/03 罗曼段评价与技能 1 同步 402 新机制（无四档 / 无杀意）",
+  romanDoc.includes("以满血状态换取爆发空间的极端输出")
+  && romanDoc.includes("1. 血之狂暴（⚔️ 非锁定技）")
+  && romanDoc.includes("非锁定技，出牌阶段开始时，若你的生命值为满")
+  && romanDoc.includes("损失当前50%的生命值")
+  && romanDoc.includes("弃置所有非【杀】牌手牌")
+  && romanDoc.includes("X为你以此法保留的【杀】牌数")
+  && !romanDoc.includes("损失20%当前生命值") && !romanDoc.includes("杀意"));
+check("P6", "英文契约：400 罗曼技能段改 402 口径 + 追加 402 canonical 条",
+  settings402.includes("402 rework: at play-phase start")
+  && settings402.includes("402 blood rage rework (canonical")
+  && settings402.includes("a single")
+  && settings402.includes("`rageOptionState(unit)` reads")
+  && !settings402.includes("four options losing 20/40/60/80%"));
+check("P7", "AGENTS 402 纪律 + 开发日记 §402 落地",
+  agents402.includes("402 · 血之狂暴重做纪律")
+  && agents402.includes("说明不要写进游戏")
+  && diary402.includes("§402（血之狂暴重做")
+  && diary402.includes("P1~P10"));
+check("P8", "402 专项实机落盘 + QA catalog 登记 + 关键断言齐备",
+  exists("tools/test-402-blood-rage-rework-live.js")
+  && catalog402.includes('"test-402-blood-rage-rework-live.js"')
+  && live402.includes("下一次重绘自动解除置灰")
+  && live402.includes("结算入口二次复核")
+  && live402.includes("E1 手牌全是【杀】") && live402.includes("E2 手牌全是非【杀】")
+  && live402.includes("F1 挂起后才被时停"));
+check("P9", "399 总护栏：白名单表含血之狂暴→非锁定技 + A4 断言 + noBloodRagePrefix REVERT",
+  style399.includes('"血之狂暴": "非锁定技，"')
+  && style399.includes('check("A4", "402 白名单项')
+  && style399.includes("noBloodRagePrefix")
+  && style399.includes('noWhitelist: ["A2", "A3", "A4"]'));
+check("P10", "5 个 400 历史实机全部改到 402 单档口径，零旧四档 / 旧档位残留",
+  legacyLives.every(f => {
+    const t = src("tools/" + f);
+    return !/四档|\[data-roman-rage="[1-3]"\]|扣 45 血|20% 档|hp === 30/.test(t)
+      && (t.includes('[data-roman-rage="0"]') || t.includes("chooseRage(st, 0)"));
+  }));
+
+check("P11", "402 安全拆分：子模块落盘 + 装配顺序 + runtime globals + 依赖防呆",
+  exists("src/original/roman-rage.js")
+  && (() => { const k = JSON.parse(src("tools/publish-bundles.json"))["battle-skills"];
+    return k.indexOf("roman-rage.js") >= 0
+      && k.indexOf("roman-rage.js") < k.indexOf("roman-skills.js"); })()
+  && has("src/original/runtime-globals.js", '"RomanRage"')
+  && has("tools/check-test-module-deps.js", 'dep: "roman-rage.js"')
+  && rageSrc.split("\n").length <= 189
+  && romanSrc.split("\n").length <= 189);
+check("P12", "402 拆分等价：聚合层缺模块抛错 + 三入口同名转发 + 对外 API 不变",
+  romanSrc.includes('if (!window.RomanRage) throw new Error("[roman-rage] 模块未装配')
+  && romanSrc.includes("const { playPhaseStart, rageOptionState, chooseRage } = window.RomanRage;")
+  && /return \{[^}]*playPhaseStart, chooseRage, rageOptionState/.test(romanSrc)
+  && !romanSrc.includes("function chooseRage")
+  && !romanSrc.includes("function rageOptionState"));
+check("P13", "402 收尾两处真 BUG：满血走 BattleHpValue clean / 弃牌入堆前还原转换态并剥运行时标记",
+  rageSrc.includes("const H = window.BattleHpValue;")
+  && rageSrc.includes("const maxHp = H?.maxHp?.(unit)")
+  && rageSrc.includes("const hp = H?.hp?.(unit)")
+  && rageSrc.includes("H?.applyDamage?.(unit, preview.loss)")
+  && rageSrc.includes("window.CardUtils?.revertConvertedCopy?.(card)")
+  && rageSrc.includes("window.CardUtils?.clean?.(reverted)")
+  && rageSrc.includes("b.selectedCardIndex = null")
+  && rageSrc.includes("window.CatherineSkills?.syncMagic?.(state, unit)"));
+check("P14", "402 收尾专项实机补断言：浮点满血 / 干净弃牌堆 / 拆分后模块与转发 / 手牌区预览",
+  live402.includes("BattleHpValue")
+  && live402.includes("revertConvertedCopy")
+  && live402.includes("RomanRage")
+  && live402.includes("rage-discard"));
+
 const red = results.filter(r => !r.ok).map(r => r.id);
 console.log(`\nREVERT=${REVERT || "none"} RED=${JSON.stringify(red)}`);
 if (!REVERT) {
@@ -812,7 +1019,7 @@ if (!REVERT) {
   if (red.length) process.exit(1);
 } else {
   const EXPECT = {
-    noData: ["B2", "B8"], noBundles: ["B1"], noArt: ["A1", "K1"], noRageHook: ["B3"],
+    noData: ["B2", "B8"], noBundles: ["B1", "P11"], noArt: ["A1", "K1"], noRageHook: ["B3"],
     noDrinkHook: ["B4"], noDamageHook: ["B4"], noResponseHook: ["B4"],
     noKillHook: ["B4"], noUnlock: ["B6"],
     noNotice: ["D1"], noCatalog: ["D2"], noBond: ["B2"],
@@ -841,6 +1048,18 @@ if (!REVERT) {
     no401Notice: ["M6"], no401Catalog: ["M6"],
     noRomanDraw11: ["A2", "N1"], noRomanDrawNotice: ["N3"],
     noRomanDrawCatalog: ["N4"], noLosslessPixelGuard: ["N5"],
+    noSaveCharsRemap: ["O1"], noCompactCharacter: ["O2"],
+    noCheckpointRestore: ["O3"], noSaveMigrationCatalog: ["O5"],
+    no402DataDesc: ["P1"], no402Rule: ["A4", "C1", "C3", "C4", "P1"],
+    no402FullGate: ["C1", "C6", "P2"], no402Recheck: ["C6", "P2"],
+    no402DiscardChain: ["P2"], no402Ui: ["P3"], no402Notice: ["P4"],
+    no402Docs03: ["P5"], no402Settings: ["P6"], no402Agents: ["P7"],
+    no402Diary: ["P7"], no402Catalog: ["P8"], no402Style399: ["P9"],
+    no402Legacy: ["P10"],
+    no402SplitBundle: ["P11"], no402SplitGuard: ["P12"],
+    no402SplitGlobal: ["P11"], no402HpClean: ["P13"],
+    no402SafeDiscard: ["P2"], no402IndexReset: ["P13"],
+
   }[REVERT] || [];
   const same = JSON.stringify(red) === JSON.stringify(EXPECT);
   console.log(`EXPECTED=${JSON.stringify(EXPECT)} ${same ? "PRECISE_OK" : "PRECISE_FAIL"}`);

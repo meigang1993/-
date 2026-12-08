@@ -20,7 +20,7 @@ const raw = n => fs.readFileSync(path.join(DIR, n), "utf8");
 
 const REPL = {
   noBubbleFix: ["abe-karuna-bubble-zone.js",
-    '      battle, unit, card, "discard", {}));',
+    '      battle, unit, card, "discard", { showDiscard: true }));',
     '      battle, unit, card, "discard", { skipAnim: true }));'],
   noRamFix: ["ruins-carrier-ram.js",
     '      { showDiscard: true });',
@@ -52,7 +52,7 @@ const check = (id, name, ok, d = "") => {
 // ---------- A 三处补过的「弃置手牌」不得再跳过动画 ----------
 const bubble = patched("abe-karuna-bubble-zone.js");
 check("A1", "记忆泡泡回合结束清空：普通牌走 put(discard) / 消耗牌走 put(consumed)，均无 skipAnim",
-  /dumped\.forEach\(card => window\.BattleCards\?\.put\(\s*battle, unit, card, "discard", \{\}\)\);/.test(bubble)
+  /dumped\.forEach\(card => window\.BattleCards\?\.put\(\s*battle, unit, card, "discard", \{\s*(?:showDiscard:\s*true\s*)?\}\)\);/.test(bubble)
   && /burned\.forEach\(card => window\.BattleCards\?\.put\(\s*battle, unit, card, "consumed", \{\}\)\);/.test(bubble)
   && !/bubble[\s\S]{0,700}skipAnim/.test(bubble.slice(bubble.indexOf("function endTurn"))),
   { hasSkip: bubble.includes("skipAnim") });
@@ -114,11 +114,11 @@ const play = patched("battle-effect-play.js");
 const trail = patched("ui-battle-trail.js");
 check("C1", "技能牌不飞牌守卫：enemyPlay / virtualPlay 两处都用 !isSkillCard(event.card)",
   (plays.match(/if \(!isSkillCard\(event\.card\)\) \{/g) || []).length === 2
-  && /const isSkillCard = card => !!window\.CardArt\?\.isSkill\?\.\(card\)/.test(plays),
+  && /BattleEffectCardDOM\?\.isSkillFlightCard\?\.\(card\)/.test(plays),
   { guards: (plays.match(/!isSkillCard\(event\.card\)/g) || []).length });
-check("C2", "playCard / 出牌区过滤与三条视觉链共用 CardArt.isSkill 单一判据",
+check("C2", "playCard / 出牌区过滤与三条视觉链共用技能牌不飞牌单一判据",
   /isSkillCard\(playedSource\) \|\| isSkillCard\(played\)\) return commit\(\)/.test(play)
-  && /CardArt\?\.isSkill/.test(play)
+  && /BattleEffectCardDOM\?\.isSkillFlightCard/.test(play)
   && /isSkillCard\(card\)/.test(trail));
 check("C3", "CardArt.isSkill 判据：_skill / skillName 且非 virtual / convertedFrom",
   /const isSkill = card => [\s\S]{0,160}card\._skill \|\| card\.skillName/

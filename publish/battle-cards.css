@@ -139,3 +139,10 @@
 /* 非出牌阶段（phase≠4）：技能描述限定只有出牌阶段能使用，此时置灰并禁用点击，
    避免玩家点下去毫无反应。 */
 .karuna-bubble-slot-idle { pointer-events: none; filter: grayscale(.75) brightness(.7); opacity: .6; }
+
+/* 402 血之狂暴：弹窗期间手牌区预览「将被弃置」的非【杀】牌 */
+.play-card.rage-discard { position: relative; border-color: #ff5b6e; box-shadow: 0 0 0 2px rgba(255,91,110,.72), 0 0 18px rgba(255,91,110,.42); }
+.play-card.rage-discard::after { content: "将弃置"; position: absolute; right: 4px; top: 4px; padding: 1px 4px; border-radius: 6px; background: #a3152c; color: #fff; font-size: 9px; font-weight: 900; pointer-events: none; }
+/* 403：未满血时发动按钮必须肉眼可辨地置灰；通用 button:disabled 的透明度
+   会被战斗层按钮高亮规则压过去，这里按属性选择器单独锁死。 */
+[data-roman-rage]:disabled { opacity: .38; filter: grayscale(.85); cursor: not-allowed; box-shadow: none; }

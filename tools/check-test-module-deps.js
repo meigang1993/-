@@ -15,6 +15,8 @@ const toolsDir = path.join(root, "tools");
 const REQUIRED = [
   { dep: "save-epoch.js", dependent: "store-state-factory.js",
     why: "store-state-factory 直接调用 window.GameSaveEpoch.current()" },
+  { dep: "roman-rage.js", dependent: "roman-skills.js",
+    why: "402 拆分后 roman-skills 加载即取 window.RomanRage，漏装配直接抛错" },
 ];
 
 const SCAN = [toolsDir, path.join(root, "tests")];

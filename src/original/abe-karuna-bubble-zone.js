@@ -54,8 +54,9 @@ window.AbeKarunaBubbleZone = (() => {
     const dumped = cards.filter(card => !burnOnPlay(card));
     // 371：泡泡手牌区清空也是「弃置手牌」，必须走 discardBatch / burnCard 飞牌，
     // 否则牌在专属 UI 区里凭空消失。与其它弃置类技能（尸女乳房 / 快乐梦境等）同口径。
+    // 403：泡泡手牌区清空也是弃置手牌，统一飞入出牌区展示。
     dumped.forEach(card => window.BattleCards?.put(
-      battle, unit, card, "discard", {}));
+      battle, unit, card, "discard", { showDiscard: true }));
     burned.forEach(card => window.BattleCards?.put(
       battle, unit, card, "consumed", {}));
     const parts = [];

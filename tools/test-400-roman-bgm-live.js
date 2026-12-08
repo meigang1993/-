@@ -99,16 +99,16 @@ async function snapshot(page, fromIndex = 0) {
     check("R1-3 最终 BGM 是战斗曲（machine-factory-battle.ogg），与 battleBgm 一致",
       /machine-factory-battle\.ogg$/.test(R1.finalOgg || "")
       && R1.battleBgm === "battle", { finalOgg: R1.finalOgg, battleBgm: R1.battleBgm });
-    check("R1-4 准备杀戮觉醒后血之狂暴四档仍可精确发动（20% 档）",
+    check("R1-4 准备杀戮觉醒后血之狂暴 402 单档仍可精确发动（空手牌 X=0）",
       await page.evaluate(() => {
         const W = window, st = W.state, b = st.battle, R = W.RomanSkills;
         const a = b.allies.find(u => u.ref === "roman");
-        a.hp = 75; a.intent = 0; a.intentMaxBonus = 0;
+        a.hp = 75; a.intent = 0; a.intentMaxBonus = 0; a.hand = [];
         delete a.romanRageRoundNo; b.romanRagePicker = null; b.locked = false;
         R.playPhaseStart(st, a);
         const ok = R.chooseRage(st, 0);
-        return ok === true && a.hp === 60 && a.intentMaxBonus === 2
-          && a.intent === 3 && R.intentMax(a) === 3;
+        return ok === true && a.hp === 37 && a.intentMaxBonus === 0
+          && a.intent === 1 && R.intentMax(a) === 1;
       }));
     check("R1-5 场景 1 零 JS 错误", errors.length === 0, errors.slice(0, 3));
 

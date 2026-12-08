@@ -40,10 +40,13 @@ const check = (name, ok, extra) => {
       st.settings = st.settings || {}; st.settings.manualResponse = false;
     })()`);
 
-    // ══════════ A. 血之狂暴弹窗：真实 DOM 点击四档 / 不发动 / 置灰 ══════════
+    // ══════════ A. 402 血之狂暴弹窗：真实 DOM 点击发动 / 不发动 / 未满血置灰 ══════════
     const arm = async (hp, roundNo) => page.evaluate(`((hp, rn) => {
       const W = window, st = W.state, b = st.battle, a = b.allies[0];
       a.hp = hp; a.maxHp = 75; a.intent = 0; a.intentMaxBonus = 0;
+      a.hand = [{ name: "杀", type: "slash", suit: "♠" },
+        { name: "闪", type: "tactic", suit: "♥" },
+        { name: "淫杀", type: "slash", suit: "♣" }];
       delete a.romanRageRoundNo;
       b.roundNo = rn; b.activeUid = a.uid; b.phase = 4;
       b.locked = false; b.romanRagePicker = null;
@@ -64,38 +67,22 @@ const check = (name, ok, extra) => {
           document.querySelector(".battle-screen")?.className || "") };
     })()`);
 
-    const expect = [
-      { i: 0, pct: 20, hp: 60, bonus: 2, intent: 3 },
-      { i: 1, pct: 40, hp: 45, bonus: 4, intent: 5 },
-      { i: 2, pct: 60, hp: 30, bonus: 6, intent: 7 },
-      { i: 3, pct: 80, hp: 15, bonus: 8, intent: 9 },
-    ];
-    const clicked = [];
-    for (let k = 0; k < expect.length; k++) {
-      const e = expect[k];
-      const armed = await arm(75, k + 1);
-      await page.waitForTimeout(140);
-      const before = await snapshot();
-      const btn = page.locator(`[data-roman-rage="${e.i}"]`);
-      const enabled = await btn.isEnabled();
-      if (enabled) await btn.click();
-      await page.waitForTimeout(320);
-      const after = await snapshot();
-      clicked.push({ pct: e.pct, armed: armed.picker, enabled,
-        before, after,
-        ok: enabled && after.hp === e.hp && after.bonus === e.bonus
-          && after.intent === e.intent && after.cap === 1 + e.bonus
-          && !after.locked && !after.picker && after.buttons === 0 });
-    }
-    console.log("A.clicked =", JSON.stringify(clicked.map(c => ({
-      pct: c.pct, enabled: c.enabled, ok: c.ok,
-      hp: c.after.hp, bonus: c.after.bonus, intent: c.after.intent,
-      cap: c.after.cap, locked: c.after.locked, buttons: c.after.buttons,
-      handSharing: c.before.handSharing }))));
-    check("A1 四档按钮在 battle-locked 下都能真实点击（hand-sharing 放行）",
-      clicked.every(c => c.before.handSharing && c.enabled), clicked.map(c => c.before.handSharing));
-    check("A2 四档点击后自损/上限/淫气/解锁/弹窗关闭全部精确",
-      clicked.every(c => c.ok), clicked.filter(c => !c.ok).map(c => c.after));
+    const armed = await arm(75, 1);
+    await page.waitForTimeout(160);
+    const before = await snapshot();
+    const btn = page.locator('[data-roman-rage="0"]');
+    const enabled = await btn.isEnabled();
+    if (enabled) await btn.click();
+    await page.waitForTimeout(380);
+    const after = await snapshot();
+    console.log("A.clicked =", JSON.stringify({ armed, enabled, before, after }));
+    check("A1 402 单档发动按钮在 battle-locked 下能真实点击（hand-sharing 放行）",
+      armed.picker && armed.locked && before.handSharing && enabled
+      && before.buttons === 1 && before.skip === 1, { armed, enabled, before });
+    check("A2 点击后自损 38 血 / 弃非杀 / 保留 2 杀 → 上限+2、淫气 3/3、解锁、弹窗关闭",
+      enabled && after.hp === 37 && after.bonus === 2 && after.intent === 3
+      && after.cap === 3 && !after.locked && !after.picker && after.buttons === 0,
+      after);
 
     // 不发动入口
     const armedDecline = await arm(75, 10);
@@ -110,8 +97,8 @@ const check = (name, ok, extra) => {
       skipEnabled && declined.hp === 75 && declined.bonus === 0
       && !declined.locked && !declined.picker && declined.buttons === 0, declined);
 
-    // 置灰档点不动
-    await arm(1, 11);
+    // 未满血置灰点不动
+    await arm(60, 11);
     await page.waitForTimeout(140);
     const grey = await page.evaluate(`(() => {
       const out = [];
@@ -119,12 +106,12 @@ const check = (name, ok, extra) => {
       return { disabled: out };
     })()`);
     const hpBeforeGrey = (await snapshot()).hp;
-    await page.locator('[data-roman-rage="3"]').click({ force: true, timeout: 1500 }).catch(() => {});
+    await page.locator('[data-roman-rage="0"]').click({ force: true, timeout: 1500 }).catch(() => {});
     await page.waitForTimeout(200);
     const greyAfter = await snapshot();
     console.log("A.grey =", JSON.stringify({ grey, hpBeforeGrey, greyAfter }));
-    check("A4 hp=1 四档全置灰且强制点击 80% 档不扣血、面板不关闭",
-      grey.disabled.length === 4 && grey.disabled.every(Boolean)
+    check("A4 生命值未满时发动按钮置灰，强制点击不扣血、面板不关闭",
+      grey.disabled.length === 1 && grey.disabled[0] === true
       && greyAfter.hp === hpBeforeGrey && greyAfter.picker === true, greyAfter);
     await arm(75, 12);
 

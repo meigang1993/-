@@ -44,7 +44,8 @@ window.GameUIHandView = (() => {
   }
 
   function renderCards(context, U) {
-    const { battle, actor, modes, picks, needDiscard, pickedCard, handChoice, canDiscardInPhase } = context;
+    const { battle, actor, modes, picks, rageDiscardSet, needDiscard,
+      pickedCard, handChoice, canDiscardInPhase } = context;
     let visibleIndex = -1;
     return actor.hand.map((card, index) => {
       if (card._pendingDraw) return "";
@@ -94,8 +95,12 @@ window.GameUIHandView = (() => {
       // 霹雳之锤挂起时 battle.locked 为真，而发动锤子的唯一交互就是点击一张
       // 手牌弃置。若沿用「locked 一律置灰」，提示照常显示、手牌却全部灰掉
       // 且点不动——即玩家反馈的「灰屏不能动」。锤子模式下必须保留可点态。
+      // 402：弹窗期间给「将被弃置」的牌加红色角标，玩家在手牌区直接看到代价。
+      const rageDiscard = modes.romanRage && !card._pendingDraw
+        && rageDiscardSet?.has(index);
       return U.card(card, false, {
         index: interactionIndex, selected,
+        extraClass: rageDiscard ? "rage-discard" : "",
         discard: modes.discard && canDiscard && !shareFull, actor,
         disabled: battle.locked && !modes.transferLocked && !modes.hammer
           && !modes.karunaBubble

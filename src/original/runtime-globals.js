@@ -34,7 +34,7 @@
     "triggerAceUnlockEvent", "triggerOrcDungeonUnlockEvent", "triggerPostUnderwaterTrainClearEvents", "triggerUnderwaterTrainUnlockEvent",
     "triggerTenriInstituteUnlockEvent", "completeTenriInstituteUnlockEvent",
     "tryLittleElranaEncounter", "tryAbeKarunaEncounter", "WithererSkills",
-    "GameDataRoman", "RomanSkills", "RomanUnlockEvents", "completeRomanNurseryUnlockEvent"
+    "GameDataRoman", "RomanRage", "RomanSkills", "RomanUnlockEvents", "completeRomanNurseryUnlockEvent"
   ];
 
   names.forEach((name) => {

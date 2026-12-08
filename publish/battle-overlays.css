@@ -77,7 +77,7 @@
 .hand-panel.locked { opacity: .55; }
 .battle-locked.hand-sharing > .hand-panel,
 .battle-locked.hand-sharing > .dimension-prompt { filter: none; opacity: 1; pointer-events: auto; }
-.battle-locked.hand-sharing > .hand-panel button { opacity: 1; }
+.battle-locked.hand-sharing > .hand-panel button:not(:disabled) { opacity: 1; }
 .battle-locked.kaiichi-sharing > .hand-panel,
 .battle-locked.kaiichi-sharing > .ally-row,
 .battle-locked.kaiichi-sharing > .dimension-prompt { filter: none; opacity: 1; pointer-events: auto; }

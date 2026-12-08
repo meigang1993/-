@@ -426,6 +426,7 @@
     "tenri-ghoul-core.js",
     "tenri-ghoul-cards.js",
     "tenri-ghoul-skills.js",
+    "roman-rage.js",
     "roman-skills.js"
   ],
   "battle-flow": [

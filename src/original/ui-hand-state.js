@@ -53,6 +53,14 @@ window.GameUIHandState = (() => {
       speedStart: [1, 6].includes(battle.phase)
         && battle.awaitingSpeedAssaultUid === actor.uid,
     };
+    // 402 收尾：血之狂暴弹窗挂起期间，把手牌区里「将被弃置的非【杀】牌」
+    // 标出来给玩家预览代价（不改动任何选牌态，也不影响发动后从手牌区移除）。
+    const rageDiscardSet = modes.romanRage
+      ? new Set((actor.hand || []).map((card, idx) => [card, idx])
+        .filter(([card]) => card && !card._pendingDraw
+          && !window.CardUtils?.isKillCard?.(card))
+        .map(([, idx]) => idx))
+      : new Set();
     modes.transferLocked = modes.dimensionTransfer || modes.kaiichiShare
       || modes.cadicisShare || modes.borrowChoice
       || modes.ailengDrill || modes.catherineSteal || modes.wendyTutor || modes.mieryulaBloodthirst;
@@ -94,7 +102,8 @@ window.GameUIHandState = (() => {
         : `弃牌阶段：选择${needDiscard}张手牌后点确认，${discardResult}（当前 ${visible}/${limit}）`;
 
     return {
-      battle, actor, modes, picks, visible, limit, needDiscard, pickedCard, handChoice,
+      battle, actor, modes, picks, rageDiscardSet,
+      visible, limit, needDiscard, pickedCard, handChoice,
       soulNeed, ready, discardTip, canDiscardInPhase,
       picked: battle.selectedCardIndex != null || battle.selectedSkillCard,
       disabled: (battle.locked && !modes.transferLocked) || modes.discard || !modes.playable ? "disabled" : "",

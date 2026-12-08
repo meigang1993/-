@@ -18,10 +18,12 @@ window.GameDataRoman = (() => {
     entrance: "",
     stats: { attack: 5, magic: 1, speed: 4, maxHp: 75, bloodlust: 1,
       handLimit: 4, drawPerTurn: 1, initialDraw: 1 },
-    evaluation: "以当前生命值换取淫气上限的爆发型输出。血之狂暴在出牌阶段开始时按 20% / 40% / 60% / 80% 当前生命值四档自选，本回合淫气上限 +2 / +4 / +6 / +8 并重置淫气；饮欲而战在手牌数不足手牌上限时令实体【杀】伤害翻倍且不可响应；准备杀戮在击杀敌方角色后获得【战斗之勇】与【嗜血杀戮】，队伍里有普雷希时开局直接觉醒并更换觉醒立绘。",
+    evaluation: "以满血状态换取爆发空间的极端输出。血之狂暴在出牌阶段开始时若生命值为满，可损失当前 50% 生命值并弃置所有非【杀】牌手牌，令本回合淫气上限 +X 并重置淫气（X 为保留的【杀】牌数）；饮欲而战在手牌数不足手牌上限时令实体【杀】伤害翻倍且不可响应；准备杀戮在击杀敌方角色后获得【战斗之勇】与【嗜血杀戮】，队伍里有普雷希时开局直接觉醒并更换觉醒立绘。",
     skills: [
+      // 402 重做：⚔️ 主动技带「非锁定技，」前缀，是 399 契约的第二个显式白名单
+      // （用户稿明确 ⚔️ + 非锁定技，语义为「可放弃发动」）。全库术语按 312 口径写「淫气」。
       { name: "血之狂暴", type: "active", icon: "⚔️",
-        text: "出牌阶段开始时，你可以选择一项：损失20%当前生命值，本回合淫气上限+2并重置淫气；或损失40%当前生命值，本回合淫气上限+4并重置淫气；或损失60%当前生命值，本回合淫气上限+6并重置淫气；或损失80%当前生命值，本回合淫气上限+8并重置淫气。" },
+        text: "非锁定技，出牌阶段开始时，若你的生命值为满，你可以损失当前50%的生命值，弃置所有非【杀】牌手牌，使你本回合淫气上限+X并重置你的淫气（X为你以此法保留的【杀】牌数）。" },
       { name: "饮欲而战", type: "passive", icon: "⭐",
         text: "锁定技，当你使用实体【杀】牌指定目标时，若你的手牌数小于手牌上限，此【杀】造成的伤害翻倍且不可响应。" },
       { name: "准备杀戮", type: "awakening", icon: "💰",
@@ -42,10 +44,8 @@ window.GameDataRoman = (() => {
     { name: "嗜血杀戮", type: "passive", icon: "⭐",
       text: "锁定技，当你使用【杀】造成生命值伤害后，你恢复等同于此次生命值伤害的生命值；若你的生命值已满，改为摸1张牌。" },
   ];
-  const rageOptions = [
-    { pct: 20, bonus: 2 }, { pct: 40, bonus: 4 },
-    { pct: 60, bonus: 6 }, { pct: 80, bonus: 8 },
-  ];
-  return { characters, skins, ARTS, unlockHint, derivedSkills, rageOptions,
+  // 402：四档自损改为单档 50%，加成量不再是固定系数，而是「保留的【杀】牌数」。
+  const rageRule = { lossPct: 50 };
+  return { characters, skins, ARTS, unlockHint, derivedSkills, rageRule,
     EVASION_BOSS_ID: "tenri_eva", PRESH_ID: "preshi" };
 })();

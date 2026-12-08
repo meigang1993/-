@@ -582,6 +582,7 @@ const groups = Object.freeze({
   "check-399-skill-description-style.js",
   // 400 罗曼：静态 + VM 行为护栏 / publish 实机 / 管家手册与羁绊复查实机
   "check-400-roman.js",
+  "check-403-discard-flight.js",
   "test-400-roman-live.js",
   "test-400-butler-bond-live.js",
   "test-400-roman-unlock-click-live.js",
@@ -594,6 +595,9 @@ const groups = Object.freeze({
   "test-400-hundred-eyes-continuation-live.js",
   "test-401-queen-decree-extra-turn-skills-live.js",
   "test-401-roman-draw-live.js",
+  "test-401-roman-save-migration-live.js",
+  "test-402-blood-rage-rework-live.js",
+  "test-403-discard-flight-live.js",
   "test-401-lossless-arts-live.js",
   "check-split-assembly.js",
   "test-399-skill-description-panel-live.js",
