@@ -3,7 +3,7 @@
 // eliteUnlocks；饰品由 data-future-relics.js 末尾并入 GameDataFutureRelics，
 // 使 hasHuntDrop / 讨伐任务 / 管家手册自动纳入这位领主。
 // 用户稿的旧资源名按全库统一文案写作「淫气」。立绘与 BGM 取自「研究所素材」包，
-// 逐字节复制，未压缩、未转码（eva.fe640be6.png / eva.c7fe06c3.ogg）。
+// 逐字节复制，未压缩、未转码（eva.ef135ba4.webp / eva.c7fe06c3.ogg）。
 window.GameDataTenriEvaContent = {
   cards: [
     { name: "拳斗杀", enemy: "tenri_eva", price: 3000, type: "slash", fistKill: true,

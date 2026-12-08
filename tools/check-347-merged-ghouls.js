@@ -119,12 +119,12 @@ check("A4", "2 张牌 + 1 状态牌 + 2 饰品全部注册，讨伐任务与管�
   && raw("src/original/bounty-rewards.js").includes("hasHuntDrop")
   && raw("src/original/butler-manual-progress.js").includes('enemiesOf(m.id, "boss")'),
   null);
-// A5：立绘与未压缩 BGM 逐字节自洽校验。347 收尾按用户要求删除了原
+// A5：立绘 lossless WebP（401 像素无损转码）+ 未压缩 BGM 逐字节自洽校验。347 收尾按用户要求删除了原
 // 「天日国鹰7研究所.zip」；348 又清理了解压素材与三份素材清单，改以
 // 文件名内嵌的 SHA256 前 8 位 + 固定大小为准，不再依赖任何外部文件；
 // OggS 头保证 BGM 未转码。
 const ASSETS = [
-  ["publish/assets/tenri-enemies/merged-ghouls.1a7ef581.png", 472361, "1a7ef581", false],
+  ["publish/assets/tenri-enemies/merged-ghouls.8f413ed4.webp", 390526, "8f413ed4", false],
   ["publish/assets/new-bgm/merged-ghouls.c9517ec8.ogg", 1850335, "c9517ec8", true],
 ];
 let assetOk = false, assetDetail;
@@ -138,9 +138,9 @@ try {
   });
   assetOk = assetDetail.every(x => x.ok);
 } catch (e) { assetDetail = { err: String(e.message || e) }; }
-check("A5", "立绘与未压缩 BGM 自洽 SHA256 / 大小 / OggS 头一致，原 ZIP 已删除",
+check("A5", "立绘 lossless WebP 与未压缩 BGM 自洽 SHA256 / 大小 / OggS 头一致，原 ZIP 已删除",
   assetOk && !fs.existsSync(path.join(ROOT, ZIP))
-  && content.includes("merged-ghouls.1a7ef581.png")
+  && content.includes("merged-ghouls.8f413ed4.webp")
   && content.includes("merged-ghouls.c9517ec8.ogg"), assetDetail);
 // 384 修订：尸女乳房追加满血守卫后 tenri-ghoul-cards.js 为 157 行，
 // 仍远低于运行时 189 行硬约束；原 <150 是 347 期快照阈值，统一按硬线判定。

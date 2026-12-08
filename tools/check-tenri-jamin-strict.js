@@ -251,15 +251,15 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
     && /if \(card\.support\) return run\(\(\) => window\.TenriJaminSkills\?\.useSupport/.test(src("battle-combat-card-effects.js")));
 }
 
-// ---------- G 素材：原样接入、不压缩、不转码 ----------
+// ---------- G 素材：立绘 lossless WebP（像素无损）/ BGM 原样接入不转码 ----------
 {
   const d = patched("src/original/data-tenri-institute-enemies.js");
-  const artPath = path.join(ROOT, "publish/assets/tenri-enemies/jamin.f2b22b35.png");
+  const artPath = path.join(ROOT, "publish/assets/tenri-enemies/jamin.8756dc66.webp");
   const bgmPath = path.join(ROOT, "publish/assets/new-bgm/jamin.f6fc5ddd.ogg");
   const art = fs.existsSync(artPath) ? fs.readFileSync(artPath) : Buffer.alloc(0);
   const bgm = fs.existsSync(bgmPath) ? fs.readFileSync(bgmPath) : Buffer.alloc(0);
-  check("G", "G1 立绘逐字节 = 素材包原图（未重编码/缩放）",
-    art.length === 412365 && sha256(art) === "f2b22b3536dae129dae418a4935aa440cc5ab5d321414baebfa2891de82b7cf5",
+  check("G", "G1 立绘 lossless WebP 像素逐字节一致（未缩放、未调色）",
+    art.length === 336582 && sha256(art) === "8756dc6676dfc7760626d30fb5f82b02a3c4faaddcc696bc3a0afb8ee3cb3000",
     `size=${art.length} sha=${sha256(art).slice(0, 12)}`);
   check("G", "G2 BGM 逐字节 = 素材包 _min.ogg（未压缩/转码/裁 padding）",
     bgm.length === 1521064 && sha256(bgm) === "f6fc5ddda721ec76b57b76120efd720e9f87bb66bb92e1b04061ae6db66918af",
@@ -268,8 +268,8 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
     /bgm: "\.\/assets\/new-bgm\/jamin\.f6fc5ddd\.ogg"/.test(d)
     && !/jamin[\s\S]{0,80}tenri-institute-battle/.test(d));
   check("G", "G4 文件名戳 = SHA256 前 8 位，资源被源码引用",
-    sha256(art).slice(0, 8) === "f2b22b35" && sha256(bgm).slice(0, 8) === "f6fc5ddd"
-    && /art: "\.\/assets\/tenri-enemies\/jamin\.f2b22b35\.png"/.test(d));
+    sha256(art).slice(0, 8) === "8756dc66" && sha256(bgm).slice(0, 8) === "f6fc5ddd"
+    && /art: "\.\/assets\/tenri-enemies\/jamin\.8756dc66\.webp"/.test(d));
 }
 
 // ---------- H 装配挂点 ----------
@@ -344,10 +344,10 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
   check("J", "J2 docs/05、docs/12、设定契约、AGENTS、开发日记、QA 全部同步",
     [d05, d12, set, agents, diary, qa].every(t => t.includes("魔王军枪炮师杰明")));
   const jaminSrc = raw("src/original/data-tenri-institute-enemies.js");
-  check("J", "J3 立绘/BGM 逐字节接入 publish，素材清单 348 已清理",
-    /jamin\.f2b22b35\.png/.test(jaminSrc)
+  check("J", "J3 立绘 lossless WebP / BGM 原样接入 publish，素材清单 348 已清理",
+    /jamin\.8756dc66\.webp/.test(jaminSrc)
     && /jamin\.f6fc5ddd\.ogg/.test(jaminSrc)
-    && fs.existsSync(path.join(ROOT, "publish/assets/tenri-enemies/jamin.f2b22b35.png"))
+    && fs.existsSync(path.join(ROOT, "publish/assets/tenri-enemies/jamin.8756dc66.webp"))
     && fs.existsSync(path.join(ROOT, "publish/assets/new-bgm/jamin.f6fc5ddd.ogg"))
     && !fs.existsSync(path.join(ROOT, "docs/reference/研究所立绘与BGM素材清单.md")));
 }

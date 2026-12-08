@@ -6,7 +6,7 @@
 //          noFeatsAssembly|noFeatsExport|noCodexMother|noButler35|noFixture35|
 //          noRomanBind|noRomanGrowth|noRomanGlobal|
 //          noRomanPickerCleanup|noRomanIntentClamp|noRomanEndPhaseClear|noRomanDirectDrink
-const fs = require("fs"), path = require("path"), vm = require("vm");
+const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto");
 const ROOT = path.resolve(__dirname, "..");
 const REVERT = String(process.env.REVERT || "").trim();
 const results = [];
@@ -97,6 +97,69 @@ const INJECT = {
     "src/original/update-notice.js": [[
       'iso: "2026-12-07", label: "2026年12月7日", badge: "2026.12.07"',
       'iso: "2026-12-03", label: "2026年12月3日", badge: "2026.12.03"']] },
+  noBgmPrimed: { "src/original/bgm.js": [[
+    '    primedBattle = key;\n', '']] },
+  noBgmKeyFor: { "src/original/bgm.js": [[
+    '    if (state?.view === "battleLoading") {\n'
+    + '      return primedBattle || current || state.battle?.bgmOverride\n'
+    + '        || state.battle?.battleBgm || "battle";\n'
+    + '    }\n', '']] },
+  noBgmClear: { "src/original/bgm.js": [[
+    '    if (state?.view && state.view !== "battleLoading") primedBattle = "";\n', '']] },
+  noBgmNotice: { "src/original/update-notice-recent.js": [[
+    '400 复查六', '400 描述']] },
+  noBgmCatalog: { "tools/qa-test-catalog.js": [[
+    '  "test-400-roman-bgm-live.js",\n', '']] },
+  noDeletedArtReceipt: { ".ohmyagent/AGENTS.md": [[
+    'tools/deleted-arts-400.json', 'tools/deleted-arts-MISSING.json']] },
+  noGameArtsPath: { "src/original/data-roman.js": [[
+    '"./assets/new-portraits/roman.30d1548a.webp"', '"罗曼.webp"']] },
+  noHundredEyesResume: { "src/original/ruins-witherer-skills.js": [[
+    'battle.hundredEyesResume = {', 'battle.NO_RESUME = {']] },
+  noVirtualKillLockedGuard: { "src/original/ruins-witherer-virtual-kill.js": [[
+    '    if (state?.battle?.locked) return false;\n', '']] },
+  noDeferSchedule: { "src/original/ruins-witherer-skills.js": [[
+    '      scheduleDeferredShares(state, battle);\n',
+    '      const share = window.HoshinoKaiichiShare?.(deps); share?.activateShare?.(state);\n']] },
+  noResumeHook: { "src/original/battle-manual-continuation-resume.js": [[
+    '        window.RuinsWithererSkills?.resumeHundredEyes?.(state);\n', '']] },
+  noNotice400_7: { "src/original/update-notice-recent.js": [[
+    '【400 复查七】', '【400 描述】']] },
+  noBgmR4: { "tools/test-400-roman-bgm-live.js": [[
+    'R4-1 真实副本', 'R4-1 普通']] },
+  noDeletedArtBlobMap: { "tools/deleted-arts-400.json": [[
+    '"keptSha": "d2e6f2527cc0b425857fbe1c1d6949786cdb6797"',
+    '"keptSha": "0000000000000000000000000000000000000000"']] },
+  noDeletedArtsPath: { "tools/deleted-arts-400.json": [[
+    '"path": "罗曼.webp"', '"path": "罗曼-旧.webp"']] },
+  noAssetManifestClean: { "docs/11-素材引用.txt": [[
+    '  魅魔杀 - 素材引用清单', '  魅魔杀 - 素材引用清单\n  罗曼.webp -> 冗余原图']] },
+  noResourceCheckerClean: { "tools/check-resources.js": [[
+    'const fs = require("fs");', '// 罗曼.webp\nconst fs = require("fs");']] },
+  noReplacedArtSha: { "tools/replaced-arts-401.json": [[
+    '"newBlobSha": "', '"newBlobSha": "BROKEN']] },
+  noReplacedArtPixel: { "tools/replaced-arts-401.json": [[
+    '"pixelSame": true', '"pixelSame": false']] },
+  noReplacedArtChunk: { "tools/replaced-arts-401.json": [[
+    '"VP8L"', '"VP8 "']] },
+  noInstituteArtRef: { "src/original/data-tenri-institute-enemies.js": [[
+    'assault-guard.af228605.webp', 'assault-guard.d3589992.png']] },
+  no401Notice: { "src/original/update-notice-recent.js": [[
+    '【401】', '【401 描述】']] },
+  no401Catalog: { "tools/qa-test-catalog.js": [[
+    '  "test-401-queen-decree-extra-turn-skills-live.js",\n', '']] },
+  noRomanDraw11: { "src/original/data-roman.js": [[
+    'handLimit: 4, drawPerTurn: 1, initialDraw: 1',
+    'handLimit: 4, drawPerTurn: 3, initialDraw: 2']] },
+  noRomanDrawNotice: { "src/original/update-notice-recent.js": [[
+    '【401 罗曼摸牌】', '【401 描述】']] },
+  noRomanDrawCatalog: { "tools/qa-test-catalog.js": [[
+    '  "test-401-roman-draw-live.js",\n', '']] },
+  // N5 是运行时判据，注入护栏自身源码无效；改注入预算白名单的 SHA，
+  // 让 N5 的「源 BGM SHA256 与白名单一致」精准打红（M5 只验存在性不受影响）。
+  noLosslessPixelGuard: { "tools/check-asset-budget.js": [[
+    'fc9e11ecfb87bc6836301b7ca94dae516bc586762d31aeec217756e7cc7b1b6f',
+    '0000000000000000000000000000000000000000000000000000000000000000']] },
 };
 const read = rel => { let t = fs.readFileSync(path.join(ROOT, rel), "utf8");
   for (const [a, b] of (INJECT[REVERT] || {})[rel] || []) t = t.replace(a, b); return t; };
@@ -115,7 +178,7 @@ check("A1", "4 张罗曼立绘落盘且路径与数据表一致",
   ARTS.filter(a => !exists("publish/" + a.replace("./", ""))));
 check("A2", "0 级属性 / 摸牌加成值 / 120 宝珠 / 解锁标记",
   /attack: 5, magic: 1, speed: 4, maxHp: 75, bloodlust: 1/.test(data)
-  && /handLimit: 4, drawPerTurn: 3, initialDraw: 2/.test(data)
+  && /handLimit: 4, drawPerTurn: 1, initialDraw: 1/.test(data)
   && /unlockCost: 120, unlockFlag: "romanNurseryUnlocked"/.test(data));
 check("A3", "三技能图标与三国杀式标签：⚔️ 无前缀 / ⭐ 锁定技 / 💰 觉醒技",
   /name: "血之狂暴", type: "active", icon: "⚔️",\s*text: "出牌阶段开始时，你可以选择一项/.test(data)
@@ -500,6 +563,248 @@ check("I5", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复
   && has("docs/original/game-settings.md", "400 follow-up 5")
   && has("tools/qa-test-catalog.js", '"test-400-roman-timestop-guard-live.js"'));
 
+// ── J. 400 复查六：战斗加载态 BGM 不回大厅曲 ──
+const bgmSrc = src("src/original/bgm.js");
+check("J1", "primeBattle 记录 primedBattle 预置战斗曲（加载阶段沿用）",
+  /let primedBattle = "";/.test(bgmSrc)
+  && /primedBattle = key;/.test(bgmSrc)
+  && /400 复查六/.test(bgmSrc));
+check("J2", "keyFor 把 battleLoading 视为战斗态，返回预置曲 / 当前曲，不回 villa",
+  /if \(state\?\.view === "battleLoading"\) \{\n      return primedBattle \|\| current/.test(bgmSrc)
+  && bgmSrc.indexOf('if (state?.view === "battleLoading")')
+     < bgmSrc.indexOf('if (state?.view === "battle")'));
+check("J3", "update 在加载阶段结束后清掉 primedBattle，避免下次误用旧曲",
+  /if \(state\?\.view && state\.view !== "battleLoading"\) primedBattle = "";/.test(bgmSrc));
+check("J4", "测试战斗 / 正常出征 / 副本战斗三入口都 primeBattle 且进入 battleLoading",
+  ["src/original/hall-test-actions.js", "src/original/hall-party-actions.js",
+   "src/original/app-dungeon-actions.js"].every(f =>
+    has(f, "primeBattle") && has(f, 'view = "battleLoading"')));
+check("J5", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复查六",
+  has("src/original/update-notice-recent.js", "400 复查六")
+  && has("docs/开发日记.md", "§400 复查六")
+  && has(".ohmyagent/AGENTS.md", "400 复查六")
+  && has("docs/original/game-settings.md", "400 follow-up 6")
+  && has("tools/qa-test-catalog.js", '"test-400-roman-bgm-live.js"'));
+check("J6", "公告 400 复查六并入 12月7日 当日新条目、不写进旧条目、仍 150 行",
+  /【400 复查六】/.test(noticeSrc)
+  && noticeSrc.indexOf("【400 复查六】") < noticeSrc.indexOf('title: "2026年12月3日')
+  && noticeSrc.split("\n").length === 150);
+
+// ── K. 400 复查七：删除资源算断言（4 张根目录冗余原立绘） ──
+const DELETED_ARTS = ["罗曼.webp", "罗曼准备杀戮.png",
+  "罗曼准备杀戮特殊.webp", "罗曼特殊.webp"];
+const PACK_VERIFY = "/data/workspace/ops/package/verify_release_433.py";
+const packSrc = fs.existsSync(PACK_VERIFY)
+  ? fs.readFileSync(PACK_VERIFY, "utf8") : null;
+check("K1", "删除资源算断言：4 张根目录冗余原图不在仓库 / 游戏内 4 张立绘在位",
+  DELETED_ARTS.every(p => !exists(p))
+  && ARTS.every(a => data.includes(a) && exists("publish/" + a.replace("./", ""))),
+  DELETED_ARTS.filter(exists));
+check("K2", "全库零代码/产物引用根目录 4 图（仅日记与 AGENTS 的删除回执可提）",
+  DELETED_ARTS.every(p => !data.includes(p)
+    && !src("publish/index.html").includes(p)
+    && !src("publish/bundles/hall.min.js").includes(p)));
+check("K3", "删除资源写进 AGENTS / 开发日记回执，出包专项同样把 4 图不在包内列为断言",
+  DELETED_ARTS.every(p => has(".ohmyagent/AGENTS.md", p)
+    && has("docs/开发日记.md", p))
+  && has("docs/开发日记.md", "tools/deleted-arts-400.json")
+  && has(".ohmyagent/AGENTS.md", "tools/deleted-arts-400.json")
+  && (packSrc === null || DELETED_ARTS.every(p => packSrc.includes(p))));
+// K4/K5：把「删除资源」做成可 REVERT 的实体断言（数据清单 + 素材清单零残留）。
+const ARTS_JSON = src("tools/deleted-arts-400.json");
+const delData = (() => {
+  try { return JSON.parse(ARTS_JSON); } catch (_) { return null; }
+})();
+const blobSha = rel => {
+  const b = fs.readFileSync(path.join(ROOT, rel));
+  return crypto.createHash("sha1").update(`blob ${b.length}\0`).update(b).digest("hex");
+};
+const dup = (delData?.deleted || []).filter(d => d.relation === "same-blob");
+const png2webp = (delData?.deleted || []).filter(d => d.relation === "png-to-webp");
+check("K4", "删除资源算断言：4 项清单 + 3 张同 blob 冗余 / 1 张 PNG→WEBP，游戏内 4 张 blob 精确匹配",
+  !!delData && delData.deleted.length === 4 && dup.length === 3 && png2webp.length === 1
+  && DELETED_ARTS.every(p => ARTS_JSON.includes(p) && !exists(p))
+  && delData.deleted.every(d => exists(d.kept)
+    && fs.statSync(path.join(ROOT, d.kept)).size === d.keptSize
+    && blobSha(d.kept) === d.keptSha)
+  && dup.every(d => d.sha === d.keptSha && d.size === d.keptSize)
+  && png2webp.every(d => d.path.endsWith(".png") && d.kept.endsWith(".webp")
+    && d.size > d.keptSize),
+  { n: delData?.deleted?.length, dup: dup.length, png2webp: png2webp.length });
+const manifestFiles = ["docs/11-素材引用.txt", "docs/12-新副本素材-废墟沙城.txt",
+  "tools/check-resources.js", "tools/check-asset-budget.js"];
+const portraitsDir = path.join(ROOT, "publish/assets/new-portraits");
+const strayArts = fs.existsSync(portraitsDir)
+  ? fs.readdirSync(portraitsDir).filter(f => f.startsWith("罗曼")) : ["MISSING_DIR"];
+check("K5", "素材清单 / 资源检查器 / 立绘目录零旧图名残留（删除资源不进任何资源口径）",
+  manifestFiles.every(f => DELETED_ARTS.every(p => !src(f).includes(p)))
+  && strayArts.length === 0,
+  { strayArts });
+
+// ── L. 400 复查七：百眼魅魔 × 半魅魔血 × 虚拟牌断续 + BGM 真实副本补验 ──
+const witherer = src("src/original/ruins-witherer-skills.js");
+const virtualKill = src("src/original/ruins-witherer-virtual-kill.js");
+const resumeSrc = src("src/original/battle-manual-continuation-resume.js");
+check("L1", "百眼魅魔批量驱动中途 locked 时挂 hundredEyesResume 且导出续算函数",
+  /if \(battle\.locked\) \{/.test(witherer)
+  && /battle\.hundredEyesResume = \{/.test(witherer)
+  && /function resumeHundredEyes\(state\)/.test(witherer)
+  && /resumeHundredEyes,/.test(witherer));
+check("L2", "虚拟杀生成前置 locked 守卫：被吞的段不再虚报「视为使用」战报",
+  /if \(state\?\.battle\?\.locked\) return false;/.test(virtualKill)
+  && /400 复查七/.test(virtualKill));
+check("L3", "驱动结束只 scheduleShare、不再同步 activateShare（394 纪律）",
+  /scheduleDeferredShares\(state, battle\);/.test(witherer)
+  && !/share\?\.activateShare\?\.\(state\)/.test(witherer)
+  && /function scheduleDeferredShares/.test(witherer));
+check("L4", "续算链 + 三处瞬态表登记 hundredEyesResume（先补段再弹交牌）",
+  /if \(battle\.hundredEyesResume\) \{/.test(resumeSrc)
+  && has("src/original/battle-manual-continuation-resume.js",
+    "window.RuinsWithererSkills?.resumeHundredEyes?.(state)")
+  && resumeSrc.indexOf("if (battle.hundredEyesResume)")
+    < resumeSrc.indexOf("battle.reactionQueue?.length")
+  && has("src/original/store-compact.js", "hundredEyesResume")
+  && has("src/original/battle-save-checkpoint-validation.js", "hundredEyesResume")
+  && has("src/original/battle-turn-state.js", "hundredEyesResume"));
+check("L5", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复查七（仍 150 行）",
+  has("src/original/update-notice-recent.js", "【400 复查七】")
+  && noticeSrc.indexOf("【400 复查七】") < noticeSrc.indexOf('title: "2026年12月3日')
+  && noticeSrc.split("\n").length === 150
+  && has("docs/开发日记.md", "§400 复查七")
+  && has(".ohmyagent/AGENTS.md", "400 复查七")
+  && has("docs/original/game-settings.md", "400 follow-up 7")
+  && has("tools/qa-test-catalog.js", '"test-400-hundred-eyes-continuation-live.js"'));
+check("L6", "BGM 复查六补真实副本 + 普雷希在队 R4，primedBattle 修复在位",
+  has("tools/test-400-roman-bgm-live.js", "R4-1 真实副本")
+  && has("tools/test-400-roman-bgm-live.js", "ruins_sand_city")
+  && /let primedBattle = "";/.test(bgmSrc));
+
+// ── M. 401：8 张研究所敌人 PNG → lossless WebP（替换资源算断言） ──
+const REPLACED_JSON = src("tools/replaced-arts-401.json");
+const repData = (() => {
+  try { return JSON.parse(REPLACED_JSON); } catch (_) { return null; }
+})();
+const rep = repData?.entries || [];
+const blobShaOf = rel => {
+  const b = fs.readFileSync(path.join(ROOT, rel));
+  return crypto.createHash("sha1").update(`blob ${b.length}\0`).update(b).digest("hex");
+};
+const sha256Of = rel => crypto.createHash("sha256")
+  .update(fs.readFileSync(path.join(ROOT, rel))).digest("hex");
+const RIFF_CHUNKS = rel => {
+  const b = fs.readFileSync(path.join(ROOT, rel)), out = [];
+  if (b.slice(0, 4).toString() !== "RIFF" || b.slice(8, 12).toString() !== "WEBP") return out;
+  let pos = 12;
+  while (pos + 8 <= b.length) {
+    const c = b.slice(pos, pos + 4).toString("latin1");
+    const n = b.readUInt32LE(pos + 4);
+    out.push(c);
+    pos += 8 + n + (n & 1);
+    if (!c) break;
+  }
+  return out;
+};
+check("M1", "替换资源算断言：8 张旧 PNG 不在仓库、8 张新 WebP 在位且 blob SHA / 大小 / 文件名戳精确匹配",
+  rep.length === 8 && rep.every(e =>
+    !exists(e.old) && exists(e.new)
+    && fs.statSync(path.join(ROOT, e.new)).size === e.newSize
+    && blobShaOf(e.new) === e.newBlobSha
+    && sha256Of(e.new) === e.newSha256
+    && path.basename(e.new).includes("." + e.short + ".")
+    && e.new.endsWith(".webp") && e.old.endsWith(".png")),
+  { n: rep.length });
+check("M2", "逐张像素无损：清单 pixelSame 全 true、像素 SHA 一致、RIFF/WEBP 且含 VP8L、总省 485917 B",
+  repData?.savedBytes === 485917 && repData.oldTotalBytes - repData.newTotalBytes === 485917
+  && rep.every(e => e.pixelSame === true
+    && e.pixelSha256 === e.webpPixelSha256 && e.saving === e.oldSize - e.newSize
+    && e.size?.length === 2 && e.chunks?.includes("VP8L")
+    && RIFF_CHUNKS(e.new).includes("VP8L")),
+  { saved: repData?.savedBytes });
+const oldNames = rep.map(e => path.basename(e.old));
+const scanFiles = [
+  "src/original/data-tenri-institute-enemies.js", "src/original/data-tenri-eva-content.js",
+  "src/original/data-tenri-ghoul-content.js", "src/original/data-tenri-pakiki-content.js",
+  "docs/11-素材引用.txt", "docs/12-新副本素材-废墟沙城.txt",
+  "docs/05-怪物与怪物技能与饰品.txt", "docs/original/game-settings.md",
+  "docs/reference/天日国鹰7研究所怪物设计.md",
+  "tools/check-resources.js", "tools/check-asset-budget.js",
+  "tools/check-347-merged-ghouls.js", "tools/check-tenri-eva-strict.js",
+  "tools/check-tenri-jamin-strict.js", "tools/check-tenri-pakiki-strict.js",
+  "publish/index.html",
+];
+check("M3", "源码 / 素材清单 / 资源检查器 / 专项护栏 / bundle 入口零旧 PNG 名残留",
+  oldNames.length === 8 && scanFiles.every(f =>
+    oldNames.every(n => !src(f).includes(n))),
+  { files: scanFiles.length });
+check("M4", "8 处数据表引用全部改成新 WebP 名，8 张新文件都能被资源检查找到",
+  rep.every(e => {
+    const base = path.basename(e.new);
+    return ["src/original/data-tenri-institute-enemies.js",
+      "src/original/data-tenri-eva-content.js",
+      "src/original/data-tenri-ghoul-content.js",
+      "src/original/data-tenri-pakiki-content.js"]
+      .some(f => src(f).includes(base));
+  }) && rep.every(e => exists(e.new)));
+check("M5", "3 张未压缩源 BGM（SHA256 白名单）仍逐字节保全，未被格式转换波及",
+  ["pakiki.fc9e11ec.ogg", "eva.c7fe06c3.ogg", "merged-ghouls.c9517ec8.ogg"]
+    .every(f => has("tools/check-asset-budget.js", f)
+      && exists("publish/assets/new-bgm/" + f))
+  && /publishAssetsTotal: 42 \* 1024 \* 1024/.test(src("tools/check-asset-budget.js")));
+check("M6", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 401（公告仍 150 行）",
+  has("src/original/update-notice-recent.js", "【401】")
+  && noticeSrc.indexOf("【401】") < noticeSrc.indexOf('title: "2026年12月3日')
+  && noticeSrc.split("\n").length === 150
+  && has("docs/开发日记.md", "§401")
+  && has(".ohmyagent/AGENTS.md", "401")
+  && has("docs/original/game-settings.md", "401 lossless WebP")
+  && has("tools/qa-test-catalog.js", '"test-401-queen-decree-extra-turn-skills-live.js"'));
+
+// ── N. 401 收尾：罗曼摸牌调整 + 压缩素材损坏核查（可复现断言） ──
+const romanData = src("src/original/data-roman.js");
+const helpersSrc = src("src/original/battle-runtime-helpers.js");
+check("N1", "罗曼摸牌改为基础 2+1 / 4+1（加成值 drawPerTurn 1 / initialDraw 1）， runtime 公式不变",
+  /handLimit: 4, drawPerTurn: 1, initialDraw: 1/.test(romanData)
+  && /基础 2\+1 \/ 4\+1 → drawPerTurn 1 \/ initialDraw 1/.test(romanData)
+  && /initialDrawCount = unit => Math\.max\(0, 4 \+ \(unit\.stats\.initialDraw \|\| 0\)\)/.test(helpersSrc)
+  && /turnDrawCount = unit => Math\.max\(0, 2 \+ \(unit\.stats\.drawPerTurn \|\| 0\)\)/.test(helpersSrc));
+// 逐文件精确期望新值：不能扫「零旧串」，因为英文契约里帕琦琦的 2+3 / 4+2
+// 是合法数据，而本护栏自身判据字符串也含旧串会自指误伤。
+check("N2", "罗曼摸牌新口径在数据表 / 公告 / 角色文档 / 英文契约 / 两个实机逐处落地",
+  /每回合摸牌基础2\+1、初始4\+1/.test(noticeSrc)
+  && !/每回合摸牌基础2\+3、初始4\+2/.test(noticeSrc)
+  && has("docs/03-角色与角色技能.txt", "基础2+1，初始基础4+1")
+  && has("docs/original/game-settings.md", "`drawPerTurn: 1` and `initialDraw: 1`")
+  && has("docs/original/game-settings.md", '"base 2+1 / base 4+1"')
+  && has("tools/test-400-roman-live.js", "A.stats.drawPerTurn === 1 && A.stats.initialDraw === 1")
+  && has("tools/test-401-roman-draw-live.js", "r.stats.drawPerTurn === 1")
+  && has("tools/test-401-roman-draw-live.js", "r.initCount === 5 && r.turnCount === 3"));
+check("N3", "公告 / 日记 / AGENTS / 英文契约 同步 401 罗曼摸牌调整与素材零损坏核查",
+  has("src/original/update-notice-recent.js", "【401 罗曼摸牌】")
+  && has("docs/开发日记.md", "§401 收尾")
+  && has(".ohmyagent/AGENTS.md", "罗曼摸牌 2+1 / 4+1")
+  && has("docs/original/game-settings.md", "401 roman draw adjustment")
+  && has("docs/original/game-settings.md", "401 lossless WebP pixel audit"));
+const guard401 = ["tools/test-401-roman-draw-live.js",
+  "tools/test-401-lossless-arts-live.js", "tools/check-401-lossless-pixels.py"];
+check("N4", "3 个 401 新增验证脚本全部落盘、QA catalog 登记两个实机、罗曼实机断言新值",
+  guard401.every(f => exists(f))
+  && has("tools/qa-test-catalog.js", '"test-401-roman-draw-live.js"')
+  && has("tools/qa-test-catalog.js", '"test-401-lossless-arts-live.js"')
+  && has("tools/test-401-roman-draw-live.js", "r.stats.drawPerTurn === 1")
+  && has("tools/test-401-roman-draw-live.js", "r.initCount === 5 && r.turnCount === 3"));
+const budgetSrc2 = src("tools/check-asset-budget.js");
+const bgmWhite = [...budgetSrc2.matchAll(
+  /"assets\/new-bgm\/([^"]+)":\s*\n?\s*"([0-9a-f]{64})"/g)]
+  .map(m => ({ file: "assets/new-bgm/" + m[1], sha: m[2] }));
+const sha256File = rel => crypto.createHash("sha256")
+  .update(fs.readFileSync(path.join(ROOT, "publish", rel))).digest("hex");
+check("N5", "压缩素材零损坏：清单 8 项像素一致 + 3 张未压缩源 BGM SHA256 与白名单逐字节一致",
+  rep.length === 8 && rep.every(e => e.pixelSame === true
+    && e.pixelSha256 === e.webpPixelSha256 && e.chunks?.includes("VP8L"))
+  && bgmWhite.length === 3
+  && bgmWhite.every(x => sha256File(x.file) === x.sha)
+  && exists("tools/check-401-lossless-pixels.py"));
+
 const red = results.filter(r => !r.ok).map(r => r.id);
 console.log(`\nREVERT=${REVERT || "none"} RED=${JSON.stringify(red)}`);
 if (!REVERT) {
@@ -507,9 +812,9 @@ if (!REVERT) {
   if (red.length) process.exit(1);
 } else {
   const EXPECT = {
-    noData: ["B2", "B8"], noBundles: ["B1"], noRageHook: ["B3"],
+    noData: ["B2", "B8"], noBundles: ["B1"], noArt: ["A1", "K1"], noRageHook: ["B3"],
     noDrinkHook: ["B4"], noDamageHook: ["B4"], noResponseHook: ["B4"],
-    noKillHook: ["B4"], noUnlock: ["B6"], noArt: ["A1"],
+    noKillHook: ["B4"], noUnlock: ["B6"],
     noNotice: ["D1"], noCatalog: ["D2"], noBond: ["B2"],
     noRageHandSharing: ["B9"], noSlaughterReuse: ["B10"], noCardCleanup: ["B11", "H5"],
     noFeatsAssembly: ["E1"], noFeatsExport: ["E4"], noCodexMother: ["E2"],
@@ -523,6 +828,19 @@ if (!REVERT) {
     noBCCleanup: ["H7"],
     noRomanAwakenStop: ["I1"], noRomanBattleStartStop: ["I1"],
     noRomanChooseRageStop: ["I2"], noNoticeNewDate: ["I3", "I4"],
+    noBgmPrimed: ["J1"], noBgmKeyFor: ["J2"], noBgmClear: ["J3"],
+    noBgmNotice: ["J5", "J6"], noBgmCatalog: ["J5"],
+    noDeletedArtReceipt: ["K3"], noGameArtsPath: ["A1", "K1", "K2"],
+    noHundredEyesResume: ["L1"], noVirtualKillLockedGuard: ["L2"],
+    noDeferSchedule: ["L3"], noResumeHook: ["L4"],
+    noNotice400_7: ["L5"], noBgmR4: ["L6"],
+    noDeletedArtBlobMap: ["K4"], noDeletedArtsPath: ["K4"],
+    noAssetManifestClean: ["K5"], noResourceCheckerClean: ["K5"],
+    noReplacedArtSha: ["M1"], noReplacedArtPixel: ["M2", "N5"],
+    noReplacedArtChunk: ["M2", "N5"], noInstituteArtRef: ["M3", "M4"],
+    no401Notice: ["M6"], no401Catalog: ["M6"],
+    noRomanDraw11: ["A2", "N1"], noRomanDrawNotice: ["N3"],
+    noRomanDrawCatalog: ["N4"], noLosslessPixelGuard: ["N5"],
   }[REVERT] || [];
   const same = JSON.stringify(red) === JSON.stringify(EXPECT);
   console.log(`EXPECTED=${JSON.stringify(EXPECT)} ${same ? "PRECISE_OK" : "PRECISE_FAIL"}`);

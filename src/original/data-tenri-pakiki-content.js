@@ -2,7 +2,7 @@
 // 自建注册 IIFE，仿 data-tenri-jamin-content.js：展开进 eliteCards / cardCodex / eliteUnlocks，
 // 饰品由 data-future-relics.js 末尾并入 GameDataFutureRelics，使 hasHuntDrop /
 // 讨伐任务 / 管家手册自动纳入该精英。立绘与 BGM 取自「研究所素材」包，逐字节复制，
-// 未压缩、未转码、未裁 padding（ pakiki.9132a87b.png / pakiki.fc9e11ec.ogg ）。
+// 未压缩、未转码、未裁 padding（ pakiki.34df257b.webp / pakiki.fc9e11ec.ogg ）。
 window.GameDataTenriPakikiContent = {
   cards: [
     { name: "淫杀", enemy: "tenri_pakiki", price: 2000, type: "slash", pleasureKill: true,

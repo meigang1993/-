@@ -8,7 +8,7 @@ window.BattleSaveCheckpointValidation = (() => {
     "cadicisResponsibilityResume", "manualDodge", "manualDodgeResume",
     "manualCounter", "counterTrigger", "counterTriggerQueue",
     "recklessPrompt", "risaEyePrompt", "landmineRpsPrompt", "thunderHammer",
-    "greenGatlingResume", "crazySlaughterResume", "ghoulSwarmResume", "demonInvasionResume", "groupHealResume",
+    "greenGatlingResume", "crazySlaughterResume", "ghoulSwarmResume", "hundredEyesResume", "demonInvasionResume", "groupHealResume",
     "comboAttackResume", "dimensionTransfer", "newMoonShare", "gerdaComfort",
     "millerShare", "kaiichiShare", "kaiichiShareQueue", "supportHandoff", "reactionQueue",
     "cardResumeQueue", "awaitingExtractUid", "awaitingMimicUid",

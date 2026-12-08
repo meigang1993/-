@@ -53,7 +53,7 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
       + '<div data-target="u1" style="position:absolute;left:392px;top:150px">'
       + '<div class="unit-art" style="width:216px;height:330px;border-radius:14px;'
       + 'border:2px solid rgba(255,140,200,.55);box-shadow:0 0 26px rgba(255,92,171,.32);'
-      + 'background:url(assets/tenri-enemies/pakiki.9132a87b.png) center/cover no-repeat"></div></div>';
+      + 'background:url(assets/tenri-enemies/pakiki.34df257b.webp) center/cover no-repeat"></div></div>';
     document.body.appendChild(stage);
 
     // ---- 飘字：用应用自己的 state 对象就地改字段（window.state 是只读 getter）----

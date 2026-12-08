@@ -184,12 +184,12 @@ check("A", "A5 掉落注册进 eliteCards / cardCodex / eliteUnlocks，饰品并
   && content.includes("G.eliteUnlocks.tenri_eva")
   && raw("src/original/data-future-relics.js").includes("GameDataTenriEvaContent?.relics"));
 const art = src("src/original/card-art.js");
-check("A", "A6 两张新卡图登记、card-art 68 张、立绘与未压缩 BGM 逐字节 SHA 正确",
+check("A", "A6 两张新卡图登记、card-art 68 张、立绘 lossless WebP 与未压缩 BGM SHA 正确",
   art.includes("card-art-fist-kill.bcb753f8.webp")
   && art.includes("card-art-rampage-kill.c3356f77.webp")
   && fs.readdirSync(path.join(ROOT, "publish/assets/generated/cards"))
     .filter(f => f.startsWith("card-art-")).length === 68
-  && sha("publish/assets/tenri-enemies/eva.fe640be6.png").startsWith("fe640be6")
+  && sha("publish/assets/tenri-enemies/eva.ef135ba4.webp").startsWith("ef135ba4")
   && sha("publish/assets/new-bgm/eva.c7fe06c3.ogg").startsWith("c7fe06c3"));
 check("A", "A7 未压缩 BGM 白名单带 SHA256 硬校验（不压缩、不转码）",
   src("tools/check-asset-budget.js").includes("eva.c7fe06c3.ogg")
@@ -413,7 +413,11 @@ check("A", "A36 研究所怪物池指向自有数据，不再借用废墟沙城�
       S.endTurn(state, eva, {});
       return state.battle.roundOrder.length === n
         && !state.battle.tenriEvaExtraTurnUid; })());
+  // 389 起 suppressesResponse 要求额外回合标记绑定当前 roundNo；B4 的第二次
+  // endTurn 会清掉 tenriEvaExtraRoundNo，手动恢复标记时必须同步写回，
+  // 否则 B5 夹具读到跨轮残留口径而恒红（产品 endTurn 本身是正确设置的）。
   state.battle.tenriEvaExtraTurnUid = "e1";
+  state.battle.tenriEvaExtraRoundNo = state.battle.roundNo;
   check("B", "B5 斯安威斯坦额外回合：实体杀不可响应、虚拟杀与技能牌不误压",
     S.suppressesResponse(state, eva, slash) === true
     && S.suppressesResponse(state, eva, { ...slash, virtual: true }) === false

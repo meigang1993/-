@@ -29,6 +29,10 @@ window.RuinsWithererVirtualKill = ({ stat, log }) => {
   }
 
   function fireHundredEyes(state, witherer, ally, allies) {
+    // 400 复查七：批量驱动中途被弹窗挂起时，useVirtualKill 会在 resolveCard
+    // 开头静默返回；此时不能再写「视为使用一张虚拟【杀】」战报（虚报）。
+    // 与 392【群尸齐攻】同口径：日志与实际结算同生共死。
+    if (state?.battle?.locked) return false;
     const others = allies.filter(other => other !== ally && other.hp > 0);
     const target = others.length
       ? (window.GameRandom?.sample?.(others, state) || others[0]) : ally;

@@ -1,0 +1,186 @@
+{
+  "version": "401 素材无损压缩",
+  "note": "8 张研究所敌人 PNG → lossless WebP。Pillow 10.4 method=6，逐张回读验证解码后 RGBA 像素字节与尺寸完全一致（pixelSame=true）；旧 PNG 已从仓库移除，新文件名内嵌新内容 SHA256 前 8 位。旧「素材包逐字节接入」口径对这 8 张立绘改为「像素逐字节一致的无损转码」；3 张未压缩源 BGM（SHA256 白名单）仍逐字节保全、未改动。本清单由 check-400-roman.js M1~M5 逐项断言并配 REVERT 反证。",
+  "oldTotalBytes": 2602735,
+  "newTotalBytes": 2116818,
+  "savedBytes": 485917,
+  "pixelVerification": "Pillow Image.convert(\"RGBA\").tobytes() SHA256 逐张比对（转换时验证）",
+  "entries": [
+    {
+      "old": "publish/assets/tenri-enemies/assault-guard.d3589992.png",
+      "oldSha256": "d358999299ac028744bcc05f156cad7cb4a2177bb453f600b7d30fb64ae76b60",
+      "oldBlobSha": "6e641ab934a315e5b2d770f3cd3cd05a300ef20b",
+      "oldSize": 241980,
+      "new": "publish/assets/tenri-enemies/assault-guard.af228605.webp",
+      "newSha256": "af22860571f975b5e7fe46157ec86991ecec4195cb32c3af18c7741a4594bf02",
+      "newBlobSha": "73576e4bd864a200a6086c9b5e1aac039e4ce5af",
+      "newSize": 197340,
+      "short": "af228605",
+      "pixelSha256": "28d33e7f63111599073fea95b3a6fb9f67f059b939aff3833d7ff327afc7bdf4",
+      "webpPixelSha256": "28d33e7f63111599073fea95b3a6fb9f67f059b939aff3833d7ff327afc7bdf4",
+      "pixelSame": true,
+      "size": [
+        1024,
+        1024
+      ],
+      "chunks": [
+        "VP8L"
+      ],
+      "saving": 44640
+    },
+    {
+      "old": "publish/assets/tenri-enemies/cleaner-bot.1f1a9c45.png",
+      "oldSha256": "1f1a9c45fe4efa3a7f5435dc5e5dda0f807c3b019e41a97659901383e68278e3",
+      "oldBlobSha": "d3ee691be44ab2b1f5d516c61e063eb73c9a91b5",
+      "oldSize": 271700,
+      "new": "publish/assets/tenri-enemies/cleaner-bot.6d8a94bb.webp",
+      "newSha256": "6d8a94bb7b5ef7a3bc4fdaf52e15ff9b94f065aa1393db81f009b5ba2d2155ab",
+      "newBlobSha": "484d9de36f2ed2b4463545e851194c1597e4ae23",
+      "newSize": 222102,
+      "short": "6d8a94bb",
+      "pixelSha256": "9180fb82ce78c950ab1550f61ab0e74180744926f01a1c655c0b417624e427b5",
+      "webpPixelSha256": "9180fb82ce78c950ab1550f61ab0e74180744926f01a1c655c0b417624e427b5",
+      "pixelSame": true,
+      "size": [
+        1024,
+        1024
+      ],
+      "chunks": [
+        "VP8L"
+      ],
+      "saving": 49598
+    },
+    {
+      "old": "publish/assets/tenri-enemies/eva.fe640be6.png",
+      "oldSha256": "fe640be684bf6b0faba85de7d7afb1f3006dbf71a65fe375f0c92817f607ec31",
+      "oldBlobSha": "81b12d1679d255d44f496c4fa2878c3962b5bd9b",
+      "oldSize": 216456,
+      "new": "publish/assets/tenri-enemies/eva.ef135ba4.webp",
+      "newSha256": "ef135ba4979829e11a624df1921653ac19f32f2fa23e5005f0f1439f686ac6be",
+      "newBlobSha": "422818fbe1f889b68ce6b202040e99a87a188aee",
+      "newSize": 173672,
+      "short": "ef135ba4",
+      "pixelSha256": "60030c508a80b7f81b2d463960bd609a751b261ee71dd1e01fba9290f16d7b8e",
+      "webpPixelSha256": "60030c508a80b7f81b2d463960bd609a751b261ee71dd1e01fba9290f16d7b8e",
+      "pixelSame": true,
+      "size": [
+        1024,
+        1024
+      ],
+      "chunks": [
+        "VP8L"
+      ],
+      "saving": 42784
+    },
+    {
+      "old": "publish/assets/tenri-enemies/jamin.f2b22b35.png",
+      "oldSha256": "f2b22b3536dae129dae418a4935aa440cc5ab5d321414baebfa2891de82b7cf5",
+      "oldBlobSha": "ce2cdfcdea346759ce58a25b076a328dd2c4cd55",
+      "oldSize": 412365,
+      "new": "publish/assets/tenri-enemies/jamin.8756dc66.webp",
+      "newSha256": "8756dc6676dfc7760626d30fb5f82b02a3c4faaddcc696bc3a0afb8ee3cb3000",
+      "newBlobSha": "73f377f4585478f8940b9b5274ac26e1c00fa057",
+      "newSize": 336582,
+      "short": "8756dc66",
+      "pixelSha256": "8f2f0d0ae224abd3a27e09c4a54de21891bf815cbbb59b59ff00e498ac0971cf",
+      "webpPixelSha256": "8f2f0d0ae224abd3a27e09c4a54de21891bf815cbbb59b59ff00e498ac0971cf",
+      "pixelSame": true,
+      "size": [
+        1248,
+        1248
+      ],
+      "chunks": [
+        "VP8L"
+      ],
+      "saving": 75783
+    },
+    {
+      "old": "publish/assets/tenri-enemies/merged-ghouls.1a7ef581.png",
+      "oldSha256": "1a7ef5811f4d2a8448b6bdda1be48d7c16791517514adfc1fe2b8a2af9387433",
+      "oldBlobSha": "6c338adab8471ec496ee74eb38bbf11cafaadd71",
+      "oldSize": 472361,
+      "new": "publish/assets/tenri-enemies/merged-ghouls.8f413ed4.webp",
+      "newSha256": "8f413ed4d255b52042798064bbecfc3e8765f2430d35aa59d45e536b897c264c",
+      "newBlobSha": "4ad0f255fd63b05aec524b92d28277b204c00f82",
+      "newSize": 390526,
+      "short": "8f413ed4",
+      "pixelSha256": "bd735be839f7b1c6308f4078790134925b26709f5ee4939a37bcaf666de65c8a",
+      "webpPixelSha256": "bd735be839f7b1c6308f4078790134925b26709f5ee4939a37bcaf666de65c8a",
+      "pixelSame": true,
+      "size": [
+        1248,
+        1248
+      ],
+      "chunks": [
+        "VP8L"
+      ],
+      "saving": 81835
+    },
+    {
+      "old": "publish/assets/tenri-enemies/pakiki.9132a87b.png",
+      "oldSha256": "9132a87b9ebad231422f26f6c9562ffc6c834908d9cf3b29d2629ccbab9385f2",
+      "oldBlobSha": "681cd50c3ba6edc57ca5b3eb3c7fec2dce03ae8f",
+      "oldSize": 358657,
+      "new": "publish/assets/tenri-enemies/pakiki.34df257b.webp",
+      "newSha256": "34df257b446dd3af214249f9c45332da1b116449e77f6135ddfcc7a6f7be2f9e",
+      "newBlobSha": "4f9289930f52cf4e1347ca6350fecd78eefb2150",
+      "newSize": 285950,
+      "short": "34df257b",
+      "pixelSha256": "799fd0d5592b436bfc62eec619e872424e3600bc2e48130e8763678e57a253d8",
+      "webpPixelSha256": "799fd0d5592b436bfc62eec619e872424e3600bc2e48130e8763678e57a253d8",
+      "pixelSame": true,
+      "size": [
+        1248,
+        1248
+      ],
+      "chunks": [
+        "VP8L"
+      ],
+      "saving": 72707
+    },
+    {
+      "old": "publish/assets/tenri-enemies/pure-ghoul.fdcf7936.png",
+      "oldSha256": "fdcf7936f985078b1436d5c48bda20c72c8aaa05c1968e0d2dbfcd56d5df92f2",
+      "oldBlobSha": "b6ee54bab415596aed71588ffd96ed4d5d287948",
+      "oldSize": 365609,
+      "new": "publish/assets/tenri-enemies/pure-ghoul.db7965a1.webp",
+      "newSha256": "db7965a1281f21f25256e5a18f49fb9a0c6380c3590872b5a3f57ba2d5d4b138",
+      "newBlobSha": "150d4e1c889d787820382b0fa2328099f5f623e7",
+      "newSize": 297212,
+      "short": "db7965a1",
+      "pixelSha256": "e64b9c7d9bfd6ab67397adce555620678584c371bba48d1f02b741bfd5240e51",
+      "webpPixelSha256": "e64b9c7d9bfd6ab67397adce555620678584c371bba48d1f02b741bfd5240e51",
+      "pixelSame": true,
+      "size": [
+        1248,
+        1248
+      ],
+      "chunks": [
+        "VP8L"
+      ],
+      "saving": 68397
+    },
+    {
+      "old": "publish/assets/tenri-enemies/riot-guard.6a9e9f17.png",
+      "oldSha256": "6a9e9f171003c405b7ae6409e7ed43656b8cdcb3eb8d58abaa0a05fc89e972fd",
+      "oldBlobSha": "6a992a27cd6ea9d635d404de85a0431cd2abaa48",
+      "oldSize": 263607,
+      "new": "publish/assets/tenri-enemies/riot-guard.0ede58b2.webp",
+      "newSha256": "0ede58b2c24c923e9e5bce9b0e265d0d1f8477fdb692bb8e2a349b00671da070",
+      "newBlobSha": "4b56d4be12b87be43b1d9c9b7a858091ec8422ab",
+      "newSize": 213434,
+      "short": "0ede58b2",
+      "pixelSha256": "3fdc9dfca968bf62c2ce64c8e8056bea35ae75e496d811e3868d642394d0b0e9",
+      "webpPixelSha256": "3fdc9dfca968bf62c2ce64c8e8056bea35ae75e496d811e3868d642394d0b0e9",
+      "pixelSame": true,
+      "size": [
+        1024,
+        1024
+      ],
+      "chunks": [
+        "VP8L"
+      ],
+      "saving": 50173
+    }
+  ]
+}

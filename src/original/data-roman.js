@@ -2,7 +2,7 @@
 // 立绘为 2026-12-06 用户上传到仓库根目录、本轮收进 publish/assets/new-portraits。
 // 术语口径：用户稿里的旧称，项目 312 起统一为「淫气」（stats.bloodlust 为上限），
 // 面向玩家的技能描述一律用「淫气」，不写回旧名，避免 codeload 旧资源名断言打红。
-// 摸牌字段按项目纪律存「加成值 N」：基础 2+3 / 4+2 → drawPerTurn 3 / initialDraw 2。
+// 摸牌字段按项目纪律存「加成值 N」：基础 2+1 / 4+1 → drawPerTurn 1 / initialDraw 1（401 调整）。
 window.GameDataRoman = (() => {
   const ARTS = {
     base: "./assets/new-portraits/roman.30d1548a.webp",
@@ -17,7 +17,7 @@ window.GameDataRoman = (() => {
     locked: true, unlockCost: 120, unlockFlag: "romanNurseryUnlocked",
     entrance: "",
     stats: { attack: 5, magic: 1, speed: 4, maxHp: 75, bloodlust: 1,
-      handLimit: 4, drawPerTurn: 3, initialDraw: 2 },
+      handLimit: 4, drawPerTurn: 1, initialDraw: 1 },
     evaluation: "以当前生命值换取淫气上限的爆发型输出。血之狂暴在出牌阶段开始时按 20% / 40% / 60% / 80% 当前生命值四档自选，本回合淫气上限 +2 / +4 / +6 / +8 并重置淫气；饮欲而战在手牌数不足手牌上限时令实体【杀】伤害翻倍且不可响应；准备杀戮在击杀敌方角色后获得【战斗之勇】与【嗜血杀戮】，队伍里有普雷希时开局直接觉醒并更换觉醒立绘。",
     skills: [
       { name: "血之狂暴", type: "active", icon: "⚔️",

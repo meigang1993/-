@@ -1,6 +1,8 @@
 // 【影眼组幻梦师帕琦琦】实机矩阵：真实浏览器加载 publish，跑装配 / 素材 / UI /
 // 三技能 / 两张牌 / 两饰品 / AI / 讨伐与管家手册 / 全程零 JS 错误。
 // 复用 run-live-suite 的 boot 范式；不依赖 dev 服务，file:// 打开 publish/index.html。
+process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
+  || "/data/workspace/.pw-browsers";
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
@@ -11,16 +13,16 @@ const URL = "file://" + path.join(ROOT, "publish/index.html");
 const results = [];
 const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail });
 
-// ---------- node 侧：素材逐字节校验（BGM 未压缩、立绘未转码） ----------
+// ---------- node 侧：素材逐字节校验（BGM 未压缩 / 立绘 lossless WebP 像素无损） ----------
 const sha = f => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
-const artFile = path.join(ROOT, "publish/assets/tenri-enemies/pakiki.9132a87b.png");
+const artFile = path.join(ROOT, "publish/assets/tenri-enemies/pakiki.34df257b.webp");
 const bgmFile = path.join(ROOT, "publish/assets/new-bgm/pakiki.fc9e11ec.ogg");
-check("00 立绘 / BGM 逐字节与素材清单 SHA256 一致，BGM 未压缩未转码",
+check("00 立绘 lossless WebP / BGM 与 401 清单 SHA256 一致，BGM 未压缩未转码",
   fs.existsSync(artFile) && fs.existsSync(bgmFile)
-  && sha(artFile) === "9132a87b9ebad231422f26f6c9562ffc6c834908d9cf3b29d2629ccbab9385f2"
+  && sha(artFile) === "34df257b446dd3af214249f9c45332da1b116449e77f6135ddfcc7a6f7be2f9e"
   && sha(bgmFile) === "fc9e11ecfb87bc6836301b7ca94dae516bc586762d31aeec217756e7cc7b1b6f"
   && fs.statSync(bgmFile).size === 2460325,
-  `png=${fs.existsSync(artFile) ? fs.statSync(artFile).size : "-"} ogg=${fs.existsSync(bgmFile) ? fs.statSync(bgmFile).size : "-"}`);
+  `webp=${fs.existsSync(artFile) ? fs.statSync(artFile).size : "-"} ogg=${fs.existsSync(bgmFile) ? fs.statSync(bgmFile).size : "-"}`);
 
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
@@ -87,8 +89,8 @@ check("00 立绘 / BGM 逐字节与素材清单 SHA256 一致，BGM 未压缩未
     && boot.p.speed === 50 && boot.p.bloodlust === 2 && boot.p.handLimit === 3
     && boot.p.drawPerTurn === 3 && boot.p.initialDraw === 2 && boot.p.ai === "tenri_pakiki",
     JSON.stringify(boot.p));
-  check("03 立绘 / 专属 BGM 路径指向未压缩原文件",
-    boot.p?.art?.includes("pakiki.9132a87b.png") && boot.p?.bgm?.includes("pakiki.fc9e11ec.ogg"));
+  check("03 立绘 lossless WebP / 专属 BGM 路径正确",
+    boot.p?.art?.includes("pakiki.34df257b.webp") && boot.p?.bgm?.includes("pakiki.fc9e11ec.ogg"));
   check("04 三技能与图标顺序（⚔️快乐梦境 / 🔵贪食之梦 / ⭐梦穴突袭）",
     JSON.stringify(boot.p?.skills) === JSON.stringify([
       ["快乐梦境", "⚔️"], ["贪食之梦", "🔵"], ["梦穴突袭", "⭐"]]),
@@ -114,8 +116,9 @@ check("00 立绘 / BGM 逐字节与素材清单 SHA256 一致，BGM 未压缩未
       .every(t => JSON.stringify(boot.lines).includes(t))
     && (await page.evaluate(() => {
       const s0 = (window.GameData?.gameBuild || "") + document.documentElement.outerHTML;
-      const v = s0.match(/20260915-3\d\d/g) || [];
-      return v.length > 0 && v.every(x => Number(x.slice(-3)) >= 312);
+       // 版本戳已进 4xx（437），旧正则只吃 3xx 会恒空；按任意三位构建号比较 >=312。
+       const v = [...s0.matchAll(/20260915-(\d{3})/g)].map(m => Number(m[1]));
+       return v.length > 0 && v.every(x => x >= 312);
     })),
     `pleasure=${boot.pleasure} lines=${Object.keys(boot.lines).length}`);
 

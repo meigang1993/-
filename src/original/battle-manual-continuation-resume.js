@@ -8,6 +8,15 @@ window.BattleManualContinuationResume = deps => {
     while (current() && state.battle && !state.battle.locked
       && guard++ < 160) {
       const battle = state.battle;
+      // 400 复查七【百眼魅魔】：解锁后先补跑被弹窗吞掉的剩余虚拟杀，
+      // 再处理交牌队列；顺序反了会让交牌提示重新置锁、续算链永远轮不到。
+      if (battle.hundredEyesResume) {
+        window.RuinsWithererSkills?.resumeHundredEyes?.(state);
+        onStep?.();
+        await waitEffects();
+        if (!current() || !state.battle || state.battle.locked) return false;
+        continue;
+      }
       if (battle.reactionQueue?.length
         || battle.kaiichiShareQueue?.length) {
         window.BattleReactionQueue?.flush?.(state, combat.damage);

@@ -873,7 +873,7 @@ When a setting changes:
 ## Tenri Institute elite: 魔王军枪炮师杰明 / Demon Army Gunner Jamin (308, 2026-11-28)
 
 - Elite / male / 天日国鹰7研究所. Normal-tier base: attack 45, magic 42, speed 42, HP 630, bloodlust 1, hand limit 4, per-turn draw 2+2, initial draw 4+1 (stored as bonus values drawPerTurn:2 / initialDraw:1).
-- Portrait `jamin.f2b22b35.png` and theme `jamin.f6fc5ddd.ogg` copied byte-for-byte from the asset pack; the BGM is NOT re-compressed, transcoded, or padding-trimmed (SHA256 verified).
+- Portrait `jamin.8756dc66.webp` and theme `jamin.f6fc5ddd.ogg` converted to lossless WebP with byte-identical decoded pixels (401); the BGM is still copied byte-for-byte, NOT re-compressed, transcoded, or padding-trimmed (SHA256 verified).
 - Opening line and the seven-line 安洁莉卡 special exchange reuse the 伊迪斯/安洁莉卡 sequential speaker-bubble flow (`BattleLineIntro.showExchange`).
 - ⚔️ 潜能爆发 (once per play phase): if you hold 【杀】 cards, draw X cards then reset bloodlust to its maximum (X = number of 【杀】 in hand). With no 【杀】 in hand the activation fails and does not consume the once-per-phase limit.
 - ⚔️ 离子导弹 (charge skill 0/4): each 【杀】 used grants 1 charge (the missile itself does not add charge); at 4 charges you may fire it, dealing current-attack-power lightning damage to all enemies and applying 1 感电 to each, then reset charge to 0. The magatama (勾玉) skill icon shows N/4, dimmed below 4 and lit at 4. 324: the avatar-side charge badge is removed; the magatama is the skill-bar icon only, and all three Jamin active skills (潜能爆发 / 离子导弹 / 卫星射线) fire by clicking their skill-bar button on the player side, greyed out when charge/kill-card/limited-skill conditions are unmet. Charge itself is a virtual card, so it never triggers 额外结算-type amplification.
@@ -887,7 +887,7 @@ When a setting changes:
 
 ### 312 · Tenri Institute second elite: Shadow-Eye Dreamweaver Pakiki (2026-11-29)
 
-- Elite / female / tenri_institute. Base stats: HP 540, attack 36, magic 44, speed 50, bloodlust 2, hand limit 3, draw 2+3, initial draw 4+2 (stored as bonus values 3 / 2). Art `pakiki.9132a87b.png` and BGM `pakiki.fc9e11ec.ogg` are byte-for-byte copies, never compressed or transcoded.
+- Elite / female / tenri_institute. Base stats: HP 540, attack 36, magic 44, speed 50, bloodlust 2, hand limit 3, draw 2+3, initial draw 4+2 (stored as bonus values 3 / 2). Art `pakiki.34df257b.webp` and BGM `pakiki.fc9e11ec.ogg` are byte-for-byte copies, never compressed or transcoded.
 - Elite node randomly picks either Jamin alone or the fixed group `tenri_guard + tenri_pakiki + tenri_assault`.
 - ⚔️ 快乐梦境 (once per play phase): discard 4 hand cards of different suits to give every enemy a 「梦」 mark; entity or virtual cards used by a marked character against Pakiki are void. In the judgement phase a red card deals Pakiki's magic as pleasure damage and skips that unit's play phase; a black card deals that unit's attack as pleasure damage to Pakiki and clears the mark.
 - 🔵 贪食之梦 (non-locked): gain 「食能」 at battle start; at end phase you may move it to an enemy; its holder pays no intent for 【杀】, and at that unit's end phase Pakiki takes all its hand cards and the mark returns. Modelled on 神甘宁【劫营】 (game-start mark, end-phase transfer, other character's turn end grants all their hand cards), adapted to the user's wording. Gold 「食」 badge on the portrait.
@@ -1343,12 +1343,64 @@ keeps its original text; the rules below are the current ones.
   character; the 12月3日 section is demoted to second and its previously
   merged 400 paragraphs moved out. `update-notice.js` `latest` is the single
   date source (`2026.12.07`). The recent-notice file stays at 150 lines.
+- 2026-12-07 400 follow-up 6 (battle-loading BGM must not fall back to hall):
+  every battle entry calls `GameBGM.primeBattle(battleTrack(...))` before setting
+  `state.view = "battleLoading"`; `bgm.js` used to treat every non-`battle` view
+  as hall and switched BGM back to `villa.ogg` during loading, so players heard
+  the hall theme at battle start (worst with 罗曼 + 普雷希 because the
+  battle-start awakening and portrait preload make the loading window longer).
+  `primeBattle` now records `primedBattle`, `keyFor` keeps that track (or the
+  current one) for `battleLoading`, and `update` clears the marker when the
+  loading view ends; `battleBgm` still takes over once the battle starts.
+  Real-browser `Audio.src` hook verifies no hall theme from click to battle.
+- 2026-12-07 400 follow-up 7 (deleted-resource assertions + hundred-eyes continuation):
+  the four root-level redundant portrait files deleted in follow-up 5 are now
+  first-class assertions, not just a deletion: `tools/deleted-arts-400.json`
+  records each old path / blob SHA / size, its kept in-game WEBP counterpart,
+  and whether it was an exact duplicate blob (3 files) or the 508 KB PNG
+  already transcoded into a 201 KB WEBP (1 file). `check-400-roman.js` K1~K5
+  assert: old paths absent, four in-game arts present and byte-exact, zero
+  source / manifest / resource-checker references to old names, receipts and
+  the release-package verifier in agreement; REVERT groups flip each assertion
+  red. `RuinsWithererSkills.endTurn` now records remaining ally uids into
+  `battle.hundredEyesResume` when any prompt sets `battle.locked` mid-drive,
+  `fireHundredEyes` refuses to log a virtual kill while locked, and
+  `resumeInterruptedActions` replays the remaining virtual kills before the
+  share queue (registered in compact / checkpoint / cleanup tables). The
+  end-turn driver now only calls `scheduleShare` instead of synchronously
+  activating a share prompt (394 discipline). The BGM fix gained a real
+  dungeon `ruins_sand_city` entry with 普雷希 in the party (R4).
+- 2026-12-08 401 lossless WebP conversion + queen-decree extra-turn audit:
+  the eight `tenri-enemies/*.png` portraits were re-encoded to lossless WebP
+  (Pillow method 6). Each file was decoded back and its RGBA bytes/size
+  verified byte-identical (`tools/replaced-arts-401.json` records old/new
+  blob SHA, pixel SHA, size and the 485,917 B / 0.46 MiB saving); all
+  source/data-table/guard references now point at the new `.webp` names.
+  The three SHA256-whitelisted uncompressed source BGM files are untouched.
+  `check-400-roman.js` M1~M6 assert the replacement with 6 REVERT groups.
+  A real-browser audit (`test-401-queen-decree-extra-turn-skills-live.js`,
+  14/14) confirms a teammate granted an extra turn by 兽女王之命 can still
+  use active skills, active relic skills and prepare-phase relics; the
+  only "cannot click" window is the prepare-phase animation while
+  `battle.phase === 3`, which applies to every turn, not just extra ones.
+- 2026-12-08 401 roman draw adjustment + 401 lossless WebP pixel audit:
+  Roman's draw bonus changed from `drawPerTurn: 3` / `initialDraw: 2`
+  (base 2+3 / 4+2) to `1` / `1` (base 2+1 / 4+1, i.e. 3 cards per
+  turn and 5 opening cards); the runtime formulas `4 + initialDraw` /
+  `2 + drawPerTurn` are untouched. `test-401-roman-draw-live.js` verifies
+  real `BattleSystem.draw` results in a browser; `check-400-roman.js`
+  N1~N4 assert it with REVERT groups. The eight lossless WebP portraits
+  were audited three ways: manifest self-consistency, Pillow full decode
+  with RGBA SHA256 byte-identical to the old PNGs (VP8L, no lossy VP8
+  chunk), and real-browser `img.decode()` + dimension + data-table
+  reference checks. Zero corruption; the three SHA256-whitelisted
+  uncompressed source BGM files are still byte-identical.
 - 2026-12-06 400 Roman (pure-blood prince): new playable male character in
   `src/original/data-roman.js`, merged into `GameDataCharacters` by
   `data-characters.js`. Level-0 stats attack 5 / magic 1 / speed 4 / maxHp 75 /
-  bloodlust 1 / handLimit 4; `drawPerTurn: 3` and `initialDraw: 2` are the
+  bloodlust 1 / handLimit 4; `drawPerTurn: 1` and `initialDraw: 1` are the
   additive values N (engine resolves 2+N / 4+N), matching the user draft
-  "base 2+3 / base 4+2". Player-visible text uses 淫气, never the old 杀意.
+  "base 2+1 / base 4+1" (401 balance adjustment). Player-visible text uses 淫气, never the old 杀意.
   Skills: 血之狂暴 (⚔️, play-phase start, four options losing 20/40/60/80% of
   CURRENT hp for +2/+4/+6/+8 bloodlust cap this turn and full intent reset;
   an option is disabled when the loss would leave hp<=0; player may decline);

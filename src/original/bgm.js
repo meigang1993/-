@@ -11,6 +11,11 @@ window.GameBGM = (() => {
   const audio = window.BGMWebAudio?.create?.() || new Audio();
   audio.loop = true; audio.volume = 0.42; audio.preload = "auto";
   let current = "", pending = "", enabled = false, fadeId = 0;
+  // 400 复查六：primeBattle 预置的战斗曲。battleLoading 阶段 state.battle 还没建好，
+  // 但战斗曲已经选中；记录它让加载界面继续播战斗曲，不被 update() 按
+  // 「非 battle 视图 → villa」切回大厅 BGM（罗曼+普雷希开局觉醒 / 素材预加载
+  // 越慢，开场放大厅曲的窗口越明显）。
+  let primedBattle = "";
   // 时停等效果可临时挂起 BGM：按 reason 计数，最后一个解除时恢复。
   const suspends = new Set();
   let lastState = null;
@@ -28,6 +33,13 @@ window.GameBGM = (() => {
   }
   function keyFor(state) {
     if (window.startOpen) return "op";
+    // 400 复查六：战斗加载界面属于战斗态，必须沿用 primeBattle 预置的曲子
+    // （或当前正在播放的曲子），绝不回退到 villa。否则每次进战斗都会先把
+    // BGM 切成大厅曲、开场动画结束后才切回战斗曲，玩家听到的是大厅 BGM。
+    if (state?.view === "battleLoading") {
+      return primedBattle || current || state.battle?.bgmOverride
+        || state.battle?.battleBgm || "battle";
+    }
     if (state?.view === "battle") {
       if (state.battle?.victoryScreen || state.battle?.testComplete) return "";
       return state.battle?.bgmOverride || state.battle?.battleBgm || fallbackBattleBgm(state) || "battle";
@@ -83,12 +95,15 @@ window.GameBGM = (() => {
     enabled = true;
     const key = track || "battle", src = tracks[key] || key;
     if (!src) return;
+    primedBattle = key;
     current = key; pending = ""; ++fadeId;
     if (audio.src && audio.src.endsWith(src.replace(/^\.\//, ""))) { audio.volume = 0; playCurrent(); return; }
     loadSrc(src); audio.currentTime = 0; audio.volume = 0; playCurrent();
   }
   function update(state) {
     lastState = state || lastState;
+    // 加载阶段结束后清掉预置标记，避免下次误用旧曲；battleLoading 内保留。
+    if (state?.view && state.view !== "battleLoading") primedBattle = "";
     if (suspends.size) { if (!audio.paused) pauseForSuspend(); return; }
     const targetVolume = clampVolume((Number(state?.settings?.musicVolume ?? 80) || 0) / 100 * .9);
     const key = keyFor(state), src = tracks[key] || key;

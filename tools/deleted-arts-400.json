@@ -1,0 +1,42 @@
+{
+  "version": "400 复查五 / 七",
+  "note": "用户明确指令删除的 4 张仓库根目录冗余原立绘。K 组护栏按本清单逐项断言：旧路径不在仓库、游戏内 4 张立绘 blob 精确匹配、3 张与被删原图同一 blob（证明删的是冗余副本）、1 张 508KB PNG 早已转成 201KB WEBP。清单与 REVERT 反向组共同构成「删除资源算断言」。",
+  "deleted": [
+    {
+      "path": "罗曼.webp",
+      "sha": "d2e6f2527cc0b425857fbe1c1d6949786cdb6797",
+      "size": 158782,
+      "kept": "publish/assets/new-portraits/roman.30d1548a.webp",
+      "keptSha": "d2e6f2527cc0b425857fbe1c1d6949786cdb6797",
+      "keptSize": 158782,
+      "relation": "same-blob"
+    },
+    {
+      "path": "罗曼特殊.webp",
+      "sha": "76fea0760be2a98d22a4a56d806f7e40df0d19cc",
+      "size": 68416,
+      "kept": "publish/assets/new-portraits/roman-special.41cbc31d.webp",
+      "keptSha": "76fea0760be2a98d22a4a56d806f7e40df0d19cc",
+      "keptSize": 68416,
+      "relation": "same-blob"
+    },
+    {
+      "path": "罗曼准备杀戮特殊.webp",
+      "sha": "caf34dc9d8eb6c32b6adaee9b760884daac80229",
+      "size": 64900,
+      "kept": "publish/assets/new-portraits/roman-slaughter-special.18d4a21d.webp",
+      "keptSha": "caf34dc9d8eb6c32b6adaee9b760884daac80229",
+      "keptSize": 64900,
+      "relation": "same-blob"
+    },
+    {
+      "path": "罗曼准备杀戮.png",
+      "sha": "b6ec313292814220b3a47195b1b14b25d4a9f61d",
+      "size": 508169,
+      "kept": "publish/assets/new-portraits/roman-slaughter.dbb6e90f.webp",
+      "keptSha": "0b4c7874ced00136b117cf943a78a52d95e38641",
+      "keptSize": 201022,
+      "relation": "png-to-webp"
+    }
+  ]
+}

@@ -49,7 +49,7 @@ const check = (name, ok, extra = "") => {
       A.hasChar && A.cost === 120 && A.flag === "romanNurseryUnlocked"
       && JSON.stringify(A.skillNames) === JSON.stringify(["血之狂暴", "饮欲而战", "准备杀戮"])
       && A.stats.attack === 5 && A.stats.maxHp === 75
-      && A.stats.drawPerTurn === 3 && A.stats.initialDraw === 2);
+      && A.stats.drawPerTurn === 1 && A.stats.initialDraw === 1);
     check("A3 皮肤两条（默认 + 特殊立绘）与公告 400",
       A.skinIds.includes("roman_default") && A.skinIds.includes("roman_level_10_special")
       && A.notice);

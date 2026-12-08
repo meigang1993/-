@@ -5,6 +5,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
   || "/data/workspace/repo/.playwright-browsers";
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 const { chromium } = require("playwright");
 const ROOT = path.resolve(__dirname, "..");
 
@@ -239,13 +240,23 @@ const ROOT = path.resolve(__dirname, "..");
     return R;
   });
 
-  // 资源逐字节校验放在 Node 侧（浏览器上下文没有 fs）。
-  const png = fs.readFileSync(path.join(ROOT,
-    "publish/assets/tenri-enemies/merged-ghouls.1a7ef581.png"));
+  // 资源逐字节校验放在 Node 侧（浏览器上下文没有 fs）。401 起立绘是
+  // lossless WebP（像素逐字节一致），大小 / SHA / RIFF 块按新清单校验。
+  const webp = fs.readFileSync(path.join(ROOT,
+    "publish/assets/tenri-enemies/merged-ghouls.8f413ed4.webp"));
   const ogg = fs.readFileSync(path.join(ROOT,
     "publish/assets/new-bgm/merged-ghouls.c9517ec8.ogg"));
-  const assets = { pngBytes: png.length, oggBytes: ogg.length,
-    oggHead: ogg.slice(0, 4).toString() };
+  const repList = JSON.parse(fs.readFileSync(path.join(ROOT,
+    "tools/replaced-arts-401.json"), "utf8"));
+  const repEntry = repList.entries.find(e => e.new.endsWith(
+    "merged-ghouls.8f413ed4.webp"));
+  const assets = { webpBytes: webp.length, oggBytes: ogg.length,
+    oggHead: ogg.slice(0, 4).toString(),
+    riff: webp.slice(0, 4).toString(), webpTag: webp.slice(8, 12).toString(),
+    hasVP8L: webp.includes(Buffer.from("VP8L")),
+    sha256: crypto.createHash("sha256").update(webp).digest("hex"),
+    entry: repEntry ? { newSize: repEntry.newSize, newSha256: repEntry.newSha256,
+      pixelSame: repEntry.pixelSame, savedBytes: repList.savedBytes } : null };
 
   const results = [];
   const ck = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail });
@@ -302,9 +313,14 @@ const ROOT = path.resolve(__dirname, "..");
     && out.hand?.attrsPleasure, out.hand);
   ck("12 AI 优先实体杀牌输出（触发群尸齐攻）",
     out.ai?.hasMove && out.ai?.card === "杀（普攻）", out.ai);
-  ck("13 立绘与未压缩 BGM 均落盘（png >400KB / ogg >1MB / OggS 头）",
-    assets.pngBytes > 400000 && assets.oggBytes > 1000000
-    && assets.oggHead === "OggS", assets);
+  ck("13 立绘 lossless WebP 像素无损 / 未压缩 BGM 原样落盘（RIFF+VP8L / OggS）",
+    assets.webpBytes === 390526 && assets.oggBytes > 1000000
+    && assets.oggHead === "OggS" && assets.riff === "RIFF"
+    && assets.webpTag === "WEBP" && assets.hasVP8L
+    && assets.sha256 === "8f413ed4d255b52042798064bbecfc3e8765f2430d35aa59d45e536b897c264c"
+    && assets.entry?.newSize === 390526
+    && assets.entry?.pixelSame === true
+    && assets.entry?.savedBytes === 485917, assets);
   ck("14 全程零 JS 错误", errors.length === 0
     && (out.errors?.inner || []).length === 0,
     { page: errors.slice(0, 3), inner: out.errors?.inner });

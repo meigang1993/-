@@ -182,11 +182,11 @@ check("A", "A4 精英节点二选一：杰明单挑 / 防爆队+帕琦琦+突击
   /choices\.push\(\["tenri_jamin"\]\)/.test(poolSrc)
   && /choices\.push\(\["tenri_guard", "tenri_pakiki", "tenri_assault"\]\)/.test(poolSrc)
   && !/elite\[0\]/.test(poolSrc));
-check("A", "A5 立绘与 BGM 逐字节接入、SHA256 自洽（348 起清单已清理）、未压缩未转码",
-  /art: "\.\/assets\/tenri-enemies\/pakiki\.9132a87b\.png"/.test(enemies)
+check("A", "A5 立绘 lossless WebP（像素逐字节一致）与 BGM 逐字节接入、SHA256 自洽（348 起清单已清理）",
+  /art: "\.\/assets\/tenri-enemies\/pakiki\.34df257b\.webp"/.test(enemies)
   && /bgm: "\.\/assets\/new-bgm\/pakiki\.fc9e11ec\.ogg"/.test(enemies)
-  && ASSET_SHA("publish/assets/tenri-enemies/pakiki.9132a87b.png")
-     === "9132a87b9ebad231422f26f6c9562ffc6c834908d9cf3b29d2629ccbab9385f2"
+  && ASSET_SHA("publish/assets/tenri-enemies/pakiki.34df257b.webp")
+     === "34df257b446dd3af214249f9c45332da1b116449e77f6135ddfcc7a6f7be2f9e"
   && ASSET_SHA("publish/assets/new-bgm/pakiki.fc9e11ec.ogg")
      === "fc9e11ecfb87bc6836301b7ca94dae516bc586762d31aeec217756e7cc7b1b6f"
   && fs.statSync(path.join(ROOT, "publish/assets/new-bgm/pakiki.fc9e11ec.ogg")).size === 2460325
