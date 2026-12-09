@@ -41,6 +41,7 @@ const DISPATCHERS = [
   ["battle-combat-attack-flow.js", "出牌者侧杀牌前置链"],
   ["ruins-enemy-skills.js", "废墟敌人技能"],
   ["ruins-witherer-skills.js", "凋零者被动"],
+  ["ruins-witherer-hundred-eyes.js", "凋零者百眼魅魔续算（406 拆出）"],
   ["machine-factory-skills.js", "机械工厂【防御系统】"],
   ["edis-skills.js", "伊迪斯【无限暗刃】"],
   ["ruins-carrier-armor.js", "装甲运输车【坚硬装甲】（本轮新增）"],
@@ -124,6 +125,12 @@ const CONFIRMED_GUARDED = new Set([
   //     的「前 12 行」上下文窗口。守卫确实存在，故列入已确认白名单。
   "beforeSlash",
   "beforeHeal",
+  // 14) resumeHundredEyes —— 400 复查七【百眼魅魔】挂起后的续算链：
+  //    真正的技能发动发生在 endTurn，那里已有 `if (timeStopped(unit)) return;`
+  //    （406 后随函数整体搬进 ruins-witherer-hundred-eyes.js，守卫逐字保留）。
+  //    续算只补跑已被弹窗吞掉的剩余段，不是一次新的技能发动，重复判时停
+  //    反而会让解锁后的补段凭空消失。历史审计一直漏登记此项，非 406 引入。
+  "resumeHundredEyes",
   // 11) blocksKillTarget —— 希尔德【暗幕隐身】是锁定技，会真正改变战局
   //     （让她不可被实体单体【杀】指定），不是纯查询；守卫写在 ruins-elite-skills.js
   //     的 stealthOn 内部，因为它有三个互不重合的入口（目标选择 / 饰品自动斩 / UI）。

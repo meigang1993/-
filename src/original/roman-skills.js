@@ -8,6 +8,13 @@
 window.RomanSkills = (() => {
   // 378 拆分纪律：取不到子模块必须抛错，静默放行会让血之狂暴整个弹窗凭空消失。
   if (!window.RomanRage) throw new Error("[roman-rage] 模块未装配：roman-rage.js 必须先于 roman-skills.js 加载");
+  // 405 拆分复查：子模块在但漏导出某个入口时，解构会得到 undefined，而所有
+  // 调用点都是可选链 → 弹窗「点了没反应」且不报错。必须在解构前逐个校验。
+  if (typeof window.RomanRage.playPhaseStart !== "function"
+    || typeof window.RomanRage.rageOptionState !== "function"
+    || typeof window.RomanRage.chooseRage !== "function") {
+    throw new Error("[roman-rage] 入口不全：playPhaseStart / rageOptionState / chooseRage 必须全部为函数");
+  }
   const D = () => window.GameDataRoman;
   const hasSkill = (unit, name) => !!unit
     && (unit.skills || []).some(s => s && s.name === name);

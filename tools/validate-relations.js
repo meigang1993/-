@@ -19,6 +19,9 @@ context.window = context;
   "data-characters-extra.js",
   "data-future-characters.js",
   "data-new-characters.js",
+  // 400/446 罗曼角色由 data-roman.js 注入 data-characters.js 的展开项，
+  // 漏装配会让 unlockHints.roman 报「未知角色」（历史夹具缺口，非 406 引入）。
+  "data-roman.js",
   "data-characters.js",
   "character-progression.js",
   "character-enhance.js",
@@ -220,7 +223,7 @@ const dependencies = [
   ["ui-battle-units-status.js", "ui-battle-units.js"],
   ["ui-hand-controls.js", "ui-hand-view.js"],
   ["maria-honor-blessing.js", "artina-maria-skills.js"],
-  ["ruins-witherer-virtual-kill.js", "ruins-witherer-skills.js"],
+  ["ruins-witherer-virtual-kill.js", "ruins-witherer-hundred-eyes.js", "ruins-witherer-skills.js"],
   ["store-merged-skills-repair.js", "store-repairs.js"],
 ];
 validateScripts(publish, sourceDir, unique, fail, dependencies);

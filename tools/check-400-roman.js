@@ -113,11 +113,11 @@ const INJECT = {
     'tools/deleted-arts-400.json', 'tools/deleted-arts-MISSING.json']] },
   noGameArtsPath: { "src/original/data-roman.js": [[
     '"./assets/new-portraits/roman.30d1548a.webp"', '"罗曼.webp"']] },
-  noHundredEyesResume: { "src/original/ruins-witherer-skills.js": [[
+  noHundredEyesResume: { "src/original/ruins-witherer-hundred-eyes.js": [[
     'battle.hundredEyesResume = {', 'battle.NO_RESUME = {']] },
   noVirtualKillLockedGuard: { "src/original/ruins-witherer-virtual-kill.js": [[
     '    if (state?.battle?.locked) return false;\n', '']] },
-  noDeferSchedule: { "src/original/ruins-witherer-skills.js": [[
+  noDeferSchedule: { "src/original/ruins-witherer-hundred-eyes.js": [[
     '      scheduleDeferredShares(state, battle);\n',
     '      const share = window.HoshinoKaiichiShare?.(deps); share?.activateShare?.(state);\n']] },
   noResumeHook: { "src/original/battle-manual-continuation-resume.js": [[
@@ -212,6 +212,29 @@ const INJECT = {
     'discards.map(safeDiscard)', 'discards']] },
   no402IndexReset: { "src/original/roman-rage.js": [[
     '    b.selectedCardIndex = null; b.selectedCostCardIndex = null;\n', '']] },
+  // ── 405 拆分复查：跨模块入口级守卫（缺一即显式抛错） ──
+  no405EntryGuard: { "src/original/roman-skills.js": [[
+    '  if (typeof window.RomanRage.playPhaseStart !== "function"\n'
+    + '    || typeof window.RomanRage.rageOptionState !== "function"\n'
+    + '    || typeof window.RomanRage.chooseRage !== "function") {\n'
+    + '    throw new Error("[roman-rage] 入口不全：playPhaseStart / rageOptionState / chooseRage 必须全部为函数");\n'
+    + '  }\n', '']] },
+  no405PartialGuard: { "src/original/roman-skills.js": [[
+    '    || typeof window.RomanRage.chooseRage !== "function") {',
+    '    ) {']] },
+  // ── 406 安全拆分：百眼魅魔整块搬出，四组 REVERT 各精准打红 P16 ──
+  no406SplitGuard: { "src/original/ruins-witherer-skills.js": [[
+    '  if (!window.RuinsWithererHundredEyes\n'
+    + '    || typeof window.RuinsWithererHundredEyes !== "function") {\n'
+    + '    throw new Error("[ruins-witherer-hundred-eyes] 模块未装配：ruins-witherer-hundred-eyes.js 必须先于 ruins-witherer-skills.js 加载");\n'
+    + '  }\n', '']] },
+  no406EntryGuard: { "src/original/ruins-witherer-skills.js": [[
+    ' || typeof resumeHundredEyes !== "function"', '']] },
+  no406Bundle: { "tools/publish-bundles.json": [[
+    '    "ruins-witherer-hundred-eyes.js",\n    "ruins-witherer-skills.js"',
+    '    "ruins-witherer-skills.js",\n    "ruins-witherer-hundred-eyes.js"']] },
+  no406Fixture: { "tools/fixtures/ruins-witherer-skills-before-406.txt": [[
+    'function endTurn(state, unit) {', 'function endTurnBROKEN(state, unit) {']] },
 };
 const read = rel => { let t = fs.readFileSync(path.join(ROOT, rel), "utf8");
   for (const [a, b] of (INJECT[REVERT] || {})[rel] || []) t = t.replace(a, b); return t; };
@@ -709,7 +732,8 @@ check("K5", "素材清单 / 资源检查器 / 立绘目录零旧图名残留（�
   { strayArts });
 
 // ── L. 400 复查七：百眼魅魔 × 半魅魔血 × 虚拟牌断续 + BGM 真实副本补验 ──
-const witherer = src("src/original/ruins-witherer-skills.js");
+const witherer = src("src/original/ruins-witherer-hundred-eyes.js")
+  + "\n" + src("src/original/ruins-witherer-skills.js");
 const virtualKill = src("src/original/ruins-witherer-virtual-kill.js");
 const resumeSrc = src("src/original/battle-manual-continuation-resume.js");
 check("L1", "百眼魅魔批量驱动中途 locked 时挂 hundredEyesResume 且导出续算函数",
@@ -1011,6 +1035,45 @@ check("P14", "402 收尾专项实机补断言：浮点满血 / 干净弃牌堆 /
   && live402.includes("revertConvertedCopy")
   && live402.includes("RomanRage")
   && live402.includes("rage-discard"));
+check("P15", "405 拆分复查：入口级守卫 + 子模块三入口导出齐全 + 专项实机 / QA / 公告同步",
+  romanSrc.includes("[roman-rage] 入口不全")
+  && romanSrc.includes('typeof window.RomanRage.playPhaseStart !== "function"')
+  && romanSrc.includes('typeof window.RomanRage.rageOptionState !== "function"')
+  && romanSrc.includes('typeof window.RomanRage.chooseRage !== "function"')
+  && rageSrc.includes("return { playPhaseStart, rageOptionState, chooseRage, safeDiscard, intentMax };")
+  && exists("tools/test-405-split-entry-guard-live.js")
+  && has("tools/qa-test-catalog.js", "test-405-split-entry-guard-live.js")
+  && has("src/original/update-notice-recent.js", "【405 拆分复查】"));
+// ── P16 · 406 安全拆分：百眼魅魔整块搬出 ruins-witherer-hundred-eyes.js ──
+const withererMain = src("src/original/ruins-witherer-skills.js");
+const heSrc = src("src/original/ruins-witherer-hundred-eyes.js");
+const heFixture = src("tools/fixtures/ruins-witherer-skills-before-406.txt");
+const HE_GOLDEN_SHA256 = "a89deaae31530234d0307d93354785463a914b97390a21cc9342a1df8456fb32";
+check("P16", "406 安全拆分：子模块 / 装配顺序 / 全局名 / 两级守卫 / 导出面 / 原版固化基准 / 专项实机",
+  exists("src/original/ruins-witherer-hundred-eyes.js")
+  && (() => { const k = JSON.parse(src("tools/publish-bundles.json"))["battle-skills"];
+    const i = f => k.indexOf(f);
+    return i("ruins-witherer-common.js") >= 0
+      && i("ruins-witherer-common.js") < i("ruins-witherer-virtual-kill.js")
+      && i("ruins-witherer-virtual-kill.js") < i("ruins-witherer-hundred-eyes.js")
+      && i("ruins-witherer-hundred-eyes.js") < i("ruins-witherer-skills.js"); })()
+  && has("src/original/runtime-globals.js", '"RuinsWithererHundredEyes"')
+  && has("tools/check-test-module-deps.js", 'dep: "ruins-witherer-hundred-eyes.js"')
+  && has("tools/check-split-assembly.js", '"ruins-witherer-hundred-eyes.js"')
+  && has("tools/validate-relations.js", '"ruins-witherer-hundred-eyes.js"')
+  && withererMain.includes("[ruins-witherer-hundred-eyes] 模块未装配")
+  && withererMain.includes("[ruins-witherer-hundred-eyes] 入口不全")
+  && withererMain.includes('typeof endTurn !== "function"')
+  && withererMain.includes('typeof resumeHundredEyes !== "function"')
+  && !withererMain.includes("function endTurn(state, unit)")
+  && !withererMain.includes("function resumeHundredEyes(state)")
+  && heSrc.includes("return { endTurn, resumeHundredEyes, scheduleDeferredShares };")
+  && /return \{[^}]*modifyOutgoingDamage, afterDamage, endTurn, resumeHundredEyes/.test(withererMain)
+  && crypto.createHash("sha256").update(heFixture).digest("hex") === HE_GOLDEN_SHA256
+  && exists("tools/check-406-witherer-split.js")
+  && exists("tools/test-406-witherer-split-live.js")
+  && has("tools/qa-test-catalog.js", "test-406-witherer-split-live.js")
+  && has("src/original/update-notice-recent.js", "【406 安全拆分】"));
 
 const red = results.filter(r => !r.ok).map(r => r.id);
 console.log(`\nREVERT=${REVERT || "none"} RED=${JSON.stringify(red)}`);
@@ -1059,6 +1122,9 @@ if (!REVERT) {
     no402SplitBundle: ["P11"], no402SplitGuard: ["P12"],
     no402SplitGlobal: ["P11"], no402HpClean: ["P13"],
     no402SafeDiscard: ["P2"], no402IndexReset: ["P13"],
+    no405EntryGuard: ["P15"], no405PartialGuard: ["P15"],
+    no406SplitGuard: ["P16"], no406EntryGuard: ["P16"],
+    no406Bundle: ["P16"], no406Fixture: ["P16"],
 
   }[REVERT] || [];
   const same = JSON.stringify(red) === JSON.stringify(EXPECT);

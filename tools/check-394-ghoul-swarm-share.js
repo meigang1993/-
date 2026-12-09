@@ -10,7 +10,7 @@ const files = {
   bundle: fs.readFileSync(path.join(__dirname, "..", "publish", "bundles", "battle-skills.min.js"), "utf8"),
   attackFlow: read("battle-combat-attack-flow.js"),
   shareQueue: read("hoshino-kaiichi-share-queue.js"),
-  witherer: read("ruins-witherer-skills.js"),
+  witherer: read("ruins-witherer-hundred-eyes.js") + "\n" + read("ruins-witherer-skills.js"),
   resume: read("battle-manual-continuation-resume.js"),
   catalog: fs.readFileSync(path.join(__dirname, "qa-test-catalog.js"), "utf8"),
   notice: read("update-notice-recent.js"),
@@ -83,11 +83,17 @@ T("07 385 挂起 ghoulSwarmResume 与 392 技能载荷排除仍在",
   /battle\.ghoulSwarmResume = \{/.test(c) && /b\.ghoulSwarmResume = \{ \.\.\.pending/.test(c)
   && /card\.type === "skill" \|\| card\._evaShadowSlash/.test(c)
   && /card\._ghoulSwarmDone/.test(c));
-T("08 压缩产物同源：3 处 defer（百眼 + 主循环 + 续算）与两处 helper 调度都在",
-  (b.match(/_deferSharePrompts=!0/g) || []).length === 3
+// 406 收口：旧断言写 3 处，但百眼 endTurn / resumeHundredEyes 各有一处 defer，
+// 加群尸 beforeKillTargeted / resumeGhoulSwarm 两处，历史产物一直是 4 处（实测
+// 3727b5a 与 406 后同为 4），属护栏自身漏算，不是拆分引入的增量。顺带把 406 的
+// 装配顺序也纳入产物同源判据。
+T("08 压缩产物同源：4 处 defer（百眼驱动+续算 / 群尸主循环+续算）与两处 helper 调度都在",
+  (b.match(/_deferSharePrompts=!0/g) || []).length === 4
   && /scheduleDeferredShares\(e,s\)/.test(b)
   && /scheduleDeferredShares\(e,a\)/.test(b)
-  && /HoshinoKaiichiShareQueue/.test(b));
+  && /HoshinoKaiichiShareQueue/.test(b)
+  && b.indexOf("RuinsWithererHundredEyes=") > 0
+  && b.indexOf("RuinsWithererHundredEyes=") < b.indexOf("window.RuinsWithererSkills="));
 T("09 攻击流程的 locked 守卫未被改动（根因成立，修在技能侧）",
   /if \(checkDefeat\(state\) \|\| state\.battle\?\.locked\) return;/.test(files.attackFlow));
 T("10 半魅魔血弹窗工厂仍认 _deferSharePrompts（推迟判据有效）",

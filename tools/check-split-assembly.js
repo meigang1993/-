@@ -60,7 +60,7 @@ const SPLITS = [
   { main: "ui-battle-units.js", deps: ["GameUIBattleUnitStatus"] },
   { main: "ui-hand-view.js", deps: ["GameUIHandControls"] },
   { main: "artina-maria-skills.js", deps: ["MariaHonorBlessing"] },
-  { main: "ruins-witherer-skills.js", deps: ["RuinsWithererVirtualKill"] },
+  { main: "ruins-witherer-skills.js", deps: ["RuinsWithererVirtualKill", "RuinsWithererHundredEyes"] },
   { main: "store-repairs.js", deps: ["StoreMergedSkillsRepair"] },
   // 400 复查：管家手册成果记录底座（预防性拆分，180 行 → 约 140 行）。
   { main: "butler-manual-progress.js", deps: ["ButlerManualFeats"] },
@@ -147,7 +147,7 @@ if (!fs.existsSync(bundlesPath)) {
     "ui-battle-units.js": ["ui-battle-units-status.js"],
     "ui-hand-view.js": ["ui-hand-controls.js"],
     "artina-maria-skills.js": ["maria-honor-blessing.js"],
-    "ruins-witherer-skills.js": ["ruins-witherer-virtual-kill.js"],
+    "ruins-witherer-skills.js": ["ruins-witherer-virtual-kill.js", "ruins-witherer-hundred-eyes.js"],
     "store-repairs.js": ["store-merged-skills-repair.js"],
     "ruins-dragon-skills.js": ["ruins-dragon-tailgun.js"],
     "local-core-dungeon.js": ["local-core-dungeon-settlement.js"],

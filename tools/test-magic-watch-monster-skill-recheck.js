@@ -112,7 +112,7 @@ const DISPATCHERS = [
   "battle-card-playability.js", "battle-card-resume-hooks.js", "battle-counter-triggers.js",
   "battle-damage-resolution.js", "battle-damage-triggers.js", "battle-end-phase.js",
   "battle-turn-start.js", "enemy-kill-hooks.js", "battle-combat-attack-flow.js",
-  "ruins-enemy-skills.js", "ruins-witherer-skills.js", "machine-factory-skills.js",
+  "ruins-enemy-skills.js", "ruins-witherer-skills.js", "ruins-witherer-hundred-eyes.js", "machine-factory-skills.js",
   "edis-skills.js", "ruins-carrier-armor.js", "sakura-risa-lifecycle-skills.js",
   "ruins-elite-skills.js",
 ];

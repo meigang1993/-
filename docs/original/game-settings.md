@@ -1553,3 +1553,74 @@ keeps its original text; the rules below are the current ones.
   Live specs 402 A2/A2b and 403 A1b plus guard `check-403-discard-flight.js`
   E3 (with REVERT `no404ShortLabel`) lock the two-character label and the
   migrated title. Notice / AGENTS / 开发日记 §404 synced.
+
+- **405 split follow-up (canonical, 2026-12-09)**: pulled the user-uploaded
+  `鬼舞辻无零.png` (1248×1248 PNG, 342,360 B) from remote commit `93eeee17`
+  by exact git blob SHA; it is a root-directory source art with **no code
+  reference yet** and is not wired into the game — do not auto-convert or
+  delete it without a separate instruction. Full audit of the 402 split
+  (`roman-rage.js` + `roman-skills.js` aggregator) found **no functional BUG
+  or behaviour change**: bundle order, global registration, module-dependency
+  guard, 189-line cap, identical 15-item export surface before/after, all 13
+  `RomanSkills.*` call sites, and the compressed bundle order all verified;
+  14 live specs, 89/89 REVERT groups and `check:all` 7/7 stayed green.
+  **One new failure mode introduced by the split was fixed**: the 402 guard
+  only covered "sub-module entirely missing"; if the sub-module exists but
+  omits an export, destructuring yields `undefined` and every call site uses
+  optional chaining, so the picker silently does nothing with zero console
+  errors. The aggregator now `typeof`-checks `playPhaseStart`,
+  `rageOptionState` and `chooseRage` before destructuring and throws
+  `[roman-rage] 入口不全` if any is not a function. Guard `check-400-roman.js`
+  adds **P15** plus REVERTs `no405EntryGuard` / `no405PartialGuard`; real
+  browser spec `tools/test-405-split-entry-guard-live.js` (8 assertions)
+  injects missing module / missing export / non-function / recovery.
+  Notice / AGENTS / 开发日记 §405 synced; still local, not pushed.
+
+- **406 witherer split (canonical, 2026-12-09)**: moved the whole 【百眼魅魔】
+  block (`endTurn`, `scheduleDeferredShares`, `resumeHundredEyes`, ~91 lines
+  including every 385/394/400 comment) out of `ruins-witherer-skills.js`
+  into a new **factory** module `ruins-witherer-hundred-eyes.js`; the five
+  deps (`visible / alive / log / timeStopped / fireHundredEyes`) are injected
+  by the aggregator so `RuinsWithererVirtualKill` is still instantiated once.
+  Main file 186 -> 111 lines, submodule 100 lines, both under the 189 cap.
+  Bundle order: common < virtual-kill < hundred-eyes < skills; global name,
+  module-dep guard, assembly/relation tables and 13 VM/static fixtures all
+  synced. Export surface of 6 names unchanged, zero caller edits. Two-level
+  guards: missing module throws, and every destructured entry is `typeof`
+  checked before use (405 discipline applied to a factory product too).
+  **Equivalence proof**: `tools/check-406-witherer-split.js` freezes the
+  pre-split full source as `tools/fixtures/ruins-witherer-skills-before-406.txt`
+  with a fixed SHA256 (external baseline, never reads git HEAD), then runs
+  two independent VM contexts (original vs split) over **416 input cases**
+  covering every early-return / suspend / resume branch and compares logs,
+  lines, discards, virtual kills, HP, hands and battle flags: **zero drift**.
+  A `swapBody` REVERT corrupting one suit check must turn B3 red, proving the
+  harness is not vacuously green. Live spec
+  `tools/test-406-witherer-split-live.js` (11 assertions) injects missing
+  module / missing export / non-function / non-factory and drives real
+  `endTurn` + `resumeHundredEyes`. Guard `check-400-roman.js` adds P16 plus
+  4 REVERTs. **Rebuild publish bundles before running browser specs**: with
+  only the manifest edited, the browser still loads the old bundle and the
+  missing-module injection looks like a product failure (fixture artefact).
+  Notice / AGENTS / 开发日记 §406 synced; new portrait retained; still local,
+  not pushed, not packaged.
+
+- **407 electro-counter trigger (canonical, 2026-12-09)**: the mechanical bull
+  king's 【电磁反制装置】 now fires on **damage from an entity card or a virtual
+  card** (`CardUtils.isEntityOrVirtualCard(damageCard)`), not only on 杀 cards.
+  Entity tactics (e.g. 枪林弹雨), virtual tactics, entity/virtual 杀 all trigger;
+  `type:"skill"` payloads and DOT (burn / poison / shock) still do not. This is
+  the same rule as 【心血之咒】 and restores the skill text 「受到伤害后」. The
+  device is removed from 306's six unified counterattack points; the 306 AGENTS
+  paragraph is kept verbatim because static contracts C2/C4 depend on it. The
+  counter itself deals a `type:"skill"` payload, so no self-retrigger. **Combo /
+  AoE continuation audit on real publish**: 3-hit combo → 3 counter judgements,
+  all 3 hits land, no `locked`; real `useCard` sweep on 3 enemies → all 3 lose
+  HP, exactly 1 counter; real 半魅魔血 share-prompt flow → zero suspension and
+  zero lost segments; manual `locked` injection → remaining targets recorded in
+  `demonInvasionResume` and no fake 「反制成功」 log. **No continuation BUG**:
+  the existing `captureHitContinuation` → resume chain protects batch segments.
+  Static guard `check-407-electro-counter.js` + live spec
+  `test-407-electro-counter-live.js` added; notice §407, AGENTS 407, 开发日记 §407
+  synced. New portrait retained; still local, not pushed, not packaged.
+

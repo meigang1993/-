@@ -150,6 +150,10 @@ const ORDER_DEPENDENCIES = [
     consumers: ["ruins-witherer-skills.js"],
   },
   {
+    file: "ruins-witherer-hundred-eyes.js",
+    consumers: ["ruins-witherer-skills.js"],
+  },
+  {
     file: "store-merged-skills-repair.js",
     consumers: ["store-repairs.js"],
   },

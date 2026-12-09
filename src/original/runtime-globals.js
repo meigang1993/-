@@ -34,6 +34,7 @@
     "triggerAceUnlockEvent", "triggerOrcDungeonUnlockEvent", "triggerPostUnderwaterTrainClearEvents", "triggerUnderwaterTrainUnlockEvent",
     "triggerTenriInstituteUnlockEvent", "completeTenriInstituteUnlockEvent",
     "tryLittleElranaEncounter", "tryAbeKarunaEncounter", "WithererSkills",
+    "RuinsWithererHundredEyes",
     "GameDataRoman", "RomanRage", "RomanSkills", "RomanUnlockEvents", "completeRomanNurseryUnlockEvent"
   ];
 

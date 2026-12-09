@@ -117,7 +117,7 @@ console.log("\n--- B stolenFromUid 的写入语义 ---");
   const all = ["ace-skills.js", "bakar-core-skills.js", "battle-card-tactics.js",
     "catherine-skills.js", "guest-aileng-skills.js", "hitwell-skills.js",
     "miller-skills.js", "nonoka-new-moon-skills.js", "orc-drone-skills.js",
-    "ruins-witherer-skills.js", "underwater-train-target-actions.js",
+    "ruins-witherer-skills.js", "ruins-witherer-hundred-eyes.js", "underwater-train-target-actions.js",
     "witherer-relic-skills.js", "cadicis-responsibility.js",
     "hoshino-kaiichi-share-resolution.js"];
   const guarded = all.filter(f => /if\s*\(![\w.]*\.?stolenFromUid\)/.test(read(f)));

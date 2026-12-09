@@ -89,11 +89,16 @@ window.MachineFactorySkills = deps => {
   }
   // 参数名用 damageCard：函数体内已有 const { card } = drawJudge(...)，重名会解析报错。
   function afterDamage(state, actor, target, hpLoss, damage, damageCard = null) {
-    // 反击类统一口径：只有实体杀或虚拟杀造成的伤害才触发电磁反制装置；
-    // 战术牌 / 技能伤害 / 燃烧毒感电等状态 DOT 一律不反制。
+    // 407 口径：电磁反制装置由【实体牌或虚拟牌造成的伤害】触发，不再限制为【杀】牌
+    // （与【心血之咒】同口径，回技能文本「受到伤害后」的本意）。
+    // 判定集中走 CardUtils.isEntityOrVirtualCard：实体牌（含战术牌、转换牌）与
+    // 虚拟牌都算；type:"skill" 的纯技能伤害载荷、燃烧/毒/感电等状态 DOT 一律不反制。
+    // 不接 306 的杀牌统一判据——那会把实体战术牌挡掉，与本次需求不符。
+    // 反击自身生成的虚拟杀仍算虚拟牌伤害，但反制执行体打的是 type:"skill" 载荷，
+    // 不会二次触发本装置，不存在 A→B→A 自激。
     if (!hpLoss || target.ai !== "mechanical_bull_king" || !target.annihilationMode
       || hpPct(target) >= .6 || actor?.hp <= 0 || actor.uid === target.uid
-      || !window.BattleCounterattackRules?.isTriggerCard?.(damageCard)) return;
+      || !window.CardUtils?.isEntityOrVirtualCard?.(damageCard)) return;
     window.BattleLines?.skill(state, target, "电磁反制装置");
     const { card, success } = drawJudge(state.battle, target, "电磁反制装置", black);
     window.BattleLog.add(state, `${target.name} 电磁反制判定：${card.suit}${card.name}，${success ? "反制成功" : "未触发"}。`);

@@ -39,7 +39,15 @@ const read = rel => {
     t = t.replace("      || !window.BattleCounterattackRules?.isTriggerCard?.(card)) return;", ") return;", 1);
   }
   if (REVERT === "machine" && rel === SRC + "machine-factory-skills.js") {
-    t = t.replace("      || !window.BattleCounterattackRules?.isTriggerCard?.(damageCard)) return;", ") return;", 1);
+    t = t.replace("      || !window.CardUtils?.isEntityOrVirtualCard?.(damageCard)) return;", ") return;", 1);
+  }
+  if (REVERT === "machine407" && rel === SRC + "machine-factory-skills.js") {
+    // 407 反向：把新判据改回 306 的杀牌统一判据，B4 / C5 都应打红。
+    t = t.replace("      || !window.CardUtils?.isEntityOrVirtualCard?.(damageCard)) return;",
+      "      || !window.BattleCounterattackRules?.isTriggerCard?.(damageCard)) return;", 1);
+  }
+  if (REVERT === "machineDoc" && rel === SRC + "data-machine-factory-enemies.js") {
+    t = t.split("受到实体牌或虚拟牌伤害后").join("仅由【杀】（实体或虚拟）触发");
   }
   if (REVERT === "hitwell" && rel === SRC + "hitwell-skills.js") {
     // 反向：把回原版的判据改回 306 统一判据，B5 应打红。
@@ -103,7 +111,8 @@ const points = [
     "isSingleTriggerCard", "card?.counterattack"],
   ["B2", "刺刀AK47", "manny-skills.js", "isSingleTriggerCard", "mannyCounter: true, counterattack: true"],
   ["B3", "终焉回旋斩", "guest-characters-skills.js", "isTriggerCard", ""],
-  ["B4", "电磁反制装置", "machine-factory-skills.js", "isTriggerCard?.(damageCard)", ""],
+  // 407：电磁反制装置回原版口径，不接 306 杀牌统一判据，由 B4/C5 专职守住。
+  ["B4", "电磁反制装置", "machine-factory-skills.js", "isEntityOrVirtualCard?.(damageCard)", "", true],
   ["B5", "心血之咒（回原版）", "hitwell-skills.js", "isEntityOrVirtualCard?.(card)", "", true],
   ["B6", "以牙还牙（回原版）", "bondi-skills.js", 'if (!hpLoss || target?.ai !== "orc_king_bondi"', "", true],
   ["B7", "剑盾反攻", "underwater-train-target-counters.js", "isSingleTriggerCard", "counterattack: true"],
@@ -152,7 +161,7 @@ check("C1", "公开描述全部同步为「实体杀或虚拟杀」：复仇反�
   && extra.includes("抵消实体或虚拟【杀】后")
   && mona.includes("单体【杀】（实体或虚拟）")
   && bondi.includes("受到实体牌伤害后")
-  && machine.includes("仅由【杀】（实体或虚拟）触发")
+  && machine.includes("受到实体牌或虚拟牌伤害后")
   && future.includes("为响应实体或虚拟【杀】")
   && doc03.includes("改由实体或虚拟单体【杀】触发")
   && doc05.includes("单体【杀】（实体或虚拟）的目标")
@@ -177,6 +186,19 @@ check("C2", "公告 149 行未增行且写明统一口径；AGENTS / 开发日�
 check("C3", "静态护栏 + 实机脚本都落盘且实机含 RESULT",
   fs.existsSync(path.join(ROOT, "tools/test-counterattack-triggers-live.js"))
   && read("tools/test-counterattack-triggers-live.js").includes("RESULT"));
+// ── C5 · 407 电磁反制装置口径回正 ──
+const machineCode = codeOnly(read(SRC + "machine-factory-skills.js"));
+const machineData = read(SRC + "data-machine-factory-enemies.js");
+check("C5", "407：装置由实体/虚拟牌伤害触发、不接杀牌统一判据、描述与四处记忆同步",
+  !machineCode.includes("BattleCounterattackRules")
+  && machineCode.includes("isEntityOrVirtualCard?.(damageCard)")
+  && machineData.includes("受到实体牌或虚拟牌伤害后")
+  && notice.includes("【407 电磁反制装置】")
+  && agents.includes("407 电磁反制装置口径回正")
+  && diary.includes("§407 电磁反制装置")
+  && settings.includes("407 electro-counter trigger")
+  && fs.existsSync(path.join(ROOT, "tools/test-407-electro-counter-live.js"))
+  && fs.existsSync(path.join(ROOT, "tools/check-407-electro-counter.js")));
 
 // ── D. vm 真实模块：触发矩阵 ──
 try {
@@ -215,6 +237,21 @@ try {
   check("D2", "vm：markCounterCard 打统一标记后不再触发（防 A→B→A 连锁）",
     marked.counterattack === true && marked.revengeCounter === true
     && R.isTriggerCard(marked) === false);
+  // D3 · 407：真实 CardUtils 判据矩阵（电磁反制装置的新口径）
+  const U = ctx.CardUtils;
+  const rows407 = [
+    ["实体杀", { name: "杀（普攻）", type: "slash", suit: "♠" }, true],
+    ["虚拟杀", { name: "杀（普攻）", type: "slash", suit: "♠", virtual: true }, true],
+    ["实体战术牌", { name: "枪林弹雨", type: "tactic", suit: "♠" }, true],
+    ["虚拟战术牌", { name: "魔弹特攻", type: "tactic", suit: "♠", virtual: true }, true],
+    ["技能载荷", { name: "锁魂杀", type: "skill" }, false],
+    ["状态DOT", { name: "燃烧", type: "skill", burningTick: true }, false],
+    ["无牌", null, false],
+  ];
+  const bad407 = rows407.filter(([, card, want]) =>
+    !!U.isEntityOrVirtualCard(card) !== want);
+  check("D3", `vm：407 电磁反制装置 ${rows407.length} 类伤害载荷判据矩阵全部符合口径`,
+    bad407.length === 0, bad407);
 } catch (e) {
   check("D0", "vm 装配未抛异常", false, { error: String(e).slice(0, 220) });
 }
@@ -227,7 +264,8 @@ if (!REVERT) {
 }
 const EXPECT = {
   module: ["A0", "D1", "D2"], revenge: ["B1"], manny: ["B2"], besta: ["B3"],
-  machine: ["B4"], hitwell: ["B5"], bondi: ["B6"], mona: ["B7"],
+  machine: ["B4", "C5"], machine407: ["B4", "C5"], machineDoc: ["C1", "C5"],
+  hitwell: ["B5"], bondi: ["B6"], mona: ["B7"],
   umbrella: ["B8"], chain: ["B9"], mark: ["B10"], doc: ["C1"],
 }[REVERT] || [];
 const same = JSON.stringify(red) === JSON.stringify(EXPECT);
