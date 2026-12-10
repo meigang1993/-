@@ -20,6 +20,16 @@ async function tryDirectExtract(targetUid) {
     await playSelectedCard(() => BattleSystem.skipExtract(state, render)); return true;
   } catch (err) { battleActionError("榨取精华处理失败", err); return false; }
 }
+// 453 复查：尸鬼飞袭按榨取精华发动方式——点敌人头像即选技能卡 + 指定目标，
+// 走标准 useCard 链；底部提示条只留「跳过（不发动）」。
+async function tryDirectSwoop(targetUid) {
+  try {
+    const b = state.battle, actor = BattleSystem.active(b), target = b?.enemies.find(u => u.uid === targetUid && u.hp > 0);
+    if (!b || b.phase !== 1 || b.awaitingFusedGirlSwoopUid !== actor?.uid || b.selectedCardIndex != null || b.selectedSkillCard || !target || BattleEffects.animating) return false;
+    if (!BattleSystem.selectPrepareSkill(state, "尸鬼飞袭") || !BattleSystem.chooseTarget(state, targetUid)) return false;
+    await playSelectedCard(() => BattleSystem.skipPrepareSkill(state, render)); return true;
+  } catch (err) { battleActionError("尸鬼飞袭处理失败", err); return false; }
+}
 async function tryDirectSpeedAssault(targetUid) {
   try {
     const b = state.battle, actor = BattleSystem.active(b), target = b?.enemies.find(u => u.uid === targetUid && u.hp > 0);

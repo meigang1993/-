@@ -46,6 +46,7 @@ window.BattleTurnStart = ({
     battle.awaitingSpeedAssaultUid = null;
     battle.awaitingQueenDecreeUid = null;
     window.MuzanPrepareHooks?.reset?.(battle);
+    window.FusedGirlPrepareHooks?.reset?.(battle);
     battle.phase = 2;
     const decreeSkip = battle.queenDecreeSkipUid === unit.uid;
     if (!repeated) {
@@ -175,6 +176,8 @@ window.BattleTurnStart = ({
     }
     // 450 血墙排在准备阶段提示链最后：跳过即收口，不影响前序技能询问。
     if (window.MuzanPrepareHooks?.queue?.(state, unit, battle)) return unit;
+    // 453 复查：真实准备阶段主入口此前漏挂飞袭，提示永不弹出（实机只调 queue 绕过了它）。
+    if (window.FusedGirlPrepareHooks?.queue?.(state, unit, battle)) return unit;
     continueStartPhase(state, unit);
     return unit;
   }

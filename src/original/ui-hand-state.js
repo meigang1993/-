@@ -54,6 +54,8 @@ window.GameUIHandState = (() => {
         && battle.awaitingSpeedAssaultUid === actor.uid,
       bloodWallStart: battle.phase === 1
         && battle.awaitingBloodWallUid === actor.uid,
+      fusedGirlSwoop: battle.phase === 1
+        && battle.awaitingFusedGirlSwoopUid === actor.uid,
     };
     // 402 收尾：血之狂暴弹窗挂起期间，把手牌区里「将被弃置的非【杀】牌」
     // 标出来给玩家预览代价（不改动任何选牌态，也不影响发动后从手牌区移除）。
@@ -73,7 +75,8 @@ window.GameUIHandState = (() => {
     modes.discard = (battle.phase === 5 || charmDiscard)
       && !modes.share && !modes.cadicisShare || modes.hammer;
     modes.playable = battle.phase === 4 || modes.extractStart || modes.mimicStart
-      || modes.queenDecreeStart || modes.speedStart || modes.dimensionTransfer || modes.share || modes.kaiichiShare
+      || modes.queenDecreeStart || modes.speedStart || modes.fusedGirlSwoop
+      || modes.dimensionTransfer || modes.share || modes.kaiichiShare
       || modes.cadicisShare || modes.millerShare || modes.borrowChoice
       || modes.supportHandoff;
 

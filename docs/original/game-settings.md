@@ -1797,3 +1797,27 @@ Specs: `test-452-blood-thorn-chain-live.js` 14/14,
 historical guards / live tests re-run clean after the global judgement change.
 Notice still 150 lines, AGENTS / 开发日记 synced. Local only: not pushed, not
 packaged.
+
+## 453 fused girl — playable merged ghouls (2026-12-10)
+
+New playable character 「合成少女」 (formerly the boss 「被合体的食尸鬼少女们」),
+female, 鬼王之女, 37th roster entry. 0-level stats: attack 4 / magic 3 /
+speed 2 / maxHp 42 / bloodlust 2 / handLimit 4 / draw bonus 2 / initial draw
+bonus 1. Growth grid 257 / 67 / 25 / 44. Unlock: after 鬼舞辻无零 is
+unlocked the shop eligibility opens automatically; awakening costs 110
+essence orbs in the nursery. Bond goals and butler manual denominator become 37.
+
+All three skills reuse `TenriGhoulCore` instead of being rewritten:
+⭐【六体女尸】 five 「女体」 badges, hp-to-zero consumes one and restores full
+hp; ⭐【群尸齐攻】 an entity single-target 【杀】 makes every other living ally
+use one same-named virtual 【杀】 at the same target; 🔵【尸鬼飞袭】 is an
+optional prepare-phase prompt: the player designates one enemy (or skips) and
+`beginTurn(state, unit, chosenTarget)` rolls 0 / 1 / 2 × attack with equal
+probability. The boss keeps its automatic lowest-hp targeting. Six new source
+modules keep every file under the 189-line cap; the non-locked prompt keys are
+registered in all four transient tables (store compact, checkpoint, runtime
+recovery, turn cleanup). Guard `check-453-fused-girl.js` and live spec
+`test-453-fused-girl-live.js` cover roster, unlock gate, three skills, prompt
+edges and the 37-hero denominator. Notice still 150 lines.
+
+454 ghoul swarm virtual kill payload (canonical): TenriGhoulCore.beforeKillTargeted and resumeGhoulSwarm build every spread virtual slash from one SWARM_EXTRA payload carrying skipAfterCardPlayed, skipMvpCardCount, _skipPlayedSlashFlag, generatedBySkill:"群尸齐攻" and _ghoulSwarmVirtual. These are skill-generated cards, not a real card played by that teammate: they must not run the afterCardPlayed hook chain (ChiyoChainSkills judgement, Hitwell heart-suit heal, thruster/mother-watch/shock-cannon bookkeeping), must not count MVP cards, and must not set playedSlashThisTurn. EnemyKillHooks.chiyoSlash rejects _ghoulSwarmVirtual so no extra judgement, no wasted judge cards, no false "will use N extra virtual slashes" log. Damage-side triggers (half-succubus blood, Muzan blood thorn, electro counter) and use-slash relics (samurai armor, guardian sword) keep their per-segment behaviour. Guard check-454-swarm-virtual.js and live spec test-454-swarm-virtual-interactions-live.js cover ally / BOSS / resume / timestop / heart-suit / relic matrices.

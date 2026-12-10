@@ -64,6 +64,9 @@ window.CharacterProgression = (() => {
     // 鬼舞辻无零（第 36 名，最初食尸鬼）：以血换甲、判定反击的辅助型，
     // 生命与魔力成长取高档、攻击中档、速度高档，全部落在统一档位网格。
     muzan: { maxHp: 327, attack: 52, magic: 65, speed: 44 },
+    // 合成少女（第 37 名，鬼王之女）：血薄高攻的群尸齐攻输出型，
+    // 四项均取既有档位网格（257 / 67 / 25 / 44）。
+    fused_girl: { maxHp: 257, attack: 67, magic: 25, speed: 44 },
   });
   const fallbackGrowth = Object.freeze({
     maxHp: 234, attack: 38, magic: 39, speed: 20,

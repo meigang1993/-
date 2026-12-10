@@ -25,7 +25,7 @@ window.MuzanUnlockEvents = (() => {
       key: "muzanGhoulUnlock", title: TITLE,
       cast: window.AdvDialogue.cast(state, ["lokar", "chiyo", "muzan"]),
       lines: LINES,
-      note: "事件结束后，鬼舞辻无零会在孕育殿堂开放兑换，价格120精华宝珠。",
+      note: "事件结束后，鬼舞辻无零会在孕育殿堂开放兑换（120精华宝珠），并自动开放合成少女兑换（110精华宝珠）。",
       buttonAttribute: "data-muzan-ghoul-unlock-complete",
       buttonText: "开放无零兑换",
     });
@@ -51,6 +51,9 @@ window.MuzanUnlockEvents = (() => {
     state.flags.muzanGhoulUnlockSeen = true;
     state.codexFlashId = "muzan";
     state.log.unshift("鬼舞辻无零已在孕育殿堂开放兑换，价格120精华宝珠。");
+    // 453：无零解锁即自动开放合成少女兑换资格（仍需在殿堂花 110 宝珠唤醒）。
+    if (window.FusedGirlUnlock?.openShop?.(state))
+      state.log.unshift("合成少女已在孕育殿堂自动开放兑换，价格110精华宝珠。");
     state.hallModal = null;
     const saved = await persist({ flush: true });
     render();

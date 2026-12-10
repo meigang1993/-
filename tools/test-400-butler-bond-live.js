@@ -139,14 +139,14 @@ const check = (name, ok, extra = "") => {
       R.storedRoman && R.storedLocked === true && R.storedCost === 120
       && R.storedFlag === "romanNurseryUnlocked");
     check("A2 角色模板数 == 存档角色数（全量模板映射，老档也会补进罗曼）",
-      R.tplCount === R.storedCount && R.tplCount === 36,
+      R.tplCount === R.storedCount && R.tplCount === 37,
       `模板 ${R.tplCount} / 存档 ${R.storedCount}`);
-    check("A3 管家手册 heroList 含罗曼 36 条，未解锁灰剪影（face 罗 / 等级 0 / 未满级）",
-      R.heroCount === 36 && R.heroRoman && R.heroRomanUnlockedFlag === false
+    check("A3 管家手册 heroList 含罗曼 37 条，未解锁灰剪影（face 罗 / 等级 0 / 未满级）",
+      R.heroCount === 37 && R.heroRoman && R.heroRomanUnlockedFlag === false
       && R.heroRomanFace === "罗" && R.heroRomanLevel === 0 && R.heroRomanMaxed === false
       && String(R.heroRomanArt).includes("roman.30d1548a.webp"));
-    check("A4 管家手册「已满级 X/总数」分母恒定 36，不随解锁进度变化",
-      R.overallLocked === 36 && R.overallUnlocked === 36);
+    check("A4 管家手册「已满级 X/总数」分母恒定 37，不随解锁进度变化",
+      R.overallLocked === 37 && R.overallUnlocked === 37);
     check("A5 管家手册 hero 页签：未解锁显示名字+locked 类+face；解锁后显示基础立绘",
       R.heroHtmlLockedHasName && R.heroHtmlLockedClass && R.heroHtmlLockedFace
       && R.heroUnlockedFlag === true && R.heroHtmlUnlockedImg);

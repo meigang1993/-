@@ -112,7 +112,10 @@ window.EnemyKillHooks = ({ black, hasSkill, drawJudge }) => {
   function chiyoSlash(state, actor, target, card) {
     // 连击产生的虚拟【杀（普攻）】不再重复判定、也不再触发封闪，
     // 否则每张虚拟杀都会再开一轮判定 → 无限连锁。
-    if (card._chiyoChainVirtual) return;
+    // 454：【群尸齐攻】批量扩散的虚拟杀同理——它是技能效果而非该角色主动
+    // 使用的牌；开一轮判定会白抽判定牌、封闪，还因扩散牌关闭了出牌后钩子
+    // 而写出「将额外使用N张」却无人消费的虚报战报。
+    if (card._chiyoChainVirtual || card._ghoulSwarmVirtual) return;
     if (target.hand.some(item => item.suit === "♥" && !item._pendingDraw)) {
       if (!card.ignoreResponse) card._tempIgnoreResponse = true;
       card.ignoreResponse = true;

@@ -10,6 +10,7 @@
 window.SkillOncePerTurn = (() => {
   const FLAGS = [
     ["extract", "usedExtract"], ["preshiDrain", "usedPreshiDrain"], ["bloodPact", "usedBloodPact"],
+    ["fusedGirlSwoop", "usedFusedGirlSwoop"],  // 453：准备阶段非锁定技，发动后本回合置灰
     ["crazyShooting", "usedCrazyShooting"], ["ailengBet", "usedAilengBet"], ["elranaHeal", "usedElranaHeal"],
     ["bestaEndSlash", "usedBestaEndSlash"], ["mannyArmory", "usedMannyArmory"], ["mannyBarrett", "usedBarrett"],
     ["millerSlot", "usedMillerSlot"], ["mimicVoice", "usedMimic"], ["idolKiss", "usedIdolKiss"],

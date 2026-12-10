@@ -77,6 +77,9 @@ window.GameUIHandControls = ({ selectionTip }) => {
     if (modes.queenDecreeStart) {
       return `<button data-skip-extract="1">跳过兽女王之命</button><span class="muted">准备阶段：点击一名其他我方角色发动兽女王之命（跳过本回合出牌阶段，回合结束时令其获得一个额外回合），或跳过继续结算。</span>`;
     }
+    if (modes.fusedGirlSwoop) {
+      return `<button data-skip-extract="1">跳过尸鬼飞袭</button><span class="muted">准备阶段：可点技能栏【尸鬼飞袭】再指定一名敌方角色发动，随机造成0倍、1倍或2倍攻击力伤害（各三分之一）；或跳过进入出牌阶段。</span>`;
+    }
     if (modes.bloodWallStart) {
       const p = window.MuzanSkills?.previewBloodWall?.(actor) || {};
       const kills = p.kills?.length || 0, loss = p.loss || 0;

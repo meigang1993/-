@@ -16,7 +16,7 @@ function assert(condition, message) {
   "game-random.js", "economy-config.js", "data-cards.js",
   "data-characters-core.js", "data-characters-extra.js",
   "data-future-characters.js", "data-new-characters.js",
-  // 450：罗曼 / 无零要先于 data-characters.js 装配，成长表夹具才是真实 36 名角色。
+  // 453：夹具只装配历史 36 个数据源（真实全库含合成少女为 37 名）。
   "data-roman.js", "data-muzan.js", "data-characters.js",
   "character-progression.js", "data-future-dungeons.js",
   "data-future-orc-enemies.js", "data-bakar-enemy.js", "data-future-enemies.js",

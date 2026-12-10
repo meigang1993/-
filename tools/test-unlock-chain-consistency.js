@@ -12,7 +12,7 @@ const load = f => vm.runInThisContext(fs.readFileSync("src/original/" + f, "utf8
 ["game-random.js", "economy-config.js", "data-cards.js", "data-ruins-content.js",
   "data-characters-core.js", "data-characters-extra.js", "data-future-characters.js",
   "data-new-characters.js",
-  // 450：罗曼 / 无零必须先于 data-characters.js，GameDataCharacters 才是真实 36 名。
+  // 453：夹具只装配历史 36 个数据源（真实全库含合成少女为 37 名）。
   "data-roman.js", "data-muzan.js", "data-characters.js",
   "data-future-dungeons.js",
   "data-future-orc-enemies.js", "data-bakar-enemy.js", "data-future-enemies.js",

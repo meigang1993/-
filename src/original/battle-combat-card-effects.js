@@ -79,6 +79,13 @@ window.BattleCombatCardEffects = api => {
       checkEnd(state);
       return true;
     }
+    // 453 复查：尸鬼飞袭改为榨取精华式技能卡发动，结算仍复用 TenriGhoulCore。
+    if (card.fusedGirlSwoop) {
+      if (window.FusedGirlSkills?.resolveSwoop?.(state, actor, target) === false) return false;
+      checkDefeat(state);
+      checkEnd(state);
+      return true;
+    }
     if (card.bloodPact) return run(() => specials.bloodPact(state, actor));
     if (card.bloodletting) {
       const intended = Math.max(1, Math.floor(actor.maxHp * .1));

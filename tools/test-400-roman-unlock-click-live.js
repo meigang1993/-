@@ -124,9 +124,9 @@ const check = (name, ok, extra) => {
         isOwn: JSON.stringify(own) !== JSON.stringify(fallback) };
     })()`);
     console.log("E.growth =", JSON.stringify(growth));
-    // 450：无零是第 36 名角色，专属成长表补到 36 张；罗曼档位一字未改。
+    // 453：合成少女是第 37 名角色，专属成长表补到 37 张；罗曼档位一字未改。
     check("E1 36 张专属成长表且罗曼用专属档（280/82/16/51）",
-      growth.growthCount === 36 && growth.isOwn
+      growth.growthCount === 37 && growth.isOwn
       && growth.own.maxHp === 280 && growth.own.attack === 82
       && growth.own.magic === 16 && growth.own.speed === 51, growth.own);
     check("E2 25 级属性按专属成长插值（439/112/22/70）",

@@ -37,7 +37,9 @@
     "RuinsWithererHundredEyes",
     "GameDataRoman", "RomanRage", "RomanSkills", "RomanUnlockEvents", "completeRomanNurseryUnlockEvent",
     "GameDataMuzan", "MuzanCommon", "MuzanBloodThorn", "MuzanBloodWall", "MuzanEvolution",
-    "MuzanSkills", "MuzanPrepareHooks", "MuzanUnlockEvents", "completeMuzanGhoulUnlockEvent"
+    "MuzanSkills", "MuzanPrepareHooks", "MuzanUnlockEvents", "completeMuzanGhoulUnlockEvent",
+    "GameDataFusedGirl", "FusedGirlCore", "FusedGirlSkills", "FusedGirlPrepareHooks",
+    "FusedGirlUnlock"
   ];
 
   names.forEach((name) => {

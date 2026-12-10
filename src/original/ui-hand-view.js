@@ -88,9 +88,9 @@ window.GameUIHandView = (() => {
       const normalLocked = !rpsClickable
         && !modes.dimensionTransfer && !modes.share && !modes.kaiichiShare
         && !modes.cadicisShare && !modes.borrowChoice && !modes.discard
-        && !modes.bloodWallStart
+        && !modes.bloodWallStart && !modes.fusedGirlSwoop
         && !modes.supportHandoff
-        && (!modes.playable || modes.extractStart || modes.mimicStart || modes.speedStart
+        && (!modes.playable || modes.extractStart || modes.mimicStart || modes.speedStart || modes.fusedGirlSwoop
           || costLocked
           || !handChoice && !BattleSystem.canPlay(actor, card));
       // 霹雳之锤挂起时 battle.locked 为真，而发动锤子的唯一交互就是点击一张
@@ -121,7 +121,7 @@ window.GameUIHandView = (() => {
     if (modes.millerShare) return "收获分享";
     if (modes.discard) return modes.charmDiscard ? "淫气改造弃牌" : "弃牌阶段";
     if (modes.extractStart || modes.mimicStart || modes.speedStart
-      || modes.bloodWallStart) return "准备阶段";
+      || modes.bloodWallStart || modes.fusedGirlSwoop) return "准备阶段";
     return modes.playable ? "出牌阶段" : "自动推进";
   }
 

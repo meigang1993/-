@@ -76,7 +76,8 @@ window.UICommonSkillModel = () => {
     }
     const prepareKey = card.speedAssault ? "awaitingSpeedAssaultUid"
       : card.extract ? "awaitingExtractUid"
-        : card.mimicVoice ? "awaitingMimicUid" : null;
+        : card.fusedGirlSwoop ? "awaitingFusedGirlSwoopUid"
+          : card.mimicVoice ? "awaitingMimicUid" : null;
     const phaseOk = prepareKey
       ? (battle?.phase === 1 || card.speedAssault && battle?.phase === 6)
         && battle[prepareKey] === actor.uid
@@ -86,7 +87,7 @@ window.UICommonSkillModel = () => {
         usable: false,
         reason: card.speedAssault
           ? "只能在准备阶段或结束阶段窗口发动"
-          : card.extract || card.mimicVoice
+          : card.extract || card.mimicVoice || card.fusedGirlSwoop
             ? "只能在对应准备阶段窗口发动" : "只能在出牌阶段发动",
       };
     }

@@ -63,6 +63,7 @@ window.BattlePreparePrompts = (api) => {
       return true;
     }
     if (window.MuzanPrepareHooks?.queue?.(state, unit, b)) return true;
+    if (window.FusedGirlPrepareHooks?.queue?.(state, unit, b)) return true;
     return false;
   }
 
@@ -81,9 +82,11 @@ window.BattlePreparePrompts = (api) => {
         && b.awaitingMimicUid !== unit?.uid
         && b.awaitingSpeedAssaultUid !== unit?.uid
         && b.awaitingQueenDecreeUid !== unit?.uid
-        && b.awaitingBloodWallUid !== unit?.uid)) return;
+        && b.awaitingBloodWallUid !== unit?.uid
+        && b.awaitingFusedGirlSwoopUid !== unit?.uid)) return;
     // 450 血墙：发动 / 跳过统一由独立接线模块收口（防本文件超行数）。
     if (await window.MuzanPrepareHooks?.settle?.(state, unit, b, finishPrepare, onStep, current)) return;
+    if (await window.FusedGirlPrepareHooks?.settle?.(state, unit, b, finishPrepare, onStep, current)) return;
     const queenDecree = b.awaitingQueenDecreeUid === unit?.uid;
     b.awaitingQueenDecreeUid = null;
     if (queenDecree) {
@@ -174,6 +177,7 @@ window.BattlePreparePrompts = (api) => {
     if (shouldPromptMimic(unit)) { state.battle.awaitingMimicUid = unit.uid; record(state, `${unit.name} 可以发动模仿之音。`); if (onStep) onStep(); return true; }
     if (shouldPromptExtract(unit, state.battle)) { state.battle.awaitingExtractUid = unit.uid; state.battle.extractPrompted = true; record(state, `${unit.name} 可以发动榨取精华。`); if (onStep) onStep(); return true; }
     if (window.MuzanPrepareHooks?.queue?.(state, unit, state.battle, onStep)) return true;
+    if (window.FusedGirlPrepareHooks?.queue?.(state, unit, state.battle, onStep)) return true;
     await finishPrepare(state, unit, onStep, current);
     return true;
   }

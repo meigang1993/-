@@ -142,7 +142,7 @@ const endBtn = (page, attr) => page.evaluate(a => {
           && data.battleLines["尸鬼进化"] === data.lines["尸鬼进化"])),
       { lines: data.lines, battleLoaded: !!data.battleLines });
     check("D3 36 张专属成长表，无零用 327/52/65/44 档",
-      data.growthCount === 36 && data.own?.maxHp === 327 && data.own?.attack === 52
+      data.growthCount === 37 && data.own?.maxHp === 327 && data.own?.attack === 52
       && data.own?.magic === 65 && data.own?.speed === 44, data.own);
 
     check("Z 全程零 JS 错误", errors.length === 0, errors.slice(0, 3));

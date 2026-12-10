@@ -5,4 +5,5 @@ window.GameDataCharacters = [
   ...(window.GameDataNewCharacters || []),
   ...(window.GameDataRoman?.characters || []),
   ...(window.GameDataMuzan?.characters || []),
+  ...(window.GameDataFusedGirl?.characters || []),
 ];

@@ -137,6 +137,8 @@ window.GameUIBattleTargeting = (() => {
       && unitData.uid !== battle.awaitingMimicUid;
     const speedReady = [1, 6].includes(battle.phase) && battle.awaitingSpeedAssaultUid
       && unitData.side === "enemy";
+    const swoopReady = battle.phase === 1 && battle.awaitingFusedGirlSwoopUid
+      && unitData.side === "enemy" && unitData.hp > 0;
     const transferReady = battle.dimensionTransfer?.costIndex != null
       && window.MannySkills?.dimensionTransferVisible?.(battle) !== false
       && unitData.side === "enemy"
@@ -148,7 +150,7 @@ window.GameUIBattleTargeting = (() => {
     const queenDecreeReady = battle.phase === 1 && battle.awaitingQueenDecreeUid
       && unitData.side === "ally" && unitData.hp > 0
       && unitData.uid !== battle.awaitingQueenDecreeUid;
-    return !!(extractReady || mimicReady || speedReady || transferReady
+    return !!(extractReady || mimicReady || speedReady || swoopReady || transferReady
       || opheliaGuardReady || queenDecreeReady);
   }
 

@@ -50,6 +50,7 @@ window.BattleManualContinuation = deps => {
       || state.battle.awaitingMimicUid === unit.uid
       || state.battle.awaitingSpeedAssaultUid === unit.uid
       || state.battle.awaitingQueenDecreeUid === unit.uid
+      || state.battle.awaitingFusedGirlSwoopUid === unit.uid
       || (opts.reckless && state.battle.recklessPrompt)) return false;
     if (unit.skipPlayPhase) {
       await finishSkippedPlayPhase(state, unit, onStep, current);

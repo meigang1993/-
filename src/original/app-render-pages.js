@@ -12,6 +12,8 @@ window.AppRenderPages = (() => {
     return `<div class="villa-page"><header class="villa-page-head nursery-head"><div><h2>孕育殿堂</h2><p class="muted">这里保存着尚未完成契约的同伴。将远征中夺回的精华宝珠注入魂能法阵，即可让她们从沉睡中醒来，带着新的技能加入队伍。</p></div><button class="ghost page-back" data-view="hall">返回首页</button><button class="ghost codex-entry" data-open-succubus-codex="1">魅魔图鉴</button><span class="tag">精华宝珠 ${state.resources.essence}</span></header><div class="villa-page-scroll"><div class="card-grid">${locked.map(nurseryCard).join("") || "<p>魂能契约已全部完成，殿堂中暂时没有新的同伴等待唤醒。</p>"}</div></div></div>`;
   }
   function nurseryReady(c) {
+    // 453：无零解锁后自动开放（含老档兼容判据），不依赖单一 flag。
+    if (c.id === "fused_girl") return window.FusedGirlUnlock?.isEligible?.(state) === true;
     if (c.unlockFlag) return !!state.flags?.[c.unlockFlag];
     return c.id !== "besta" || !!state.flags?.bestaNurseryUnlocked;
   }
@@ -21,6 +23,7 @@ window.AppRenderPages = (() => {
     const note = ready ? `唤醒需要精华宝珠 ${c.unlockCost || 0} 颗`
       : c.unlockFlag === "romanNurseryUnlocked" ? "首次击败夏娃重刃并完成剧情后开放兑换"
       : c.unlockFlag === "muzanGhoulUnlocked" ? "首次击败被合体的食尸鬼少女们并完成剧情后开放兑换"
+      : c.id === "fused_girl" ? "解锁鬼舞辻无零后自动开放兑换"
       : "艾伦格在队首次通关水下列车后才会开放兑换";
     return `<div class="card portrait-card">${UICommon.face(c, true)}<b>${UICommon.esc(c.name)}</b><p class="role-line">${UICommon.esc(c.role)}</p><p class="unlock-line locked">未解锁 · ${UICommon.esc(hint)}</p><p class="muted">${UICommon.esc(note)}</p><button data-unlock="${UICommon.esc(c.id)}" ${disabled ? "disabled" : ""}>注入宝珠唤醒</button></div>`;
   }

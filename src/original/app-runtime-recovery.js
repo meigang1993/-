@@ -16,6 +16,7 @@ window.AppRuntimeRecovery = (() => {
     "awaitingQueenDecreeUid",
     // 450 血墙同样是准备阶段挂起：报错恢复要保留「发动 / 跳过」提示。
     "awaitingBloodWallUid",
+    "awaitingFusedGirlSwoopUid",
   ];
 
   function report(label, error) {

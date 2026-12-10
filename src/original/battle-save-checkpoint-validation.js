@@ -14,6 +14,7 @@ window.BattleSaveCheckpointValidation = (() => {
     "cardResumeQueue", "awaitingExtractUid", "awaitingMimicUid",
     "awaitingSpeedAssaultUid", "awaitingQueenDecreeUid", "queenDecree",
     "awaitingBloodWallUid", "bloodWallPromptedUid", "bloodWallActivatedUid",
+    "awaitingFusedGirlSwoopUid", "fusedGirlSwoopPromptedUid", "fusedGirlSwoopActivatedUid",
     "queenDecreeSkipUid", "queenDecreeExtraUid",
     "prepareUnitUid", "endPhaseUnitUid",
     "pendingVictory", "pendingDefeat", "victoryScreen",

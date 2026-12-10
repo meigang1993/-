@@ -70,6 +70,7 @@ window.GameStoreCompact = (() => {
     // awaitingBloodWallUid 会让 UI 误显示按钮、bloodWallPromptedUid 会
     // 让 shouldPrompt 永久返回 false（后续回合再也不弹血墙）。
     "awaitingBloodWallUid", "bloodWallPromptedUid", "bloodWallActivatedUid",
+    "awaitingFusedGirlSwoopUid", "fusedGirlSwoopPromptedUid", "fusedGirlSwoopActivatedUid",
     // 451 开场台词队列：BattleLineIntro.start 消费后会 delete；若开场链被
     // 异常中断，落盘时也不能把战斗单位引用带进存档。
     "introLineQueue",

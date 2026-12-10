@@ -3,6 +3,7 @@ window.CharacterSkillAccess = (() => {
     { flags: ["bloodPact"], name: "热血契约", target: "self", cost: "card" },
     { flags: ["lokarWindSlash"], name: "狂风绝息斩", target: "self" },
     { flags: ["extract"], name: "榨取精华", target: "friendlyMale", prepare: "awaitingExtractUid" },
+    { flags: ["fusedGirlSwoop"], name: "尸鬼飞袭", target: "enemy", prepare: "awaitingFusedGirlSwoopUid" },
     { flags: ["mannyArmory"], name: "次元军火库", target: "self" },
     { flags: ["millerSlot"], name: "贪玩老虎机", target: "self" },
     { flags: ["mimicVoice"], name: "模仿之音", target: "other", prepare: "awaitingMimicUid" },

@@ -118,10 +118,10 @@ T("A5 角色 id 唯一", new Set(chars.map(c => c.id)).size === 34);
 
 // ---------- B. 成长表 ----------
 // 本夹具 FILES 只装配 34 个历史数据源（data-roman.js / data-muzan.js 不在其中），
-// growth 表 450 后含罗曼与无零共 36 张，故断言 chars + 2。
+// growth 表 453 后含罗曼 / 无零 / 合成少女共 37 张，故断言 chars + 3。
 const growthEntries = Object.entries(P.growth);
-T("B1 成长表覆盖 34 名夹具角色 + 罗曼 + 无零",
-  growthEntries.length === chars.length + 2, growthEntries.length);
+T("B1 成长表覆盖 34 名夹具角色 + 罗曼 + 无零 + 合成少女",
+  growthEntries.length === chars.length + 3, growthEntries.length);
 T("B1b 罗曼有专属成长表（不再走 fallback）",
   !!P.growth.roman && JSON.stringify(P.profile("roman")) !== JSON.stringify(P.profile("__missing__")),
   P.profile("roman"));

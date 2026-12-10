@@ -36,9 +36,9 @@ const INJECT = {
     'return { DIFFS, KINDS, feats, valid, key, has, record, legacy, doneDiffs };',
     'return { DIFFS, KINDS, valid, key, legacy, doneDiffs };']] },
   noCodexMother: { "src/original/succubus-codex.js": [['roman: "普雷希"', 'roman: ""']] },
-  noButler35: { "src/original/butler-manual-progress.js": [['（当前 36）', '（当前 35）']] },
+  noButler35: { "src/original/butler-manual-progress.js": [['（当前 37）', '（当前 36）']] },
   noFixture35: { "tools/test-butler-manual-hero-locked-live.js": [[
-    'const EXPECT_TOTAL = 36;', 'const EXPECT_TOTAL = 35;']] },
+    'const EXPECT_TOTAL = 37;', 'const EXPECT_TOTAL = 36;']] },
   noRomanBind: { "src/original/app-hall-bindings.js": [[
     '    // 400：罗曼剧情结尾按钮。漏绑时对话能渲染、按钮能点但无响应，\n'
     + '    // romanNurseryUnlocked 永远不写 → 孕育殿堂永不开放兑换（400 复查补）。\n'
@@ -85,8 +85,8 @@ const INJECT = {
     '    if (stopped(unit)) return false;\n', '']] },
   noRomanBattleStartStop: { "src/original/roman-skills.js": [[
     '    (b.allies || []).filter(u => isRoman(u) && !stopped(u))\n'
-    + '      .forEach(u => awaken(state, u, true));',
-    '    (b.allies || []).filter(isRoman).forEach(u => awaken(state, u, true));']] },
+    + '      .forEach(u => awaken(state, u, true, true));',
+    '    (b.allies || []).filter(isRoman).forEach(u => awaken(state, u, true, true));']] },
   noRomanChooseRageStop: { "src/original/roman-rage.js": [[
     '    if (unit && stopped(unit)) {\n'
     + '      b.romanRagePicker = null; b.locked = false;\n'
@@ -449,18 +449,19 @@ check("E1", "316 安全拆分：成果记录底座显式抛错 + bundle 顺序 +
   && butlerMain.split("\n").length <= 150 && butlerSub.split("\n").length <= 189);
 check("E2", "魅魔图鉴：罗曼进固定谱系且母亲为普雷希（数据层 + 渲染层双保险）",
   has("src/original/data-roman.js", 'mother: "普雷希"')
-  && /const order = \[[^\]]*"roman"\]/.test(src("src/original/succubus-codex.js"))
+  && /const order = \[[^\]]*"roman"[^\]]*"fused_girl"\]/.test(src("src/original/succubus-codex.js"))
   && /roman: "普雷希"/.test(src("src/original/succubus-codex.js")));
-// 450：第 36 名鬼舞辻无零入表，管家分母与 7 个夹具一并同步到 36。
-check("E3", "管家分母注释与 7 个既有夹具同步到 36 / 26（400 与 450 收口）",
-  has("src/original/butler-manual-progress.js", "（当前 36）")
-  && has("tools/test-butler-manual-hero-locked-live.js", "const EXPECT_TOTAL = 36;")
+// 453：第 37 名合成少女入表，管家分母与 7 个夹具一并同步到 37。
+check("E3", "管家分母注释与 7 个既有夹具同步到 37 / 26（400 与 453 收口）",
+  has("src/original/butler-manual-progress.js", "（当前 37）")
+  && has("tools/test-butler-manual-hero-locked-live.js", "const EXPECT_TOTAL = 37;")
   && has("tools/test-butler-manual-goals-live.js", '"罗曼",')
   && has("tools/test-butler-manual-goals-live.js", '"鬼舞辻无零",')
-  && has("tools/test-butler-manual-full-unlock-live.js", "heroes: 36")
+  && has("tools/test-butler-manual-goals-live.js", '"合成少女"')
+  && has("tools/test-butler-manual-full-unlock-live.js", "heroes: 37")
   && has("tools/test-butler-manual-tutorial-goal-live.js", "5 副本 ×5 + 1 = 26")
-  && has("tools/test-noa-integration-live.js", "共 36 名")
-  && has("tools/test-enhance-integer-scope-live.js", "scope.count === 36"));
+  && has("tools/test-noa-integration-live.js", "共 37 名")
+  && has("tools/test-enhance-integer-scope-live.js", "scope.count === 37"));
 
 // 真实 vm 等价性：子模块 + 主模块按 bundle 顺序装配，导出接口与语义与拆分前一致。
 let butlerVm = { ok: false, err: "", keys: 0, feats: null, done: null, heroes: null };
@@ -522,13 +523,13 @@ check("F2", "罗曼绑定行 + runtime-globals 全局名登记",
   bindSrc.includes('bind("[data-roman-nursery-unlock-complete]", window.completeRomanNurseryUnlockEvent)')
   && has("src/original/runtime-globals.js", '"completeRomanNurseryUnlockEvent"'));
 const prog = src("src/original/character-progression.js");
-// 450：无零是第 36 名角色，专属成长表 35 → 36 张；罗曼档位一字未改。
+// 453：合成少女是第 37 名角色，专属成长表 36 → 37 张；罗曼档位一字未改。
 check("F3", "罗曼专属成长表落地（280/82/16/51，不再走 fallback）",
   /roman:\s*\{ maxHp: 280, attack: 82, magic: 16, speed: 51 \}/.test(prog)
-  && (prog.match(/^\s{4}[a-z_]+:\s*\{ maxHp: \d+, attack: \d+, magic: \d+, speed: \d+ \},/gm) || []).length === 36);
-// 450：第 36 名无零入表，夹具 B1 动态分母 34+1 → 34+2。
+  && (prog.match(/^\s{4}[a-z_]+:\s*\{ maxHp: \d+, attack: \d+, magic: \d+, speed: \d+ \},/gm) || []).length === 37);
+// 453：第 37 名合成少女入表，夹具 B1 动态分母 34+2 → 34+3。
 check("F4", "既有成长夹具同步：B1 动态 + B1b 专属表 + C6 满级插值",
-  has("tools/test-all-stats-integer.js", "growthEntries.length === chars.length + 2")
+  has("tools/test-all-stats-integer.js", "growthEntries.length === chars.length + 3")
   && has("tools/test-all-stats-integer.js", '"B1b 罗曼有专属成长表')
   && has("tools/test-all-stats-integer.js", '"C6 罗曼 25 级插值'));
 check("F5", "docs/03 罗曼段写入专属成长与 25 级属性",
