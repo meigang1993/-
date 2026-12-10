@@ -619,6 +619,8 @@ const groups = Object.freeze({
   "check-453-fused-girl.js",
   "check-454-swarm-virtual.js",
   "check-455-six-bodies.js",
+  "check-456-deleted-art.js",
+  "test-456-muzan-art-live.js",
   "test-455-six-bodies-live.js",
   "test-454-swarm-virtual-interactions-live.js",
   "test-453-fused-girl-live.js",

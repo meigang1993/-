@@ -1,0 +1,16 @@
+{
+ "version": "456",
+ "note": "用户补指令「仓库里无零立绘删除呀，忘了说」：只删根目录冗余原图，保留游戏内 lossless WebP。按 400 K 组同口径把删除做成可 REVERT 的数据化断言。",
+ "deleted": [
+  {
+   "path": "鬼舞辻无零.png",
+   "sha": "be0607d749c33e57fa640bee09d5157e42bbb7b6",
+   "size": 342360,
+   "kept": "publish/assets/new-portraits/muzan.92051f03.webp",
+   "keptSha": "46c80f0afb2f992e475f265d364890cdca7479a9",
+   "keptSize": 262972,
+   "relation": "png-to-webp-lossless",
+   "note": "450 接入时由原图逐像素等价转 VP8L 静态无损 WebP；原图零代码引用，删后游戏立绘不受影响。"
+  }
+ ]
+}
