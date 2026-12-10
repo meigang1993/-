@@ -1729,3 +1729,71 @@ the subsequent draw phase refills the hand), loses 50 HP, grants 50 block;
 402's button. Guard `check-450-muzan.js` extended with M1~M7 and 6 REVERT
 groups (39 total). Notice still 150 lines, AGENTS / 开发日记 §450 复查五
 synced. Local only: not pushed, not packaged.
+
+## 451 follow-up 6 — battle intro lines & whole-run growth matrix (2026-12-10)
+
+One real BUG fixed: `RomanSkills.battleStart` (called inside `BattleSetup.create`)
+used `BattleLines.skill` for the Preshi-in-party awakening line. That controller
+shows skill lines through a `setTimeout(0)` single-bubble `showSkillPages`, which
+overwrote the multi-unit intro group that `BattleSession.start` sets immediately
+after via `BattleLines.intro` — so only Roman's bubble appeared while other
+allies, elites and bosses showed nothing (elite/boss `pauseItems` also lost its
+`introPause` flag). The awakening line is now queued as
+`battle.introLineQueue = [{unit, name}]`; `BattleLineIntro.start` resolves it with
+the same injected `lineOf(skillLines, unit, name)` and merges it into the main
+intro group and all four exchange branches. The battle-log entry and the
+「XX 发动了 YY」caption are preserved via `BattleLog.skill` plus the new
+`BattleLines.caption` (`showSkillCaption`, `renderNow=false`). After consumption
+the queue is deleted and registered in `store-compact.transientStateKeys` so an
+interrupted opening never persists unit references. Direct `awaken()` calls keep
+the original line behavior (400 regression unchanged).
+
+【尸鬼进化】 was re-checked across the full matrix: every
+`GameData.missions` x `difficulties` pair opens a real dungeon-node battle,
+replays stacks from `state.explore.muzanEvolutionStacks` (20/30 -> 24/36) and
+writes deaths back (-> 27/40). Test battles (`context.test`) neither replay nor
+write; test-battle victory / retreat / wipe-return all leave the dungeon run
+stacks intact. Only the dungeon's own wipe / retreat / finish paths set
+`state.explore = null`. A new run on another mission starts at 0, stacks survive
+save/load, and `GameData.characters` stays byte-identical.
+
+Specs: `test-451-dungeon-growth-matrix-live.js` 14/14,
+`test-451-battle-intro-lines-live.js` 8/8 (includes a control proving the old
+direct-`skill` path still collapses the intro group to one line),
+`check-451-battle-intro.js` 21/21 with 12 PRECISE_OK REVERT groups. Notice still
+150 lines, AGENTS / 开发日记 §451 synced. Local only: not pushed, not packaged.
+
+## 452 follow-up 7 — blood thorn chain / AOE and entity-card judgement (2026-12-10)
+
+Two real BUGs fixed while re-checking ⭐【尸鬼术血刺】against multi-hit combos
+and whole-team attacks, with every related card / skill / relic enumerated:
+
+1. `CardUtils.isEntityCard` exempted only `virtual` and `_entityConversion`
+   from its `_skill` guard, missing `_repeat` — the 【克罗研究记录】 extra
+   resolution. That card carries `_skill` only to avoid re-triggering the extra
+   resolution; it is still a real tactic-card use (verbatim the third exception
+   in `isCounterableTactic`). Every受击 skill judged by
+   `isEntityOrVirtualCard` (blood thorn, electro counter, 心血之咒, 外神之眼 ...)
+   therefore dropped that damage entirely. Added `|| !!card._repeat`.
+2. `MuzanBloodThorn.afterDamage` returned early on `actor.hp <= 0`. If an
+   earlier combo segment's red-judgement counter-killed the damage source,
+   every remaining segment lost its judgement (measured: 3 segments → 1 judge).
+   Now the judgement runs per segment; only the red counter-strike is skipped
+   (with a non-inflated "source already defeated, counter invalid" log), while
+   black-judgement discard / self-draw still resolves.
+
+No interruption found otherwise: 3-segment combos judge once per segment with
+all damage landing, whole-team direct and real `useCard` sweep hit all targets
+with only Muzan judging, half-demon-blood share prompts and manual `locked`
+injection neither drop nor fake segments, discarded cards are cleaned before
+entering the pile with `showDiscard` + `syncMagic`, judgement deck exhaustion
+(2 cards / 6 segments) is clean, time-stop suppresses and full block absorption
+still judges. Full source matrix 22 items (11 cards / 6 skills / 5 relics):
+17 entity-or-virtual loads trigger, 5 pure `type:"skill"` payloads do not by
+design (a rule split, not an interruption).
+
+Specs: `test-452-blood-thorn-chain-live.js` 14/14,
+`check-452-blood-thorn-chain.js` 16/16 with 13 PRECISE_OK REVERT groups; all
+historical guards / live tests re-run clean after the global judgement change.
+Notice still 150 lines, AGENTS / 开发日记 synced. Local only: not pushed, not
+packaged.

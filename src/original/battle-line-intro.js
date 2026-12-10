@@ -72,6 +72,16 @@ window.BattleLineIntro = ({ showMany, showPages, lineOf, lineKeyOf, refsOf }) =>
 
   function start(state) {
     const battle = state.battle;
+    // 451：战斗开始阶段（BattleSetup.create 内）排队的技能台词统一并入开场组。
+    // 早先 RomanSkills.battleStart 直接调 BattleLines.skill，其 setTimeout(0)
+    // 单条气泡会覆盖这里设置的多角色台词，导致只有罗曼一条、其他角色与
+    // 精英/BOSS 全部消失。排队项按与 intro 完全相同的 lineOf 口径取文本。
+    const queued = (battle?.introLineQueue || [])
+      .filter(item => item?.unit && item?.name)
+      .map(item => ({ unit: item.unit, text: lineOf(skillLines, item.unit, item.name) }))
+      .filter(item => item.text);
+    if (battle) delete battle.introLineQueue;
+    const withQueue = items => queued.length ? items.concat(queued) : items;
     const lokar = battle?.allies?.find(unit => unit.ref === "lokar" && unit.hp > 0);
     const unit = battle?.enemies?.find(enemy => enemy.ai === "mechanical_bull_king" && lineKeyOf(skillLines, enemy, "intro"))
       || battle?.enemies?.find(enemy => (enemy.type === "elite" || enemy.type === "boss") && lineKeyOf(skillLines, enemy, "intro"))
@@ -83,14 +93,18 @@ window.BattleLineIntro = ({ showMany, showPages, lineOf, lineKeyOf, refsOf }) =>
     const besta = battle?.allies?.find(ally => ally.ref === "besta" && ally.hp > 0);
     const bakaar = battle?.enemies?.find(enemy => enemy.id === "demon_king_bakaar" && enemy.hp > 0);
     const jamin = battle?.enemies?.find(enemy => enemy.ai === "tenri_jamin" && enemy.hp > 0);
-    if (angelica && jamin) return showExchange(state, jaminIntro(angelica, jamin));
-    if (angelica && edis) return showExchange(state, edisIntro(angelica, edis));
-    if (besta && bakaar) return showExchange(state, bakaarBestaIntro(bakaar, besta));
-    if (elrana && risa) return showExchange(state, risaElranaIntro(risa, elrana));
+    if (angelica && jamin) return showExchange(state, withQueue(jaminIntro(angelica, jamin)));
+    if (angelica && edis) return showExchange(state, withQueue(edisIntro(angelica, edis)));
+    if (besta && bakaar) return showExchange(state, withQueue(bakaarBestaIntro(bakaar, besta)));
+    if (elrana && risa) return showExchange(state, withQueue(risaElranaIntro(risa, elrana)));
     const items = battle?.allies?.filter(ally => ally.hp > 0 && allyIntroLines[ally.ref]).slice(0, 4)
       .map(ally => ({ unit: ally, text: allyIntroLines[ally.ref] })) || [];
     const introText = lineOf(skillLines, unit, "intro");
     if (unit && introText) items.unshift({ unit, text: introText });
+    queued.forEach(item => {
+      if (!items.some(existing => existing.unit?.uid === item.unit?.uid
+        && existing.text === item.text)) items.push(item);
+    });
     if (refsOf(unit).includes("elrana_clone") && lokar) items.push({ unit: lokar, text: skillLines.elrana_clone.lokarIntro });
     if (!items.length) return 0;
     const pause = unit?.type === "elite" || unit?.type === "boss";

@@ -35,7 +35,12 @@ window.RomanSkills = (() => {
   };
 
   // ── 准备杀戮：只给战斗单位挂两个既有技能效果，不改角色模板 ──
-  function awaken(state, unit, viaPreshi) {
+  // 451：deferLine 仅用于「普雷希在队·战斗开始直接觉醒」。BattleSetup.create
+  // 里 battleStart 早于 BattleSession.start 的 BattleLines.intro，而技能台词
+  // 走 BattleCaptionController.skill 的 setTimeout(0) 单条气泡，会覆盖 intro
+  // 刚设置好的「其他角色 + 精英 + BOSS」整组开场台词（表现为只有罗曼一条）。
+  // 改为把台词排队给 BattleLineIntro 统一播放；战报与字幕条按既有口径保留。
+  function awaken(state, unit, viaPreshi, deferLine = false) {
     if (!isRoman(unit) || unit.romanAwakened || !hasSkill(unit, "准备杀戮")) return false;
     // 400 复查五：时停按技能归属方禁用全部三个技能。普雷希在队「开局直接觉醒」
     // 走 battleStart，此前没经过 afterDamage 的 stopped 检查；不在这里补，
@@ -50,7 +55,13 @@ window.RomanSkills = (() => {
     const special = isSpecialSkin(state, unit);
     unit.art = special ? d.ARTS.awakenedSpecial : d.ARTS.awakened;
     unit.avatar = unit.art;
-    line(state, unit, viaPreshi ? "准备杀戮·普雷希" : "准备杀戮");
+    const lineName = viaPreshi ? "准备杀戮·普雷希" : "准备杀戮";
+    if (deferLine) {
+      const b = state?.battle;
+      if (b) (b.introLineQueue ||= []).push({ unit, name: lineName });
+      window.BattleLog?.skill?.(state, unit, lineName);
+      window.BattleLines?.caption?.(state, unit, lineName);
+    } else line(state, unit, lineName);
     log(state, `${unit.name} 发动准备杀戮，获得【战斗之勇】与【嗜血杀戮】`
       + (viaPreshi ? "（普雷希在队伍中，游戏开始时直接发动）。" : "。"));
     return true;
@@ -62,7 +73,7 @@ window.RomanSkills = (() => {
     const preshi = (b.allies || []).some(u => u && u.ref === D()?.PRESH_ID && u.hp > 0);
     if (!preshi) return;
     (b.allies || []).filter(u => isRoman(u) && !stopped(u))
-      .forEach(u => awaken(state, u, true));
+      .forEach(u => awaken(state, u, true, true));
   }
 
   // ── 血之狂暴：转发到独立子模块，对外 API 与行为一字未变 ──

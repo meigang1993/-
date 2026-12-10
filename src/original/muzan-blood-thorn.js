@@ -23,7 +23,12 @@ window.MuzanBloodThorn = (() => {
   function afterDamage(state, actor, target, card, hpLoss, blockLoss, api = {}) {
     const c = C(); if (!c) return false;
     if (!c.hasSkill(target, "尸鬼术血刺") || !c.isMuzan(target)) return false;
-    if (!actor || actor.uid === target.uid || actor.hp <= 0) return false;
+    if (!actor || actor.uid === target.uid) return false;
+    // 452 连击断续修复：伤害来源可能在本次连击的前一段被红判反打打死。
+    // 旧写法 actor.hp<=0 直接 return 整段不判定，后续段全部丢判定（实测
+    // 3 段只判 1 段）。描述是「受到伤害后你进行判定」，判定应逐段进行；
+    // 仅红判反打在来源已阵亡时无有效目标，跳过反打且不写虚报战报。
+    const actorDead = actor.hp <= 0;
     // 「生命值或护甲值伤害」：护甲全额吸收时 hpLoss=0 但 blockLoss>0，
     // 只看 hpLoss 会漏判（与夏娃重刃 / 疯狂刺刀同一口径）。
     if (!(hpLoss > 0 || blockLoss > 0)) return false;
@@ -37,9 +42,13 @@ window.MuzanBloodThorn = (() => {
       const amount = c.stat(target, "magic");
       const payload = { name: "尸鬼术血刺", type: "skill",
         ignoreResponse: true, skipDamageModify: true };
-      if (api.directDamage) api.directDamage(state, actor, amount, "尸鬼术血刺", target, 0, payload);
-      else api.damage?.(state, actor, amount, "尸鬼术血刺", target, payload);
-      c.log(state, `红判：${target.name} 对${actor.name}造成${amount}点伤害。`);
+      if (!actorDead) {
+        if (api.directDamage) api.directDamage(state, actor, amount, "尸鬼术血刺", target, 0, payload);
+        else api.damage?.(state, actor, amount, "尸鬼术血刺", target, payload);
+        c.log(state, `红判：${target.name} 对${actor.name}造成${amount}点伤害。`);
+      } else {
+        c.log(state, `红判：${target.name} 的伤害来源${actor.name}已阵亡，反打无效。`);
+      }
     } else {
       const cards = c.visibleHand(actor).slice(0, 2);
       if (cards.length) {

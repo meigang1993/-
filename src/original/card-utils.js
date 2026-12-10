@@ -72,9 +72,14 @@ window.CardUtils = (() => {
   // 既不带 _skill 也不带 virtual，必须按 type 排除，否则会被误判成实体牌。
   // "skill" 不在卡牌类型（slash/response/tactic/consume/obstacle）之内，可安全排除。
   // 饰品主动技把「实体手牌」转换而成的牌额外标了 _entityConversion，此处视为实体牌。
+  // 452：【克罗研究记录】的 _repeat 额外结算带 _skill 只为标记「生成牌」以避开
+  // 再次触发额外结算，实质仍是一次真实战术牌使用（与 isCounterableTactic 的
+  // 三例外注释逐字一致）。此前 isEntityCard 只豁免 _entityConversion，导致这
+  // 一类实体战术牌伤害被【尸鬼术血刺】【电磁反制装置】【心血之咒】等按
+  // isEntityOrVirtualCard 判定的受击类技能整段漏判。
   const isEntityCard = card => !!card && card?.type !== "skill"
     && !card.generatedBySkill && !card.virtual
-    && (!card._skill || !!card._entityConversion);
+    && (!card._skill || !!card._entityConversion || !!card._repeat);
   // 实体牌或虚拟牌：受击类技能只认这两类伤害来源（希特威【心血之咒】）。
   // 燃烧/毒/感电/勒脖/锁魂镰刀等技能伤害传的是 type:"skill" 的伤害载荷，
   // 既不是实体牌也不是虚拟牌，一律不触发。判定集中在此，避免各处各写一份漂移。

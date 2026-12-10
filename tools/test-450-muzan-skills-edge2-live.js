@@ -139,7 +139,9 @@ const check = (name, ok, extra) => {
         const { M, E } = reset({ suit: "♥" });
         E.hp = 0;
         dmg(st, M, 10, "边界诊断", E, KILL());
-        res.deadSource = { hits: thorns() };
+        // 452 起：来源阵亡仍逐段判定（连击不丢段），仅红判反打跳过并写
+        //「反打无效」，不得虚报「造成N点伤害」。旧断言 hits===0 已过期。
+        res.deadSource = { hits: thorns(), hp: E.hp, log: logText().slice(0, 800) };
       }
       {
         const { M, E } = reset({ suit: "♥", block: 5 });
@@ -223,8 +225,10 @@ const check = (name, ok, extra) => {
       R.syncMagic.thornCalls.includes("e0"), R.syncMagic);
     check("C1 血刺：自伤（actor === target）不触发",
       R.selfHit.hits === 0, R.selfHit);
-    check("C2 血刺：伤害来源已阵亡不触发",
-      R.deadSource.hits === 0, R.deadSource);
+    check("C2 血刺：伤害来源已阵亡仍判定、黑判照常结算、不虚报红判反打（452 口径）",
+      R.deadSource.hits === 1 && R.deadSource.hp === 0
+      && /黑判：/.test(R.deadSource.log)
+      && !/红判：[^|]*造成\d+点伤害/.test(R.deadSource.log), R.deadSource);
     check("C3 血刺：护甲与生命同时受损只判定一次",
       R.mixed.hits === 1 && R.mixed.hp === 490 && R.mixed.block === 0, R.mixed);
     check("D1 进化：待复活单位不计入阵亡，解除待复活后正常计一次",

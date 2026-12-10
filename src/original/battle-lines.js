@@ -42,6 +42,7 @@ window.BattleLines = (() => {
   return {
     show: speech.show,
     skill: captions.skill,
+    caption: captions.caption,
     // skillWhenPromptVisible 已移除：见 battle-caption-controller.js 说明。
     promptVisible: captions.promptVisible,
     clearSkillCaption: captions.clearSkillCaption,

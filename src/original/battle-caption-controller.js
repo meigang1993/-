@@ -137,5 +137,8 @@ window.BattleCaptionController = ({
   }
   return {
     skill, promptVisible, clearSkillCaption, cancel,
+    // 451：开场台词排队给 BattleLineIntro 时，仍需保留「XX 发动了 YY」字幕条，
+    // 但不能用 skill()（它的 setTimeout(0) 气泡会覆盖整组开场台词）。
+    caption: (state, unit, name) => showSkillCaption(state, unit, name, duration, false),
   };
 };
