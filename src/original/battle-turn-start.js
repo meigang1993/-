@@ -45,6 +45,7 @@ window.BattleTurnStart = ({
     battle.awaitingMimicUid = null;
     battle.awaitingSpeedAssaultUid = null;
     battle.awaitingQueenDecreeUid = null;
+    window.MuzanPrepareHooks?.reset?.(battle);
     battle.phase = 2;
     const decreeSkip = battle.queenDecreeSkipUid === unit.uid;
     if (!repeated) {
@@ -172,6 +173,8 @@ window.BattleTurnStart = ({
       record(state, `${unit.name} 可以发动榨取精华。`);
       return unit;
     }
+    // 450 血墙排在准备阶段提示链最后：跳过即收口，不影响前序技能询问。
+    if (window.MuzanPrepareHooks?.queue?.(state, unit, battle)) return unit;
     continueStartPhase(state, unit);
     return unit;
   }

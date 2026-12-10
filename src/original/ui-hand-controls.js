@@ -77,6 +77,21 @@ window.GameUIHandControls = ({ selectionTip }) => {
     if (modes.queenDecreeStart) {
       return `<button data-skip-extract="1">跳过兽女王之命</button><span class="muted">准备阶段：点击一名其他我方角色发动兽女王之命（跳过本回合出牌阶段，回合结束时令其获得一个额外回合），或跳过继续结算。</span>`;
     }
+    if (modes.bloodWallStart) {
+      const p = window.MuzanSkills?.previewBloodWall?.(actor) || {};
+      const kills = p.kills?.length || 0, loss = p.loss || 0;
+      // 404：非锁定技「发动」按钮只留 2 字，实时代价 / 收益全部迁到 title，
+      // 每次 render 按当前 hp 与手牌重算（挂起期间掉血 / 【杀】被弃掉都实时
+      // 同步）；结算入口 activateBloodWall 再复核一次，置灰按钮无法绕过。
+      const tip = `损失${loss}点生命值，弃置${kills}张【杀】牌；`
+        + `我方全体存活角色各获得${loss}点护甲`
+        + (p.canActivate ? "" : "（当前无【杀】牌或自损会致死，不可发动）");
+      // 386 次元转移同口径：「不发动」也要写明放弃后的后果，别让玩家猜。
+      const skipTip = "不发动尸鬼术血墙：保留全部手牌、不损失生命值，直接进入出牌阶段";
+      return `<span class="discard-prompt">尸鬼术血墙：弃置所有【杀】牌（${kills}张），损失${loss}点生命值，我方全体获得${loss}点护甲。</span>`
+        + `<button data-muzan-wall-use="1" ${p.canActivate ? "" : "disabled"} title="${tip}">发动</button>`
+        + `<button class="ghost" data-muzan-wall-skip="1" title="${skipTip}">跳过（不发动）</button>`;
+    }
     if (modes.speedStart) {
       const phase = battle.phase === 6 ? "结束阶段" : "准备阶段";
       return `<button data-skip-extract="1">跳过神速之袭</button><span class="muted">${phase}：点击敌方角色可发动神速之袭，或跳过继续结算。</span>`;

@@ -13,6 +13,7 @@ window.BattleSaveCheckpointValidation = (() => {
     "millerShare", "kaiichiShare", "kaiichiShareQueue", "supportHandoff", "reactionQueue",
     "cardResumeQueue", "awaitingExtractUid", "awaitingMimicUid",
     "awaitingSpeedAssaultUid", "awaitingQueenDecreeUid", "queenDecree",
+    "awaitingBloodWallUid", "bloodWallPromptedUid", "bloodWallActivatedUid",
     "queenDecreeSkipUid", "queenDecreeExtraUid",
     "prepareUnitUid", "endPhaseUnitUid",
     "pendingVictory", "pendingDefeat", "victoryScreen",

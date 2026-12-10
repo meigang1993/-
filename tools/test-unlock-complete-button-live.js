@@ -38,6 +38,17 @@ const CASES = [
     setup: s => { s.defeatedElites = ["demon_king_bakaar"]; },
     label: "格尔达兑换",
   },
+  // 400 回归 + 450 新增：两个「只开放兑换、不直接入队」的 ADV 事件。
+  {
+    modal: "romanNurseryUnlock", id: "roman_nursery", flag: "romanNurseryUnlocked",
+    setup: s => { s.defeatedElites = ["tenri_eva"]; },
+    label: "罗曼兑换（400 回归）",
+  },
+  {
+    modal: "muzanGhoulUnlock", id: "muzan_ghoul", flag: "muzanGhoulUnlocked",
+    setup: s => { s.defeatedElites = ["tenri_merged_ghouls"]; },
+    label: "鬼舞辻无零兑换（450）",
+  },
 ];
 
 const openModal = async (page, modal) => {

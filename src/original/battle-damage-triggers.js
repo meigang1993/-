@@ -101,6 +101,13 @@ window.BattleDamageTriggers = (api) => {
     window.BertisGerlotSkills?.afterAnyDeath?.(state);
     // 400【罗曼·准备杀戮】：actor 为伤害来源，敌方真死（非待复活）时觉醒。
     window.RomanSkills?.afterDamage?.(state, actor, target, card, hpLoss);
+    // 450 ⭐【尸鬼术血刺】：target 为受击方，实体牌/虚拟牌造成生命值或护甲值
+    // 伤害后判定；红判反打魔力值伤害、黑判拆来源手牌（无牌则自摸 2 张）。
+    if (!tsStopped(target))
+    window.MuzanSkills?.afterDamage?.(state, actor, target, card, hpLoss, blockLoss,
+      { damage, directDamage, draw: deps.draw });
+    // 450 ↑【尸鬼进化】：任何角色阵亡后逐次成长（按归属方时停守卫在模块内）。
+    window.MuzanSkills?.afterAnyDeath?.(state);
     // 锁魂镰刀由「实体单体【杀】造成生命伤害」触发：技能生成的虚拟【杀】不触发。
     // 转换杀由手牌实体牌转换而来（convertedFrom，非 virtual），仍算实体牌。
     // 【追魂之刃】重放的杀不是额外结算，是原实体【杀】的再次使用，按同一口径放行；

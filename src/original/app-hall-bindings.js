@@ -72,6 +72,8 @@ window.AppHallBindings = (() => {
     // 400：罗曼剧情结尾按钮。漏绑时对话能渲染、按钮能点但无响应，
     // romanNurseryUnlocked 永远不写 → 孕育殿堂永不开放兑换（400 复查补）。
     bind("[data-roman-nursery-unlock-complete]", window.completeRomanNurseryUnlockEvent);
+    // 450：无零剧情结尾按钮，漏绑时对话能看、点了没反应、永不开放兑换。
+    bind("[data-muzan-ghoul-unlock-complete]", window.completeMuzanGhoulUnlockEvent);
     bind("[data-new-game-intro-complete]", window.completeNewGameIntroEvent);
     bind("[data-first-victory-complete]", window.completeFirstVictoryEvent);
   }

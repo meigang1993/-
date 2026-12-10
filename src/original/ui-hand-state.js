@@ -52,6 +52,8 @@ window.GameUIHandState = (() => {
         && battle.awaitingQueenDecreeUid === actor.uid,
       speedStart: [1, 6].includes(battle.phase)
         && battle.awaitingSpeedAssaultUid === actor.uid,
+      bloodWallStart: battle.phase === 1
+        && battle.awaitingBloodWallUid === actor.uid,
     };
     // 402 收尾：血之狂暴弹窗挂起期间，把手牌区里「将被弃置的非【杀】牌」
     // 标出来给玩家预览代价（不改动任何选牌态，也不影响发动后从手牌区移除）。

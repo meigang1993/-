@@ -88,6 +88,7 @@ window.GameUIHandView = (() => {
       const normalLocked = !rpsClickable
         && !modes.dimensionTransfer && !modes.share && !modes.kaiichiShare
         && !modes.cadicisShare && !modes.borrowChoice && !modes.discard
+        && !modes.bloodWallStart
         && !modes.supportHandoff
         && (!modes.playable || modes.extractStart || modes.mimicStart || modes.speedStart
           || costLocked
@@ -119,7 +120,8 @@ window.GameUIHandView = (() => {
     if (modes.share) return "新月之歌";
     if (modes.millerShare) return "收获分享";
     if (modes.discard) return modes.charmDiscard ? "淫气改造弃牌" : "弃牌阶段";
-    if (modes.extractStart || modes.mimicStart || modes.speedStart) return "准备阶段";
+    if (modes.extractStart || modes.mimicStart || modes.speedStart
+      || modes.bloodWallStart) return "准备阶段";
     return modes.playable ? "出牌阶段" : "自动推进";
   }
 

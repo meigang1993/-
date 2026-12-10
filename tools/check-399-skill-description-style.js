@@ -131,8 +131,8 @@ for (const s of skills) {
   if (bad.length) violations.push({ name: s.name, file: s.file.split("/").pop(),
     icon, bad, head: text.slice(0, 70) });
 }
-check("A1", `扫描 ${dataFiles.length} 个数据源、${skills.length} 个技能本体（180，含 400 罗曼 5 条）`,
-  dataFiles.length === 30 && skills.length === 180,
+check("A1", `扫描 ${dataFiles.length} 个数据源、${skills.length} 个技能本体（182，含 400 罗曼 5 条与 450 无零 2 条）`,
+  dataFiles.length === 31 && skills.length === 182,
   { files: dataFiles.length, skills: skills.length });
 check("A2", "全库技能描述符合三国杀式标签契约（白名单表：狂战意志 / 血之狂暴）",
   violations.length === 0, violations.slice(0, 8));
@@ -201,7 +201,7 @@ check("C2", "狂战意志删表现层说明、保留复合技口径",
 check("C3", "收获分享「直接弃置」按钮已登记为放弃发动入口（渲染 + 绑定 + 蓝色护栏）",
   ui.includes('data-miller-discard="1"') && binds.includes('[data-miller-discard]')
   && blue.includes('["收获分享",     "data-miller-discard"]')
-  && blue.includes("预期 21") && blue.includes("12 个专属提示条按钮"));
+  && blue.includes("预期 22") && blue.includes("13 个专属提示条按钮"));
 check("C4", "梦想真理「使命技，」且断言同步",
   /text: "使命技，3回合内/.test(newer)
   && read("tools/test-new-character-skills.js").includes('startsWith("使命技，3回合内'));

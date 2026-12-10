@@ -15,7 +15,9 @@ function assert(condition, message) {
 [
   "game-random.js", "economy-config.js", "data-cards.js",
   "data-characters-core.js", "data-characters-extra.js",
-  "data-future-characters.js", "data-new-characters.js", "data-characters.js",
+  "data-future-characters.js", "data-new-characters.js",
+  // 450：罗曼 / 无零要先于 data-characters.js 装配，成长表夹具才是真实 36 名角色。
+  "data-roman.js", "data-muzan.js", "data-characters.js",
   "character-progression.js", "data-future-dungeons.js",
   "data-future-orc-enemies.js", "data-bakar-enemy.js", "data-future-enemies.js",
   "data-orc-bondi.js", "data-guard-kelly.js", "data-sakura-risa.js",

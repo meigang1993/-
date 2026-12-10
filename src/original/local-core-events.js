@@ -34,6 +34,7 @@ window.LocalCoreEventOps = (() => {
       abe_karuna: () => flags.abeKarunaUnlockSeen && unlocked(core, "abe_karuna"),
       tenri_institute: () => !!flags.tenriInstituteUnlocked,
       roman_nursery: () => !!flags.romanNurseryUnlocked,
+      muzan_ghoul: () => !!flags.muzanGhoulUnlocked,
     };
     return window.UnlockEventProgress.isCompleted(core, id) || !!checks[id]?.();
   }
@@ -85,6 +86,7 @@ window.LocalCoreEventOps = (() => {
     // 天日国鹰7研究所：只写剧情解锁标记；338 起入口已正式开放，按标记即可出征。
     else if (id === "tenri_institute" && core.flags.tenriInstituteUnlockPending && character(core, "preshi") && character(core, "mieryula")) { setFlag("tenriInstituteUnlockSeen"); setFlag("tenriInstituteUnlocked"); clearFlag("tenriInstituteUnlockPending"); }
     else if (id === "roman_nursery" && core.defeatedElites?.includes("tenri_eva") && character(core, "roman")) { setFlag("romanNurseryUnlockSeen"); setFlag("romanNurseryUnlocked"); }
+    else if (id === "muzan_ghoul" && core.defeatedElites?.includes("tenri_merged_ghouls") && character(core, "muzan")) { setFlag("muzanGhoulUnlockSeen"); setFlag("muzanGhoulUnlocked"); }
     else if (!knownEvents.has(id)) throw new Error("未知本地剧情解锁");
     const satisfied = isSatisfied(core, args);
     if (satisfied && window.UnlockEventProgress.complete(core, id)) changed = true;

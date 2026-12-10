@@ -18,6 +18,7 @@
     "data-characters-extra.js",
     "data-future-characters.js",
     "data-new-characters.js",
+    "data-muzan.js",
     "data-roman.js",
     "data-characters.js",
     "character-progression.js",
@@ -206,6 +207,7 @@
     "butler-manual-feats.js",
     "butler-manual-progress.js",
     "butler-manual.js",
+    "muzan-unlock-events.js",
     "roman-unlock-events.js"
   ],
   "battle-rules": [
@@ -427,6 +429,11 @@
     "tenri-ghoul-core.js",
     "tenri-ghoul-cards.js",
     "tenri-ghoul-skills.js",
+    "muzan-common.js",
+    "muzan-blood-thorn.js",
+    "muzan-blood-wall.js",
+    "muzan-evolution.js",
+    "muzan-skills.js",
     "roman-rage.js",
     "roman-skills.js"
   ],
@@ -441,6 +448,7 @@
     "battle-manual-actions.js",
     "battle-manual-flow.js",
     "battle-enemy-turn.js",
+    "muzan-prepare-hooks.js",
     "battle-prepare-prompts.js",
     "battle-prepare-sequence.js",
     "battle-discard-overflow.js",

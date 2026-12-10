@@ -13,6 +13,22 @@ window.BattleActionPromptBindings = (() => {
     });
   }
 
+  // 450：非锁定技「发动 / 不发动」按键与 402 血之狂暴同口径——动画 / 其它
+  // action 在跑时排队等空闲，不静默吞掉点击。不能用 queuePrompt：它的
+  // isCurrent 要求挂起键仍在，而血墙收口 settle 会清 awaitingBloodWallUid，
+  // 会让 task 里的 render / persist 被误判为「状态已变」整段跳过。
+  function queueWallPrompt(event, label, task) {
+    event.preventDefault();
+    event.stopPropagation();
+    const actionState = state, battle = actionState.battle;
+    if (!battle?.awaitingBloodWallUid) return false;
+    return BattleActionGuard.runWhenIdle(label, task, {
+      control: event.currentTarget,
+      isCurrent: () => window.state === actionState
+        && actionState.battle === battle,
+    });
+  }
+
   function bindGerdaComfortActions() {
     const skip = document.querySelector("[data-gerda-comfort-skip]");
     if (skip) {
@@ -110,6 +126,37 @@ window.BattleActionPromptBindings = (() => {
           if (confirmed !== false) persist({ battleOperation: true });
         }, { control: event.currentTarget });
       },
+    );
+    document.querySelector("[data-muzan-wall-use]")?.addEventListener(
+      "click",
+      event => queueWallPrompt(event, "尸鬼术血墙发动失败",
+        async ({ state: actionState, isCurrent }) => {
+          const ok = window.MuzanSkills?.activateBloodWall?.(actionState);
+          // 发动判据失效（挂起期间血量下降等）也要走统一收口，否则挂起残留、
+          // 准备阶段停在 phase 1。此路径未设 bloodWallActivatedUid，
+          // settle 会按「放弃发动」记账，不会虚报发动成功。
+          if (!ok) {
+            await BattleSystem.skipPrepareSkill(actionState, render);
+            if (!isCurrent()) return false;
+            render();
+            return false;
+          }
+          actionState.battle.bloodWallActivatedUid = actionState.battle.awaitingBloodWallUid;
+          await BattleSystem.skipPrepareSkill(actionState, render);
+          if (!isCurrent()) return false;
+          render();
+          persist({ battleOperation: true });
+        }),
+    );
+    document.querySelector("[data-muzan-wall-skip]")?.addEventListener(
+      "click",
+      event => queueWallPrompt(event, "跳过尸鬼术血墙失败",
+        async ({ state: actionState, isCurrent }) => {
+          await BattleSystem.skipPrepareSkill(actionState, render);
+          if (!isCurrent()) return false;
+          render();
+          persist({ battleOperation: true });
+        }),
     );
     document.querySelector("[data-skip-extract]")?.addEventListener(
       "click",

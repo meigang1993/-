@@ -118,18 +118,24 @@ const check = (name, ok, extra) => {
       const full = P.statsAt({ id: "roman", stats: base }, P.maxLevel);
       const fallback = P.profile("__missing__");
       const own = P.profile("roman");
-      return { own, fallback, full, base,
+      const ownMuzan = P.profile("muzan");
+      return { own, ownMuzan, fallback, full, base,
         growthCount: Object.keys(P.growth).length,
         isOwn: JSON.stringify(own) !== JSON.stringify(fallback) };
     })()`);
     console.log("E.growth =", JSON.stringify(growth));
-    check("E1 35 张专属成长表且罗曼用专属档（280/82/16/51）",
-      growth.growthCount === 35 && growth.isOwn
+    // 450：无零是第 36 名角色，专属成长表补到 36 张；罗曼档位一字未改。
+    check("E1 36 张专属成长表且罗曼用专属档（280/82/16/51）",
+      growth.growthCount === 36 && growth.isOwn
       && growth.own.maxHp === 280 && growth.own.attack === 82
       && growth.own.magic === 16 && growth.own.speed === 51, growth.own);
     check("E2 25 级属性按专属成长插值（439/112/22/70）",
       growth.full.maxHp === 439 && growth.full.attack === 112
       && growth.full.magic === 22 && growth.full.speed === 70, growth.full);
+    check("E3 450 无零用专属成长档（327/52/65/44）",
+      growth.ownMuzan?.maxHp === 327 && growth.ownMuzan?.attack === 52
+      && growth.ownMuzan?.magic === 65 && growth.ownMuzan?.speed === 44,
+      growth.ownMuzan);
 
     check("Z 全程零 JS 错误", errors.length === 0, errors.slice(0, 3));
   } finally { await browser.close(); }

@@ -14,6 +14,8 @@ window.AppRuntimeRecovery = (() => {
     // 【兽女王之命】准备阶段挂起：报错恢复时必须认作可恢复提示，
     // 否则 recoverBattle 会直接 cancel 特效、把待选队友的提示丢掉。
     "awaitingQueenDecreeUid",
+    // 450 血墙同样是准备阶段挂起：报错恢复要保留「发动 / 跳过」提示。
+    "awaitingBloodWallUid",
   ];
 
   function report(label, error) {

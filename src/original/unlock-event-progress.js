@@ -5,7 +5,7 @@ window.UnlockEventProgress = (() => {
     "little_elrana", "ace", "underwater_train", "ophelia", "besta_nursery",
     "orc_dungeon", "sonia_nursery", "chiyo_recruit", "gerda_nursery",
     "hoshino_family", "ruins_sand_city", "hitwell", "preshi", "mieryula",
-    "abe_karuna", "noa_nursery", "tenri_institute", "roman_nursery",
+    "abe_karuna", "noa_nursery", "tenri_institute", "roman_nursery", "muzan_ghoul",
   ]);
   const known = new Set(ids);
   const record = value => !!value && typeof value === "object"
@@ -39,6 +39,7 @@ window.UnlockEventProgress = (() => {
     noa_nursery: state => !!state.flags?.noaNurseryUnlocked,
     tenri_institute: state => !!state.flags?.tenriInstituteUnlocked,
     roman_nursery: state => !!state.flags?.romanNurseryUnlocked || unlocked(state, "roman"),
+    muzan_ghoul: state => !!state.flags?.muzanGhoulUnlocked || unlocked(state, "muzan"),
   };
   const legacyEvidence = {
     ...durableEvidence,

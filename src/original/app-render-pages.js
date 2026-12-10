@@ -20,6 +20,7 @@ window.AppRenderPages = (() => {
     const hint = GameData.unlockHints?.[c.id] || `消耗精华宝珠 ×${c.unlockCost || 0}`;
     const note = ready ? `唤醒需要精华宝珠 ${c.unlockCost || 0} 颗`
       : c.unlockFlag === "romanNurseryUnlocked" ? "首次击败夏娃重刃并完成剧情后开放兑换"
+      : c.unlockFlag === "muzanGhoulUnlocked" ? "首次击败被合体的食尸鬼少女们并完成剧情后开放兑换"
       : "艾伦格在队首次通关水下列车后才会开放兑换";
     return `<div class="card portrait-card">${UICommon.face(c, true)}<b>${UICommon.esc(c.name)}</b><p class="role-line">${UICommon.esc(c.role)}</p><p class="unlock-line locked">未解锁 · ${UICommon.esc(hint)}</p><p class="muted">${UICommon.esc(note)}</p><button data-unlock="${UICommon.esc(c.id)}" ${disabled ? "disabled" : ""}>注入宝珠唤醒</button></div>`;
   }

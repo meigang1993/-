@@ -10,6 +10,8 @@ window.BattleTurnState = (() => {
     // 400 复查：血之狂暴挂起面板同样要随回合流转清空，否则读档或异常残留会
     // 让 playPhaseStart 的 `if (b.romanRagePicker) return` 永久吞掉后续弹窗。
     const hadRomanRage = !!b.romanRagePicker;
+    // 450 血墙准备阶段挂起：回合流转强制清空三键，避免读档 / 异常残留。
+    const hadBloodWall = !!b.awaitingBloodWallUid;
     b.selectedCardIndex = null; b.selectedCostCardIndex = null; b.selectedSkillCard = null; b.selectedBagIndexes = null; b.pendingTargetUid = null; b.pendingTargetUids = null; b.comboPartnerUid = null;
     b.mannyArmoryPicker = null; b.wendyTutorPicker = null; b.ailengDrillPicker = null; b.cadicisResponsibility = null; b.cadicisResponsibilityResume = null; b.millerSlot = null;
     // 【窃取】接收者选择已改为点击我方角色（弹窗删除），picker 必须随回合流转清空：
@@ -20,8 +22,10 @@ window.BattleTurnState = (() => {
     // 否则残留的 picker 会在下一回合劫持玩家对敌方角色的点击，locked 也会残留。
     b.mieryulaBloodthirstPicker = null;
     b.romanRagePicker = null;
+    b.awaitingBloodWallUid = null; b.bloodWallPromptedUid = null;
+    b.bloodWallActivatedUid = null;
     b.manualDodge = null; b.manualDodgeResume = null; b.manualCounter = null; b.counterTrigger = null; b.counterTriggerQueue = null; delete b._counterTriggerResolving; b.recklessPrompt = null; b.risaEyePrompt = null; b.landmineRpsPrompt = null; b.thunderHammer = null; b.greenGatlingResume = null; b.crazySlaughterResume = null; b.ghoulSwarmResume = null; b.hundredEyesResume = null; b.krowRepeatResume = null; b.demonInvasionResume = null; b.bakarInvasionCapture = null; b.comboAttackResume = null; b.opheliaGuard = null; b.opheliaGuardUid = null; b.opheliaGuardRedirectUid = null; b.opheliaGuardRepeats = 0; b.dimensionTransfer = null; b.newMoonShare = null; b.gerdaComfort = null; b.millerShare = null; b.kaiichiShare = null; b.kaiichiShareQueue = null; b.kaiichiShareScheduled = false; b.reactionQueue = null; delete b._reactionFlushing; delete b._reactionNested; b.discardPick = null; b.noaCharmDiscard = null; delete b.endPhaseStep; delete b.endPhaseUnitUid; delete b.prepareUnitUid; delete b.prepareStep; delete b.enemyPrepareUnitUid; delete b.enemyPrepareStep; delete b.enemyPrepareHandled;
-    if ((hadLandminePrompt || hadStealPicker || hadBloodthirstPicker || hadRomanRage) && !b.pendingVictory && !b.pendingDefeat
+    if ((hadLandminePrompt || hadStealPicker || hadBloodthirstPicker || hadRomanRage || hadBloodWall) && !b.pendingVictory && !b.pendingDefeat
       && !b.victoryScreen && !b.defeat) b.locked = false;
   }
   function resetBeginTurn(unit, b, intent) {

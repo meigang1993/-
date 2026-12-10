@@ -61,6 +61,9 @@ window.CharacterProgression = (() => {
     // 速度取高档 51 补偿 0 级速度 4 的偏低起手。25 级增量 ×1.3 后为
     // 生命 +364 / 攻击 +107 / 魔力 +21 / 速度 +66。
     roman: { maxHp: 280, attack: 82, magic: 16, speed: 51 },
+    // 鬼舞辻无零（第 36 名，最初食尸鬼）：以血换甲、判定反击的辅助型，
+    // 生命与魔力成长取高档、攻击中档、速度高档，全部落在统一档位网格。
+    muzan: { maxHp: 327, attack: 52, magic: 65, speed: 44 },
   });
   const fallbackGrowth = Object.freeze({
     maxHp: 234, attack: 38, magic: 39, speed: 20,

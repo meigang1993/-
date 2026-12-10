@@ -66,6 +66,10 @@ window.GameStoreCompact = (() => {
     "awaitingMimicUid", "awaitingSpeedAssaultUid", "awaitingQueenDecreeUid",
     "queenDecree", "queenDecreeSkipUid", "queenDecreeExtraUid",
     "queenDecreePrompted", "prepareUnitUid",
+    // 450 血墙准备阶段挂起三键：挂起中落盘 / 读档后必须清空，否则
+    // awaitingBloodWallUid 会让 UI 误显示按钮、bloodWallPromptedUid 会
+    // 让 shouldPrompt 永久返回 false（后续回合再也不弹血墙）。
+    "awaitingBloodWallUid", "bloodWallPromptedUid", "bloodWallActivatedUid",
     "endPhaseUnitUid", "pendingVictory", "pendingDefeat", "victoryScreen",
     "lastClash", "karunaBubble", "karunaBubblePending", "opheliaGuard",
     // 【红缨连鬼斩】挂起的虚拟杀链：只在该回合内有效，跨存档补跑会凭空打出一串杀。

@@ -1624,3 +1624,108 @@ keeps its original text; the rules below are the current ones.
   `test-407-electro-counter-live.js` added; notice §407, AGENTS 407, 开发日记 §407
   synced. New portrait retained; still local, not pushed, not packaged.
 
+## 450 follow-up 2/3 — muzan discard hygiene and evolution endings (2026-12-09)
+
+Two real BUGs found and fixed. (1) 【尸鬼术血墙】 and the black-judgement branch of
+【尸鬼术血刺】 called `BattleCards.putMany(..., "discard", ...)` directly. `put()`
+only pushes `revertConvertedCopy(card)`; plain cards (no `_revertSnapshot`) enter
+the discard pile with every runtime marker still attached — `_romanBloodDrink`,
+`_drillExtraHit`, `battleCourageDone`, `lastHpLoss` — so after a reshuffle they
+redraw as double-damage / unrespondable cards and 【战斗之勇】 never draws again.
+Both now use the shared `MuzanCommon.safeDiscard` (revert then `CardUtils.clean`,
+the same order as 402 wrap-up), and `battleCourageDone` was added to the global
+`CardUtils.clean` `runtimeKeys`. (2) Both hand-array rebuilds now call
+`CatherineSkills.syncMagic`, matching every other discard path.
+
+Evolution endings verified on real publish (`test-450-muzan-endings-live.js`,
+21/21): real boss 【被合体的食尸鬼少女们】 death counts as one more death
+(20/30 -> 22/33 -> 24/36), victory screen clickable and clears the battle;
+full-party wipe reaches the real defeat popup and 「返回据点」; retreat confirm
+dialog clickable. After all three paths `state.chars` and `GameData.characters`
+are byte-identical, and a fresh battle returns attack/magic to base with
+`muzanEvolutionStacks` / `_muzanGrowthBase` / `_muzanDeathCounted` all cleared.
+A mid-battle stable save keeps growth on the battle unit (durable for this
+battle) while `compactCharacter` stores no stats for the out-of-battle char.
+**Scope note**: each dungeon node calls `BattleSetup.create` which builds fresh
+`hero()` units with `stats = {...c.stats}`, so growth resets per battle; keeping
+it for the whole dungeon run would require storing stacks in `state.explore` and
+replaying at battle start — a design change, not applied here.
+
+New live specs: `test-450-muzan-description-live.js` (25/25, text-to-effect
+sentence-by-sentence + in-game ↑ icon screenshots),
+`test-450-muzan-skills-edge2-live.js` (12/12, clean discard pile / syncMagic /
+skip button / self-hit / dead source / pending-revival dedup),
+`test-450-muzan-endings-live.js` (21/21). Guard `check-450-muzan.js` extended
+with K1~K5 plus 6 source-level REVERT groups. Notice still 150 lines; AGENTS,
+开发日记 §450 复查二/三 synced. Local only: not pushed, not packaged.
+
+## 450 follow-up 4 — evolution persists for the whole dungeon run (2026-12-09)
+
+The player confirmed 「持续本局游戏」 means the **whole dungeon run**, not one
+battle. `MuzanEvolution.afterAnyDeath` now syncs the highest live stack count
+into `state.explore.muzanEvolutionStacks` (only when `battle.exploration`,
+`state.explore` and at least one Muzan is present); `MuzanEvolution.battleStart`
+replays it onto the fresh `hero()` units created by `BattleSetup.create`, via
+`MuzanSkills.battleStart(state)` with the 405 entry-level `typeof` guard and a
+same-name forwarder. The three existing `state.explore = null` paths
+(completeBattle / fail / dungeon retreat) clear the stacks; no extra cleanup.
+`compactSaveData` only compacts three card lists under `explore`, so the new
+numeric field is persisted automatically while `compactCharacter` still stores
+no stats. Live spec: three consecutive dungeon-node battles go 20/30 -> 24/36
+-> 27/40 -> 27/40, and after leaving the run a new battle returns to 20/30 with
+`muzanEvolutionStacks` / `_muzanGrowthBase` cleared; `GameData.characters` is
+byte-identical.
+
+One residual BUG fixed: the three blood-wall prompt keys
+(`awaitingBloodWallUid`, `bloodWallPromptedUid`, `bloodWallActivatedUid`) were
+missing from all four cleanup registries that 402 established — `store-compact`
+`transientStateKeys`, `BattleSaveCheckpointValidation` `blockingKeys`,
+`AppRuntimeRecovery` `preparePromptKeys`, and `BattleTurnState.cleanupPrompts`.
+A mid-prompt save was wrongly `stable()`, and after load the UI showed a dead
+button while a stale `bloodWallPromptedUid` permanently suppressed future
+prompts. All four are now registered. 【尸鬼术血刺】 has no battle/unit-level
+prompt key: three consecutive judgements consume exactly three deck cards into
+the discard pile, leave none in hand, produce three `judgement` events that are
+cleared by `stripBattleTransientCards`, and never retrigger the red counter.
+
+Spec `test-450-muzan-run-growth-live.js` 19/19; guard `check-450-muzan.js`
+extended with L1~L10 plus 9 REVERT groups (33 total). Notice still 150 lines,
+AGENTS / 开发日记 §450 复查四 synced. Local only: not pushed, not packaged.
+
+## 450 follow-up 5 — non-locked skill buttons (2026-12-09)
+
+The player reminded that 【尸鬼术血墙】 is a 🔵 non-locked skill: the player,
+not the engine, decides whether to activate it. Its 「发动 / 跳过（不发动）」
+buttons already existed, but their wiring and information density did not match
+the project-wide conventions set by 402 血之狂暴 / 386 次元转移 / 403 / 404.
+
+One real BUG fixed: both buttons were guarded by a bare
+`if (state.battle?.locked || BattleEffects.animating) return;` before
+`BattleActionGuard.run`. During a judgement / intro animation in the prepare
+phase the click was silently discarded and the prompt stayed at `phase 1`
+forever. Both now go through `queueWallPrompt → BattleActionGuard.runWhenIdle`
+(the same queueing discipline as 402's `queuePrompt`). The `isCurrent` guard
+only checks that `state` / `battle` are unchanged — it must **not** reuse
+`queuePrompt`'s `battle[key] === prompt` test, because
+`MuzanPrepareHooks.settle` clears `awaitingBloodWallUid` during the task, which
+would make the task's `render()` / `persist()` be skipped as "state changed".
+
+Four alignments: (1) 404 — the 发动 button `title` now carries live numbers
+recomputed each render (「损失N点生命值，弃置N张【杀】牌；我方全体存活角色各获得N点护甲」)
+plus a reason when disabled, replacing the static 「代价：攻击力+魔力值生命值」;
+(2) 386 — the 不发动 button gained a `title` spelling out that all cards are
+kept, no HP is lost and play phase starts immediately; (3) 403 — an explicit
+`[data-muzan-wall-use]:disabled { opacity:.38; filter:grayscale(.85) }` rule,
+matching `[data-roman-rage]:disabled`, so the generic `.45` is not overridden
+by battle-layer highlight rules; (4) 402 — `activateBloodWall` keeps its
+second `p.canActivate` check so a disabled button cannot be bypassed.
+
+Live spec `test-450-muzan-wall-buttons-live.js` 20/20: no auto-activation when
+idle; live titles / greying; HP drop and no-杀 greying with auto re-enable;
+settlement-entry recheck; queued click during animation completes after idle;
+发动 discards exactly 2 杀 (recorded via a `BattleCards.putMany` hook because
+the subsequent draw phase refills the hand), loses 50 HP, grants 50 block;
+不发动 discards nothing and logs 「放弃发动」; computed-style comparison with
+402's button. Guard `check-450-muzan.js` extended with M1~M7 and 6 REVERT
+groups (39 total). Notice still 150 lines, AGENTS / 开发日记 §450 复查五
+synced. Local only: not pushed, not packaged.

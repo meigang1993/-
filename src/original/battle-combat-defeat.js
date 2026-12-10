@@ -29,7 +29,12 @@ window.BattleCombatDefeat = ({ deps, allUnits, pendingFatalAnim, clearSelection 
     });
   }
   function checkDefeat(state) {
-    const b = state.battle; if (!b || b.failedTriggered || b.pendingDefeat) return !!(b?.failedTriggered || b?.pendingDefeat);
+    const b = state.battle;
+    // 450【尸鬼进化】：伤害链之外还有直接 applyDamage 的生命流失 / 自损 / DOT
+    // 致死路径（399 已列出 7 处），不会跑 afterDamage，成长会整段漏掉。
+    // 统一死亡结算入口在此兜底；伤害链里还有一次调用，_muzanDeathCounted 去重。
+    window.MuzanSkills?.afterAnyDeath?.(state);
+    if (!b || b.failedTriggered || b.pendingDefeat) return !!(b?.failedTriggered || b?.pendingDefeat);
     if (pendingFatalAnim(b)) return false;
     if (!b.test) discardDeadHands(state, b);
     if (b.test) { const fallen = b.allies.filter(a => a.hp <= 0 && !window.SakuraRisaSkills?.pendingRevival?.(a)); if (fallen.length) { fallen.forEach(a => { a.hp = a.maxHp; a.block = 0; }); b.testRecovery = true; clearTimeout(b.testRecoveryTimer); b.testRecoveryTimer = setTimeout(() => { if ((window.state && window.state !== state) || state.battle !== b) return; b.testRecovery = false; window.render?.(); }, 1200); window.BattleLog.add(state,"测试模式·生命恢复。"); } return false; }

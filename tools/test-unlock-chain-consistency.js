@@ -11,18 +11,27 @@ const load = f => vm.runInThisContext(fs.readFileSync("src/original/" + f, "utf8
 // 1. 加载数据源，拿到真实的 eliteUnlocks 与全量角色
 ["game-random.js", "economy-config.js", "data-cards.js", "data-ruins-content.js",
   "data-characters-core.js", "data-characters-extra.js", "data-future-characters.js",
-  "data-new-characters.js", "data-characters.js", "data-future-dungeons.js",
+  "data-new-characters.js",
+  // 450：罗曼 / 无零必须先于 data-characters.js，GameDataCharacters 才是真实 36 名。
+  "data-roman.js", "data-muzan.js", "data-characters.js",
+  "data-future-dungeons.js",
   "data-future-orc-enemies.js", "data-bakar-enemy.js", "data-future-enemies.js",
   "data-orc-bondi.js", "data-guard-kelly.js", "data-sakura-risa.js",
   "data-machine-factory-enemies.js", "data-underwater-train-enemies.js",
-  "data-ruins-sand-city-enemies.js", "data-world.js", "data.js"].forEach(load);
+  "data-ruins-sand-city-enemies.js", "data-world.js", "data.js",
+  "data-tenri-institute-enemies.js",
+  "data-tenri-eva-content.js", "data-tenri-ghoul-content.js"].forEach(load);
 
 const eliteUnlocks = global.GameDataCards?.eliteUnlocks || {};
 // 角色分散在多个全局数组里，全部收集
 const chars = Object.keys(global)
   .filter(k => /^GameData\w*Characters\w*$/.test(k) && Array.isArray(global[k]))
-  .flatMap(k => global[k]);
-const enemies = Object.values(global.GameData?.enemies || {}).flat();
+  .flatMap(k => global[k])
+  // 双保险：两个对象是 { characters: [...] } 而非全局数组，显式并入。
+  .concat(global.GameDataRoman?.characters || [],
+    global.GameDataMuzan?.characters || []);
+const enemies = Object.values(global.GameData?.enemies || {}).flat()
+  .concat(global.GameDataTenriInstituteEnemies || []);
 
 let pass = 0, total = 0;
 const T = (name, cond, extra) => {
@@ -37,7 +46,9 @@ T("角色表已加载（用于校验初始锁定）", chars.length > 0, { count:
 // 2. 读取四处源码
 const coreSrc = fs.readFileSync("src/original/local-core-events.js", "utf8");
 const eventsSrc = fs.readFileSync("src/original/new-character-unlock-events.js", "utf8")
-  + fs.readFileSync("src/original/recruit-unlock-events.js", "utf8");
+  + fs.readFileSync("src/original/recruit-unlock-events.js", "utf8")
+  + fs.readFileSync("src/original/roman-unlock-events.js", "utf8")
+  + fs.readFileSync("src/original/muzan-unlock-events.js", "utf8");
 const hallSrc = fs.readFileSync("src/original/app-hall-bindings.js", "utf8");
 const modalSrc = fs.readFileSync("src/original/app-modal-actions.js", "utf8");
 
@@ -53,6 +64,7 @@ console.log(JSON.stringify(coreMap));
 const targetChar = {
   hitwell: "hitwell", preshi: "preshi", mieryula: "mieryula",
   gerda_nursery: "gerda", chiyo_recruit: "chiyo", sonia_nursery: "sonia",
+  roman_nursery: "roman", muzan_ghoul: "muzan",
 };
 
 for (const [eventId, enemyId] of Object.entries(coreMap)) {
@@ -86,7 +98,8 @@ for (const [eventId, enemyId] of Object.entries(coreMap)) {
 
   // 3.6 弹窗侧必须使用同一敌人ID（不一致会「弹窗出来了但点了没用」）
   T(`${eventId}：弹窗侧与服务端侧使用同一敌人ID ${enemyId}`,
-    eventsSrc.includes(`defeated(state, "${enemyId}")`), { enemyId });
+    eventsSrc.includes(`defeated(state, "${enemyId}")`)
+      || eventsSrc.includes(`(state.defeatedElites || []).includes("${enemyId}")`), { enemyId });
 
   // 3.7 必须有防重标志，避免重复弹窗
   const flagName = `${pascal[0].toLowerCase()}${pascal.slice(1)}UnlockSeen`;

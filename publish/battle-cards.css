@@ -146,3 +146,6 @@
 /* 403：未满血时发动按钮必须肉眼可辨地置灰；通用 button:disabled 的透明度
    会被战斗层按钮高亮规则压过去，这里按属性选择器单独锁死。 */
 [data-roman-rage]:disabled { opacity: .38; filter: grayscale(.85); cursor: not-allowed; box-shadow: none; }
+/* 450：血墙同为🔵非锁定技，无【杀】牌 / 自损会致死时「发动」必须肉眼可辨地
+   置灰；与 402 同口径按属性选择器单独锁死，别被战斗层按钮高亮规则压过去。 */
+[data-muzan-wall-use]:disabled { opacity: .38; filter: grayscale(.85); cursor: not-allowed; box-shadow: none; }

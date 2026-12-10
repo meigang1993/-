@@ -35,7 +35,9 @@
     "triggerTenriInstituteUnlockEvent", "completeTenriInstituteUnlockEvent",
     "tryLittleElranaEncounter", "tryAbeKarunaEncounter", "WithererSkills",
     "RuinsWithererHundredEyes",
-    "GameDataRoman", "RomanRage", "RomanSkills", "RomanUnlockEvents", "completeRomanNurseryUnlockEvent"
+    "GameDataRoman", "RomanRage", "RomanSkills", "RomanUnlockEvents", "completeRomanNurseryUnlockEvent",
+    "GameDataMuzan", "MuzanCommon", "MuzanBloodThorn", "MuzanBloodWall", "MuzanEvolution",
+    "MuzanSkills", "MuzanPrepareHooks", "MuzanUnlockEvents", "completeMuzanGhoulUnlockEvent"
   ];
 
   names.forEach((name) => {
