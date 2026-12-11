@@ -86,6 +86,9 @@ window.ExtraUnlockEvents = (() => {
   window.triggerPostUnderwaterTrainClearEvents = function triggerPostUnderwaterTrainClearEvents(state, run) {
     state.flags = state.flags || {};
     if (run?.missionId !== "underwater_train") return false;
+    // 458：普雷希解锁后首次通关水下列车·勇士级排队伊万迪剧情；只置 pending，
+    // 不抢 ophelia / bestaNursery 等既有弹窗，由 triggerPending 链式补弹。
+    window.IvandiUnlockEvents?.triggerClear?.(state, run);
     const firstClear = !state.flags.underwaterTrainFirstClear;
     if (firstClear) state.flags.underwaterTrainFirstClear = true;
     const aileng = state.chars.find(x => x.id === "aileng"), ophelia = state.chars.find(x => x.id === "ophelia"), besta = state.chars.find(x => x.id === "besta");

@@ -20,6 +20,8 @@
     "data-new-characters.js",
     "data-muzan.js",
     "data-fused-girl.js",
+    "data-ivandi.js",
+    "ivandi-common.js",
     "data-roman.js",
     "data-characters.js",
     "character-progression.js",
@@ -210,6 +212,7 @@
     "butler-manual.js",
     "fused-girl-unlock.js",
     "muzan-unlock-events.js",
+    "ivandi-unlock-events.js",
     "roman-unlock-events.js"
   ],
   "battle-rules": [
@@ -438,6 +441,9 @@
     "muzan-blood-wall.js",
     "muzan-evolution.js",
     "muzan-skills.js",
+    "ivandi-duel.js",
+    "ivandi-growth.js",
+    "ivandi-skills.js",
     "roman-rage.js",
     "roman-skills.js"
   ],

@@ -67,6 +67,8 @@ window.CharacterProgression = (() => {
     // 合成少女（第 37 名，鬼王之女）：血薄高攻的群尸齐攻输出型，
     // 四项均取既有档位网格（257 / 67 / 25 / 44）。
     fused_girl: { maxHp: 257, attack: 67, magic: 25, speed: 44 },
+    // 伊万迪（第 38 名，巴比伦大魅魔）：攻魔双修的决斗型，四项均取既有档位网格。
+    ivandi: { maxHp: 280, attack: 67, magic: 65, speed: 44 },
   });
   const fallbackGrowth = Object.freeze({
     maxHp: 234, attack: 38, magic: 39, speed: 20,

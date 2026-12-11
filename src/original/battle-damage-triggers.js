@@ -108,6 +108,13 @@ window.BattleDamageTriggers = (api) => {
       { damage, directDamage, draw: deps.draw });
     // 450 ↑【尸鬼进化】：任何角色阵亡后逐次成长（按归属方时停守卫在模块内）。
     window.MuzanSkills?.afterAnyDeath?.(state);
+    // 458 ⭐【文武双全】/ ⚔️【文武决斗】：两个钩子都按「效果归属方」判时停，
+    // 由模块内用 _ivandiOwnerUid 还原 owner 后调 c.stopped（450 尸鬼进化同范式）。
+    // 外层不能按 cardUser || actor 判：决斗拼杀里 cardUser 可能是敌方，按它判会
+    // 误挡伊万迪本人的成长与次数重置；只靠外层也不行，归属方被时停而 cardUser
+    // 不是归属方时会被绕过。故外层不判、模块内双保险。
+    window.IvandiSkills?.afterDamage?.(state, cardUser || actor, target, card, hpLoss, blockLoss);
+    window.IvandiSkills?.resetDuelOnDamage?.(state, cardUser || actor, target, card, hpLoss, blockLoss);
     // 锁魂镰刀由「实体单体【杀】造成生命伤害」触发：技能生成的虚拟【杀】不触发。
     // 转换杀由手牌实体牌转换而来（convertedFrom，非 virtual），仍算实体牌。
     // 【追魂之刃】重放的杀不是额外结算，是原实体【杀】的再次使用，按同一口径放行；

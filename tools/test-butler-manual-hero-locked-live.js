@@ -1,5 +1,5 @@
 // 管家手册「魅魔目标」分母恒为全部可培养角色数检查（浏览器）
-// 分母取自 GameData.characters 模板（453 后 37 名），不随解锁进度增长。
+// 分母取自 GameData.characters 模板（458 后 38 名），不随解锁进度增长。
 // 需求：未解锁的魅魔也要占位显示灰剪影，分母不能随解锁进度增长。
 // 场景：新档（仅 2 名解锁）/ 全解锁 0 级 / 部分满级 / 满级后无灰剪影。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
@@ -17,7 +17,7 @@ const T = (name, cond, extra) => {
   return !!cond;
 };
 
-const EXPECT_TOTAL = 37;
+const EXPECT_TOTAL = 38;
 
 (async () => {
   const browser = await chromium.launch();

@@ -60,6 +60,7 @@ window.VillaUI = (() => {
       tenriInstituteUnlock: state => window.TenriInstituteUnlockEvents?.tenriInstituteUnlock?.(state) || "",
       romanNurseryUnlock: state => window.RomanUnlockEvents?.romanUnlock?.(state) || "",
       muzanGhoulUnlock: state => window.MuzanUnlockEvents?.muzanUnlock?.(state) || "",
+      ivandiUnlock: state => window.IvandiUnlockEvents?.ivandiUnlock?.(state) || "",
       newGameIntro: state => window.VillaStoryEvents?.newGameIntro?.(state) || "",
       firstVictory: state => window.VillaStoryEvents?.firstVictory?.(state) || "",
     };
@@ -71,7 +72,7 @@ window.VillaUI = (() => {
       "opheliaUnlock", "bestaNurseryUnlock", "orcDungeonUnlock", "soniaNurseryUnlock",
       "chiyoRecruitUnlock", "gerdaNurseryUnlock", "hoshinoFamilyUnlock",
       "ruinsSandCityUnlock", "hitwellUnlock", "preshiUnlock", "mieryulaUnlock",
-      "tenriInstituteUnlock", "romanNurseryUnlock", "muzanGhoulUnlock",
+      "tenriInstituteUnlock", "romanNurseryUnlock", "muzanGhoulUnlock", "ivandiUnlock",
       "newGameIntro", "firstVictory",
     ]);
     const modalClass = state.hallModal === "updates"

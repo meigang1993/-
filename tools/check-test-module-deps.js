@@ -29,6 +29,12 @@ const REQUIRED = [
     why: "406 拆分后 ruins-witherer-skills 加载即取 window.RuinsWithererHundredEyes，漏装配直接抛错" },
   { dep: "fused-girl-core.js", dependent: "fused-girl-skills.js",
     why: "453 聚合层加载即逐个 typeof 校验 FusedGirlCore 入口，漏装配直接抛错" },
+  { dep: "ivandi-common.js", dependent: "ivandi-skills.js",
+    why: "458 聚合层加载即读 IvandiCommon，漏装配直接抛错" },
+  { dep: "ivandi-duel.js", dependent: "ivandi-skills.js",
+    why: "458 聚合层逐个 typeof 校验决斗入口，漏装配直接抛错" },
+  { dep: "ivandi-growth.js", dependent: "ivandi-skills.js",
+    why: "458 聚合层逐个 typeof 校验成长入口，漏装配直接抛错" },
 ];
 
 const SCAN = [toolsDir, path.join(root, "tests")];

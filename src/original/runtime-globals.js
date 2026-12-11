@@ -39,7 +39,9 @@
     "GameDataMuzan", "MuzanCommon", "MuzanBloodThorn", "MuzanBloodWall", "MuzanEvolution",
     "MuzanSkills", "MuzanPrepareHooks", "MuzanUnlockEvents", "completeMuzanGhoulUnlockEvent",
     "GameDataFusedGirl", "FusedGirlCore", "FusedGirlSkills", "FusedGirlPrepareHooks",
-    "FusedGirlUnlock"
+    "FusedGirlUnlock",
+    "GameDataIvandi", "IvandiCommon", "IvandiDuel", "IvandiGrowth",
+    "IvandiSkills", "IvandiUnlockEvents", "completeIvandiUnlockEvent"
   ];
 
   names.forEach((name) => {

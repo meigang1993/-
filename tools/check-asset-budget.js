@@ -15,7 +15,18 @@ const limits = {
   // 347 第二位领主【被合体的食尸鬼少女们】按用户要求逐字节接入未压缩 BGM
   // （1,850,335 B）与立绘（472,361 B），publish/assets 由 39.21 MiB 增至 41.42 MiB；
   // BGM 不得压缩转码，故总预算同步 +2 MiB，单文件 / 长音频 / critical 约束不变。
-  publishAssetsTotal: 42 * 1024 * 1024,
+  // 457 女大臣高清立绘按 401/456 纪律转 VP8L lossless WebP（1248×1248、
+  // 1,514,030 B，解码 RGBA 像素与源图逐字节等价），换掉原 68,382 B 的旧立绘，
+  // 净增 1,445,648 B ≈ 1.38 MiB，publish/assets 由 41.76 MiB 增至 43.13 MiB。
+  // 与 347 同款：用户素材增量不做有损压缩，总预算再 +2 MiB；单文件（2 MiB）、
+  // 长音频（21 MiB）、critical（2 MiB）三项约束全部不变，增量只来自这一张图，
+  // 由 check-457-minister-art.js 的 A7 逐项锁死（不随 HEAD 漂移）。
+  // 458 新角色【伊万迪】：用户明确要求「预算调到 50 MiB」。本轮不新增素材
+  // （立绘复用 457 已接入的 WebP），当前 publish/assets 仍为 43.13 MiB，
+  // 上调是为后续高清素材留余量；三段增量（347 +2 / 457 +2 / 458 +6）全部
+  // 记在注释里，单文件 2 MiB / 长音频 21 MiB / critical 2 MiB 三项约束不变。
+  // 457 A7 仍锁死「去掉那张女大臣立绘后其它素材 < 42 MiB」。
+  publishAssetsTotal: 50 * 1024 * 1024,
 };
 const audioExtensions = new Set([".m4a", ".mp3", ".ogg", ".wav"]);
 // 用户提供的研究所素材明确要求「BGM 不能压缩，压缩可能导致损坏」，按素材清单

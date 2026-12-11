@@ -52,8 +52,8 @@ const check = (name, ok, extra) => {
     check("A3 根目录旧路径已删除：真实加载失败、零角色引用、零 DOM 引用",
       R.oldRes.ok === false && R.refs.length === 0 && R.domRefs === 0,
       { old: R.oldRes, refs: R.refs, dom: R.domRefs });
-    check("A4 全角色表完整（37 名，无零与合成少女均在），删除未误伤其它角色",
-      R.total === 37 && R.fused === true && R.muzan === true,
+    check("A4 全角色表完整（38 名，无零与合成少女均在），删除未误伤其它角色",
+      R.total === 38 && R.fused === true && R.muzan === true,
       { total: R.total, fused: R.fused, muzan: R.muzan });
     // A3 故意加载已删除路径会触发一条 net::ERR_FILE_NOT_FOUND，是预期证据而非 JS 错误。
     const realErrors = errors.filter(e =>

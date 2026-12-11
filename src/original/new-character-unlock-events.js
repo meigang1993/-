@@ -117,6 +117,7 @@ window.NewCharacterUnlockEvents = (() => {
     // 400：首次击败夏娃重刃回大厅触发罗曼剧情（只开放兑换，不直接入队）。
     if (window.RomanUnlockEvents?.triggerPending?.(state)) return true;
     if (window.MuzanUnlockEvents?.triggerPending?.(state)) return true;
+    if (window.IvandiUnlockEvents?.triggerPending?.(state)) return true;  // 458
     const artina = state.chars.find(character => character.id === "artina");
     if (artina?.locked && state.flags?.ruinsSandCityUnlockPending && !state.flags.ruinsSandCityUnlockSeen) {
       state.hallModal = "ruinsSandCityUnlock";

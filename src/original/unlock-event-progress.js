@@ -6,6 +6,7 @@ window.UnlockEventProgress = (() => {
     "orc_dungeon", "sonia_nursery", "chiyo_recruit", "gerda_nursery",
     "hoshino_family", "ruins_sand_city", "hitwell", "preshi", "mieryula",
     "abe_karuna", "noa_nursery", "tenri_institute", "roman_nursery", "muzan_ghoul",
+    "ivandi",  // 458：普雷希解锁后首次通关水下列车·勇士级
   ]);
   const known = new Set(ids);
   const record = value => !!value && typeof value === "object"
@@ -40,6 +41,7 @@ window.UnlockEventProgress = (() => {
     tenri_institute: state => !!state.flags?.tenriInstituteUnlocked,
     roman_nursery: state => !!state.flags?.romanNurseryUnlocked || unlocked(state, "roman"),
     muzan_ghoul: state => !!state.flags?.muzanGhoulUnlocked || unlocked(state, "muzan"),
+    ivandi: state => !!state.flags?.ivandiUnlockSeen || unlocked(state, "ivandi"),
   };
   const legacyEvidence = {
     ...durableEvidence,

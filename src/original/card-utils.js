@@ -141,6 +141,13 @@ window.CardUtils = (() => {
     const shifted = window.WithererSkills?.displayCard?.(actor, card) || card;
     return window.UnderwaterTrainSkills?.displayBiteCard?.(state, actor, shifted) || shifted;
   }
+  // 459/460 原牌攻击类型：模板优先，自定义技能牌按副本 / _entitySourceCard 的 scale 兜底。
+  const originalStatKey = card => {
+    const s = (index().get(card?.name) || index().get(card?._entitySourceCard?.name)
+      || card?._entitySourceCard || card)?.scale;
+    return s === "magic" || s === "attack" ? s : null;
+  };
+  const virtualStatKey = card => originalStatKey(card) || (card.type === "slash" || isKillCard(card) ? "attack" : "magic");
   function damageStatKey(actor, card) {
     const slash = isKillCard(card);
     if (card?._soulBladeStatKey) return card._soulBladeStatKey;
@@ -161,11 +168,10 @@ window.CardUtils = (() => {
       return card?.scale === "magic" ? "magic"
         : card?.scale === "attack" || slash ? "attack" : "magic";
     }
-    if (card?.virtual) return "attack";
-    // 【克罗研究记录】的额外结算复制牌带 _skill，但结算的是原牌效果：
-    // 仍按原牌牌面取键，避免 _skill 落到 null 改变其它分支判定。
-    // 复合伤害（hybridAttack 战术牌）现已统一在 attackAmount 最前按攻+魔结算，
-    // 原牌与 _repeat 复制牌同口径，不再依赖本函数的返回值。
+    // 459/460 虚拟牌按原牌口径：无 scale 时沿用实体默认分支；三张虚拟 magic 战术牌伤害走专属路径，不依赖本返回值。
+    if (card?.virtual) return virtualStatKey(card);
+    // 【克罗研究记录】_repeat 复制牌按原牌牌面取键，避免 _skill 落到 null 清零加成；
+    // hybridAttack 复合牌已在 attackAmount 最前按攻+魔结算，不依赖本返回值。
     if (card?._skill && !card?._repeat) return null;
     return card?.scale === "magic" ? "magic" : card?.scale === "attack" || slash ? "attack" : "magic";
   }
@@ -177,6 +183,6 @@ window.CardUtils = (() => {
     isEntitySingleKill, isPlainSlash, isSoulScytheTriggerCard,
     isSingleKillCard, isCounterableTactic, canRespondTo, generatedSource,
     isSkillPlay, playVerb, isNeutralJudgement, NEUTRAL_JUDGEMENTS,
-    canMagicBulletDisplay, magicBulletCards, battleView, damageStatKey,
+    canMagicBulletDisplay, magicBulletCards, battleView, originalStatKey, damageStatKey,
   };
 })();

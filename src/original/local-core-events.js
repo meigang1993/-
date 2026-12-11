@@ -35,6 +35,7 @@ window.LocalCoreEventOps = (() => {
       tenri_institute: () => !!flags.tenriInstituteUnlocked,
       roman_nursery: () => !!flags.romanNurseryUnlocked,
       muzan_ghoul: () => !!flags.muzanGhoulUnlocked,
+      ivandi: () => !!flags.ivandiUnlockSeen || unlocked(core, "ivandi"),
     };
     return window.UnlockEventProgress.isCompleted(core, id) || !!checks[id]?.();
   }
@@ -87,6 +88,9 @@ window.LocalCoreEventOps = (() => {
     else if (id === "tenri_institute" && core.flags.tenriInstituteUnlockPending && character(core, "preshi") && character(core, "mieryula")) { setFlag("tenriInstituteUnlockSeen"); setFlag("tenriInstituteUnlocked"); clearFlag("tenriInstituteUnlockPending"); }
     else if (id === "roman_nursery" && core.defeatedElites?.includes("tenri_eva") && character(core, "roman")) { setFlag("romanNurseryUnlockSeen"); setFlag("romanNurseryUnlocked"); }
     else if (id === "muzan_ghoul" && core.defeatedElites?.includes("tenri_merged_ghouls") && character(core, "muzan")) { setFlag("muzanGhoulUnlockSeen"); setFlag("muzanGhoulUnlocked"); }
+    // 458：剧情完成后直接入队（不走孕育殿堂兑换），普雷希已解锁为前置。
+    else if (id === "ivandi" && core.flags.ivandiUnlockPending && character(core, "ivandi")
+      && (flags.preshiUnlockSeen || unlocked(core, "preshi"))) { setFlag("ivandiUnlockSeen"); clearFlag("ivandiUnlockPending"); unlock("ivandi"); }
     else if (!knownEvents.has(id)) throw new Error("未知本地剧情解锁");
     const satisfied = isSatisfied(core, args);
     if (satisfied && window.UnlockEventProgress.complete(core, id)) changed = true;

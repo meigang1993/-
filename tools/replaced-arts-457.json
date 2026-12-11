@@ -1,0 +1,42 @@
+{
+ "version": "457",
+ "note": "用户「仓库上传了女大臣立绘，拉取，删除原图替换」。远端 commit c807f092（「女大臣」）只新增根目录 伊万迪.png；按远端 blob SHA 原值拉取后，按 401 纪律转 VP8L lossless WebP 接入 publish/assets/images（文件名内嵌内容 SHA256 前 8 位），两处剧情事件源码引用同步改指新文件；删除根目录上传原图与游戏内旧 479×640 立绘，共 DELETE 2。像素逐字节等价（1248×1248 RGBA SHA256 一致）。",
+ "pixelVerification": "Pillow Image.convert(\"RGBA\").tobytes() SHA256 逐像素比对",
+ "size": [
+  1248,
+  1248
+ ],
+ "pixelSha256": "97be748659a05b275d89ca6810908d696a1cac6a9e3bf682744f594f111c5def",
+ "webpPixelSha256": "97be748659a05b275d89ca6810908d696a1cac6a9e3bf682744f594f111c5def",
+ "pixelSame": true,
+ "chunks": [
+  "VP8L"
+ ],
+ "refs": [
+  "src/original/extra-unlock-event-views.js",
+  "src/original/villa-family-events.js"
+ ],
+ "deleted": [
+  "伊万迪.png",
+  "publish/assets/images/succubus-minister-portrait.5f2ba968.webp"
+ ],
+ "oldPng": {
+  "path": "伊万迪.png",
+  "size": 2170777,
+  "sha256": "9b5f130e57f28cf0a3790c6a8515f8376d80b336598e59ed817c97a1079d0348",
+  "blob": "00c7447f4821fb2ca26d884a54a9fea3e002228a"
+ },
+ "oldWebp": {
+  "path": "publish/assets/images/succubus-minister-portrait.5f2ba968.webp",
+  "size": 68382,
+  "sha256": "e5ebbbd94e73314261909fe2391dda12342beccfc53ad0f7da611530a83022a6",
+  "blob": "2b89213d6bb27aa7fe3cef7546601ffc354b5d51"
+ },
+ "newWebp": {
+  "path": "publish/assets/images/succubus-minister-portrait.ab29aaa3.webp",
+  "size": 1514030,
+  "sha256": "ab29aaa3f02b3cb9286e6b52bc521f1a7ee06560401016be8e3123263aeadb88",
+  "blob": "21986a07eb1935fdc8bc18654d7f63c5e1ae457f",
+  "short": "ab29aaa3"
+ }
+}

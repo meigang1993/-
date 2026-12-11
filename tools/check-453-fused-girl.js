@@ -29,8 +29,8 @@ const INJECT = {
   noRolls: { "src/original/tenri-ghoul-core.js": [['  const SWOOP_ROLLS = [0, 1, 2];\n', '  const SWOOP_ROLLS = [1, 2];\n']] },
   noRollCall: { "src/original/tenri-ghoul-core.js": [['    const roll = rollSwoop(state);\n', '    const roll = 1;\n']] },
   noDerivedUnlock: { "src/original/fused-girl-unlock.js": [['  function openShop(state) { return isEligible(state); }\n', '  function openShop(state) { state.flags.fusedGirlShopOpen = true; return true; }\n']] },
-  noUnlockHints: { "src/original/data.js": [['    fused_girl: "解锁鬼舞辻无零后自动开放兑换，消耗精华宝珠 ×110"\n', '']] },
-  noCodex: { "src/original/succubus-codex.js": [['"roman", "muzan", "fused_girl"];', '"roman", "muzan"];']] },
+  noUnlockHints: { "src/original/data.js": [['    fused_girl: "解锁鬼舞辻无零后自动开放兑换，消耗精华宝珠 ×110",', '']] },
+  noCodex: { "src/original/succubus-codex.js": [['"roman", "muzan", "fused_girl", "ivandi"];', '"roman", "muzan"];']] },
   noBondPool: { "src/original/bounty-task-generator.js": [['    const all = Array.isArray(state.chars) ? state.chars : [];\n', '    const all = [];\n']] },
   noUnlockGate: { "src/original/local-core-character.js": [['    if (id === "fused_girl" && !window.FusedGirlUnlock?.gate?.(core)) return outcomes.rejected;\n', '']] },
   noAutoOpen: { "src/original/muzan-unlock-events.js": [['    if (window.FusedGirlUnlock?.openShop?.(state))\n', '    if (false)\n']] },
@@ -38,8 +38,8 @@ const INJECT = {
   noAssembly: { "tools/publish-bundles.json": [['    "fused-girl-core.js",\n', '']] },
   noGlobalNames: { "src/original/runtime-globals.js": [['    "GameDataFusedGirl", "FusedGirlCore", "FusedGirlSkills", "FusedGirlPrepareHooks",\n', '']] },
   noModuleDep: { "tools/check-test-module-deps.js": [['  { dep: "fused-girl-core.js", dependent: "fused-girl-skills.js",\n', '']] },
-  noButler37: { "src/original/butler-manual-progress.js": [['（当前 37）', '（当前 36）']] },
-  noFixture37: { "tools/test-butler-manual-hero-locked-live.js": [['const EXPECT_TOTAL = 37;', 'const EXPECT_TOTAL = 36;']] },
+  noButler37: { "src/original/butler-manual-progress.js": [['（当前 38）', '（当前 37）']] },
+  noFixture37: { "tools/test-butler-manual-hero-locked-live.js": [['const EXPECT_TOTAL = 38;', 'const EXPECT_TOTAL = 37;']] },
   noNotice: { "src/original/update-notice-recent.js": [['【453 合成少女】', '【453X】']] },
   noDocs03: { "docs/03-角色与角色技能.txt": [['新可入队角色：合成少女', '新可入队角色X']] },
   noContract: { "docs/original/game-settings.md": [['453 fused girl', '453X fused girl']] },
@@ -85,7 +85,7 @@ check("A4", "台词单一真相源三句与 BOSS 逐字一致",
   data.includes('"六体女尸": "不要，我的姐妹啊，母亲大人救救我们啊！"')
   && data.includes('"群尸齐攻": "大家一起上吧！"')
   && data.includes('"尸鬼飞袭": "姐姐，飞出去抓住他！"'));
-check("A5", "data-characters 展开新角色 + 第 37 张专属成长档",
+check("A5", "data-characters 展开新角色 + 第 38 张专属成长档",
   has("src/original/data-characters.js", "...(window.GameDataFusedGirl?.characters || [])")
   && /fused_girl: \{ maxHp: 257, attack: 67, magic: 25, speed: 44 \},/.test(read("src/original/character-progression.js")));
 check("A6", "battle-line-data 引用新角色台词单一真相源",
@@ -164,7 +164,7 @@ check("D5", "真实准备阶段主入口 + 三处挂起续算点（此前主入�
 check("D6", "技能卡全链：登记表 / 两处 prepareKey / 置灰 / useCard 分支 / 点敌人直发",
   has("src/original/character-skill-access.js", 'flags: ["fusedGirlSwoop"]')
   && has("src/original/battle-combat-targeting.js", 'card?.fusedGirlSwoop ? "awaitingFusedGirlSwoopUid"')
-  && has("src/original/battle-combat-targeting.js", "card.fusedGirlSwoop && target.side !== \"enemy\"")
+  && has("src/original/battle-combat-targeting.js", "(card.fusedGirlSwoop || card.ivandiDuel) && target.side !== \"enemy\"") // 458 合并敌方目标判据
   && has("src/original/ui-common-skill-model.js", 'card.fusedGirlSwoop ? "awaitingFusedGirlSwoopUid"')
   && has("src/original/battle-card-playability.js", "card.fusedGirlSwoop")
   && has("src/original/battle-combat-card-effects.js", "if (card.fusedGirlSwoop) {")
@@ -201,12 +201,12 @@ check("F2", "docs/03 / 英文契约 / AGENTS / 开发日记 / QA catalog 同步"
   && has("tools/qa-test-catalog.js", '"test-453-fused-girl-live.js"')
   && has("tools/qa-test-catalog.js", '"check-453-fused-girl.js"')
   && has("tools/check-399-skill-description-style.js", "skills.length === 185"));
-check("F3", "羁绊任务与管家手册分母 37（注释 + 7 套夹具）",
-  has("src/original/butler-manual-progress.js", "（当前 37）")
-  && has("tools/test-butler-manual-hero-locked-live.js", "const EXPECT_TOTAL = 37;")
-  && has("tools/test-butler-manual-full-unlock-live.js", "heroes: 37,")
-  && has("tools/test-noa-integration-live.js", "共 37 名")
-  && has("tools/test-enhance-integer-scope-live.js", "scope.count === 37")
+check("F3", "羁绊任务与管家手册分母 38（注释 + 7 套夹具）",
+  has("src/original/butler-manual-progress.js", "（当前 38）")
+  && has("tools/test-butler-manual-hero-locked-live.js", "const EXPECT_TOTAL = 38;")
+  && has("tools/test-butler-manual-full-unlock-live.js", "heroes: 38,")
+  && has("tools/test-noa-integration-live.js", "共 38 名")
+  && has("tools/test-enhance-integer-scope-live.js", "scope.count === 38")
   && has("tools/test-butler-manual-goals-live.js", "合成少女")
   && fs.existsSync(path.join(ROOT, "tools/test-453-fused-girl-live.js")));
 

@@ -36,9 +36,9 @@ const INJECT = {
     'return { DIFFS, KINDS, feats, valid, key, has, record, legacy, doneDiffs };',
     'return { DIFFS, KINDS, valid, key, legacy, doneDiffs };']] },
   noCodexMother: { "src/original/succubus-codex.js": [['roman: "普雷希"', 'roman: ""']] },
-  noButler35: { "src/original/butler-manual-progress.js": [['（当前 37）', '（当前 36）']] },
+  noButler35: { "src/original/butler-manual-progress.js": [['（当前 38）', '（当前 37）']] },
   noFixture35: { "tools/test-butler-manual-hero-locked-live.js": [[
-    'const EXPECT_TOTAL = 37;', 'const EXPECT_TOTAL = 36;']] },
+    'const EXPECT_TOTAL = 38;', 'const EXPECT_TOTAL = 37;']] },
   noRomanBind: { "src/original/app-hall-bindings.js": [[
     '    // 400：罗曼剧情结尾按钮。漏绑时对话能渲染、按钮能点但无响应，\n'
     + '    // romanNurseryUnlocked 永远不写 → 孕育殿堂永不开放兑换（400 复查补）。\n'
@@ -94,9 +94,9 @@ const INJECT = {
     + '      return true;\n'
     + '    }\n', '']] },
   noNoticeNewDate: { "src/original/update-notice-recent.js": [[
-    'title: "2026年12月7日 · 今日更新"', 'title: "2026年11月23日 · 今日更新"']],
+    'title: "2026年12月11日 · 今日更新"', 'title: "2026年11月23日 · 今日更新"']],
     "src/original/update-notice.js": [[
-      'iso: "2026-12-07", label: "2026年12月7日", badge: "2026.12.07"',
+      'iso: "2026-12-11", label: "2026年12月11日", badge: "2026.12.11"',
       'iso: "2026-12-03", label: "2026年12月3日", badge: "2026.12.03"']] },
   noBgmPrimed: { "src/original/bgm.js": [[
     '    primedBattle = key;\n', '']] },
@@ -449,19 +449,19 @@ check("E1", "316 安全拆分：成果记录底座显式抛错 + bundle 顺序 +
   && butlerMain.split("\n").length <= 150 && butlerSub.split("\n").length <= 189);
 check("E2", "魅魔图鉴：罗曼进固定谱系且母亲为普雷希（数据层 + 渲染层双保险）",
   has("src/original/data-roman.js", 'mother: "普雷希"')
-  && /const order = \[[^\]]*"roman"[^\]]*"fused_girl"\]/.test(src("src/original/succubus-codex.js"))
+  && /const order = \[[^\]]*"roman"[^\]]*"fused_girl", "ivandi"\]/.test(src("src/original/succubus-codex.js")) // 458 谱系补第 38 名
   && /roman: "普雷希"/.test(src("src/original/succubus-codex.js")));
-// 453：第 37 名合成少女入表，管家分母与 7 个夹具一并同步到 37。
-check("E3", "管家分母注释与 7 个既有夹具同步到 37 / 26（400 与 453 收口）",
-  has("src/original/butler-manual-progress.js", "（当前 37）")
-  && has("tools/test-butler-manual-hero-locked-live.js", "const EXPECT_TOTAL = 37;")
+// 458：第 38 名伊万迪入表，管家分母与 7 个夹具一并同步到 38。
+check("E3", "管家分母注释与 7 个既有夹具同步到 38 / 26（400 与 458 收口）",
+  has("src/original/butler-manual-progress.js", "（当前 38）")
+  && has("tools/test-butler-manual-hero-locked-live.js", "const EXPECT_TOTAL = 38;")
   && has("tools/test-butler-manual-goals-live.js", '"罗曼",')
   && has("tools/test-butler-manual-goals-live.js", '"鬼舞辻无零",')
   && has("tools/test-butler-manual-goals-live.js", '"合成少女"')
-  && has("tools/test-butler-manual-full-unlock-live.js", "heroes: 37")
+  && has("tools/test-butler-manual-full-unlock-live.js", "heroes: 38")
   && has("tools/test-butler-manual-tutorial-goal-live.js", "5 副本 ×5 + 1 = 26")
-  && has("tools/test-noa-integration-live.js", "共 37 名")
-  && has("tools/test-enhance-integer-scope-live.js", "scope.count === 37"));
+  && has("tools/test-noa-integration-live.js", "共 38 名")
+  && has("tools/test-enhance-integer-scope-live.js", "scope.count === 38"));
 
 // 真实 vm 等价性：子模块 + 主模块按 bundle 顺序装配，导出接口与语义与拆分前一致。
 let butlerVm = { ok: false, err: "", keys: 0, feats: null, done: null, heroes: null };
@@ -523,13 +523,13 @@ check("F2", "罗曼绑定行 + runtime-globals 全局名登记",
   bindSrc.includes('bind("[data-roman-nursery-unlock-complete]", window.completeRomanNurseryUnlockEvent)')
   && has("src/original/runtime-globals.js", '"completeRomanNurseryUnlockEvent"'));
 const prog = src("src/original/character-progression.js");
-// 453：合成少女是第 37 名角色，专属成长表 36 → 37 张；罗曼档位一字未改。
+// 458：伊万迪是第 38 名角色，专属成长表 37 → 38 张；罗曼档位一字未改。
 check("F3", "罗曼专属成长表落地（280/82/16/51，不再走 fallback）",
   /roman:\s*\{ maxHp: 280, attack: 82, magic: 16, speed: 51 \}/.test(prog)
-  && (prog.match(/^\s{4}[a-z_]+:\s*\{ maxHp: \d+, attack: \d+, magic: \d+, speed: \d+ \},/gm) || []).length === 37);
-// 453：第 37 名合成少女入表，夹具 B1 动态分母 34+2 → 34+3。
+  && (prog.match(/^\s{4}[a-z_]+:\s*\{ maxHp: \d+, attack: \d+, magic: \d+, speed: \d+ \},/gm) || []).length === 38);
+// 458：第 38 名伊万迪入表，夹具 B1 动态分母 34+3 → 34+4。
 check("F4", "既有成长夹具同步：B1 动态 + B1b 专属表 + C6 满级插值",
-  has("tools/test-all-stats-integer.js", "growthEntries.length === chars.length + 3")
+  has("tools/test-all-stats-integer.js", "growthEntries.length === chars.length + 4")
   && has("tools/test-all-stats-integer.js", '"B1b 罗曼有专属成长表')
   && has("tools/test-all-stats-integer.js", '"C6 罗曼 25 级插值'));
 check("F5", "docs/03 罗曼段写入专属成长与 25 级属性",
@@ -642,16 +642,19 @@ check("I2", "【血之狂暴】弹窗已挂起后才被时停时 chooseRage 拒�
   /if \(unit && stopped\(unit\)\) \{/.test(rageImplSrc)
   && /b\.romanRagePicker = null;\s*b\.locked = false;/.test(rageImplSrc)
   && /被时停，无法发动血之狂暴/.test(rageImplSrc)
-  && /return true;/.test(rageImplSrc));check("I3", "公告新建 2026年12月7日 日期条目且罗曼新角色写进新条目、不写进旧条目",
-  /window\.UpdateNoticeRecent = \[\{ title: "2026年12月7日 · 今日更新"/.test(noticeSrc)
+  && /return true;/.test(rageImplSrc));check("I3", "公告新建 2026年12月11日 日期条目且三个新角色写进新条目、旧期零改动",
+  /window\.UpdateNoticeRecent = \[\{ title: "2026年12月11日 · 今日更新"/.test(noticeSrc)
+  && /title: "2026年12月7日 · 今日更新"/.test(noticeSrc)
   && /title: "2026年12月3日 · 今日更新"/.test(noticeSrc)
+  && noticeSrc.indexOf('title: "2026年12月11日') < noticeSrc.indexOf('title: "2026年12月7日')
   && noticeSrc.indexOf('title: "2026年12月7日') < noticeSrc.indexOf('title: "2026年12月3日')
+  && ["鬼舞辻无零", "合成少女", "伊万迪"].every(k => noticeSrc.slice(0, noticeSrc.indexOf('title: "2026年12月7日')).includes(k))
   && (() => { const i = noticeSrc.indexOf('title: "2026年12月3日');
     const j = noticeSrc.indexOf('] }, {', i);
     return j > 0 && !noticeSrc.slice(i, j).includes("【400 罗曼】"); })()
   && noticeSrc.split("\n").length === 150);
-check("I4", "单一日期源 latest 与大厅徽标同步到 2026.12.07",
-  has("src/original/update-notice.js", 'iso: "2026-12-07", label: "2026年12月7日", badge: "2026.12.07"')
+check("I4", "单一日期源 latest 与大厅徽标同步到 2026.12.11",
+  has("src/original/update-notice.js", 'iso: "2026-12-11", label: "2026年12月11日", badge: "2026.12.11"')
   && has("src/original/villa.js", "window.UpdateNotice?.latest?.()"));
 check("I5", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复查五",
   has("src/original/update-notice-recent.js", "400 复查五")
@@ -843,11 +846,17 @@ check("M4", "8 处数据表引用全部改成新 WebP 名，8 张新文件都能
       "src/original/data-tenri-pakiki-content.js"]
       .some(f => src(f).includes(base));
   }) && rep.every(e => exists(e.new)));
-check("M5", "3 张未压缩源 BGM（SHA256 白名单）仍逐字节保全，未被格式转换波及",
+// 457 女大臣高清立绘（401/456 同款 VP8L 无损、1248×1248、1,514,030 B）使
+// publish/assets 41.76 → 43.13 MiB，按 347「用户素材增量同步 +2 MiB」先例把
+// 总预算 42 → 44 → 50 MiB；单文件 / 长音频 / critical 三项约束不变，增量来源写在
+// 护栏注释里，并由 check-457-minister-art.js A7 锁死「去掉该图后仍 < 42 MiB」。
+check("M5", "3 张未压缩源 BGM（SHA256 白名单）仍逐字节保全；457 高清立绘使总预算 42→44 MiB 且注释记增量来源",
   ["pakiki.fc9e11ec.ogg", "eva.c7fe06c3.ogg", "merged-ghouls.c9517ec8.ogg"]
     .every(f => has("tools/check-asset-budget.js", f)
       && exists("publish/assets/new-bgm/" + f))
-  && /publishAssetsTotal: 42 \* 1024 \* 1024/.test(src("tools/check-asset-budget.js")));
+  && /publishAssetsTotal: 50 \* 1024 \* 1024/.test(src("tools/check-asset-budget.js"))
+  && has("tools/check-asset-budget.js", "457 女大臣高清立绘")
+  && has("tools/check-asset-budget.js", "458 新角色【伊万迪】"));
 check("M6", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 401（公告仍 150 行）",
   has("src/original/update-notice-recent.js", "【401】")
   && noticeSrc.indexOf("【401】") < noticeSrc.indexOf('title: "2026年12月3日')

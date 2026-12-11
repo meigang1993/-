@@ -242,9 +242,9 @@ check("G1", "装配清单：startup 数据表、hall 两个事件模块与绑定
   && bundles.hall.includes("adv-dialogue.js"));
 check("G2", "战斗台词表引用 LINES 单一真相源",
   has("src/original/battle-line-data.js", "muzan: window.GameDataMuzan?.LINES?.muzan"));
-check("G3", "第 37 名角色入表后专属成长表计数同步",
+check("G3", "第 38 名角色入表后专属成长表计数同步",
   has("src/original/character-progression.js", "muzan: { maxHp: 327, attack: 52, magic: 65, speed: 44 }")
-  && has("tools/test-400-roman-unlock-click-live.js", "growth.growthCount === 37"));
+  && has("tools/test-400-roman-unlock-click-live.js", "growth.growthCount === 38"));
 check("G4", "两个解锁夹具与通用按钮实机已纳入新角色 / 新事件",
   has("tools/progression-test-harness.js", '"data-roman.js", "data-muzan.js"')
   && has("tools/test-unlock-chain-consistency.js", 'muzan_ghoul: "muzan"')

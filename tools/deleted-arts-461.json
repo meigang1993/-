@@ -1,0 +1,24 @@
+{
+ "version": "461",
+ "note": "用户指令「删除仓库昨天上传的立绘」。远端 commit c807f0921a06caf0e17f9b20635b641f7caf4c13 上传的根目录原图 伊万迪.png 属冗余上传：457 已按远端 blob 原值拉取并转 VP8L lossless WebP 接入游戏内剧情立绘，故推送时把原图与 479×640 旧立绘一并删除，新 WebP 保留。删除资源按 400/456/457 纪律算断言。",
+ "uploaded": {
+  "path": "伊万迪.png",
+  "commit": "c807f0921a06caf0e17f9b20635b641f7caf4c13",
+  "size": 2170777,
+  "blob": "00c7447f4821fb2ca26d884a54a9fea3e002228a"
+ },
+ "delete": [
+  "伊万迪.png",
+  "publish/assets/images/succubus-minister-portrait.5f2ba968.webp"
+ ],
+ "kept": "publish/assets/images/succubus-minister-portrait.ab29aaa3.webp",
+ "notice": {
+  "new_date": "2026年12月11日 · 今日更新",
+  "roles": [
+   "鬼舞辻无零",
+   "合成少女",
+   "伊万迪"
+  ],
+  "old_period": "2026年12月7日 · 今日更新"
+ }
+}

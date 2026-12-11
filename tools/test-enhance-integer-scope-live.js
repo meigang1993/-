@@ -83,8 +83,8 @@ function check(name, cond, extra) {
       }
       return { count: ids.length, missing, special };
     });
-    check("B1 37 名可玩角色（解锁后）全部显示「角色强化」页签",
-      scope.count === 37 && scope.missing.length === 0, scope);
+    check("B1 38 名可玩角色（解锁后）全部显示「角色强化」页签",
+      scope.count === 38 && scope.missing.length === 0, scope);
     check("B2 自动解锁/特殊角色（凯瑟琳·诺亚·魔偶·曼妮）同样可强化",
       scope.special.length === 4, scope.special);
     const locked = await page.evaluate(() => {

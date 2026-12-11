@@ -16,6 +16,7 @@ function completeClosableEventModal() {
     ruinsSandCityUnlock: window.completeRuinsSandCityUnlockEvent,
     hitwellUnlock: window.completeHitwellUnlockEvent,
     preshiUnlock: window.completePreshiUnlockEvent,
+    ivandiUnlock: window.completeIvandiUnlockEvent,
     mieryulaUnlock: window.completeMieryulaUnlockEvent,
     tenriInstituteUnlock: window.completeTenriInstituteUnlockEvent,
     newGameIntro: window.completeNewGameIntroEvent,

@@ -91,8 +91,19 @@ window.UICommonSkillModel = () => {
             ? "只能在对应准备阶段窗口发动" : "只能在出牌阶段发动",
       };
     }
+    // 458 / 404 纪律：文武决斗置灰时把「红黑相等 / 无手牌」写进 title，
+    // 不让玩家只看到笼统的「条件不足」。
+    if (card.ivandiDuel) {
+      const preview = window.IvandiCommon?.duelPreview?.(actor);
+      if (preview && !preview.canActivate)
+        return { usable: false, reason: preview.reason };
+    }
     if (!window.BattleSystem?.canPlay?.(actor, card, battle)) {
-      return { usable: false, reason: "次数、手牌、淫气或目标条件不足" };
+      // 458 / 404 纪律：文武决斗「限一次」置灰写明重置条件，别让玩家只看到
+      // 笼统的「条件不足」却不知道造成伤害后还能再发动。
+      return { usable: false, reason: card.ivandiDuel && actor?.usedIvandiDuel
+        ? "本出牌阶段已发动；以此技能对敌方造成伤害后重置使用次数"
+        : "次数、手牌、淫气或目标条件不足" };
     }
     return { usable: true, reason: "可发动" };
   }

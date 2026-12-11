@@ -86,6 +86,14 @@ window.BattleCombatCardEffects = api => {
       checkEnd(state);
       return true;
     }
+    // 458 ⚔️【文武决斗】：只比手牌红黑 → 虚拟【与我一战】／【魔法对决】；
+    // 结算后双方各摸 1 张；造成伤害（含决斗拼杀获胜）后由伤害钩子重置使用次数。
+    if (card.ivandiDuel) {
+      if (window.IvandiSkills?.resolveDuel?.(state, actor, target, card, deps.draw) === false) return false;
+      checkDefeat(state);
+      checkEnd(state);
+      return true;
+    }
     if (card.bloodPact) return run(() => specials.bloodPact(state, actor));
     if (card.bloodletting) {
       const intended = Math.max(1, Math.floor(actor.maxHp * .1));
