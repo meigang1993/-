@@ -627,6 +627,8 @@ const groups = Object.freeze({
   "test-465-intro-duel-live.js",
   "check-466-blood-wall-prompt.js",
   "test-466-blood-wall-prompt-live.js",
+  "check-468-duel-label.js",
+  "test-468-duel-label-live.js",
   "check-464-duel-lines.js",
   "test-464-duel-lines-live.js",
   "check-463-unlock-wall-duel.js",

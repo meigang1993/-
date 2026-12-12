@@ -1029,7 +1029,8 @@ async function unlockChain() {
       && own.stats.drawPerTurn === 2 && own.stats.initialDraw === 1
       && own.skills.length === 2 && own.skills[0].icon === "⚔️"
       && own.skills[1].icon === "⭐" && own.skills[0].cardFlag === true
-      && /^非锁定技，出牌阶段限一次/.test(own.skills[0].text || "")
+      && /^出牌阶段限一次/.test(own.skills[0].text || "")
+      && !/非锁定技/.test(own.skills[0].text || "")
       && /^锁定技，当你使用实体或虚拟牌造成攻击力伤害后/.test(own.skills[1].text || "")
       && own.lines?.["文武决斗"] === "比试比试，谁是最强！"
       && own.battleLines?.["文武决斗"] === "比试比试，谁是最强！"
@@ -1050,7 +1051,7 @@ async function unlockChain() {
       && R.preview.noSuit?.red === 1 && R.preview.noSuit?.black === 0,
       R.preview);
 
-    check("A3 非锁定技按钮置灰：红黑相等 / 空手给出具体原因，红多可发动",
+    check("A3 技能按钮置灰：红黑相等 / 空手给出具体原因，红多可发动",
       R.grey.equal?.usable === false
       && /红色牌与黑色牌数量相等/.test(R.grey.equal?.reason || "")
       && R.grey.empty?.usable === false
@@ -1161,12 +1162,12 @@ async function unlockChain() {
       && R.armorHit.drawLog === true
       && R.armorHit.hp === R.armorHit.before.hp, R.armorHit);
 
-    const WANT_TEXT = "非锁定技，出牌阶段限一次，你可以弃置所有手牌，视为对一名敌方角色使用一张虚拟牌。"
+    const WANT_TEXT = "出牌阶段限一次，你可以弃置所有手牌，视为对一名敌方角色使用一张虚拟牌。"
       + "若你弃置的红色牌与黑色牌数量相等，此技能无法发动。"
       + "若红色牌较多，视为对其使用一张虚拟【与我一战】；若黑色牌较多，视为对其使用一张虚拟【魔法对决】。"
       + "发动时你与目标角色各摸一张牌，再以此虚拟牌拼杀。"
       + "若你以此技能对敌方角色造成伤害（包含拼杀获胜造成的伤害），重置此技能的使用次数。";
-    check("A12 技能描述按 463 三次重做稿 + 464 先摸再拼逐字落库；三处文案在位",
+    check("A12 技能描述按 463 三次重做稿 + 464 先摸再拼 + 468 去标签逐字落库；三处文案在位",
       own.text === WANT_TEXT
       && /弃置所有手牌/.test(own.text || "")
       && /弃置所有手牌/.test(own.cardText || "")

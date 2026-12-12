@@ -49,7 +49,7 @@ const INJECT = {
   noAgents: { ".ohmyagent/AGENTS.md": [['453 合成少女纪律', '453X 合成少女纪律']] },
   noDiary: { "docs/开发日记.md": [['## 2026-12-10 · §453（', '## 2026-12-10 · 已移除（']] },
   noCatalog: { "tools/qa-test-catalog.js": [['  "test-453-fused-girl-live.js",\n', '']] },
-  no399Sync: { "tools/check-399-skill-description-style.js": [['skills.length === 185', 'skills.length === 182']] },
+  no399Sync: { "tools/check-399-skill-description-style.js": [['skills.length === 187', 'skills.length === 182']] },
   noSpec: { "tools/qa-test-catalog.js": [['  "check-453-fused-girl.js",\n', '']] },
 };
 const raw = p => fs.readFileSync(path.join(ROOT, p), "utf8");
@@ -203,7 +203,7 @@ check("F2", "docs/03 / 英文契约 / AGENTS / 开发日记 / QA catalog 同步"
   && has("docs/开发日记.md", "## 2026-12-10 · §453（")
   && has("tools/qa-test-catalog.js", '"test-453-fused-girl-live.js"')
   && has("tools/qa-test-catalog.js", '"check-453-fused-girl.js"')
-  && has("tools/check-399-skill-description-style.js", "skills.length === 185"));
+  && has("tools/check-399-skill-description-style.js", "skills.length === 187"));
 check("F3", "羁绊任务与管家手册分母 38（注释 + 7 套夹具）",
   has("src/original/butler-manual-progress.js", "（当前 38）")
   && has("tools/test-butler-manual-hero-locked-live.js", "const EXPECT_TOTAL = 38;")
