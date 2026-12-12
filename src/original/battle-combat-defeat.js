@@ -33,7 +33,7 @@ window.BattleCombatDefeat = ({ deps, allUnits, pendingFatalAnim, clearSelection 
     // 450【尸鬼进化】：伤害链之外还有直接 applyDamage 的生命流失 / 自损 / DOT
     // 致死路径（399 已列出 7 处），不会跑 afterDamage，成长会整段漏掉。
     // 统一死亡结算入口在此兜底；伤害链里还有一次调用，_muzanDeathCounted 去重。
-    window.MuzanSkills?.afterAnyDeath?.(state);
+    window.MuzanSkills?.afterAnyDeath?.(state); window.TenriGhoulLeaderDeath?.settle?.(state); // 470 领主真死连带小兵退场（胜负链入口）
     if (!b || b.failedTriggered || b.pendingDefeat) return !!(b?.failedTriggered || b?.pendingDefeat);
     if (pendingFatalAnim(b)) return false;
     if (!b.test) discardDeadHands(state, b);

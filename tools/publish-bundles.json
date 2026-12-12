@@ -314,6 +314,7 @@
     "battle-combat-defeat.js",
     "battle-combat-pakiki-hooks.js",
     "battle-combat-skill-hooks.js",
+    "tenri-ghoul-leader-death.js",
     "battle-combat.js",
     "battle-victory.js"
   ],
