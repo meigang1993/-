@@ -30,6 +30,10 @@ window.BattleTurnInput = ({
         || state.battle.awaitingMimicUid === unit.uid
         || state.battle.awaitingSpeedAssaultUid === unit.uid
         || state.battle.awaitingQueenDecreeUid === unit.uid
+        // 466：血墙挂起键必须纳入停止条件。此前漏挂导致 beginTurn 弹出血墙后
+        // while 继续推进回合、phase 被推到 4，UI 的 phase===1 判据不再成立，
+        // 发动/跳过按钮根本不渲染（463 的 _pendingDraw 判据修复因此实机不可见）。
+        || state.battle.awaitingBloodWallUid === unit.uid
         || state.battle.awaitingFusedGirlSwoopUid === unit.uid) {
         onStep?.();
         return;

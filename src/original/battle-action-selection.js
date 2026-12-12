@@ -61,7 +61,8 @@ async function selectBattleTarget(targetUid) {
 async function confirmBattleCard() {
   try {
     const battle = state.battle;
-    const preparePhase = battle?.phase === 1 && (battle.awaitingExtractUid || battle.awaitingMimicUid || battle.awaitingSpeedAssaultUid || battle.awaitingQueenDecreeUid || battle.awaitingFusedGirlSwoopUid);
+    const preparePhase = battle?.phase === 1 && (battle.awaitingExtractUid || battle.awaitingMimicUid || battle.awaitingSpeedAssaultUid || battle.awaitingQueenDecreeUid || battle.awaitingBloodWallUid
+      || battle.awaitingFusedGirlSwoopUid);
     const endSpeedPhase = battle?.phase === 6 && battle.awaitingSpeedAssaultUid;
     if (battle?.locked || battle?.newMoonShare || battle?.millerShare
       || battle?.supportHandoff

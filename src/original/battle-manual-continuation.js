@@ -50,6 +50,7 @@ window.BattleManualContinuation = deps => {
       || state.battle.awaitingMimicUid === unit.uid
       || state.battle.awaitingSpeedAssaultUid === unit.uid
       || state.battle.awaitingQueenDecreeUid === unit.uid
+      || state.battle.awaitingBloodWallUid === unit.uid   // 466 血墙挂起同口径
       || state.battle.awaitingFusedGirlSwoopUid === unit.uid
       || (opts.reckless && state.battle.recklessPrompt)) return false;
     if (unit.skipPlayPhase) {

@@ -71,6 +71,7 @@ window.BattleShareFlow = deps => {
       || battle.awaitingMimicUid === unit.uid
       || battle.awaitingSpeedAssaultUid === unit.uid
       || battle.awaitingQueenDecreeUid === unit.uid
+      || battle.awaitingBloodWallUid === unit.uid   // 466 血墙挂起同口径
       || battle.awaitingFusedGirlSwoopUid === unit.uid) return;
     if (unit.skipPlayPhase) {
       record(state, `${unit.name} 因${unit.skipPlayReason || "状态牌"}跳过出牌阶段。`);
