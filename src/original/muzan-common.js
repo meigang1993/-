@@ -7,7 +7,13 @@ window.MuzanCommon = (() => {
   const isMuzan = unit => !!unit && unit.ref === "muzan" && unit.hp > 0;
   const stopped = unit => !!window.MieryulaTimeStop?.isSkillDisabled?.(unit);
   const visibleHand = unit => (unit?.hand || []).filter(c => c && !c._pendingDraw);
-  const killCards = unit => visibleHand(unit)
+  // 463：血墙「弃置所有【杀】牌」的判据不能沿用 visibleHand。准备阶段刚摸到 /
+  // 技能生成的杀牌带 _pendingDraw（动画未播），visibleHand 会把它们过滤掉，
+  // 实测「手牌里只有这类杀牌」时 killCards=0 → canActivate=false → 发动/跳过
+  // 按钮根本不弹，玩家没得选就被跳过准备阶段。458 的 duelHand 已按同一坑修过，
+  // 血墙这里对齐：判据按牌面语义计入全部手牌，与 activate 的弃置范围逐字一致。
+  const wallHand = unit => (unit?.hand || []).filter(c => c);
+  const killCards = unit => wallHand(unit)
     .filter(c => !!window.CardUtils?.isKillCard?.(c));
   // 与 battle-combat.js 的 statOf 逐字一致（当前属性 = stats + temp*）；
   // 成长技直接改战斗单位 stats 基础值，这里会自动读到成长后的数值。
@@ -33,6 +39,6 @@ window.MuzanCommon = (() => {
   // 全库弃牌纪律：重建手牌数组后同步魔力增幅（402 血之狂暴同款）。
   const syncMagic = (state, unit) =>
     window.CatherineSkills?.syncMagic?.(state, unit);
-  return { D, hasSkill, isMuzan, stopped, visibleHand, killCards,
+  return { D, hasSkill, isMuzan, stopped, visibleHand, wallHand, killCards,
     stat, red, black, log, line, float, safeDiscard, syncMagic };
 })();

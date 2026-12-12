@@ -32,6 +32,9 @@ window.BattleActionTargetBindings = (() => {
         const battle = actionState.battle;
         const queued = queuedPrompt(battle);
         const targetUid = target.dataset.target;
+        // 464：挂起态 / 直点角色发动的技能不走 chooseTarget，统一在此补
+        // 「选目标时」持续线 + 「发动时」三国杀式指向线（内部自带豁免去重）。
+        window.BattleTargetLinePicker?.aim?.(actionState, targetUid);
         if (queued) {
           const [key, prompt] = queued;
           BattleActionGuard.runWhenIdle(

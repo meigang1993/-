@@ -40,7 +40,7 @@ window.UnderwaterTrainControlSkills = (shared) => {
     }
     const duel = window.CardUtils.fromEntity("与我一战", { _skipHandMove: true, skillName: "控神魔眼" });
     state.battle.animQueue?.push({ type: "virtualPlay", id: window.GameRandom.id("cd"), uid: first.uid, side: first.side, targetUid: second.uid, card: duel, enemyLine: false, show: true });
-    const n = resolveControlDuel(state, first, second, damage);
+    const n = resolveControlDuel(state, first, second, damage, duel);
     if (n) { const drawn = draw(actor, n, state.battle); window.BattleLog.add(state, `${actor.name} 因控神魔眼${window.BattleDrawFeedback.action(actor, n, drawn)}。`); }
     return true;
   }
@@ -52,11 +52,16 @@ window.UnderwaterTrainControlSkills = (shared) => {
     const card = window.BattleStatusCards?.create?.("stun");
     window.BattleStatusCards?.add?.(state, target, card);
   }
-  function resolveControlDuel(state, first, second, damage) {
-    if (!second.hand.some(c => c.name === "杀（普攻）" && !c._pendingDraw)) { damage(state, second, stat(first, "attack"), "控神魔眼·与我一战", first, { name: "与我一战", type: "tactic", ignoreResponse: true, _skill: true }); return 0; }
+  function resolveControlDuel(state, first, second, damage, duelCard) {
+    // 465：控神魔眼让我方两人打虚拟【与我一战】，判据必须与 464 全库口径一致：
+    // 只认物理单体【杀】且不过滤 _pendingDraw（458 duelHand 纪律）。旧写法
+    // 硬编码 "杀（普攻）" + !_pendingDraw，持【火杀】【拼杀】或刚摸到待播动画
+    // 的普攻杀时明明能拼却直接挨 10 点伤害，AI 强制决斗成了白嫖伤害。
+    const duelSlash = c => !!window.CardDuelSlash?.isDuelSlash?.(c, duelCard);
+    if (!second.hand.some(duelSlash)) { damage(state, second, stat(first, "attack"), "控神魔眼·与我一战", first, { name: "与我一战", type: "tactic", ignoreResponse: true, _skill: true }); return 0; }
     let holder = second, other = first, last = first, count = 0;
     while (true) {
-      const i = holder.hand.findIndex(c => c.name === "杀（普攻）" && !c._pendingDraw);
+      const i = holder.hand.findIndex(duelSlash);
       if (i < 0) break;
       const slash = holder.hand.splice(i, 1)[0]; window.BattleCards?.put(state.battle, holder, slash, "discard", { skipAnim: true });
       // 与 showDuelSlash 同款：入出牌区的时机挂到动画 commit，避免一次性显示。

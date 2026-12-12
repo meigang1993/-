@@ -370,11 +370,11 @@ const ROOT = path.resolve(__dirname, "..");
   const ck = (name, ok, detail) => T.push({ name, ok: !!ok, detail });
   const skills = out.skills || [], aiSkills = out.aiSkills || [], auto = out.auto || [];
 
-  ck("01 29 个玩家主动指定目标技能卡（CharacterSkillAccess 全量）record 全部命中并产生 targetLine",
-    skills.length === 30 && skills.every(x => x.ok && x.line === 1),
+  ck("01 32 个玩家主动指定目标技能卡（CharacterSkillAccess 全量）record 全部命中并产生 targetLine",
+    skills.length === 32 && skills.every(x => x.ok && x.line === 1),
     skills.filter(x => !x.ok || x.line !== 1).slice(0, 4));
-  ck("02 29 个 AI / 饰品主动技能卡（_skill + _relicSkill + skillName 口径）record 全部命中",
-    aiSkills.length === 30 && aiSkills.every(x => x.ok),
+  ck("02 32 个 AI / 饰品主动技能卡（_skill + _relicSkill + skillName 口径）record 全部命中",
+    aiSkills.length === 32 && aiSkills.every(x => x.ok),
     aiSkills.filter(x => !x.ok).slice(0, 4));
   ck("03 全卡牌清单 282 张：技能牌运行时判据不飞牌、实体牌飞牌，群体牌 groupTargetUids 返回存活敌方",
     (out.cards?.total || 0) > 250

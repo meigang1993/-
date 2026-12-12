@@ -51,7 +51,9 @@ window.IvandiCommon = (() => {
     return base;
   };
   // 红黑计数只认四种花色；无花色牌既不计红也不计黑（与 401 无花色牌口径一致）。
-  // 用户重做稿：手牌只作红黑判据、不弃置。相等时无法发动（技能按钮置灰），
+  // 463 用户三次重做稿：弃置所有手牌，按弃置牌里红/黑谁多决定虚拟牌。
+  // cards 即「将被弃置的全部手牌」，duelHand 不过滤 _pendingDraw，判据与
+  // resolveDuel 的弃置范围逐字一致；相等时无法发动（技能按钮置灰），
   // 红多走【与我一战】攻击力伤害，黑多走【魔法对决】魔力伤害，
   // statKey 显式打进虚拟牌供【文武双全】判属性。
   function duelPreview(unit) {
@@ -64,8 +66,8 @@ window.IvandiCommon = (() => {
       cards, red: redCount, black: blackCount, canActivate, redWins,
       virtualName: redWins ? D()?.DUEL_RED : D()?.DUEL_BLACK,
       statKey: redWins ? "attack" : "magic",
-      reason: !cards.length ? "没有手牌可以比较红黑数量"
-        : redCount === blackCount ? "红色牌与黑色牌数量相等，无法发动" : "可发动",
+      reason: !cards.length ? "没有手牌可以弃置"
+        : redCount === blackCount ? "弃置的红色牌与黑色牌数量相等，无法发动" : "可发动",
     };
   }
   const canDuel = unit => duelPreview(unit).canActivate;

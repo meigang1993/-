@@ -40,7 +40,10 @@ const INJECT = {
   noModuleDep: { "tools/check-test-module-deps.js": [['  { dep: "fused-girl-core.js", dependent: "fused-girl-skills.js",\n', '']] },
   noButler37: { "src/original/butler-manual-progress.js": [['（当前 38）', '（当前 37）']] },
   noFixture37: { "tools/test-butler-manual-hero-locked-live.js": [['const EXPECT_TOTAL = 38;', 'const EXPECT_TOTAL = 37;']] },
-  noNotice: { "src/original/update-notice-recent.js": [['【453 合成少女】', '【453X】']] },
+  // 461 起公告里有两处【453 合成少女】（12月11日 新条目 + 12月7日 历史条目）：
+  // 注入引擎逐条 replace 只动第一处，需两条才能精准打红 F1。
+  noNotice: { "src/original/update-notice-recent.js": [
+    ['【453 合成少女】', '【453X】'], ['【453 合成少女】', '【453X】']] },
   noDocs03: { "docs/03-角色与角色技能.txt": [['新可入队角色：合成少女', '新可入队角色X']] },
   noContract: { "docs/original/game-settings.md": [['453 fused girl', '453X fused girl']] },
   noAgents: { ".ohmyagent/AGENTS.md": [['453 合成少女纪律', '453X 合成少女纪律']] },

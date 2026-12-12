@@ -193,8 +193,8 @@ const countOf = name => marks.filter(m => m.name === name).length;
     wrap.every(f => /_skill:\s*true/.test(patched(f)))
     && /_relicSkill:\s*skill\.source === "relic"/.test(patched("battle-ai-skill-moves.js")));
   const access = patched("character-skill-access.js");
-  check("C4", "CharacterSkillAccess.definitions 仍是主动指定目标技能的完整清单（30 项）",
-    (access.match(/flags:\s*\[/g) || []).length === 30,
+  check("C4", "CharacterSkillAccess.definitions 仍是主动指定目标技能的完整清单（32 项）",
+    (access.match(/flags:\s*\[/g) || []).length === 32,
     { defs: (access.match(/flags:\s*\[/g) || []).length });
 }
 

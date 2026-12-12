@@ -124,6 +124,14 @@ window.BattleLineData = (() => {
     catherine: "别墅管家凯瑟琳，为主人整理战果。请把敌人手里的牌，也一并交给主人吧。",
     hitwell: "贝丝妲姐姐的奴隶，希特威。姐姐让我跟着罗卡尔少爷，我会用这份天使的力量守住大家。",
     preshi: "休想抢走我的特殊加油机。",
+    // 465 三新角色登场台词：单一真相源是各自角色数据的 entrance 字段
+    //（与 skillLines 引用 GameData*.LINES 同范式，startup 先于 battle-skills 装配）。
+    muzan: window.GameDataMuzan?.characters?.[0]?.entrance
+      || "最初食尸鬼鬼舞辻无零参战。被囚百年，力量未复，护女儿却不必靠力量。",
+    fused_girl: window.GameDataFusedGirl?.characters?.[0]?.entrance
+      || "六个姐妹，一个身体。母亲大人，这次换我们一起保护你。",
+    ivandi: window.GameDataIvandi?.characters?.[0]?.entrance
+      || "巴比伦大魅魔伊万迪参战。文武双全，谁来与我一战？",
     mieryula: "本公主是普雷希与艾伦格的女儿，血，就是我的力量。",
     sonia: "父亲大人，小心我们其他姐妹找你麻烦，嘿嘿。",
     chiyo: "为了复仇，我要继续前进",

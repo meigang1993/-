@@ -89,8 +89,10 @@ window.LocalCoreEventOps = (() => {
     else if (id === "roman_nursery" && core.defeatedElites?.includes("tenri_eva") && character(core, "roman")) { setFlag("romanNurseryUnlockSeen"); setFlag("romanNurseryUnlocked"); }
     else if (id === "muzan_ghoul" && core.defeatedElites?.includes("tenri_merged_ghouls") && character(core, "muzan")) { setFlag("muzanGhoulUnlockSeen"); setFlag("muzanGhoulUnlocked"); }
     // 458：剧情完成后直接入队（不走孕育殿堂兑换），普雷希已解锁为前置。
+    // 462：此处必须用 core.flags —— isSatisfied 里的局部 flags 在 unlockEvent 作用域不存在，
+    // 曾导致「flags is not defined」让剧情结尾按钮与 X 关闭都失败、角色永不入队。
     else if (id === "ivandi" && core.flags.ivandiUnlockPending && character(core, "ivandi")
-      && (flags.preshiUnlockSeen || unlocked(core, "preshi"))) { setFlag("ivandiUnlockSeen"); clearFlag("ivandiUnlockPending"); unlock("ivandi"); }
+      && (core.flags.preshiUnlockSeen || unlocked(core, "preshi"))) { setFlag("ivandiUnlockSeen"); clearFlag("ivandiUnlockPending"); unlock("ivandi"); }
     else if (!knownEvents.has(id)) throw new Error("未知本地剧情解锁");
     const satisfied = isSatisfied(core, args);
     if (satisfied && window.UnlockEventProgress.complete(core, id)) changed = true;

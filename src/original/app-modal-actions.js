@@ -16,6 +16,10 @@ function completeClosableEventModal() {
     ruinsSandCityUnlock: window.completeRuinsSandCityUnlockEvent,
     hitwellUnlock: window.completeHitwellUnlockEvent,
     preshiUnlock: window.completePreshiUnlockEvent,
+    // 463：罗曼剧情点 X 也等价完成事件（与 458 伊万迪同口径），不再由 triggerAll 重弹。
+    romanNurseryUnlock: window.completeRomanNurseryUnlockEvent,
+    // 464：无零剧情点 X 同样等价完成事件，与 400/458 统一口径（450 原为重弹）。
+    muzanGhoulUnlock: window.completeMuzanGhoulUnlockEvent,
     ivandiUnlock: window.completeIvandiUnlockEvent,
     mieryulaUnlock: window.completeMieryulaUnlockEvent,
     tenriInstituteUnlock: window.completeTenriInstituteUnlockEvent,

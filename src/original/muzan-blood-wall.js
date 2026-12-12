@@ -1,6 +1,8 @@
 // 450 🔵【尸鬼术血墙】非锁定技：准备阶段弃尽【杀】牌、自损 攻+魔 生命值、
 // 我方全体存活角色获得等量护甲。玩家必须有明确的「不发动」入口（400 纪律），
 // 由 ui-hand-controls 的「跳过尸鬼术血墙」按钮走 skipPrepareSkill 收口。
+// 463：判据与弃置都按 MuzanCommon.wallHand（含 _pendingDraw 杀牌），
+// 否则「预览 N 张、实际只弃 M 张」会写虚报战报，且这类杀牌不弹选择。
 // 自损按 382 纪律「扣完必须存活」：代价 ≥ 当前生命值时直接拒绝发动，
 // 不制造 hp<=0 的半成品状态，也不写虚报战报。
 window.MuzanBloodWall = (() => {
@@ -47,7 +49,7 @@ window.MuzanBloodWall = (() => {
     // 与 402 血之狂暴同口径：先重建手牌数组、清掉失效的选牌索引，再入堆。
     const removed = [];
     unit.hand = (unit.hand || []).filter(card => {
-      if (card && !card._pendingDraw && window.CardUtils?.isKillCard?.(card)) {
+      if (card && window.CardUtils?.isKillCard?.(card)) {
         removed.push(card); return false;
       }
       return true;

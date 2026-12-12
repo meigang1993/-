@@ -86,7 +86,7 @@ window.BattleCombatCardEffects = api => {
       checkEnd(state);
       return true;
     }
-    // 458 ⚔️【文武决斗】：只比手牌红黑 → 虚拟【与我一战】／【魔法对决】；
+    // 458/463 ⚔️【文武决斗】：弃置所有手牌、按红黑 → 虚拟【与我一战】／【魔法对决】；
     // 结算后双方各摸 1 张；造成伤害（含决斗拼杀获胜）后由伤害钩子重置使用次数。
     if (card.ivandiDuel) {
       if (window.IvandiSkills?.resolveDuel?.(state, actor, target, card, deps.draw) === false) return false;

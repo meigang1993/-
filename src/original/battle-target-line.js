@@ -77,6 +77,7 @@ window.BattleTargetLine = (() => {
       targetUid: valid[0], targetUids: valid.length > 1 ? valid : null,
       enemyLine: actor.side === "enemy",
       cardName: card.name || card.skillName || "技能",
+      clearHold: true,
       holdMs: HOLD_MS,
     });
     return true;

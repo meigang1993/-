@@ -9,7 +9,7 @@ window.GameDataMuzan = (() => {
     id: "muzan", name: "鬼舞辻无零", gender: "female", face: "无",
     art: ART, avatar: ART, role: "最初食尸鬼", mother: "",
     combatRoles: ["辅助"], locked: true, unlockCost: 120,
-    unlockFlag: "muzanGhoulUnlocked", entrance: "",
+    unlockFlag: "muzanGhoulUnlocked", entrance: "最初食尸鬼鬼舞辻无零参战。被囚百年，力量未复，护女儿却不必靠力量。",
     stats: { attack: 3, magic: 4, speed: 3, maxHp: 72, bloodlust: 1,
       handLimit: 4, drawPerTurn: 1, initialDraw: 2 },
     evaluation: "以自身血肉换全队护甲的始祖食尸鬼。【尸鬼术血刺】把实体牌或虚拟牌造成的伤害转回伤害来源：红判反打魔力值伤害，黑判拆其手牌、无牌可拆时自己补牌；【尸鬼术血墙】在准备阶段弃尽【杀】牌、失去攻击力与魔力之和的生命值为我方全体等量加甲；【尸鬼进化】随场上角色阵亡逐次成长，攻魔基础值每阵亡一名各+10%，只作用于本局战斗单位，离开副本即恢复。",

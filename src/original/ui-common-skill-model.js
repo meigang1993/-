@@ -91,7 +91,7 @@ window.UICommonSkillModel = () => {
             ? "只能在对应准备阶段窗口发动" : "只能在出牌阶段发动",
       };
     }
-    // 458 / 404 纪律：文武决斗置灰时把「红黑相等 / 无手牌」写进 title，
+    // 458 / 463 / 404 纪律：文武决斗置灰时把「红黑相等 / 无手牌可弃置」写进 title，
     // 不让玩家只看到笼统的「条件不足」。
     if (card.ivandiDuel) {
       const preview = window.IvandiCommon?.duelPreview?.(actor);

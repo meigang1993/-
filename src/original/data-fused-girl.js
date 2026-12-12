@@ -8,7 +8,7 @@ window.GameDataFusedGirl = (() => {
   const characters = [{
     id: "fused_girl", name: "合成少女", gender: "female", face: "合",
     art: ART, avatar: ART, role: "鬼王之女", mother: "鬼舞辻无零",
-    combatRoles: ["输出"], locked: true, unlockCost: 110, entrance: "",
+    combatRoles: ["输出"], locked: true, unlockCost: 110, entrance: "六个姐妹，一个身体。母亲大人，这次换我们一起保护你。",
     stats: { attack: 4, magic: 3, speed: 2, maxHp: 42, bloodlust: 2,
       handLimit: 4, drawPerTurn: 2, initialDraw: 1 },
     evaluation: "被缝合的六姐妹以【六体女尸】五次替死换得站桩输出空间；【群尸齐攻】把每一张实体单体【杀】扩散成全队的同名虚拟【杀】；准备阶段还能用【尸鬼飞袭】指定一名敌人赌 0/1/2 倍攻击力的伤害。血薄、起手慢，但队友越多越恐怖。",

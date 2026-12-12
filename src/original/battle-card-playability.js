@@ -103,7 +103,7 @@ window.BattleCardPlayability = deps => {
     // 其余几项仍需「有存活敌方」才可发动。
     if ((card.speedAssault || card.withererPeek || card.crazySlaughter
       || card.bestaEndSlash || card.fusedGirlSwoop) && !livingEnemy()) return true;
-    // 458 ⚔️【文武决斗】：手牌红黑数量相等（含空手）时整张技能卡置灰（不消耗次数）。
+    // 458/463 ⚔️【文武决斗】：弃置牌红黑相等（含空手）时整张技能卡置灰（不消耗次数）。
     // 模块缺失时不置灰，避免 VM 夹具误拦；装配由 check-458-ivandi.js A3 锁死。
     if (card.ivandiDuel && window.IvandiCommon && !window.IvandiCommon.canDuel(actor)) return true;
     if (card.arsenal && !sameSideUnits(battle, actor).some(unit => unit.uid !== actor.uid && unit.hp > 0)) return true;

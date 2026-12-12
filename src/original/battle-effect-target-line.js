@@ -16,6 +16,10 @@ window.BattleEffectTargetLine = U => {
     renderStep?.();
     await wait(event.holdMs || 260);
     if (!active()) return;
+    // 464：发动线播完即收掉挂起态的持续指向线，避免线一直挂在角色之间。
+    const hold = state.battle?.targetLineHold;
+    if (event.clearHold && hold && hold.actorUid === event.uid
+      && hold.targetUid === uids[0]) delete state.battle.targetLineHold;
     hideLine();
     renderStep?.();
   }

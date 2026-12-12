@@ -42,7 +42,7 @@ check("A1", "0级属性 / 淫气术语 / 摸牌加成值 / 复用立绘 / 第38�
 // A2 技能描述风格（399）、图标、技能卡与访问权限
 check("A2", "⚔️非锁定技 / ⭐锁定技描述与图标、技能卡 flag、enemy 目标定义",
   has(D, 'icon: "⚔️"') && has(D, 'icon: "⭐"')
-  && has(D, 'text: "非锁定技，出牌阶段限一次，若你手牌中红色牌与黑色牌数量不相等，你可以指定敌方一名角色。')
+  && has(D, 'text: "非锁定技，出牌阶段限一次，你可以弃置所有手牌，视为对一名敌方角色使用一张虚拟牌。')
   && has(D, '若红色牌较多，视为对其使用一张虚拟【与我一战】；若黑色牌较多，视为对其使用一张虚拟【魔法对决】。')
   && has(D, 'text: "锁定技，当你使用实体或虚拟牌造成攻击力伤害后')
   && has(D, "ivandiDuel: true")
@@ -144,8 +144,8 @@ check("A8", "装配顺序 common<duel/growth<skills、模块依赖防呆、QA �
   && has("docs/开发日记.md", "## 2026-12-10 · §458")
   && has("docs/original/game-settings.md", "458 Ivandi playable character (canonical)"));
 
-// A9 用户二次重做稿：造成伤害（含决斗拼杀获胜）重置次数；不弃牌 + 结算后各摸 1 张
-check("A9", "⚔️伤害重置：钩子 / 归属判据 / 敌方受击 / 幂等 / 回合清零 / 摸牌文案 / 零弃牌",
+// A9 463 用户三次重做稿：造成伤害（含决斗拼杀获胜）重置次数；弃置所有手牌 + 结算后各摸 1 张
+check("A9", "⚔️伤害重置：钩子 / 归属判据 / 敌方受击 / 幂等 / 回合清零 / 464 先摸再拼 / 弃置所有手牌",
   has("src/original/battle-damage-triggers.js", "window.IvandiSkills?.resetDuelOnDamage?.(state, cardUser || actor, target, card, hpLoss, blockLoss)")
   && has("src/original/ivandi-skills.js", 'IvandiDuel: ["resolveDuel", "resetOnDamage"]')
   && has("src/original/ivandi-skills.js", "resetDuelOnDamage:")
@@ -156,9 +156,16 @@ check("A9", "⚔️伤害重置：钩子 / 归属判据 / 敌方受击 / 幂等 
   && has("src/original/ivandi-duel.js", "unit.usedIvandiDuel = false;")
   && has("src/original/battle-turn-state.js", "unit.usedIvandiDuel = false")
   && has(D, "若你以此技能对敌方角色造成伤害（包含拼杀获胜造成的伤害），重置此技能的使用次数。")
-  && has(D, "此虚拟牌结算完毕后，你与目标角色各摸一张牌。")
-  && !has(D, "弃置所有手牌")
-  && !has("src/original/ivandi-duel.js", "putMany"));
+  && has(D, "发动时你与目标角色各摸一张牌，再以此虚拟牌拼杀。")
+  && has("src/original/ivandi-duel.js", "文武决斗发动，拼杀前各摸一张")
+  && (() => { const t = read("src/original/ivandi-duel.js");
+    return t.indexOf("const drawnA") > 0 && t.indexOf("const drawnA") < t.indexOf("const ok = useCard"); })()
+  && has(D, "弃置所有手牌")
+  && has("src/original/ivandi-duel.js", "const discarded = p.cards.slice();")
+  && has("src/original/ivandi-duel.js", '"discard", { showDiscard: true }')
+  && has("src/original/ivandi-duel.js", "弃置所有手牌（")
+  && has("src/original/ivandi-common.js", "用户三次重做稿")
+  && has("src/original/data-ivandi.js", "弃尽手牌换一次决斗"));
 
 // A13 二次重做：⭐+20% / 低基数保底 +1 / 两句台词单一真相源 / 成长触发播台词
 check("A13", "⭐成长率 20% / 双技能描述 +20% / 两句台词与 fallback 同口径 / 成长时播文武双全台词",
