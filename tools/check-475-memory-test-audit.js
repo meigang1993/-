@@ -88,13 +88,15 @@ let validateOK = false;
 try { C.validate(ROOT); validateOK = true; } catch (e) { /* 注入态以静态断言为准 */ }
 const standaloneBlock = (files.catalog.match(/const standalone = Object\.freeze\(\[([\s\S]*?)\]\);/) || ["", ""])[1];
 const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m => m[1]);
-check("C1 catalog.validate 通过 / 756 tests / standalone 恰为 10 个 scenes fixture / groups 646",
-  validateOK && C.tests.length === 756
-  && dangling.length === 0 && lives.length === 656
+// 478 推送收口：477 登记 3 项（2 个 check + 1 个 live），计数夹具同步 756→759、
+// lives 656→657、groups 646→647；475 本体纪律不变。
+check("C1 catalog.validate 通过 / 759 tests / standalone 恰为 10 个 scenes fixture / groups 647",
+  validateOK && C.tests.length === 759
+  && dangling.length === 0 && lives.length === 657
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
-  && lives.filter(f => !standaloneNames.includes(f)).length === 646,
+  && lives.filter(f => !standaloneNames.includes(f)).length === 647,
   { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
 check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
   undriven.length === 5
