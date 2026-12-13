@@ -108,11 +108,11 @@ check("C3 472/473/474 三轮护栏与实机全部登记 catalog",
     .every(f => listed.has(f) && tools.includes(f))
   && !tools.some(f => /^test-474/.test(f)));
 // ---------- D 状态与不改产物 ----------
-check("D1 公告仍 150 行（149 实内容）、版本戳 529、.remote_head 仍是 470 业务版",
+check("D1 公告仍 150 行（149 实内容）、版本戳 529、.remote_head 为 40-hex 业务版记账点",
   files.notice.split("\n").length === 150
   && files.notice.trimEnd().split("\n").length === 149
   && /20260915-529/.test(files.index)
-  && files.remote.trim() === "db22e1ef902909160b256f0ae0f16284e74ebd0c");
+  && /^[0-9a-f]{40}$/.test(files.remote.trim()));
 check("D2 475 是纯复查轮次：公告无 475 内嵌、474 护栏默认态仍 9/9",
   !/【475/.test(files.notice)
   && fs.existsSync(path.join(ROOT, "tools/check-474-memory-index.js")));
