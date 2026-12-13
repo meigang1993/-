@@ -531,6 +531,8 @@
     "battle-effect-played-card-flight.js",
     "battle-effect-card-plays.js",
     "battle-effect-cards.js",
+    "battle-skill-icon.js",
+    "battle-skill-icon-flight.js",
     "battle-effect-target-line.js",
     "battle-effect-handlers.js",
     "battle-effect-play.js",

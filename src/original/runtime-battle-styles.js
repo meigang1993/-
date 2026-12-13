@@ -5,6 +5,7 @@ window.GameBattleStyles = (() => {
     "./battle-cards.css",
     "./battle-effects-style.css",
     "./battle-card-motion.css",
+    "./battle-skill-icon-flight.css",
     "./battle-damage-fx.css",
     "./battle-victory.css",
     "./battle-overlays.css",

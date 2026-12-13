@@ -1,0 +1,129 @@
+// 475 测试与记忆覆盖复查 · 静态护栏 + REVERT 反向矩阵
+// 用法：node tools/check-475-memory-test-audit.js [REVERT=<key>]
+const fs = require("fs");
+const path = require("path");
+const ROOT = path.resolve(__dirname, "..");
+const REVERT = process.env.REVERT || "";
+const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
+const files = {
+  agents: read(".ohmyagent/AGENTS.md"),
+  diary: read("docs/开发日记.md"),
+  settings: read("docs/original/game-settings.md"),
+  catalog: read("tools/qa-test-catalog.js"),
+  notice: read("src/original/update-notice-recent.js"),
+  index: read("publish/index.html"),
+  remote: read(".remote_head"),
+};
+const INJECTS = require("./check-475-injects.js");
+if (REVERT) {
+  if (!INJECTS[REVERT]) throw new Error("未知 REVERT=" + REVERT);
+  INJECTS[REVERT](files);
+}
+let pass = 0; const failed = [];
+const check = (name, ok, detail) => {
+  if (ok) pass += 1; else failed.push(name);
+  console.log(`${ok ? "✅" : "❌"} ${name}` + (!ok && detail ? `  ← ${JSON.stringify(detail).slice(0, 240)}` : ""));
+};
+const A = files.agents;
+// ---------- A 记忆自洽（474 失真已校正 + 475 回执） ----------
+const a474 = A.indexOf("- **474 记忆文件整理");
+const lines474 = A.slice(a474).split("\n");
+const seg474 = lines474.slice(0, lines474.findIndex((l, i) => i > 0 && /^- \*\*\d{3}/.test(l)) < 0
+  ? lines474.length : lines474.findIndex((l, i) => i > 0 && /^- \*\*\d{3}/.test(l))).join("\n");
+check("A1 474 回执数字已校正为 9/9 与 57 个里 47 绿 / 10 既有假红",
+  /- \*\*474 记忆文件整理/.test(A)
+  && /474 护栏 \*\*9\/9\*\*/.test(seg474)
+  && /57 个含 AGENTS 断言的历史护栏中 \*\*47 绿 \/ 10 个 472 前既有假红\*\*/.test(seg474)
+  && !/12\/12/.test(seg474)
+  && !/56 个含 AGENTS 断言的历史护栏全绿/.test(seg474));
+check("A2 维护约定护栏数 57 且含勘误例外，历史编号条目仍一字未动",
+  /57 个 `tools\/check-\*\.js` 护栏的静态契约锚点/.test(A)
+  && /\*\*勘误例外\*\*/.test(A)
+  && A.split("\n").length >= 425
+  && ["- **306 反击类触发口径", "- **379 指向线", "- 393：", "- **473 漏项复查"]
+    .every(x => A.includes(x)));
+check("A3 当前状态指针仍是 474 口径、编号索引覆盖 86 个编号",
+  /## 当前状态指针\(只给指针不记流水\) — 474 整理刷新于 2026-12-13/.test(A)
+  && /db22e1ef902909160b256f0ae0f16284e74ebd0c/.test(A)
+  && /20260915-529/.test(A) && /525 三件/.test(A)
+  && [...A.slice(A.indexOf("## 编号索引（474 整理"),
+    A.indexOf("## 记忆文件维护约定")).matchAll(/^\| (\d{3}) \|/gm)].length === 86);
+check("A4 475 审计回执条目在位且写明测试侧无新漏 / 5 个独立护栏 / 474 无实机口径",
+  /- \*\*475 测试与记忆覆盖复查/.test(A)
+  && /测试侧无新漏/.test(A)
+  && /5 个独立静态护栏无任何驱动入口/.test(A)
+  && /474 无浏览器实机/.test(A)
+  && /勘误/.test(A));
+// ---------- B 四处同步 ----------
+const verify474 = files.diary.slice(files.diary.indexOf("## §474"), files.diary.indexOf("## §475"));
+check("B1 开发日记 §475 在位、§474 验证行已就地勘误",
+  /## §475 测试与记忆覆盖复查/.test(files.diary)
+  && /474 护栏 \*\*9\/9\*\*/.test(verify474)
+  && /〔475 勘误:原写 12\/12 与「56 个全绿」,已按实测校正〕/.test(verify474)
+  && !/474 护栏 12\/12/.test(verify474));
+check("B2 英文契约 475 canonical 与 QA catalog 两个 475 文件登记",
+  /475 test\/memory coverage audit \(canonical\)/.test(files.settings)
+  && /check-475-memory-test-audit\.js/.test(files.catalog)
+  && /check-475-injects\.js/.test(files.catalog));
+// ---------- C 测试盘点（动态扫全库，不靠记忆里的数字） ----------
+const listed = new Set([...files.catalog.matchAll(/"([\w./-]+\.js)"/g)].map(m => m[1].split("/").pop()));
+const checks = fs.readdirSync(path.join(ROOT, "tools")).filter(f => f.startsWith("check-") && f.endsWith(".js"));
+const lives = fs.readdirSync(path.join(ROOT, "tools")).filter(f => f.startsWith("test-") && f.endsWith(".js"));
+const tools = fs.readdirSync(path.join(ROOT, "tools"));
+const jsTools = tools.filter(f => f.endsWith(".js") && !f.startsWith("check-475-"));
+const src = f => fs.readFileSync(path.join(ROOT, "tools", f), "utf8");
+const dangling = [...listed].filter(f => (f.startsWith("check-") || f.startsWith("test-"))
+  && !tools.includes(f));
+const groupFiles = new Set(require(path.join(ROOT, "tools", "qa-test-catalog.js")).tests.map(t => t.file));
+const unregisteredLives = lives.filter(f => !groupFiles.has(f));
+const scenes = lives.filter(f => /-scenes.*\.js$/.test(f));
+const fixtureOK = scenes.every(f => jsTools.some(g => g !== f && src(g).includes(f.slice(0, -3))));
+const UNDRIVEN = ["check-345-three-audits-live.js", "check-drop-enemy-ids.js",
+  "check-jamin-skills-relics-strict.js", "check-resistance-audit.js",
+  "check-wendy-tutor-pool.js"];
+const undriven = UNDRIVEN.filter(f => tools.includes(f) && !listed.has(f)
+  && !jsTools.some(g => g !== f && src(g).includes(f)));
+const C = require(path.join(ROOT, "tools", "qa-test-catalog.js"));
+let validateOK = false;
+try { C.validate(ROOT); validateOK = true; } catch (e) { /* 注入态以静态断言为准 */ }
+const standaloneBlock = (files.catalog.match(/const standalone = Object\.freeze\(\[([\s\S]*?)\]\);/) || ["", ""])[1];
+const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m => m[1]);
+check("C1 catalog.validate 通过 / 753 tests / standalone 恰为 10 个 scenes fixture / groups 645",
+  validateOK && C.tests.length === 753
+  && dangling.length === 0 && lives.length === 655
+  && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
+  && standaloneNames.length === 10
+  && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
+  && lives.filter(f => !standaloneNames.includes(f)).length === 645,
+  { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
+check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
+  undriven.length === 5
+  && /5 个独立静态护栏无任何驱动入口/.test(A)
+  && UNDRIVEN.every(f => A.includes(f)),
+  { undriven });
+check("C3 472/473/474 三轮护栏与实机全部登记 catalog",
+  ["check-472-skill-icon-flight.js", "test-472-skill-icon-flight-live.js",
+    "check-473-leftover-skill-lines.js", "test-473-leftover-skill-lines-live.js",
+    "check-474-memory-index.js", "check-475-memory-test-audit.js"]
+    .every(f => listed.has(f) && tools.includes(f))
+  && !tools.some(f => /^test-474/.test(f)));
+// ---------- D 状态与不改产物 ----------
+check("D1 公告仍 150 行（149 实内容）、版本戳 529、.remote_head 仍是 470 业务版",
+  files.notice.split("\n").length === 150
+  && files.notice.trimEnd().split("\n").length === 149
+  && /20260915-529/.test(files.index)
+  && files.remote.trim() === "db22e1ef902909160b256f0ae0f16284e74ebd0c");
+check("D2 475 是纯复查轮次：公告无 475 内嵌、474 护栏默认态仍 9/9",
+  !/【475/.test(files.notice)
+  && fs.existsSync(path.join(ROOT, "tools/check-474-memory-index.js")));
+
+console.log(`475 测试与记忆复查护栏  ${pass} / ${pass + failed.length}` + (failed.length ? `  FAIL=${failed.join(",")}` : ""));
+if (REVERT) {
+  const own = INJECTS.expected[REVERT];
+  const hit = n => failed.some(f => f.startsWith(n + " "));
+  const other = failed.filter(f => !own.some(n => f.startsWith(n + " ")));
+  const ok = own.every(hit) && other.length === 0;
+  console.log(`REVERT=${REVERT} own=${own.filter(hit).length}/${own.length} other=${other.length} → ${ok ? "PRECISE_OK" : "IMPRECISE"}`);
+  process.exit(ok ? 0 : 1);
+}
+process.exit(failed.length ? 1 : 0);

@@ -28,6 +28,24 @@ window.BattleEffectPlay = (() => {
     }
     return [];
   }
+  // 472：无目标技能牌（自我增益 / 群体无指定目标）补一段图标飞行到公共区；
+  // 有目标的一律交给 BattleTargetLine.record 推的 targetLine 事件，避免重复飞行。
+  // 383 不变：这里不创建 .flying-card 牌面 DOM，只飞技能图标徽章。
+  async function flyTargetlessSkillIcon(state, actor, card, targetUid, targetUids,
+    active, setAnimating) {
+    if (targetUid || targetUids.length || !window.BattleSkillIconFlight) return;
+    const icon = window.BattleSkillIcon?.of?.(card, actor)
+      || { name: "技能", text: "⭐", html: "⭐", kind: "passive" };
+    setAnimating(true);
+    try {
+      await window.BattleSkillIconFlight(window.BattleEffectUtils).fly(state, {
+        uid: actor?.uid, enemyLine: actor?.side === "enemy",
+        targetUid: null, targetUids: null, card,
+        cardName: card?.name || icon.name,
+        icon: icon.text, iconHtml: icon.html, iconKind: icon.kind,
+      }, active);
+    } finally { setAnimating(false); }
+  }
   async function playCard(state, commit, setAnimating, resolveIdle, setRenderFrozen, active = () => true) {
     if (!active()) return false;
     const card = selectedCard(), zone = publicZone(), b = state.battle, actor = window.BattleSystem?.active?.(b);
@@ -59,6 +77,11 @@ window.BattleEffectPlay = (() => {
     const targetUid = guardUid || rawTargetUid;
     const art = targetUid ? targetArt(targetUid) : zone;
     const from = actor?.side === "ally" ? card || unitArt(actor?.uid) : unitArt(actor?.uid) || card;
+    // 472：无目标技能牌补图标飞行；有目标由 targetLine 事件「画线 + 飞图标」成对播出。
+    if (isSkillCard(playedSource) || isSkillCard(played))
+      await flyTargetlessSkillIcon(state, actor, playedSource || played,
+        targetUid, targetUids, active, setAnimating);
+    if (!active()) return false;
     if (isSkillCard(playedSource) || isSkillCard(played)) return commit();
     if (!card || !zone || !art || !from || !played) return commit();
     let ok, committed = false, fly = null, failure = null;

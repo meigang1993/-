@@ -1,7 +1,21 @@
 const fs = require("fs");
 const path = require("path");
 
-const standalone = Object.freeze([]);
+// 浏览器实机夹具（module.exports 场景数据，由对应 live / 护栏 require），不是独立测试入口。
+// validate() 会把 tools/ 下所有 test-*.js 与 groups/standalone 比对，漏登记会让
+// run-qa.js / run-browser-tests.js 在入口直接抛 "Unregistered QA test files"（475 补齐）。
+const standalone = Object.freeze([
+  "test-462-unlock-chain-ivandi-scenes.js",
+  "test-462-unlock-chain-scenes.js",
+  "test-463-scenes-duel.js",
+  "test-463-scenes-roman.js",
+  "test-463-scenes-wall.js",
+  "test-464-scenes-duel.js",
+  "test-464-scenes-lines.js",
+  "test-465-scenes-control.js",
+  "test-465-scenes-duel.js",
+  "test-465-scenes-intro.js",
+]);
 
 // 单脚本超时（秒）：多段/连击类用例要驱动完整回合与动画队列，远超默认 180s，
 // 用统一默认值会被 SIGKILL 误杀，退出码 124 的表现与“浏览器崩溃”一模一样。
@@ -544,6 +558,16 @@ const groups = Object.freeze({
     "test-382-carrier-reinforce-live.js",
     "check-383-skill-flight.js",
     "test-383-skill-flight-live.js",
+    "check-472-skill-icon-flight.js",
+    "check-472-injects.js",
+    "test-472-skill-icon-flight-live.js",
+    "check-473-leftover-skill-lines.js",
+    "check-473-injects.js",
+    "test-473-leftover-skill-lines-live.js",
+    "check-474-memory-index.js",
+    "check-474-injects.js",
+    "check-475-memory-test-audit.js",
+    "check-475-injects.js",
     "check-384-group-designation.js",
     "test-384-group-designation-live.js",
     "check-385-group-resume.js",

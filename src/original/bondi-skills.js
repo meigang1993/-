@@ -92,6 +92,9 @@ window.BondiSkills = (() => {
     target.hand.push(entity);
     state.battle.animQueue?.push({ type: "gainCards", fromZone: "public", uid: target.uid, side: target.side, count: 1, cards: [entity] });
     window.BattleLines?.skill(state, target, "以牙还牙", actor);
+    // 473：与【心血之咒】同款的「受实体牌伤害后」被动发动，373 补线时漏掉；
+    // 从受伤者指向伤害来源，同时带出 472 技能图标飞行。
+    window.BattleTargetLine?.mark?.(state, target, actor, "以牙还牙");
     window.BattleLog.add(state, `${target.name} 发动以牙还牙，获得${actor.name}造成伤害的${entity.name}；此牌下次造成伤害翻倍。`);
   }
 

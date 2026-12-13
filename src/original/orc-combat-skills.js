@@ -51,6 +51,9 @@ window.OrcCombatSkills = deps => {
       card.sweep = true;
       card.name = "机枪扫杀";
       window.BattleLines?.skill(state, actor, "火力压制", target);
+      // 473：373 全量补线时漏掉的独立发动（有台词、有指定目标、载荷是实体转化杀
+      // 而非技能卡），走与心血之咒同款的 mark 补一条发动线 + 472 技能图标飞行。
+      window.BattleTargetLine?.mark?.(state, actor, target, "火力压制");
       window.BattleLog.add(state, `${actor.name} 的火力压制触发，单体杀视为机枪扫杀。`);
     }
     if (actor.ai === "demon_mecha_cerberus"

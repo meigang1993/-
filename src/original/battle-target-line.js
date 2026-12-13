@@ -71,12 +71,17 @@ window.BattleTargetLine = (() => {
       .filter(unit => unit?.hp > 0).map(unit => unit.uid));
     const valid = [...new Set(uids)].filter(uid => living.has(uid));
     if (!valid.length || alreadyQueued(state, actor.uid, valid, card)) return false;
+    // 472：发动线同时承载技能图标飞行，图标与技能栏 UICommonSkillModel 同源；
+    // 牌引用按 virtualPlay / enemyPlay 既有惯例带进事件，供飞行去重与图标解析。
+    const icon = window.BattleSkillIcon?.of?.(card, actor)
+      || { name: "技能", text: "⭐", html: "⭐", kind: "passive" };
     b.animQueue.push({
       type: "targetLine", id: nextId(),
       uid: actor.uid, side: actor.side,
       targetUid: valid[0], targetUids: valid.length > 1 ? valid : null,
       enemyLine: actor.side === "enemy",
-      cardName: card.name || card.skillName || "技能",
+      card, cardName: card.name || card.skillName || icon.name || "技能",
+      icon: icon.text, iconHtml: icon.html, iconKind: icon.kind,
       clearHold: true,
       holdMs: HOLD_MS,
     });
