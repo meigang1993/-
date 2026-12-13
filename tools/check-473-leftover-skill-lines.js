@@ -126,9 +126,9 @@ check("D4 383 纪律：两技能接线不创建 .flying-card 牌面、不推翻�
   && !/flying-card|BattleEffectCardDOM\.front/.test(files.bondi)
   && /stripSkillFlightCards/.test(read("battle-effect-card-dom.js")));
 // ---------- E 计数 / 文档 / 装配 ----------
-check("E1 373 护栏计数同步 25 / 新增 B21 与两组 REVERT",
-  /marks\.length === 25/.test(files.g373)
-  && /\["B21", \["火力压制", "以牙还牙"\]\]/.test(files.g373)
+check("E1 373 护栏计数同步 26 / 新增 B21 与三组 REVERT",
+  /marks\.length === 26/.test(files.g373)
+  && /\["B21", \["火力压制", "以牙还牙", "电磁反制装置"\]\]/.test(files.g373)
   && /noSuppressionMark/.test(files.g373) && /noRevengeMark/.test(files.g373));
 check("E2 QA catalog 登记 473 护栏与实机",
   /check-473-leftover-skill-lines\.js/.test(files.catalog)

@@ -26,7 +26,7 @@ const injects = {
     "  function mark(state, actor, targets, cardName) {",
     "  function unusedMark(state, actor, targets, cardName) {").replace(
     "  return { record, mark, isSkillLike", "  return { record, isSkillLike"); },
-  noRecordIcon: f => { f.record = f.record.replace(
+  noRecordIcon: f => { f.record = f.record.replaceAll(
     "      icon: icon.text, iconHtml: icon.html, iconKind: icon.kind,\n", ""); },
   noHandlerFly: f => { f.handler = f.handler.replace(
     "iconFlight.fly(state, event, active)", "false"); },
@@ -40,7 +40,7 @@ const injects = {
   no383Guard: f => { f.orc = f.orc.replace(
     "window.BattleLines?.skill(state, actor, \"火力压制\", target);",
     "window.BattleEffectCardDOM.front(card);"); },
-  no373Count: f => { f.g373 = f.g373.replace("marks.length === 25", "marks.length === 23"); },
+  no373Count: f => { f.g373 = f.g373.replace("marks.length === 26", "marks.length === 23"); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"test-473-leftover-skill-lines-live.js",', '"test-473-removed-live.js",'); },
   noNotice: f => { f.notice = f.notice.replace("【473 ", "【472 "); },

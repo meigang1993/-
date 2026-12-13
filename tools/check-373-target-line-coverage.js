@@ -20,8 +20,8 @@ const REPL = {
     "  function mark(state, actor, targets, cardName) {",
     "  function unusedMark(state, actor, targets, cardName) {"],
   noMarkExport: ["battle-target-line.js",
-    "  return { record, mark, isSkillLike, isExcluded, groupUids, HOLD_MS };",
-    "  return { record, isSkillLike, isExcluded, groupUids, HOLD_MS };"],
+    "  return { record, mark, isSkillLike, isExcluded, groupUids, HOLD_MS, cast, zone };",
+    "  return { record, isSkillLike, isExcluded, groupUids, HOLD_MS, cast, zone };"],
   ghoul: ["tenri-ghoul-core.js",
     '    window.BattleTargetLine?.mark?.(state, unit, target, "尸鬼飞袭");\n', ""],
   pakikiRed: ["tenri-pakiki-combat.js",
@@ -65,6 +65,8 @@ const REPL = {
     '    window.BattleTargetLine?.mark?.(state, actor, target, "火力压制");\n', ""],
   noRevengeMark: ["bondi-skills.js",
     '    window.BattleTargetLine?.mark?.(state, target, actor, "以牙还牙");\n', ""],
+  noElectroMark: ["machine-factory-skills.js",
+    '    window.BattleTargetLine?.mark?.(state, target, actor, "电磁反制装置");\n', ""],
 };
 // 每组 REVERT 的精确红集：删除一处 mark 会同时命中「该技能名分组」、
 // B20 总数，以及 B15 参数形态（仅当该技能在 B15 的群体/单体名单里）；
@@ -81,6 +83,7 @@ const EXPECT = {
   gluttony: ["B18", "B15", "B20"], timeStop: ["B19", "B15", "B20"],
   useCardHook: ["C1"], directHook: ["C1"], runnerHook: ["C2"],
   noSuppressionMark: ["B21", "B15", "B20"], noRevengeMark: ["B21", "B15", "B20"],
+  noElectroMark: ["B21", "B20"],
 };
 const patched = n => {
   let s = raw(n);
@@ -151,7 +154,7 @@ const countOf = name => marks.filter(m => m.name === name).length;
     ["B17", ["离子导弹"]],
     ["B18", ["贪食之梦"]],
     ["B19", ["神奇怀表"]],
-    ["B21", ["火力压制", "以牙还牙"]],
+    ["B21", ["火力压制", "以牙还牙", "电磁反制装置"]],
   ];
   groups.forEach(([id, names]) => check(id, `${names.join(" / ")} 已接入 mark`,
     names.every(n => has(n)),
@@ -176,8 +179,8 @@ const countOf = name => marks.filter(m => m.name === name).length;
       "贪食之梦", "火力压制", "以牙还牙"].every(n =>
       marks.some(m => m.name === n && /target\b/.test(m.args))),
     { bad: groupNames.filter(n => !marks.some(m => m.name === n)) });
-  check("B20", "全库独立发动补线共 25 处（按技能名计，快乐梦境算 2 条）不多不少",
-    marks.length === 25, { total: marks.length, names: marks.map(m => m.name) });
+  check("B20", "全库独立发动补线共 26 处（按技能名计，快乐梦境算 2 条）不多不少",
+    marks.length === 26, { total: marks.length, names: marks.map(m => m.name) });
 }
 
 // ---------- C 334 契约未破坏：两处挂点 / 动画链 / 技能卡三处包装 ----------
@@ -253,5 +256,5 @@ if (REVERT) {
   process.exit(precise ? 0 : 1);
 }
 console.log(`373 目标线全量覆盖（技能 / 卡牌 / 饰品 / 自动发动）· 严格检查  通过 ${results.length - red.length} / ${results.length}`);
-console.log(`  mark 调用点 25 处 / 主动技能卡 30 项 / 卡牌数据表 / 饰品数据表 / 334 契约完好`);
+console.log(`  mark 调用点 26 处 / 主动技能卡 30 项 / 卡牌数据表 / 饰品数据表 / 334 契约完好`);
 process.exit(red.length ? 1 : 0);

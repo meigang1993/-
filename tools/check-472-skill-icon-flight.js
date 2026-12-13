@@ -95,9 +95,11 @@ check("C3 发动线 handler 画线后并行播图标飞行（Promise.all）",
   /Promise\.all\(\[/.test(files.handler)
   && /iconFlight\.fly\(state, event, active\)/.test(files.handler)
   && /setLine\(|setLines\(/.test(files.handler));
-check("C4 无目标技能牌由 playCard helper 飞到公共区",
-  /async function flyTargetlessSkillIcon/.test(files.play)
-  && /targetUid: null, targetUids: null, card/.test(files.play));
+check("C4 无目标技能牌由 playCard helper 补成对事件（477：不再单独飞图标）",
+  /function flyTargetlessSkillIcon/.test(files.play)
+  && /function zone\(state, actor, name\)/.test(files.record)
+  && /zoneLine: true/.test(files.record)
+  && /zoneLine \? publicZone\?\.\(\)/.test(files.handler));
 check("C5 383 纪律仍在：技能牌不飞牌面、出牌区仍过滤",
   /isSkillFlightCard/.test(files.dom)
   && /if \(isSkillCard\(playedSource\) \|\| isSkillCard\(played\)\) return commit\(\);/.test(files.play));

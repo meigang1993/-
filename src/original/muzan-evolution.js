@@ -30,6 +30,10 @@ window.MuzanEvolution = (() => {
     const c = C(), b = state?.battle;
     if (!c || !b) return 0;
     const all = [...(b.allies || []), ...(b.enemies || [])];
+    // 476：复活后二次阵亡必须重新计一次（316 同款：不挂持久一次性守卫）。
+    // 只清「已复活却仍带死亡标记」的单位；本批死者 hp<=0 的幂等标记不受影响，
+    // 时停期间被禁用的死亡也不会在解除后凭空补发。
+    all.forEach(u => { if (u && u.hp > 0 && u._muzanDeathCounted) delete u._muzanDeathCounted; });
     const dead = all.filter(u => u && u.hp <= 0 && !u._muzanDeathCounted
       && !window.SakuraRisaSkills?.pendingRevival?.(u));
     if (!dead.length) return 0;

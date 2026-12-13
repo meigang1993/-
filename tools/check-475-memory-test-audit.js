@@ -88,13 +88,13 @@ let validateOK = false;
 try { C.validate(ROOT); validateOK = true; } catch (e) { /* 注入态以静态断言为准 */ }
 const standaloneBlock = (files.catalog.match(/const standalone = Object\.freeze\(\[([\s\S]*?)\]\);/) || ["", ""])[1];
 const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m => m[1]);
-check("C1 catalog.validate 通过 / 753 tests / standalone 恰为 10 个 scenes fixture / groups 645",
-  validateOK && C.tests.length === 753
-  && dangling.length === 0 && lives.length === 655
+check("C1 catalog.validate 通过 / 756 tests / standalone 恰为 10 个 scenes fixture / groups 646",
+  validateOK && C.tests.length === 756
+  && dangling.length === 0 && lives.length === 656
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
-  && lives.filter(f => !standaloneNames.includes(f)).length === 645,
+  && lives.filter(f => !standaloneNames.includes(f)).length === 646,
   { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
 check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
   undriven.length === 5
@@ -108,10 +108,11 @@ check("C3 472/473/474 三轮护栏与实机全部登记 catalog",
     .every(f => listed.has(f) && tools.includes(f))
   && !tools.some(f => /^test-474/.test(f)));
 // ---------- D 状态与不改产物 ----------
-check("D1 公告仍 150 行（149 实内容）、版本戳 529、.remote_head 为 40-hex 业务版记账点",
+check("D1 公告仍 150 行（149 实内容）、版本戳 ≥529 动态口径、.remote_head 为 40-hex 业务版记账点",
   files.notice.split("\n").length === 150
   && files.notice.trimEnd().split("\n").length === 149
-  && /20260915-529/.test(files.index)
+  && (() => { const m = files.index.match(/20260915-(\d+)/);
+    return !!m && Number(m[1]) >= 529; })()
   && /^[0-9a-f]{40}$/.test(files.remote.trim()));
 check("D2 475 是纯复查轮次：公告无 475 内嵌、474 护栏默认态仍 9/9",
   !/【475/.test(files.notice)

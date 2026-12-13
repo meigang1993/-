@@ -51,6 +51,60 @@ window.BattleTargetLine = (() => {
     if (list.length > 1) card.allTargets = list.map(t => t.uid);
     return record(state, actor, list[0], card);
   }
+  // 477：所有技能发动（有台词 / 有发动动作）的统一补线入口。台词系统
+  // BattleLines.skill 是全库角色 / 怪物 / 饰品 / 状态牌技能的单一挂点，
+  // 在这里按技能名接线，覆盖 334 技能卡与虚拟牌、373 自动发动之外的整类技能。
+  // 同一次发动只推一条 targetLine 事件：事件同时承载指向线与技能图标飞行。
+  function iconFields(card, actor) {
+    return window.BattleSkillIcon?.of?.(card, actor)
+      || { name: "技能", text: "⭐", html: "⭐", kind: "passive" };
+  }
+  // 唯一推送入口：record / zone 共用，避免开出第二条画线 / 飞图标通道。
+  const pushLine = (b, fields) => b.animQueue.push({ type: "targetLine", id: nextId(), ...fields });
+  // 无明确目标（自我增益 / 全体无指定 / 纯标记效果）：线画到公共区，
+  // 图标由 BattleSkillIconFlight 飞到同一公共区，两者仍然成对。
+  function zone(state, actor, name) {
+    const b = state?.battle;
+    if (!b?.animQueue || !actor?.uid || !name) return false;
+    const card = { name, type: "skill", _skill: true, skillName: name };
+    const icon = iconFields(card, actor);
+    pushLine(b, {
+      uid: actor.uid, side: actor.side,
+      targetUid: null, targetUids: null, zoneLine: true,
+      enemyLine: actor.side === "enemy",
+      card, cardName: name, castName: name,
+      icon: icon.text, iconHtml: icon.html, iconKind: icon.kind,
+      clearHold: true, holdMs: HOLD_MS,
+    });
+    return true;
+  }
+  // 台词入口常常只传 unit 与技能名、不带 target；按选目标态推断真实目标，
+  // 让指向线连到目标而不是一律落到公共区（推断不到才走 zone）。
+  function inferredTargets(b, actor) {
+    const ids = Array.isArray(b?.pendingTargetUids) && b.pendingTargetUids.length
+      ? b.pendingTargetUids : b?.pendingTargetUid ? [b.pendingTargetUid] : [];
+    const all = (b.allies || []).concat(b.enemies || []);
+    return [...new Set(ids)].map(uid => all.find(unit => unit?.uid === uid))
+      .filter(unit => unit && unit.hp > 0 && unit.uid !== actor.uid);
+  }
+  function cast(state, actor, name, target) {
+    const b = state?.battle;
+    if (!b?.animQueue || !actor?.uid || !name) return false;
+    // 同一次发动（同一发动者）只推一条线：record / mark 先推过就交给它们，
+    // 台词名与技能名不一致时也不叠加第二条。
+    if (b.animQueue.some(e => e?.type === "targetLine" && e.uid === actor.uid)) return false;
+    // 334 口径：普通实体牌的指向线由飞牌动画负责。无明确目标、且挂在
+    // 实体牌出牌链内部（played 栈顶是普通实体牌 + 队列已有该牌出手轨迹）
+    // 的锁定技台词属于「主牌附属触发」，不再补一条独立发动线；带 target
+    // 的反制 / 触发类台词不受影响。
+    const top = b.played?.[0];
+    if (!target && top && !top.skillName && !top.virtual
+      && !window.CardArt?.isSkill?.(top)
+      && b.animQueue.some(e => e?.type === "discardBatch")) return false;
+    const live = target && target.uid && target.hp > 0 && target.uid !== actor.uid;
+    const units = live ? [target] : inferredTargets(b, actor);
+    return units.length ? mark(state, actor, units, name) : zone(state, actor, name);
+  }
   function record(state, actor, target, card = null) {
     const b = state?.battle;
     if (!b || !b.animQueue || !actor?.uid || !target?.uid || !card) return false;
@@ -70,22 +124,30 @@ window.BattleTargetLine = (() => {
     const living = new Set((b.allies || []).concat(b.enemies || [])
       .filter(unit => unit?.hp > 0).map(unit => unit.uid));
     const valid = [...new Set(uids)].filter(uid => living.has(uid));
-    if (!valid.length || alreadyQueued(state, actor.uid, valid, card)) return false;
+    if (!valid.length) return false;
     // 472：发动线同时承载技能图标飞行，图标与技能栏 UICommonSkillModel 同源；
     // 牌引用按 virtualPlay / enemyPlay 既有惯例带进事件，供飞行去重与图标解析。
-    const icon = window.BattleSkillIcon?.of?.(card, actor)
-      || { name: "技能", text: "⭐", html: "⭐", kind: "passive" };
-    b.animQueue.push({
-      type: "targetLine", id: nextId(),
+    const icon = iconFields(card, actor);
+    const name = card.name || card.skillName || icon.name || "技能";
+    // 477：台词入口先推的公共区事件被后续 mark / record 升级成有目标事件，
+    // 而不是再推一条，保证同一次发动只画一条线、只飞一次图标。
+    const pending = [...b.animQueue].reverse().find(event =>
+      event && event.type === "targetLine" && event.uid === actor.uid && event.zoneLine);
+    if (alreadyQueued(state, actor.uid, valid, card) && !pending) return false;
+    const fields = {
       uid: actor.uid, side: actor.side,
       targetUid: valid[0], targetUids: valid.length > 1 ? valid : null,
+      zoneLine: false,
       enemyLine: actor.side === "enemy",
       card, cardName: card.name || card.skillName || icon.name || "技能",
+      castName: name,
       icon: icon.text, iconHtml: icon.html, iconKind: icon.kind,
       clearHold: true,
       holdMs: HOLD_MS,
-    });
+    };
+    if (pending) Object.assign(pending, fields);
+    else pushLine(b, fields);
     return true;
   }
-  return { record, mark, isSkillLike, isExcluded, groupUids, HOLD_MS };
+  return { record, mark, isSkillLike, isExcluded, groupUids, HOLD_MS, cast, zone };
 })();

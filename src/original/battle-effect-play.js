@@ -28,23 +28,16 @@ window.BattleEffectPlay = (() => {
     }
     return [];
   }
-  // 472：无目标技能牌（自我增益 / 群体无指定目标）补一段图标飞行到公共区；
-  // 有目标的一律交给 BattleTargetLine.record 推的 targetLine 事件，避免重复飞行。
-  // 383 不变：这里不创建 .flying-card 牌面 DOM，只飞技能图标徽章。
-  async function flyTargetlessSkillIcon(state, actor, card, targetUid, targetUids,
-    active, setAnimating) {
-    if (targetUid || targetUids.length || !window.BattleSkillIconFlight) return;
+  // 477：无目标技能牌不再就地单独飞图标（旧路径只有图标、没有指向线），
+  // 统一交给 BattleTargetLine.cast 推「指向线 + 图标飞行」成对事件；
+  // 有目标则由 record / mark 推同一类事件，castName 去重保证一次发动只一条。
+  // 383 不变：事件里不创建 .flying-card 牌面 DOM，只飞技能图标徽章。
+  function flyTargetlessSkillIcon(state, actor, card, targetUid, targetUids) {
+    if (targetUid || targetUids.length || !window.BattleTargetLine?.cast) return;
     const icon = window.BattleSkillIcon?.of?.(card, actor)
       || { name: "技能", text: "⭐", html: "⭐", kind: "passive" };
-    setAnimating(true);
-    try {
-      await window.BattleSkillIconFlight(window.BattleEffectUtils).fly(state, {
-        uid: actor?.uid, enemyLine: actor?.side === "enemy",
-        targetUid: null, targetUids: null, card,
-        cardName: card?.name || icon.name,
-        icon: icon.text, iconHtml: icon.html, iconKind: icon.kind,
-      }, active);
-    } finally { setAnimating(false); }
+    window.BattleTargetLine.cast(state, actor,
+      card?.name || card?.skillName || icon.name, null);
   }
   async function playCard(state, commit, setAnimating, resolveIdle, setRenderFrozen, active = () => true) {
     if (!active()) return false;
@@ -77,10 +70,11 @@ window.BattleEffectPlay = (() => {
     const targetUid = guardUid || rawTargetUid;
     const art = targetUid ? targetArt(targetUid) : zone;
     const from = actor?.side === "ally" ? card || unitArt(actor?.uid) : unitArt(actor?.uid) || card;
-    // 472：无目标技能牌补图标飞行；有目标由 targetLine 事件「画线 + 飞图标」成对播出。
+    // 477：无目标技能牌补「指向线 + 图标飞行」成对事件；有目标由
+    // record / mark / cast 推同一类事件，一次发动只画一条线、只飞一次图标。
     if (isSkillCard(playedSource) || isSkillCard(played))
-      await flyTargetlessSkillIcon(state, actor, playedSource || played,
-        targetUid, targetUids, active, setAnimating);
+      flyTargetlessSkillIcon(state, actor, playedSource || played,
+        targetUid, targetUids);
     if (!active()) return false;
     if (isSkillCard(playedSource) || isSkillCard(played)) return commit();
     if (!card || !zone || !art || !from || !played) return commit();

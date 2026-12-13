@@ -91,6 +91,10 @@ window.BattleCaptionController = ({
     if (!state?.battle || !unit || !name) return;
     const text = lineOf(unit, name, target);
     if (!text && !hasSkill(unit, name)) return;
+    // 477：全库角色 / 怪物 / 饰品 / 状态牌技能发动的单一挂点，补一条
+    // 「指向线 + 技能图标飞行」事件；同名发动由 castName 去重，不重复画线。
+    if (hasSkill(unit, name))
+      window.BattleTargetLine?.cast?.(state, unit, name, target);
     window.BattleLog?.skill?.(state, unit, name, target);
     showSkillCaption(state, unit, name, duration, !text);
     if (!text) return;

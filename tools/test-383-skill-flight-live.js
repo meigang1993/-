@@ -91,7 +91,9 @@ const T = (name, cond, extra) => {
         try {
           await window.BattleEffects.play(st, () => window.BattleSystem.playSelectedCard(st));
         } catch (e) { fired.push({ name: s.name, err: e.message }); continue; }
-        await new Promise(r => setTimeout(r, 500));
+        // 477：技能发动线 + 图标飞行排在虚拟牌动画之前，等整段成对动画播完
+        // 再验收「技能生成的虚拟牌飞牌表现未被误删」（383 纪律本身未变）。
+        await new Promise(r => setTimeout(r, 1400));
         fired.push({ name: s.name, card: card?.name,
           skill: !!window.BattleEffectCardDOM.isSkillFlightCard(card),
           flights: window.__flightCards.length,

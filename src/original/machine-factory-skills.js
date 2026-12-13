@@ -100,6 +100,10 @@ window.MachineFactorySkills = deps => {
       || hpPct(target) >= .6 || actor?.hp <= 0 || actor.uid === target.uid
       || !window.CardUtils?.isEntityOrVirtualCard?.(damageCard)) return;
     window.BattleLines?.skill(state, target, "电磁反制装置");
+    // 478 全库漏网复查：与 473 以牙还牙同款的「受实体/虚拟牌伤害后」独立发动，
+    // 台词名不是技能本体 / 饰品 / 技能卡定义，cast 的 hasSkill 守卫会拒绝，
+    // 也没有技能卡 / 虚拟牌可走 record；按 373 同款 mark 补指向伤害来源的线。
+    window.BattleTargetLine?.mark?.(state, target, actor, "电磁反制装置");
     const { card, success } = drawJudge(state.battle, target, "电磁反制装置", black);
     window.BattleLog.add(state, `${target.name} 电磁反制判定：${card.suit}${card.name}，${success ? "反制成功" : "未触发"}。`);
     if (success) {

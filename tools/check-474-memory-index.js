@@ -74,10 +74,11 @@ check("C1 开发日记 §474 / 英文契约 474 canonical / QA catalog 登记",
   && /474 memory-file tidy \(canonical\)/.test(files.settings)
   && /check-474-memory-index\.js/.test(files.catalog)
   && /check-474-injects\.js/.test(files.catalog));
-check("C2 公告仍 150 行（149 实内容）、版本戳 529 与状态指针一致",
+check("C2 公告仍 150 行（149 实内容）、版本戳 ≥529 与状态指针同形态",
   files.notice.split("\n").length === 150
   && files.notice.trimEnd().split("\n").length === 149
-  && /20260915-529/.test(files.index) && /20260915-529/.test(A));
+  && (() => { const m = files.index.match(/20260915-(\d+)/), v = m ? Number(m[1]) : 0;
+    return v >= 529 && /20260915-\d+/.test(A); })());
 // ---------- D 不影响运行时 ----------
 check("D1 整理只动记忆/文档/QA catalog：无新增护栏之外的产物改动",
   fs.existsSync(path.join(ROOT, "tools/check-474-injects.js"))
