@@ -36,6 +36,7 @@ window.LocalCoreEventOps = (() => {
       roman_nursery: () => !!flags.romanNurseryUnlocked,
       muzan_ghoul: () => !!flags.muzanGhoulUnlocked,
       ivandi: () => !!flags.ivandiUnlockSeen || unlocked(core, "ivandi"),
+      demon_castle: () => !!flags.demonCastleUnlocked,
     };
     return window.UnlockEventProgress.isCompleted(core, id) || !!checks[id]?.();
   }
@@ -93,6 +94,9 @@ window.LocalCoreEventOps = (() => {
     // 曾导致「flags is not defined」让剧情结尾按钮与 X 关闭都失败、角色永不入队。
     else if (id === "ivandi" && core.flags.ivandiUnlockPending && character(core, "ivandi")
       && (core.flags.preshiUnlockSeen || unlocked(core, "preshi"))) { setFlag("ivandiUnlockSeen"); clearFlag("ivandiUnlockPending"); unlock("ivandi"); }
+    // 481 魔王城骨架期：剧情完成只写标记；入口 devLocked，普雷希状态流转
+    // 与首次通关魔王城后的自动重新解锁留到正式怪物设计完成、入口开放轮次。
+    else if (id === "demon_castle" && core.flags.demonCastleUnlockPending) { setFlag("demonCastleUnlockSeen"); setFlag("demonCastleUnlocked"); clearFlag("demonCastleUnlockPending"); }
     else if (!knownEvents.has(id)) throw new Error("未知本地剧情解锁");
     const satisfied = isSatisfied(core, args);
     if (satisfied && window.UnlockEventProgress.complete(core, id)) changed = true;

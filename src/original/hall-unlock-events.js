@@ -32,6 +32,7 @@ window.HallUnlockEvents = (() => {
     if (window.TenriInstituteUnlockEvents?.triggerPending?.(state)) return;
     if (window.MuzanUnlockEvents?.triggerPending?.(state)) return;
     if (window.IvandiUnlockEvents?.triggerPending?.(state)) return;  // 458
+    if (window.DemonCastleUnlockEvents?.triggerPending?.(state)) return;  // 481
     window.RecruitUnlockEvents?.triggerPending?.(state);
   }
   async function complete(key) {

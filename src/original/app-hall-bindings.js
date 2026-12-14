@@ -69,6 +69,8 @@ window.AppHallBindings = (() => {
     bind("[data-preshi-unlock-complete]", window.completePreshiUnlockEvent);
     bind("[data-mieryula-unlock-complete]", window.completeMieryulaUnlockEvent);
     bind("[data-tenri-institute-unlock-complete]", window.completeTenriInstituteUnlockEvent);
+    // 481：魔王城剧情结尾按钮，漏绑时对话能看、点了没反应、永不写剧情标记。
+    bind("[data-demon-castle-unlock-complete]", () => window.DemonCastleUnlockEvents?.complete?.());
     // 400：罗曼剧情结尾按钮。漏绑时对话能渲染、按钮能点但无响应，
     // romanNurseryUnlocked 永远不写 → 孕育殿堂永不开放兑换（400 复查补）。
     bind("[data-roman-nursery-unlock-complete]", window.completeRomanNurseryUnlockEvent);

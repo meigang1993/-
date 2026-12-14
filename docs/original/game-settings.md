@@ -1850,3 +1850,121 @@ edges and the 37-hero denominator. Notice still 150 lines.
 - **477 skill icon flight + target line full coverage (canonical)**: User: "技能图标飞行动画漏了，检查所有怪物，角色等技能，还有，图标飞行没有指向线". 472/473 covered skill cards / virtual cards / 25 `mark` sites only; 80 of 91 `BattleLines.skill` cast names were unhooked, and the targetless icon-only helper in `battle-effect-play.js` drew no line at all. Now the single caption hook calls `BattleTargetLine.cast`; new `zone`, `inferredTargets` and one `pushLine` make a public-zone line + icon flight for targetless casts, while `record` / `mark` upgrade the pending zone event instead of adding a second one. Same-actor dedupe, pending-target inference, and the 334 G1 exemption for attached locked-skill lines inside an entity-card play chain keep history contracts intact. 472 icon source, 383 no-card-face-flight discipline and all numbers untouched. Guards: `check-477-skill-cast-line.js` (static + VM + 15 REVERT), `test-477-skill-cast-line-live.js`, QA catalog, notice §477, AGENTS, dev diary §477.
 
 - **478 skill activation presentation rule (canonical)**: User: "确认没有漏网之鱼，把技能图标飞行，线写进规则". **The rule (now a player-visible chapter `技能发动表现` in `update-notice-rules.js`, append-only)**: every activation of a character / monster / relic / status-card skill plays exactly **one pointer line + one skill-icon flight** in the same `targetLine` event, from the actor's avatar to the target (or public zone when targetless); icons come from the skill-bar truth source (⚔️/🔵/⭐/勾玉, ✦ for virtual/converted payloads); the flight is a `.skill-icon-flight` badge, never a `.flying-card` card face (383); one activation draws one line and flies once. **Entry inventory, locked static**: one `pushLine` in `battle-target-line.js`, one `iconFlight.fly` in `battle-effect-target-line.js`, one caption hook `BattleLines.skill → cast` (with `hasSkill` guard covering `unit.skills` / `MannySkills.skills` derived weapons / `RelicSystem.isKnown`), two `record` hooks (useCard and directDamage), and 26 `mark` sites for independent activations. **Exemptions in the rule**: entity-card flight animation owns its line so attached locked-skill lines inside a play chain are suppressed (334 G1); dialogue aliases inside an activation flow (梦想真理成功/失败/揭露/亲子, 半魅魔精华回应, 半魅魔血治疗) and pure passive numeric effects without an activation action do not draw a second line; the persistent target-picker line (464) is a selection hint. **One real gap found and fixed**: 【电磁反制装置】(`machine-factory-skills.js`, mechanical bull king's post-damage counter) is an independent activation with a line whose name is neither a skill body nor a relic nor a skill-card definition, so `cast`'s `hasSkill` guard rejects it and no `record` path exists; wired with the same `mark(state, target, actor, ...)` as 473's 以牙还牙. 373 guard count **25 → 26**, B21 extended, new `noElectroMark` REVERT. Guards: `check-477-skill-cast-line.js` extended with the rule-text / entry-inventory / alias-exemption assertions + REVERT groups; live: `test-477-skill-cast-line-live.js` extended with the derived-weapon, alias and real-damage-chain matrices; QA catalog, notice §478, AGENTS, dev diary §478.
+
+## 479 demon castle design draft (canonical)
+
+- **Scope**: `魔国首都布兰迪克：魔王城` is a design draft only. Four files were created:
+  `docs/reference/魔国首都布兰迪克-魔王城设计.md` (master spec),
+  `docs/original/demon-castle-brandik.md` (skeleton and parameter quick reference),
+  `tools/check-479-demon-castle-design.js` (static guard) and
+  `tools/check-479-injects.js` (REVERT injection table). The dungeon entry stays
+  **locked** because its enemy roster has not been designed.
+- **Content policy**: the last two lines of the unlock dialogue were rewritten as a
+  family arrangement before departure, preserving the call-and-response structure
+  and both characters' voices in line with `docs/original/r18-art-policy.md`.
+  The five rewritten lines are the only shippable version. The superseded wording
+  is not recorded in any design file, source module, notice, asset list or guard;
+  the guard pins the dialogue with an exact per-line allowlist rather than a
+  prohibited-term table.
+- **Parameters**: 18 layers (layer 1 start, layer 18 boss, campfire fixed before
+  boss), level cap 30, stat growth +40%, victory EXP x6, gold tuned after
+  `tenri_institute` (`goldMultiplier: 230`), unlock event triggered on returning
+  to the hall after the first `tenri_institute` adventure clear, Preshi temporarily
+  locked with level and enhancements preserved (she stands with the defending
+  demon-army generals) and auto-unlocked after the first demon castle clear.
+  1~4 ordinary enemies with A/B/C/D duplicate labels reuse `dungeon-enemies.js`
+  `rand` / `pickRepeatable` / `withLabels`; the machine factory enemy pool is a
+  temporary placeholder, and the butler manual follows the mission-driven route.
+- **Boundary**: documentation-only round. No `publish/`, notice, build stamp,
+  runtime data table or bundle changes; no `demon_castle` in
+  `data-future-dungeons.js`. Opening the entry requires the formal enemy roster,
+  paired removal of `devLocked` / `devHint`, and the usual butler / bounty /
+  hunt / test-battle / notice synchronization.
+
+## 480 desktop split (canonical)
+
+- **User directive**: "桌面版分50M分开（不是2个压缩包，只有ZIP才能2个压缩包）记住".
+- **Only ZIP content may use two archives**: the full-project archive may be split into
+  `part1.zip` / `part2.zip`, two independently extractable archives. The desktop build
+  (`app.asar`, about 52.2 MB) is **not two archives**: it is split at the 50M boundary
+  into byte pieces `.001` / `.002`, each ≤49,000,000 B and <50,000,000 B. Pieces are not
+  archives, cannot be extracted individually, and concatenate back to the original
+  asar bytes with an identical SHA256.
+- `deliveries/` always holds **4 files with exactly 2 `.zip` archives**: two full-project
+  ZIPs plus two desktop byte pieces. The desktop build must not produce another ZIP,
+  `.z01` split volume, or any archive form. The 469 ban on `.001/.002` byte slicing
+  applies only to the full-project ZIP; the desktop asar is the sole permitted byte-slice
+  case under 480. Recorded in `ops/package/PACKAGING_DISCIPLINE.md` and guarded by
+  `tools/check-480-desktop-split.js`.
+- **Boundary**: rules-only round. No `publish/`, notice, build stamp, runtime or bundle
+  changes; no push, no package rebuild, no local commit.
+
+## 481 Demon Castle skeleton (canonical)
+
+- `demon_castle` ("魔国首都布兰迪克：魔王城") is now a **skeleton mission** in
+  `data-future-dungeons.js`: 18 `fixed-random` layers (layer 1 start, layer 17 campfire
+  fixed before boss, layer 18 boss), `requiresFlag: demonCastleUnlocked`,
+  **`devLocked: true`** with `devHint`, so the entry stays closed.
+- Economy: `missionRewards.demon_castle` uses `goldMultiplier: 230` (after
+  `tenri_institute`); `dungeonExpMultiplier.demon_castle: 6`. Global `maxLevel` 25 and
+  `growthScale` 1.3 are unchanged; level cap 30 and +40% growth belong to the formal
+  opening round.
+- **Temporary enemy pool**: `dungeon-enemies.js` adds `poolFor(run)` (falls back to the
+  `machine_factory` pool for `demon_castle`) and `demonCastleEnemies`, reusing `rand(1,4)`,
+  `pickRepeatable` and `withLabels` for 1~4 ordinary enemies with A/B/C/D labels; elite
+  and boss draw fixed combinations from the temporary pool. No
+  `GameData.enemies.demon_castle` key is added, so `testEnemies` and the butler manual
+  never see duplicate enemy ids.
+- Unlock event `demon-castle-unlock-events.js`: first `tenri_institute` adventure clear
+  queues a five-line dialogue on returning to the hall, reusing the pending → hallModal →
+  `ServerCore.unlockEvent` pattern with butler-manual legacy compatibility. Wired into
+  unlock-event-progress, local-core-events, hall-unlock-events, app-modal-actions (X
+  equals completion), app-hall-bindings, villa modal map, dungeon-run-rewards and
+  runtime-globals. Skeleton round **only writes the story flags**: Preshi's temporary lock
+  and auto-unlock after the first demon castle clear are deferred to the formal opening,
+  since a devLocked entry would otherwise lock the player's character permanently.
+- Eight existing `devLocked` guards remain untouched and effective (villa team UI,
+  local core dungeon start/settlement, render state, hall party actions, store run
+  migration, bounty generator, butler manual missions).
+
+### 481 clear-chain recheck (canonical)
+
+- Players **cannot** clear the dungeon in the shipped build: `devLocked` rejects
+  `ServerCore.startDungeon` and all five difficulty buttons are disabled (by design).
+- The **skeleton itself is clearable** in a real publish browser. `test-481-demon-castle-clear-live.js`
+  flips `mission.devLocked` to false **only in page runtime** (no product source change),
+  then really clicks sortie → walks all 18 layers → layer-18 boss → `confirmReward` →
+  `finish` → hall: 11/11, 16 battles all settled via `DungeonNodeRewards.completeBattle`,
+  zero JS errors. EXP 180 / 420 / 780 confirms the x6 multiplier; gold credited,
+  `clear:demon_castle@normal` recorded, adventure difficulty unlocked, no pending
+  settlements. The absent `GameData.enemies.demon_castle` key breaks no settlement,
+  drop, bounty or difficulty chain.
+- Scope note: this drives the settlement chain (same pattern as the institute clear
+  live test), not a card-by-card real damage chain; the temporary pool consists of
+  existing machine-factory enemies. The `chiyoRecruitUnlock` modal after finish is an
+  existing story chain triggered by defeating `mechanical_bull_king`, not a bug.
+
+## 482 Demon Castle asset intake (canonical)
+
+- Remote commit `053e7422` ("新副本", parent `e6428acc`) added one archive
+  `魔国首都布兰迪克：魔王城.zip` (24,896,541 B, SHA256 `ed17b4a5…76cdc`).
+  Pulled via API and unpacked into the off-repo asset area
+  `ops/assets/demon-castle/`: **17 files = 10 WebP portraits + 7 OGG tracks**,
+  25,049,321 B total.
+- Specs recorded as measured: WebP are all 1248×1248 RGB, VP8X extended containers
+  with a 456 B ICCP chunk and **lossy VP8** image data (not the historical lossless
+  WebP variant); OGG are all Vorbis 44100 Hz 2ch, 1238.56 s combined. No transcoding,
+  no recompression, byte-for-byte preserved.
+- Ledger: `ops/assets/魔王城素材记录.md` and machine-readable
+  `ops/assets/魔王城素材清单.json` (full SHA256 per file, source commit/blob, pairing,
+  inferred purpose, junk audit, status boundaries). Pairing: four generals plus
+  Besta and Ain each have one portrait + one BGM (6 pairs); the ordinary-battle BGM
+  has no portrait; four remaining portraits are inferred ordinary-enemy candidates
+  from the 479 design doc, not wired into any data table.
+- Junk audit: zero hits across the workspace and inside the archive for OS metadata,
+  temp/backup suffixes, zero-byte js, duplicate content or empty directories. Four
+  local temporary intermediates were deleted; a second scan found zero residue.
+  The remote root archive is intentionally kept, since deleting remote files is a
+  push operation requiring a separate instruction.
+- Boundaries: no `publish/`, data table, bundle, notice or build stamp changes
+  (still `20260915-540`); no push, no package.

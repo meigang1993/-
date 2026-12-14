@@ -23,6 +23,7 @@ function completeClosableEventModal() {
     ivandiUnlock: window.completeIvandiUnlockEvent,
     mieryulaUnlock: window.completeMieryulaUnlockEvent,
     tenriInstituteUnlock: window.completeTenriInstituteUnlockEvent,
+    demonCastleUnlock: window.DemonCastleUnlockEvents?.complete,
     newGameIntro: window.completeNewGameIntroEvent,
     firstVictory: window.completeFirstVictoryEvent,
   };

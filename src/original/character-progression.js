@@ -14,6 +14,8 @@ window.CharacterProgression = (() => {
   const dungeonExpMultiplier = Object.freeze({
     machine_factory: 1, underwater_train: 2, orc_dungeon: 3, ruins_sand_city: 4,
     tenri_institute: 5,
+    // 481 魔王城骨架期：胜利经验 6 倍，只作用于本副本 mission id。
+    demon_castle: 6,
   });
   const growth = Object.freeze({
     lokar: { maxHp: 280, attack: 67, magic: 25, speed: 29 },

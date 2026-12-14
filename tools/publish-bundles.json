@@ -214,7 +214,8 @@
     "fused-girl-unlock.js",
     "muzan-unlock-events.js",
     "ivandi-unlock-events.js",
-    "roman-unlock-events.js"
+    "roman-unlock-events.js",
+    "demon-castle-unlock-events.js"
   ],
   "battle-rules": [
     "hp-value.js",

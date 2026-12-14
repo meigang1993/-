@@ -41,6 +41,7 @@
     "GameDataFusedGirl", "FusedGirlCore", "FusedGirlSkills", "FusedGirlPrepareHooks",
     "FusedGirlUnlock",
     "GameDataIvandi", "IvandiCommon", "IvandiDuel", "IvandiGrowth",
+    "DemonCastleUnlockEvents",
     "IvandiSkills", "IvandiUnlockEvents", "completeIvandiUnlockEvent"
   ];
 

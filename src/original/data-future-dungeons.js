@@ -13,4 +13,21 @@ window.GameDataFutureDungeons = [
   ...(window.GameDataRuinsSandCity ? [window.GameDataRuinsSandCity.mission] : []),
   // 天日国鹰7研究所：条件展开，未加载该数据文件的工具链会自动略过，不影响既有副本断言。
   ...(window.GameDataTenriInstitute ? [window.GameDataTenriInstitute.mission] : []),
+  // 481 魔国首都布兰迪克：魔王城（骨架期）。
+  // 18 层：第 1 层起点、第 17 层篝火固定在 BOSS 前、第 18 层 BOSS。
+  // devLocked：怪物尚未设计，入口暂不开放；剧情解锁只写标记、不改变入口状态。
+  // 怪物池临时复用魔国机械工厂，由 DungeonEnemyGroups 的 mission 分支接线，
+  // 不新增 GameData.enemies key，避免测试战斗选怪与管家手册出现重复怪。
+  {
+    id: "demon_castle",
+    name: "魔国首都布兰迪克：魔王城",
+    kind: "dungeon",
+    requiresFlag: "demonCastleUnlocked",
+    lockedHint: "首次通关天日国鹰7研究所·冒险级后触发剧情开放",
+    devLocked: true,
+    devHint: "未开发完成（怪物设计中）",
+    reward: { gold: 0, ...window.GameEconomy.missionRewards.demon_castle },
+    subtitle: "贝丝妲向魔后艾恩寄出挑战书，魔王军四大将普雷希、盖伊、凯西姆、玛薇卡迎战",
+    route: { type: "fixed-random", layers: 18, rest: [17], boss: [18] },
+  },
 ];

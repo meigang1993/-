@@ -7,6 +7,7 @@ window.UnlockEventProgress = (() => {
     "hoshino_family", "ruins_sand_city", "hitwell", "preshi", "mieryula",
     "abe_karuna", "noa_nursery", "tenri_institute", "roman_nursery", "muzan_ghoul",
     "ivandi",  // 458：普雷希解锁后首次通关水下列车·勇士级
+    "demon_castle",  // 481：首次通关天日国鹰7研究所·冒险级
   ]);
   const known = new Set(ids);
   const record = value => !!value && typeof value === "object"
@@ -42,6 +43,7 @@ window.UnlockEventProgress = (() => {
     roman_nursery: state => !!state.flags?.romanNurseryUnlocked || unlocked(state, "roman"),
     muzan_ghoul: state => !!state.flags?.muzanGhoulUnlocked || unlocked(state, "muzan"),
     ivandi: state => !!state.flags?.ivandiUnlockSeen || unlocked(state, "ivandi"),
+    demon_castle: state => !!state.flags?.demonCastleUnlocked,
   };
   const legacyEvidence = {
     ...durableEvidence,

@@ -82,6 +82,9 @@ window.DungeonRunRewards = (() => {
     // 天日国鹰7研究所：废墟沙城·冒险级首次通关 + 两位角色已解锁时排队剧情。
     window.triggerTenriInstituteUnlockEvent?.(state, run);
     window.TenriInstituteUnlockEvents?.triggerPending?.(state);
+    // 481 魔王城：首次通关研究所·冒险级排队剧情，回大厅由 triggerAll 链式补弹。
+    window.DemonCastleUnlockEvents?.triggerClear?.(state, run);
+    window.DemonCastleUnlockEvents?.triggerPending?.(state);
     window.NewCharacterUnlockEvents?.triggerPending?.(state);
   }
 

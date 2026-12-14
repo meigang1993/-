@@ -45,12 +45,20 @@ window.DungeonEnemyGroups = (() => {
     };
     return fixedGroup(pool, diff, "elite", groups[id] || [id], state);
   }
+  // 481 魔王城骨架期：怪物未设计，临时指向魔国机械工厂池。
+  // 不写 GameData.enemies.demon_castle，避免 testEnemies / 管家手册出现重复怪 id。
+  function poolFor(run) {
+    const key = run?.missionId, own = GameData.enemies?.[key];
+    if (Array.isArray(own) && own.length) return own;
+    return key === "demon_castle" ? (GameData.enemies?.machine_factory || []) : [];
+  }
   function enemiesFor(run, type, state = window.state) {
-    const diff = GameData.difficulties[run.difficultyId], pool = GameData.enemies[run.missionId] || [];
+    const diff = GameData.difficulties[run.difficultyId], pool = poolFor(run);
     if (run.missionId === "underwater_train") return underwaterEnemies(pool, diff, type, state);
     if (run.missionId === "orc_dungeon") return orcDungeonEnemies(pool, diff, type, state);
     if (run.missionId === "ruins_sand_city") return ruinsEnemies(pool, diff, type, state);
     if (run.missionId === "tenri_institute") return tenriEnemies(pool, diff, type, state);
+    if (run.missionId === "demon_castle") return demonCastleEnemies(pool, diff, type, state);
     // 新手保护：首次远征第一场战斗固定为单个机械哥布林，避免随机到多名敌人或精英。
     // 注意：本函数在 DungeonSystem.start 生成 layers 的过程中被调用，此时 run.layers
     // 可能尚未建立，故只能做防御式读取，不能调用 DungeonMap.nodes()（它假定 layers 已存在，
@@ -116,6 +124,19 @@ window.DungeonEnemyGroups = (() => {
     for (let i = 0; i < count; i++) picked.push(pickRepeatable(normalPool, picked, state));
     return withLabels(picked.map(e => scaleEnemy(e, diff, type)));
   }
+  // 481 魔王城骨架期：普通节点 1~4 只怪 + ABCD 编号直接复用既有 rand /
+  // pickRepeatable / withLabels；精英与 BOSS 从临时池的固定组合里等概率抽取。
+  // 正式怪物表完成后替换本分支为自有池组合，不改动其余副本分支。
+  function demonCastleEnemies(pool, diff, type, state) {
+    if (type === "boss") return fixedGroup(pool, diff, type, sample([
+      ["mecha_minotaur", "mechanical_bull_king", "skeleton_patrol"], ["pursuer_edis"],
+    ], state), state);
+    if (type === "elite") return eliteGroup(pool, diff,
+      sample(["elrana_clone", "krow_doctor", "invader_chiyo"], state), state);
+    const count = rand(1, 4, state), picked = [], normalPool = pool.filter(e => e.type === "normal");
+    for (let i = 0; i < count; i++) picked.push(pickRepeatable(normalPool, picked, state));
+    return withLabels(picked.map(e => scaleEnemy(e, diff, type)));
+  }
   function ruinsEnemies(pool, diff, type, state) {
     if (type === "boss") return fixedGroup(pool, diff, type, sample([
       ["mech_ai_dragon", "noble_soldier", "noble_sniper"],
@@ -134,7 +155,7 @@ window.DungeonEnemyGroups = (() => {
     return withLabels(ids.map(id => scaleEnemy(pool.find(e => e.id === id) || sample(pool, state), diff, type)));
   }
   function fromIds(run, type, ids, state = window.state) {
-    const diff = GameData.difficulties[run.difficultyId], pool = GameData.enemies[run.missionId] || [];
+    const diff = GameData.difficulties[run.difficultyId], pool = poolFor(run);
     return fixedGroup(pool, diff, type, ids || [], state);
   }
   function pickRepeatable(pool, picked, state) {
