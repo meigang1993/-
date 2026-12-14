@@ -1968,3 +1968,124 @@ edges and the 37-hero denominator. Notice still 150 lines.
   push operation requiring a separate instruction.
 - Boundaries: no `publish/`, data table, bundle, notice or build stamp changes
   (still `20260915-540`); no push, no package.
+
+## 484 git commit performance optimization and risk (canonical)
+
+- User: "记住风险". The 484 diagnosis found that the container filesystem made
+  `.githooks/pre-commit`'s `git diff --quiet --` recompute the whole worktree as
+  racily clean (`GIT_TRACE_PERFORMANCE`: diff-files 230.04 s + refresh index
+  141.90 s, 373.42 s for one command). Three **local-only** `.git/config` keys
+  (`core.checkStat=minimal`, `core.trustctime=false`, `core.untrackedCache=true`)
+  plus one `git update-index --refresh` bring it to 0.40~0.57 s; hook total
+  21.7~29.6 s; end-to-end commit 68.36 s. Idempotent script (off-repo):
+  `ops/bin/fast-git-config.sh`.
+- **Risk to remember**: `checkStat=minimal` compares only `mtime` + `size`
+  (ctime/ino/uid/gid ignored) and `trustctime=false` distrusts container ctime.
+  If content changes while both mtime and size stay unchanged (same-size in-place
+  overwrite, `touch -r`, coarse timestamp granularity, some atomic-write editors),
+  `git diff --quiet --` can **miss unstaged changes**; `untrackedCache` relies on
+  directory mtime, so the untracked listing can be briefly stale.
+- **Mitigation / why acceptable**: the hook's five content-level static guards
+  (bundle check with per-file hashes, static, resources, asset-budget SHA256,
+  script contracts), `check:all`, and the release pipeline's per-git-blob SHA
+  diff plus three verification channels catch any such miss; the option is git's
+  official network/container-filesystem setting. Do **not** roll back the
+  optimization or edit `.githooks/pre-commit` (`install-git-hooks.js --check`
+  and `test-git-save-guard.js` assert on it).
+- **Operating disciplines**: rerun the idempotent script plus
+  `git update-index --refresh` after an environment rebuild; `git diff --quiet --`
+  should be <1 s, and >10 s means stale index stat or IO jitter — rerun the
+  script rather than waiting blindly or deleting `.git/index.lock`; for same-size
+  in-place rewrites, verify with explicit `git add -A` + `git status --short`;
+  **split commit commands from long verification chains**, and never start a
+  second commit while a background commit holds `.git/index.lock` (the
+  "Another git process seems to be running" message is not a deadlock).
+- **Boundary**: the three keys live only in local `.git/config` — never in the
+  push list, never on the remote, never in any product file, guard, notice or
+  build stamp. Losing them changes speed only, not product behavior.
+- Guards: `check-484-git-perf-risk.js` + `check-484-injects.js` (static +
+  REVERT matrix), QA catalog registered, 475 counter fixture 763→765.
+  Pure memory round: notice still 150 lines, build stamp 540, no push/package.
+
+## 485 stale-item audit and parallel gate speedup (canonical)
+
+- User: "检查有没有过期和需要删除的测试和记忆，清理一下加快测试".
+- **Stale memory**: the AGENTS "当前状态指针" was still the 474 snapshot
+  (remote `db22e1ef` / version 525 / deliveries 525 three-piece / 471 three-ZIP
+  policy). Reality: remote `dd578772` (483 sync, 1985 blobs), local build 540,
+  deliveries = 480-policy 4 files (two 538 ZIPs + two desktop byte slices),
+  `.remote_head` = `2f1955a6`. Per the 474 append-only rule the old paragraph is
+  **not rewritten** (474 guard A1 full-text matches `db22e1ef`, `20260915-529`,
+  `525 三件`); the 485 entry is appended as the new state baseline.
+- **Stale test audit**: low-concurrency 60 s scan of 149 `check-*.js` found 29 red
+  items, all either stale historical fixtures (e.g. `check-382-bugfixes` C5
+  hardcodes 527 sources vs 558 actual; `check-329-judgement-audit` A1 lacks the
+  newer `muzan-blood-thorn.js` producer; 347 A3, 392, tenri-jamin-strict C2) or
+  environment dependencies (playwright / startup-performance /
+  `check-runtime-risks` missing `espree` / browser fixtures / check-all's own
+  timeout). Same class as the 476 pre-existing red set; no product regression.
+- **Nothing deleted**: AGENTS is the static contract anchor for 63 guards;
+  475 guard C2 locks the 5 undriven static guards; 765 catalog entries and 10
+  standalone fixtures require each other. Deleting any file would turn whole
+  guard families falsely red, and these items are off the `check:all` /
+  pre-commit main chain so they do not slow routine testing.
+- **Speedup**: `tools/check-all.js` now runs its 7 pure-read checks concurrently
+  (`spawn` instead of serial `spawnSync`), preserving original-order output,
+  PASS/FAIL, timing and exit-code semantics: **123,154 ms → 18,394~19,000 ms**
+  (3 runs, ~6.5x). `.githooks/pre-commit` now runs its 5 content-level gates in
+  background jobs with `wait` collection; the two prerequisite guards
+  (`git diff --quiet --`, untracked runtime check) stay serial first, failures
+  print the corresponding output and exit 1, successes still print all 5 gate
+  outputs: **21.7~29.6 s → 16.4~16.9 s** (3 runs). 10 hook-contract tokens in
+  `test-git-save-guard.js` and 484 guard B3 stay green.
+- **484 evolution**: 484's "do not edit .githooks/pre-commit" was a snapshot
+  caveat about touching repo discipline; 485 changes execution style only,
+  under an explicit speedup instruction, with no gate item or guard semantics
+  altered. The 484 entry stays untouched; its three local config keys, the
+  `checkStat=minimal` risk and all mitigation disciplines remain in force.
+- Guards: `check-485-parallel-gates.js` + `check-485-injects.js` (static +
+  REVERT matrix) lock the parallel implementation, the state baseline and the
+  no-delete list; QA catalog +2, 475 counter fixture 765→767.
+- Pure tooling/memory round: publish, notice (150 lines), build stamp (540),
+  bundles and game source unchanged; local commit only, no push/package.
+
+## 486 leftover sweep, deletable files and test optimization (canonical)
+
+- User: "检查有没有漏网之鱼。检查有没有可以删除的文件，优化测试".
+- **The 485 leftover**: 485 scanned only the 149 `check-*.js` red items, not a
+  whole-repo reference graph. 486 used a **stem-accurate reference graph**
+  (matching `require` names without the `.js` suffix, so dynamically loaded
+  harnesses are not misclassified as orphans) over the 964 `tools/*.js` files
+  and found **26 scripts with zero executable references, zero guard anchors
+  and zero catalog registration**, mentioned only in historical diary receipts:
+  8 `probe-*` diagnostics, 13 `shot-*` screenshot scripts, and 5 one-off
+  maintenance/measurement scripts (`measure-elite-baseline`, `find-stale-tests`,
+  `rebuild-one-bundle`, `add-special-portrait`, `verify-both-dungeons-elite`,
+  `verify-local-build`, `verify-ruins-elite-fix`), 124,210 B total.
+- **Deletion as data assertion** (456/461 discipline): `tools/deleted-tools-486.json`
+  records per-file path, git blob SHA from the baseline commit `cd104af`, byte
+  size and category, plus an exemption list; `check-486-cleanup.js` +
+  `check-486-injects.js` lock it with a static guard and REVERT matrix. A
+  **virtual-deletion trial** (moving the 26 files out of the repo first) kept
+  `check:all` 7/7 (18.1 s) and nine key guards green, with `check:module-deps`
+  dropping from **1058 → 1032 files**; `qa-test-catalog.validate()` and the 10
+  standalone fixtures were unaffected. Only then were the files deleted.
+- **Nothing else deleted**: the 5 undriven static guards (475 C2), 769 catalog
+  entries, 10 standalone fixtures, and all memory files (AGENTS remains the
+  static anchor for 63 guards; the 474 append-only rule still holds).
+- **Test optimization**: `tools/run-live-suite.js` now accepts optional
+  `--jobs=N` worker pool with **default 1 (serial semantics unchanged)**,
+  results printed in filename order, the `汇总: X 通过 / Y 失败 总耗时 Ns`
+  line preserved and a `并发: jobs=N，累计脚本耗时 Ns` line added. The header
+  documents that concurrent browser live tests contend for container resources
+  and amplify timing flakes, so use it only when speedup is explicitly needed.
+  Measured `--jobs=2 --only=481`: serial ~87 s → wall clock **67 s**, 2/2 pass,
+  zero JS errors, lint green. The full 659-live suite stays serial by default.
+- **485 discipline evolution**: 485's "delete no test/memory files" applied to
+  assets still referenced by catalog / fixtures / guards; 486 deletes only
+  historical one-off scripts proven unreferenced by the exact graph. 485's
+  `check-all` / `pre-commit` parallelization, the 7/7 structure and the 10 hook
+  contract tokens are untouched.
+- Guards: 486 10/10 + 8 REVERT groups; QA catalog +2, 475 counter 767→769.
+  Pure tooling/memory round: publish, notice (150 lines), build stamp 540,
+  bundles and game source unchanged; local commit only, no push/package.

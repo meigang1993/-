@@ -1,8 +1,11 @@
-// 批量实战套件：串行跑完所有 tools/test-*-live.js，汇总 PASS/FAIL
-// 用法: node tools/run-live-suite.js [--only=关键字] [--timeout=秒]
+// 批量实战套件：跑完所有 tools/test-*-live.js，汇总 PASS/FAIL
+// 用法: node tools/run-live-suite.js [--only=关键字] [--timeout=秒] [--jobs=N]
 // 说明: --timeout 是兜底默认值；qa-test-catalog.js 的 timeouts 表按文件覆盖，
 //       多段/连击类用例实际需要 200s+，用默认值会被 SIGKILL 误杀（exit=124，
 //       报错与“浏览器已关闭”完全相同，容易误判成崩溃）。
+//       486 起支持 --jobs=N 并发 worker（默认 1，保持既有串行语义）；
+//       浏览器实机并发会争抢容器资源并放大时序 flake，只在明确需要提速时用，
+//       结果一律按文件名排序输出，保证汇总可复现。
 //
 // 间歇失败的判读顺序（实测踩过，按此顺序排查，别一上来就改玩法源码）:
 //   1) 先看退出码：124 = 超时被 SIGKILL，不是崩溃。
@@ -24,6 +27,8 @@ const toolsDir = path.join(root, "tools");
 const argv = process.argv.slice(2);
 const onlyArg = (argv.find(a => a.startsWith("--only=")) || "").split("=")[1];
 const timeoutArg = Number((argv.find(a => a.startsWith("--timeout=")) || "--timeout=180").split("=")[1]);
+const jobsArg = Number((argv.find(a => a.startsWith("--jobs=")) || "--jobs=1").split("=")[1]);
+const jobs = Number.isFinite(jobsArg) && jobsArg > 0 ? Math.floor(jobsArg) : 1;
 
 const files = fs.readdirSync(toolsDir)
   .filter(f => /^test-.*-live\.js$/.test(f))
@@ -52,16 +57,28 @@ const runOne = (file) => new Promise(resolve => {
 });
 
 (async () => {
-  console.log(`批量实战套件：${files.length} 个脚本，单脚本超时 ${timeoutArg}s`);
-  const results = [];
-  for (const f of files) {
-    const r = await runOne(f);
-    results.push(r);
+  const wallStart = Date.now();
+  console.log(`批量实战套件：${files.length} 个脚本，单脚本超时 ${timeoutArg}s，并发 jobs=${jobs}`);
+  const results = new Map();
+  let next = 0;
+  const worker = async () => {
+    while (next < files.length) {
+      const f = files[next++];
+      const r = await runOne(f);
+      results.set(f, r);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(jobs, files.length) }, worker));
+  const ordered = files.map(f => results.get(f));
+  for (const r of ordered) {
     const mark = r.limit !== timeoutArg ? ` (超时放宽 ${r.limit}s)` : "";
-    console.log(`${r.failed ? "❌" : "✅"} ${f}  exit=${r.code}  ${r.secs}s${mark}`);
+    console.log(`${r.failed ? "❌" : "✅"} ${r.file}  exit=${r.code}  ${r.secs}s${mark}`);
   }
-  const bad = results.filter(r => r.failed);
-  console.log(`\n汇总: ${results.length - bad.length} 通过 / ${bad.length} 失败  总耗时 ${(results.reduce((a, b) => a + Number(b.secs), 0)).toFixed(0)}s`);
+  const bad = ordered.filter(r => r.failed);
+  const wall = ((Date.now() - wallStart) / 1000).toFixed(0);
+  const total = ordered.reduce((a, b) => a + Number(b.secs), 0).toFixed(0);
+  console.log(`\n汇总: ${ordered.length - bad.length} 通过 / ${bad.length} 失败  总耗时 ${wall}s`);
+  console.log(`并发: jobs=${jobs}，累计脚本耗时 ${total}s`);
   if (bad.length) {
     console.log("\n--- 失败详情 ---");
     for (const b of bad) {

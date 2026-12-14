@@ -16,11 +16,33 @@ if [[ -n "$untracked_runtime" ]]; then
   exit 1
 fi
 
-node tools/build-publish-bundles.js --check
-node tools/check-static.js
-node tools/check-resources.js
-node tools/check-asset-budget.js
-node tools/check-script-contracts.js
+# 485: 五项内容级门禁并发执行（均为纯读校验、互不写文件）。
+# 前置守门（diff / untracked）仍串行先行；任一门禁失败则打印其输出并整体退出 1。
+gate_dir="$(mktemp -d)"
+trap 'rm -rf "$gate_dir"' EXIT
+gate_cmds=(
+  "node tools/build-publish-bundles.js --check"
+  "node tools/check-static.js"
+  "node tools/check-resources.js"
+  "node tools/check-asset-budget.js"
+  "node tools/check-script-contracts.js"
+)
+gate_pids=()
+for i in "${!gate_cmds[@]}"; do
+  ( ${gate_cmds[$i]} ) > "$gate_dir/$i.out" 2>&1 &
+  gate_pids+=("$!")
+done
+gate_fail=0
+for i in "${!gate_pids[@]}"; do
+  if ! wait "${gate_pids[$i]}"; then
+    echo "Commit blocked: ${gate_cmds[$i]} failed" >&2
+    gate_fail=1
+  fi
+  cat "$gate_dir/$i.out"
+done
+if [[ "$gate_fail" -ne 0 ]]; then
+  exit 1
+fi
 
 invalid_paths="$(
   find publish \( -type f -o -type d \) 2>/dev/null \

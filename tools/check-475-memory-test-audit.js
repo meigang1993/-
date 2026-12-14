@@ -93,8 +93,11 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 481 骨架：登记 3 项（check-481 / injects / live），计数再同步 759→762、
 // lives 657→658、groups 647→648。
 // 481 通关链复查：再登记 1 个 live，计数 762→763、lives 658→659、groups 648→649。
-check("C1 catalog.validate 通过 / 763 tests / standalone 恰为 10 个 scenes fixture / groups 648",
-  validateOK && C.tests.length === 763
+// 484 风险记忆：登记 2 个 check，计数 763→765（lives / groups 不变）。
+// 485 过期清理与并行化：登记 2 个 check，计数 765→767（lives / groups 不变）。
+// 486 漏网清理与测试优化：登记 2 个 check，计数 767→769（lives / groups 不变）。
+check("C1 catalog.validate 通过 / 769 tests / standalone 恰为 10 个 scenes fixture / groups 648",
+  validateOK && C.tests.length === 769
   && dangling.length === 0 && lives.length === 659
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10

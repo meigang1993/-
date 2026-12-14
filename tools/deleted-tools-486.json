@@ -1,0 +1,172 @@
+{
+ "version": "486",
+ "note": "用户指令「检查有没有漏网之鱼。检查有没有可以删除的文件，优化测试」。485 只扫了 check-*.js 的红项，未做全库引用图；486 用 stem 精确引用图（require 不带 .js 后缀也能命中）核出 26 个「零执行引用、零护栏锚点、零 catalog 登记」的一次性诊断/截图/测量脚本，按 456/461 删除纪律做成数据化断言。删除前已虚拟删除验证 check:all 7/7 与九套关键护栏全绿。",
+ "baseline_commit": "cd104af",
+ "deleted": [
+  {
+   "path": "tools/add-special-portrait.js",
+   "sha": "93b58389253b4c754e9098f3413640e45bd183fa",
+   "size": 7099,
+   "kind": "历史一次性维护脚本"
+  },
+  {
+   "path": "tools/find-stale-tests.js",
+   "sha": "f7bd461ba2e7105e30396573633710329f13c7bc",
+   "size": 2705,
+   "kind": "历史测量/探查脚本"
+  },
+  {
+   "path": "tools/measure-elite-baseline.js",
+   "sha": "14e7a9fc2a3c6c2655a35f44ca6539fd4481d29c",
+   "size": 2740,
+   "kind": "历史测量/探查脚本"
+  },
+  {
+   "path": "tools/probe-damage-hook.js",
+   "sha": "63a8d11efceca4274bcef039c347eef2c0cc5afa",
+   "size": 9796,
+   "kind": "一次性诊断探针"
+  },
+  {
+   "path": "tools/probe-double-slash.js",
+   "sha": "39522cbbdcd40861b8a3906efb50da46701ccbd0",
+   "size": 4702,
+   "kind": "一次性诊断探针"
+  },
+  {
+   "path": "tools/probe-double-slash-damage.js",
+   "sha": "839eed1c7288daccf2d5c5830b42559828111b59",
+   "size": 7974,
+   "kind": "一次性诊断探针"
+  },
+  {
+   "path": "tools/probe-double-slash-queue.js",
+   "sha": "0d734b24b56aa0b01b41d6850ddd46901ea67c4e",
+   "size": 7881,
+   "kind": "一次性诊断探针"
+  },
+  {
+   "path": "tools/probe-thruster-merge.js",
+   "sha": "67d0538f55c76a34de533045af650a0f566ccd90",
+   "size": 3154,
+   "kind": "一次性诊断探针"
+  },
+  {
+   "path": "tools/probe-visual-hand-setter.js",
+   "sha": "105ad6e26b1670ef7437dcb3abc03a2e70fc4565",
+   "size": 2616,
+   "kind": "一次性诊断探针"
+  },
+  {
+   "path": "tools/probe-visual-hand-sync.js",
+   "sha": "7d3a03130c262840dbd4d663a92751248a5be744",
+   "size": 3813,
+   "kind": "一次性诊断探针"
+  },
+  {
+   "path": "tools/rebuild-one-bundle.js",
+   "sha": "e7aedda84b3ad21a862b2ba4e338fc68483bc619",
+   "size": 2078,
+   "kind": "历史一次性维护脚本"
+  },
+  {
+   "path": "tools/shot-gerda-skin.js",
+   "sha": "c168d1af908a090271fd003469bb20f3d514c8dd",
+   "size": 4639,
+   "kind": "一次性截图脚本"
+  },
+  {
+   "path": "tools/shot-hoshino-yi-marks.js",
+   "sha": "38b6796e85960906d3505adac2408dcd4d4b2568",
+   "size": 5857,
+   "kind": "一次性截图脚本"
+  },
+  {
+   "path": "tools/shot-karuna-bubble-lift.js",
+   "sha": "ec8621460c110a29e9bf17460ada4af7e11ed7df",
+   "size": 2202,
+   "kind": "一次性截图脚本"
+  },
+  {
+   "path": "tools/shot-karuna-bubble-switch.js",
+   "sha": "a2bf7bc699af20e7fbbca9cb21f77a0ebe6b8135",
+   "size": 5215,
+   "kind": "一次性截图脚本"
+  },
+  {
+   "path": "tools/shot-karuna-suit-pos.js",
+   "sha": "c05491e0723ccd2cae244edd15a062352e70610e",
+   "size": 3258,
+   "kind": "一次性截图脚本"
+  },
+  {
+   "path": "tools/shot-landmine-real-video.js",
+   "sha": "fd389ac3b677f3e6c9ca06bb8a54568d2368a7bf",
+   "size": 7447,
+   "kind": "一次性截图脚本"
+  },
+  {
+   "path": "tools/shot-magicbullet-aoe-card-size.js",
+   "sha": "efc841c8e90d834f0ba06b0dc9c7ea0114ef1cc7",
+   "size": 7615,
+   "kind": "一次性截图脚本"
+  },
+  {
+   "path": "tools/shot-paralysis-unit-card.js",
+   "sha": "9128c208459e6afa8527ac739902bf16e1f627b8",
+   "size": 5000,
+   "kind": "一次性截图脚本"
+  },
+  {
+   "path": "tools/shot-party-order.js",
+   "sha": "4d2835f27aa1cd75d2765e09f08e8a11024baf08",
+   "size": 3781,
+   "kind": "一次性截图脚本"
+  },
+  {
+   "path": "tools/shot-ruins-unlock-dialog.js",
+   "sha": "ae5beb1be43f500fe448885d00caa57b9abe9457",
+   "size": 1680,
+   "kind": "一次性截图脚本"
+  },
+  {
+   "path": "tools/shot-status-lock-icons.js",
+   "sha": "1e7cdc4e744192341a442a8ae65da5bf63b671bf",
+   "size": 2988,
+   "kind": "一次性截图脚本"
+  },
+  {
+   "path": "tools/shot-suit-mark-position.js",
+   "sha": "2901ca9accdf576606f5d8836cb2eb97775a1d9b",
+   "size": 4704,
+   "kind": "一次性截图脚本"
+  },
+  {
+   "path": "tools/verify-both-dungeons-elite.js",
+   "sha": "8b305dfc9b6aa2c3a27afd4ec6bff5ae1e33d606",
+   "size": 3351,
+   "kind": "历史一次性验证脚本"
+  },
+  {
+   "path": "tools/verify-local-build.js",
+   "sha": "e6abbab46c54ad4d04b0e40cb6aa3b26adb1a8d6",
+   "size": 7280,
+   "kind": "历史一次性验证脚本"
+  },
+  {
+   "path": "tools/verify-ruins-elite-fix.js",
+   "sha": "f3055e571411f4f6718ae60518d73f7c6d69d3f6",
+   "size": 4635,
+   "kind": "历史一次性验证脚本"
+  }
+ ],
+ "exempt": [
+  "tools/check-486-cleanup.js",
+  "tools/check-486-injects.js",
+  ".ohmyagent/AGENTS.md",
+  "docs/开发日记.md",
+  "docs/original/game-settings.md",
+  "ops/releases/*.md"
+ ],
+ "kept": "tools/run-live-suite.js（486 加可选 --jobs=N，默认 1）"
+}
