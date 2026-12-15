@@ -41,11 +41,11 @@ const ck = (n, ok, d) => {
         maxLevel: W.CharacterProgression?.maxLevel, growthScale: W.CharacterProgression?.growthScale,
         meta: (document.querySelector('meta[name="game-build"]') || {}).content };
     })()`);
-    ck("A1 mission 在位：18 层 / 17 篝火 / 18 BOSS / devLocked / requiresFlag / 540 版本戳",
+    ck("A1 mission 在位：18 层 / 17 篝火 / 18 BOSS / devLocked / requiresFlag / 543 版本戳",
       A.has && A.name === "魔国首都布兰迪克：魔王城" && A.devLocked === true
       && A.devHint === "未开发完成（怪物设计中）" && A.route?.layers === 18
       && A.route?.rest?.[0] === 17 && A.route?.boss?.[0] === 18
-      && A.requiresFlag === "demonCastleUnlocked" && A.meta === "20260915-540", A);
+      && A.requiresFlag === "demonCastleUnlocked" && A.meta === "20260915-549", A);
     ck("A2 参数：金币 230 / 经验 6 倍 / 全局 25 与 1.3 未动",
       A.gold?.goldMultiplier === 230 && A.exp === 6 && A.maxLevel === 25 && A.growthScale === 1.3);
 
@@ -91,7 +91,8 @@ const ck = (n, ok, d) => {
     // ---- D 临时怪物池真实执行 ----
     const D = await page.evaluate(`(() => {
       const W = window, G = W.DungeonEnemyGroups, st = W.state;
-      const pool = (W.GameData?.enemies?.machine_factory || []).map(e => e.id);
+      const pool = (W.GameDataDemonCastleEnemies || []).map(e => e.id);
+      const tempPool = (W.GameData?.enemies?.machine_factory || []).map(e => e.id);
       const run = { missionId: "demon_castle", difficultyId: "normal" };
       let ok = true, detail = "", counts = [], labels = 0;
       for (let k = 0; k < 80; k++) {
@@ -109,9 +110,9 @@ const ck = (n, ok, d) => {
       const all = [...boss, ...elite, ...from];
       return { ok, detail, min: Math.min(...counts), max: Math.max(...counts), labels,
         boss: boss.map(e => e.id), elite: elite.map(e=>e.id), from: from.map(e=>e.id),
-        inPool: all.every(e => pool.includes(e.id)), fromLen: from.length };
+        inPool: all.every(e => tempPool.includes(e.id)), fromLen: from.length };
     })()`);
-    ck("D1 普通节点 1~4 只、ABCD 编号、全部来自机械工厂临时池",
+    ck("D1 普通节点 1~4 只、ABCD 编号、全部来自 488 正式普通怪池",
       D.ok && D.min >= 1 && D.max <= 4 && D.labels > 0, D);
     ck("D2 boss / elite / fromIds 固定组合全在临时池、fromIds 非空",
       D.inPool && D.fromLen === 1 && D.boss.length > 0 && D.elite.length > 0, D);

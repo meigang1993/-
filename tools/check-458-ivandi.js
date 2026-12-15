@@ -118,13 +118,14 @@ check("A6", "羁绊与管家手册分母 38：注释、8 套夹具、3 套历史
   && has("tools/check-453-fused-girl.js", '"const EXPECT_TOTAL = 38;"')
   && has("tools/check-450-muzan.js", "growth.growthCount === 38"));
 
-// A7 预算 44 → 50 MiB（用户明确指令，本轮零新增素材）
-check("A7", "预算 50 MiB 且注释记 347/457/458 三段增量；457 A7 与 400 M5 双向同步",
-  has("tools/check-asset-budget.js", "publishAssetsTotal: 50 * 1024 * 1024,")
+// A7 预算沿革：458 上调到 50 MiB；488 按用户指令删除 50M 总预算断言
+check("A7", "488 已删除 50M 总预算断言、347/457/458 三段增量沿革注释与三项子约束仍在；457 A7 / 400 M5 双向同步",
+  has("tools/check-asset-budget.js", "488 用户指令「把资源预算50M测试断言删除」")
+  && !has("tools/check-asset-budget.js", "if (total > limits.publishAssetsTotal)")
   && has("tools/check-asset-budget.js", "458 新角色【伊万迪】")
   && has("tools/check-asset-budget.js", "单文件 2 MiB / 长音频 21 MiB / critical 2 MiB")
-  && has("tools/check-457-minister-art.js", 'budgetSrc.includes("publishAssetsTotal: 50 * 1024 * 1024")')
-  && has("tools/check-400-roman.js", "/publishAssetsTotal: 50 \\* 1024 \\* 1024/"));
+  && has("tools/check-457-minister-art.js", 'budgetSrc.includes("488 用户指令「把资源预算50M测试断言删除」")')
+  && has("tools/check-400-roman.js", '488 用户指令「把资源预算50M测试断言删除」'));
 
 // A8 装配顺序 / 模块依赖 / QA / 文档 / 公告 / 实机登记
 const bundles = JSON.parse(read("tools/publish-bundles.json"));

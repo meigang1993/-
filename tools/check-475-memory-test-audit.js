@@ -95,14 +95,14 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 481 通关链复查：再登记 1 个 live，计数 762→763、lives 658→659、groups 648→649。
 // 484 风险记忆：登记 2 个 check，计数 763→765（lives / groups 不变）。
 // 485 过期清理与并行化：登记 2 个 check，计数 765→767（lives / groups 不变）。
-// 486 漏网清理与测试优化：登记 2 个 check，计数 767→769（lives / groups 不变）。
-check("C1 catalog.validate 通过 / 769 tests / standalone 恰为 10 个 scenes fixture / groups 648",
-  validateOK && C.tests.length === 769
-  && dangling.length === 0 && lives.length === 659
+// 486 漏网清理与测试优化：登记 2 个 check，计数 767→769→772→775→778→781（lives / groups 不变）。
+check("C1 catalog.validate 通过 / 781 tests / standalone 恰为 10 个 scenes fixture / groups 648",
+  validateOK && C.tests.length === 781
+  && dangling.length === 0 && lives.length === 663
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
-  && lives.filter(f => !standaloneNames.includes(f)).length === 649,
+  && lives.filter(f => !standaloneNames.includes(f)).length === 653,
   { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
 check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
   undriven.length === 5

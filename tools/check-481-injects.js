@@ -1,7 +1,7 @@
 // 481 魔王城骨架护栏 REVERT 注入表：纯内存字符串替换，绝不改磁盘文件。
 const expected = {
   noMission: ["A1"], noDevLocked: ["A1"], noLayers18: ["A1"],
-  noTempPool: ["A2", "B1"], noEnemyBranch: ["A2"], noNoEnemyKey: ["A2"],
+  noTempPool: ["A2", "B1"], noEnemyBranch: ["A2", "B1"], noNoEnemyKey: ["A2"],
   noExp6: ["A3"], noGlobalUntouched: ["A3"],
   noEventIds: ["A4"], noEventBranch: ["A4"], noModalView: ["A4"], noXComplete: ["A4"],
   noNotice481: ["A5"], noVersion540: ["A5"],
@@ -29,7 +29,7 @@ const injects = {
   noXComplete: f => { f.modal = f.modal.replace(
     "demonCastleUnlock: window.DemonCastleUnlockEvents?.complete,", ""); },
   noNotice481: f => { f.notice = f.notice.replace("【481 魔王城副本骨架", "【481X 魔王城副本骨架"); },
-  noVersion540: f => { f.html = f.html.replace(/20260915-540/g, "20260915-538"); },
+  noVersion540: f => { f.html = f.html.replace(/20260915-549/g, "20260915-538"); },
   noAgents481: f => { f.agents = f.agents.replace("- **481 魔王城副本骨架落地", "- **481X 魔王城副本骨架落地"); },
   noDiary481: f => { f.diary = f.diary.replace("## §481 魔王城副本骨架落地", "## §481X 魔王城副本骨架落地"); },
   noSkeleton481: f => { f.skeleton = f.skeleton.replace("## 481 骨架落地状态", "## 481X 骨架落地状态"); },

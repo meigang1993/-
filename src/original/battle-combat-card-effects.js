@@ -8,6 +8,8 @@ window.BattleCombatCardEffects = api => {
     if (card.slime) {
       actor.intent = Math.max(0, (actor.intent || 0) - 1);
       window.BattleLog.add(state, `${actor.name} 消耗1点淫气使用粘液，将其移入消耗牌堆。`);
+      // 489 BUG-5：除实体杀牌外，【粘液】也是「消耗杀意」的真实路径，补触发精华喷射。
+      window.DemonCastleSkills?.afterIntentSpend?.(state, actor, 1, deps.intentMax);
       return true;
     }
     if (card.statusKey) {
@@ -35,6 +37,10 @@ window.BattleCombatCardEffects = api => {
     if (card.jaminPotential || card.jaminMissile || card.jaminSatellite)
       return run(() => window.TenriJaminSkills?.useSkillCard?.(state, actor, target, card,
         { deps, damage, useCard }), () => specials.repeatTactic(state, actor, target, card));
+    // 488 龙人剑士【剑心】/ 魅魔护士【打针】两张主动技能卡。
+    if (card.demonCastleSwordHeart || card.demonCastleInjection)
+      return run(() => window.DemonCastleSkills?.useSkillCard?.(state, actor, target, card,
+        { deps, specials, statOf, pushFloat }), () => specials.repeatTactic?.(state, actor, target, card));
     // 掉落战术牌【嘲讽】【支援】。
     if (card.taunt) return run(() => window.TenriJaminSkills?.useTaunt?.(state, actor, target, { useCard }),
       () => specials.repeatTactic(state, actor, target, card));

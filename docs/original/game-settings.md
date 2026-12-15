@@ -1842,7 +1842,7 @@ edges and the 37-hero denominator. Notice still 150 lines.
 - **469 two independent ZIPs (canonical, replaces 467 split volumes)**: User: "这样分好像不行，上传平台需要50M以下，我要2个ZIP49M压缩包记住". The 467 `.z01` + `.zip` Info-ZIP split is not two standalone ZIPs (platform requires each uploaded file under 50M and does not accept `.z01`), and `app.asar` itself is 52,207,857 B > 50M. From 469 onward: `make_zip.py` produces the full zip under `ops/package/.full/`, then `make_two_zips.py` splits it into `...-part1.zip` (game runtime: publish/ + electron-entry/ + root files) and `...-part2.zip` (sources: src/ tools/ tests/ docs/ .ohmyagent/ etc), **two ordinary standalone ZIPs each decompressible on its own**, hard cap **49,000,000 B** (decimal 49 MB, also < 50 MB and < 49 MiB). Extracting both into the same folder restores the complete project (entry union = every blob of the remote tree). No `.z01` volumes, no `.001` byte slices, no `zip -s 0` merge. `app.asar` stays out of `deliveries/` (kept in `deliveries_backup/<ver>-split/`); `deliveries/` holds only 2 part zips. Warehouse-external `ops/package/PACKAGING_DISCIPLINE.md` rewritten to 469 wording; the 467 entry remains as evolution history, this one takes precedence. No product code changed in this round; packaging turn does not push.
 - **470 ghoul leader defeat settles whole group (canonical)**: Player report: killing the stitched-ghoul BOSS (also called 合成少女) while ignoring its two 无垢食尸鬼 minions leaves the run stuck before/at the settlement screen. Since minions have 快速复生 and revive while a teammate lives, checkEnd never sees all enemies down; relaxing checkEnd alone would break the defeatedEnemyIds ↔ node.enemies bidirectional check (395 class). From 470 on, `tenri-ghoul-leader-death.js` runs before the checkEnd wipe condition: once the leader is truly dead (all 女体 marks spent), same-side 无垢食尸鬼 are downed with it (hp/visualHp zeroed, tenriRevivePending and 待复活 status cleared, ids appended once to defeatedEnemyIds). Leader revive turns, 夏娃 solo boss groups, non-leader groups and ally 合成少女 are untouched. Guard: check-470-ghoul-leader-death.js; live: test-470-ghoul-leader-death-live.js.
 - **472 skill icon flight + pointer line (canonical)**: User: "给所有技能牌增加技能图标飞行动画+指向线". This is a **product-level upgrade of the 383 discipline, not a revert** — 383 removed *card-face* flights (`.flying-card` shells labelled 技能); the user asks for *skill icons* to fly. New `battle-skill-icon.js` is the single icon truth source, aligned with the skill bar (`UICommonSkillModel.skillIcon`, `TenriJaminChargeIcon.svg()` for 勾玉): ⚔️ active, 🔵 trigger, ⭐ passive, ✦ for virtual / converted / raid payloads, relic active cards via `RelicSystem.skillIcon`; the 53 deleted `skill-art-*.webp` files are NOT restored. New `battle-skill-icon-flight.js` flies a `.skill-icon-flight` badge with `runAnim` (battle-speed aware), `BattleFX.cardMove`, `_skillIconFlightDone` dedupe and `__skillIconFlights` observability; `battle-skill-icon-flight.css` joins `GameBattleStyles.core`. `BattleTargetLine.record` now attaches `card / icon / iconHtml / iconKind` to `targetLine` events, and `BattleEffectTargetLine` plays the badge flight and the existing pointer line in `Promise.all` with shared `center()` endpoints; targetless skill cards fly to the public zone through `BattleEffectPlay.flyTargetlessSkillIcon`. **383 still holds**: skill cards never create `.flying-card` DOM, the played-area filter and the `isSkillCard(...) return commit();` guard are unchanged. Guards: `check-472-skill-icon-flight.js` (22 items / 15 REVERT groups), `test-472-skill-icon-flight-live.js` (10 real-browser items), QA catalog registered.
-- **473 leftover sweep: 火力压制 / 以牙还牙 (canonical)**: User: "检查有没有漏，检查火力压制和以牙还牙有没有残留". Audit of 472 shows **no gap in 472 itself**: `type:"targetLine"` has exactly one producer (`BattleTargetLine.record`), always carrying `card / icon / iconHtml / iconKind`; `mark` builds an `_skill` light card and goes through `record`, so all independent auto-triggered activations inherit the 472 icon flight; targetless skill cards fly via `BattleEffectPlay.flyTargetlessSkillIcon`; the 383 `.flying-card` ban is unchanged. Two **leftovers since 373** were found: 【火力压制】(`orc-combat-skills.js`) and 【以牙还牙】(`bondi-skills.js`) both have `BattleLines.skill(...)` lines with an explicit target but their payloads are neither skill cards nor virtual cards nor reachable from the `useCard` / `directDamage` hooks — 373's 23 mark sites, 464 and 472 never registered them, so they had neither the activation pointer line nor the icon flight. 【以牙还牙】is the same "after entity-card damage" passive as 【心血之咒】, which 373 already wired — the clearest omission. Fixed with the standard `BattleTargetLine.mark` after each line (火力压制 actor→target; 以牙还牙 victim→damage source); icons resolve automatically via `BattleSkillIcon` from the data-table `⭐ passive` entries. 373 guard count **23 → 25**, new **B21** group and `noSuppressionMark` / `noRevengeMark` REVERT groups. **No stale logic**: 火力压制 is narrowed to `originalName === "杀（普攻）"` via `CardUtils.isPlainSlash`; 以牙还牙 keeps the 306 original gate and never references `BattleCounterattackRules`; the deleted 【快速装弹】 has zero source residue (announcement/test fixture only); neither site creates `.flying-card`. Guards: `check-473-leftover-skill-lines.js` (17 items / 16 REVERT groups), `test-473-leftover-skill-lines-live.js` (10 real-browser items), QA catalog registered.
+- **473 leftover sweep: 火力压制 / 以牙还牙 (canonical)**: User: "检查有没有漏，检查火力压制和以牙还牙有没有残留". Audit of 472 shows **no gap in 472 itself**: `type:"targetLine"` has exactly one producer (`BattleTargetLine.record`), always carrying `card / icon / iconHtml / iconKind`; `mark` builds an `_skill` light card and goes through `record`, so all independent auto-triggered activations inherit the 472 icon flight; targetless skill cards fly via `BattleEffectPlay.flyTargetlessSkillIcon`; the 383 `.flying-card` ban is unchanged. Two **leftovers since 373** were found: 【火力压制】(`orc-combat-skills.js`) and 【以牙还牙】(`bondi-skills.js`) both have `BattleLines.skill(...)` lines with an explicit target but their payloads are neither skill cards nor virtual cards nor reachable from the `useCard` / `directDamage` hooks — 373's 23 mark sites, 464 and 472 never registered them, so they had neither the activation pointer line nor the icon flight. 【以牙还牙】is the same "after entity-card damage" passive as 【心血之咒】, which 373 already wired — the clearest omission. Fixed with the standard `BattleTargetLine.mark` after each line (火力压制 actor→target; 以牙还牙 victim→damage source); icons resolve automatically via `BattleSkillIcon` from the data-table `⭐ passive` entries. 373 guard count **23 → 25**, new **B21** group and `noSuppressionMark` / `noRevengeMark` REVERT groups. **No stale logic**: 火力压制 is narrowed to `originalName === "杀（普攻）"` via `CardUtils.isPlainSlash`; 以牙还牙 keeps the 306 original gate and never references `BattleCounterattackRules`; the deleted 【快速装弹】 has zero source residue (announcement/test fixture only); neither site creates `.flying-card`. Guards: `check-473-leftover-skill-lines.js` (17 items / 15 REVERT groups), `test-473-leftover-skill-lines-live.js` (10 real-browser items), QA catalog registered.
 - **474 memory-file tidy (canonical)**: User: "整理记忆文件". `.ohmyagent/AGENTS.md` is the auto-loaded memory entry (425 lines / 156 numbered entries) and also the static-contract anchor for 56 `tools/check-*.js` guards, so **nothing historical was deleted, rewritten, merged or reordered**. Three additions only: (1) refreshed "当前状态指针" to the 474 state (remote `db22e1ef...` 470 business commit, local build `20260915-529`, remote `20260915-525`, `deliveries/` = 525 three-piece set, 471 three-ZIP policy, 472/473/474 pending push); (2) added a numbered index (84 entries → topic → type/count) and memory-maintenance conventions (append-only / append position / no reorder / 3 ledger files / state goes stale); (3) appended the missing **471 three-ZIP discipline** entry (previously only in the out-of-repo `ops/package/PACKAGING_DISCIPLINE.md`) and the 474 receipt. Guards: `check-474-memory-index.js` + 5 REVERT groups; announcement, source, bundles, `.remote_head` and deliveries untouched; version stamp stays 529.
 - **475 test/memory coverage audit (canonical)**: User: "检查有没有测试和记忆". Test side: `tools/qa-test-catalog.js` has 751 `.js` entries with zero dangling references; 645 live tests registered in groups; the 10 `*-scenes*.js` fixtures required by 462~465 live tests were **missing from `standalone`**, so `catalog.validate()` threw `Unregistered QA test files` and both `run-qa.js:69` / `run-browser-tests.js:10` failed at entry — 475 registered them in `standalone` (validate OK, 753 tests / 10 standalone, both entry points restored); 25 of 30 unregistered `check-*.js` are npm-script driven / referenced / inject fixtures, and 5 independent static guards have no driver (`check-345-three-audits-live.js`, `check-drop-enemy-ids.js`, `check-jamin-skills-relics-strict.js`, `check-resistance-audit.js`, `check-wendy-tutor-pool.js`) — an existing historical scope, deliberately not added to catalog groups (browser lives only) or `check:all` (would break 7/7). 472/473/474 artifacts are all registered; 474 has no browser live test, consistent with pure-policy rounds 467/469/471. Memory side: corrected two figures that 474 itself had just written — "474 guard 12/12, 56 AGENTS guards all green" → **9/9** and **47 green / 10 pre-472 stale reds out of 57** (verified against HEAD AGENTS); added an "errata exception" to the maintenance conventions (only self-written numbers corrected, historical numbered entries untouched). Guard: `check-475-memory-test-audit.js`.
 - **476 ghoul evolution death audit (canonical)**: User: "检查尸鬼进化有没有BUG，双方角色死亡会不会触发". Real publish browser matrix via `BattleSetup.create` + `BattleSystem.damage` (never manually calling `afterAnyDeath`): enemy death, ally death, both sides at once, all enemies down, Muzan's own death, full ally wipe, pending-revival units, time-stop, revive-then-die-again, 470 leader death with minions, and run replay. Both sides **do** trigger: `all = [...b.allies, ...b.enemies]`, one stack per fallen unit, 20/30 → 22/33 → 24/36 → 27/40 with `state.explore.muzanEvolutionStacks` synced. Own death (isMuzan requires `hp>0`), full wipe, pendingRevival and time-stop are existing design. Fixed one real BUG: `_muzanDeathCounted` is a persistent one-shot guard on the unit, so after a full-HP revival (快速复生 / 不死食尸鬼 / test-mode recovery) a second death was never counted; 316 had already established the same "no persistent guards, re-settle after revival" rule. `afterAnyDeath` now clears the marker only for units with `hp > 0`; dead-unit idempotency, pendingRevival exclusion, time-stop and alive guards untouched. Guards: `check-476-evolution-death.js` (static + real VM matrix + 9 REVERT), `test-476-evolution-death-live.js` (11/11), QA catalog, notice §476, AGENTS, dev diary §476. Build stamp 20260915-531.
@@ -2089,3 +2089,105 @@ edges and the 37-hero denominator. Notice still 150 lines.
 - Guards: 486 10/10 + 8 REVERT groups; QA catalog +2, 475 counter 767→769.
   Pure tooling/memory round: publish, notice (150 lines), build stamp 540,
   bundles and game source unchanged; local commit only, no push/package.
+
+## 488 demon castle normal enemies and 50M budget assertion removal (canonical)
+
+- User supplied the 4 normal-enemy design sheet for 魔国首都布兰迪克：魔王城 and asked to
+  "把资源预算50M测试断言删除".
+- `data-demon-castle-enemies.js` defines the 4 formal normal enemies with base stats,
+  bloodlust / hand limits and draw bonuses N (2+N per turn, 4+N initial); the old term
+  "杀意上限" is normalized to 「淫气上限」. No `GameData.enemies.demon_castle` key is added,
+  so testEnemies and the butler manual keep no duplicate ids. Normal nodes now use this
+  formal pool (1~4 enemies, ABCD labels); elite/BOSS still use the mechanical-factory
+  temporary pool and the mission stays `devLocked`.
+- `demon-castle-skills.js` implements 【精华喷射】(after spendIntent, +1 intent to the
+  ally who spent, with the "no male beneficiary while a female ally lives" AI rule),
+  【替身术】(before hitWithoutDodge, discards to prevent entity/virtual card damage,
+  excluding `type=skill` payloads and status DOT), 【剑心】(reveal one card; same-color
+  cards become unresponsive via `_tempIgnoreResponse`), 【打针】(discard an entity 【杀】,
+  heal by current magic; group 【杀】 heals the whole side), plus 3 AI rules.
+  Wired through 6 hooks, `SkillOncePerTurn`, 4 skill lines and the 478 single
+  `BattleLines.skill` entry (target line + icon flight automatic).
+- 4 portraits from the 482/487 asset bundle are copied byte-for-byte into
+  `publish/assets/demon-castle-enemies/`; SHA256 prefixes match the asset ledger.
+- The `publishAssetsTotal: 50 * 1024 * 1024` limit and its check are removed from
+  `check-asset-budget.js`; the 400 M5 / 457 A7 / 458 A7 historical assertions are
+  adjusted, keeping the single-file 2 MiB / long-audio 21 MiB / critical 2 MiB sub-limits.
+- Guards: 488 10/10 + 12 REVERT groups, 488 live 12/12, 481 two lives re-run green,
+  `check:all` 7/7, lint three zero, 11 bundles current. Build stamp 542.
+  Local commit only; no push, no package.
+
+## 489 demon castle skill audit and 5 real BUG fixes (canonical)
+
+- User asked to check the 4 normal-enemy skills for BUGs. Real publish browser + VM
+  diagnosis before the fix: the three turn flags survived `resetBeginTurn`, a 9-intent
+  bonus state was cut to 1, healing left holy scar / stats untouched, and 3 payload
+  classes drifted from the authoritative card predicate.
+- Fixes: ① `BattleTurnState.resetBeginTurn` clears `usedSwordHeart`, `usedInjection`,
+  `swordHeartColor` (per-turn once, "this turn" no longer "this battle").
+  ② `afterIntentSpend` receives `deps.intentMax` (includes `intentMaxBonus`) and only
+  ever increases intent: `Math.min(Math.max(cap, before), before + 1)`.
+  ③ `useInjection` routes every target through `BattleCardSpecials.healUnit`
+  (`BattleStats.heal`, `clearHolyScar`, `onHeal`, all `afterHeal`, `beforeHeal`, float);
+  a group 【杀】 sends the 478 line to the public zone.
+  ④ `preventIncomingDamage` uses `CardUtils.isEntityOrVirtualCard` (single source of
+  truth, same as the 407 electro counter / blood-thorn curse).
+  ⑤ the 【粘液】 intent-spend path now also triggers 【精华喷射】.
+- Guards: 489 8/8 + 15 REVERT groups, 489 live 8/8 (real `BattleCardSpecials`,
+  `BattleTurnState`, `BattleStats`, `CardUtils`, 478 cast, zero JS errors), 481/488
+  lives re-run green, `check:all` 7/7, lint three zero, 11 bundles current.
+  488 fixtures synchronized to the new hook signature / unified heal chain / single
+  predicate; the data table and 4 skill mechanisms are unchanged.
+- Build stamp 549, 150-line notice with an inlined 【489】 entry, 475 count 775,
+  QA catalog +3. Local commit only; no push, no package.
+
+## 490 demon castle skill third recheck (canonical)
+
+- User: "再次复查4个怪物技能". Real-publish live evidence was captured before the fixes,
+  then VM + live verification after them.
+- Four fixes: ① `tenri-eva-cards.js` `payRampageIntent` — the third real intent-spend path
+  (337 【大乱杀】 dedicated payment, outside `spendIntent`) now calls
+  `DemonCastleSkills.afterIntentSpend` with `api.intentMax`; 489 only covered 【粘液】.
+  ② `aiMove` sword-heart branch now requires a showable visible card with a valid color,
+  matching `useSwordHeart`; otherwise it returns null (no more empty skill-card loop into
+  `autoEnemy` 48-play limit). ③ time-stop guards added to `swordHeartActive`,
+  `useSwordHeart`, `useInjection`, `aiMove` (400 recheck-five discipline).
+  ④ same-color AI now considers all playable same-color cards (kills first, then
+  targetless / ally-target cards), never falling back to off-color cards.
+- Data table, public skill texts, aiLogic strings and numeric mechanics unchanged;
+  489 five fixes, 488 six hooks, unified heal chain and 478 single cast line all regress green.
+- Guards: 490 8/8 + 12 REVERT groups, 490 live 7/7, 481/488/489 historical lives re-run,
+  `check:all` 7/7, lint three zero, 11 bundles current. Build stamp 549.
+  Local commit only; no push, no package.
+- Deliberate boundaries (unchanged): 替身术 prevents damage before armor absorption;
+  no same-color card falls back to default AI; healCard has no `_groupHeal` (enemy-side
+  healing does not reach 【无限暗刃】's `target.side === "ally"` branch).
+
+## 491 demon castle skill fourth recheck (canonical)
+
+- User: "再次复查". Re-checked the four `aiLogic` strings and skill descriptions from the
+  488 user draft against the real publish decision chain and settlement chain; captured
+  real-publish live evidence before the fixes, then VM + live verification after them.
+- Two real BUGs fixed: ① after 【剑心】 reveals, when no same-color playable card exists
+  `aiMove` returned null, so `BattleAI.choose` fell through to `tacticMove` / `ensureSlash`
+  and played an off-color card — contrary to "使用展示后同颜色手牌" and the 490 note
+  "绝不回落异色牌". Now `aiMove` returns a stop signal `{ card: null, target: null }`;
+  `choose`'s `if (result) return result` short-circuits and `autoEnemy`'s existing
+  `!move?.target || !move.card` guard ends the play phase. Before the reveal (no showable
+  card) it still returns null to the default AI per 490.
+  ② 【打针】 with a group 【杀】 ("改为我方全体恢复") still required a legal ally `victim`;
+  an enemy/empty target made the whole activation fail with "没有合法的我方目标",
+  no discard, no heal, no once-per-phase consumed. Now `group` is computed before the
+  failure check (`!cost || (!group && !victim)`); the group branch only requires an
+  entity 【杀】 to discard, heals `team(state, actor)` via `healUnit` one by one,
+  and the cast line still points to the public zone. Single-target gate unchanged.
+- Data table, public skill texts, four aiLogic strings and numeric mechanics unchanged;
+  489 five fixes, 490 four fixes, 488 six hooks, unified heal chain and 478 single cast
+  line all regress green. Guards: 491 6/6 + 7 REVERT groups, 491 live 6/6,
+  481/488/489/490 historical lives re-run, `check:all` 7/7, lint three zero,
+  11 bundles current. Local commit only; no push, no package.
+- Deliberate boundaries (unchanged): 替身术 prevents damage before armor absorption;
+  `healCard` has no `_groupHeal` (enemy-side healing does not reach 【无限暗刃】's
+  `target.side === "ally"` branch); group injection still calls the unified heal chain
+  for full-HP allies (including zero-value floats). Thrall gender rule, ninja payload
+  matrix, sword-heart `ignoreResponse` cleanup and double-thrall matrix all re-verified.

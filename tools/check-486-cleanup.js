@@ -73,15 +73,15 @@ check("C2 开发日记 §486 / 英文契约 486 canonical 同步",
   && /## 486 leftover sweep, deletable files and test optimization \(canonical\)/.test(files.settings)
   && ["stem-accurate reference graph", "1058 → 1032", "--jobs=N", "default 1"]
     .every(k => files.settings.includes(k)));
-check("C3 QA catalog 登记 486 两项、475 计数夹具 767→769",
+check("C3 QA catalog 登记 486 两项、475 计数夹具 767→769→772→775→778→781",
   ['"check-486-cleanup.js"', '"check-486-injects.js"'].every(k => files.catalog.includes(k))
-  && /C\.tests\.length === 769/.test(files.audit) && /769 tests/.test(files.audit));
+  && /C\.tests\.length === 781/.test(files.audit) && /781 tests/.test(files.audit));
 const C = require(path.join(ROOT, "tools", "qa-test-catalog.js"));
 const KEEP = ["345-three-audits-live", "drop-enemy-ids", "jamin-skills-relics-strict",
   "resistance-audit", "wendy-tutor-pool"].map(s => "check-" + s + ".js");
-check("C4 不删清单：5 个无驱动护栏仍在、catalog validate 通过 769 / 10",
+check("C4 不删清单：5 个无驱动护栏仍在、catalog validate 通过 775 / 10",
   KEEP.every(f => fs.existsSync(path.join(toolsDir, f)))
-  && C.tests.length === 769 && C.standalone.length === 10
+  && C.tests.length === 781 && C.standalone.length === 10
   && (() => { try { C.validate(ROOT); return true; } catch { return false; } })());
 // ---------- D 无回归 ----------
 check("D1 485 双并行与 hook 契约未动（check-all 7 项 / 10 token / 不含 checkStat）",
@@ -90,8 +90,8 @@ check("D1 485 双并行与 hook 契约未动（check-all 7 项 / 10 token / 不�
       "check-resources.js", "check-asset-budget.js", "check-script-contracts.js",
       "grep -nP", "game-save-guard.last"].every(k => files.hook.includes(k))
   && !files.hook.includes("checkStat"));
-check("D2 纯工具/记忆轮次：公告仍 150 行、版本戳 540、publish 不含 486 字样",
-  files.notice.split("\n").length === 150 && /20260915-540/.test(files.html)
+check("D2 纯工具/记忆轮次：公告仍 150 行、版本戳 549（488 升版）、publish 不含 486 字样",
+  files.notice.split("\n").length === 150 && /20260915-549/.test(files.html)
   && !/486/.test(files.html));
 const total = pass + red.length;
 console.log(`\n486 漏网清理与测试优化护栏  ${pass} / ${total}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));

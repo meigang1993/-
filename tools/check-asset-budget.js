@@ -26,7 +26,9 @@ const limits = {
   // 上调是为后续高清素材留余量；三段增量（347 +2 / 457 +2 / 458 +6）全部
   // 记在注释里，单文件 2 MiB / 长音频 21 MiB / critical 2 MiB 三项约束不变。
   // 457 A7 仍锁死「去掉那张女大臣立绘后其它素材 < 42 MiB」。
-  publishAssetsTotal: 50 * 1024 * 1024,
+  // 488 用户指令「把资源预算50M测试断言删除」：移除 publishAssetsTotal 总预算
+  // 及其断言（后续魔王城素材接入不再受 50 MiB 总上限约束）；347/457/458 三段
+  // 增量沿革注释保留，单文件 2 MiB / 长音频 21 MiB / critical 2 MiB 三项子约束不变。
 };
 const audioExtensions = new Set([".m4a", ".mp3", ".ogg", ".wav"]);
 // 用户提供的研究所素材明确要求「BGM 不能压缩，压缩可能导致损坏」，按素材清单
@@ -115,9 +117,6 @@ const criticalTotal = critical.reduce((sum, relative) => {
 
 if (criticalTotal > limits.criticalTotal) {
   failures.push(`Critical assets total ${format(criticalTotal)} exceeds ${format(limits.criticalTotal)}`);
-}
-if (total > limits.publishAssetsTotal) {
-  failures.push(`publish/assets total ${format(total)} exceeds ${format(limits.publishAssetsTotal)}`);
 }
 if (longAudioTotal > limits.longAudioTotal) {
   failures.push(`Long audio total ${format(longAudioTotal)} exceeds ${format(limits.longAudioTotal)}`);

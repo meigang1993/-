@@ -18,7 +18,7 @@ const injects = {
   noReceiptNote: f => { f.receipt = f.receipt.replace("用户 2026-12-14 明确要求「记住风险」", "用户 2026-12-14 风险提示"); },
   noHookUntouched: f => { f.hook = f.hook.replace("git diff --quiet --", "git diff --cached --quiet --"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-484-git-perf-risk.js",', '"check-484-git-perf-risk-x.js",'); },
-  noAuditSync: f => { f.audit = f.audit.replace("C.tests.length === 769", "C.tests.length === 763"); },
+  noAuditSync: f => { f.audit = f.audit.replace("C.tests.length === 781", "C.tests.length === 763"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

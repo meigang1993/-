@@ -149,7 +149,8 @@ check("A6", "护栏与实机登记 QA catalog，实机覆盖剧情立绘 / 新�
     "check(\"Z 除 A3 故意触发的预期 404 外零 JS 错误"].every(t =>
     has("tools/test-457-minister-art-live.js", t)));
 
-// A7 预算增量锁死：50 MiB 上限有 457/458 注释，且超额完全由这一张无损立绘造成
+// A7 预算增量锁死：457/458 增量注释仍在（488 起删除 50 MiB 总预算断言），
+// 且超额完全由这一张无损立绘造成
 // （去掉它后 publish/assets 立刻回到原 42 MiB 预算内），不随 HEAD / 其它素材漂移。
 function walk(dir) {
   let sum = 0;
@@ -162,12 +163,13 @@ function walk(dir) {
 const assetTotal = walk(path.join(ROOT, "publish/assets"));
 const MiB = 1024 * 1024;
 const budgetSrc = read("tools/check-asset-budget.js");
-check("A7", "预算 42→44→50 MiB 有 457/458 增量注释；去掉新立绘后总量立刻回到 42 MiB 内，净增精确 1,445,648 B",
-  budgetSrc.includes("publishAssetsTotal: 50 * 1024 * 1024")
+check("A7", "457/458 增量注释在位且 488 已删除总预算断言；去掉新立绘后总量回到 43 MiB 内（488 新增 4 张魔王城立绘），净增精确 1,445,648 B",
+  budgetSrc.includes("488 用户指令「把资源预算50M测试断言删除」")
+  && !budgetSrc.includes("if (total > limits.publishAssetsTotal)")
   && budgetSrc.includes("457 女大臣高清立绘")
   && budgetSrc.includes("458 新角色【伊万迪】")
-  && assetTotal > 42 * MiB && assetTotal < 50 * MiB
-  && (assetTotal - nb.length) < 42 * MiB
+  && assetTotal > 42 * MiB
+  && (assetTotal - nb.length) < 43 * MiB
   && nb.length - (M?.oldWebp?.size || 0) === 1445648,
   { totalMiB: +(assetTotal / MiB).toFixed(2), othersMiB: +((assetTotal - nb.length) / MiB).toFixed(2) });
 

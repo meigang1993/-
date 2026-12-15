@@ -45,8 +45,9 @@ window.DungeonEnemyGroups = (() => {
     };
     return fixedGroup(pool, diff, "elite", groups[id] || [id], state);
   }
-  // 481 魔王城骨架期：怪物未设计，临时指向魔国机械工厂池。
-  // 不写 GameData.enemies.demon_castle，避免 testEnemies / 管家手册出现重复怪 id。
+  // 481 骨架期临时指向魔国机械工厂池；488 起 4 只正式普通怪落地，
+  // 普通节点改用正式池（demonCastleEnemies），精英/BOSS 分支仍沿用临时池。
+  // 仍不写 GameData.enemies.demon_castle，避免 testEnemies / 管家手册出现重复怪 id。
   function poolFor(run) {
     const key = run?.missionId, own = GameData.enemies?.[key];
     if (Array.isArray(own) && own.length) return own;
@@ -128,14 +129,19 @@ window.DungeonEnemyGroups = (() => {
   // pickRepeatable / withLabels；精英与 BOSS 从临时池的固定组合里等概率抽取。
   // 正式怪物表完成后替换本分支为自有池组合，不改动其余副本分支。
   function demonCastleEnemies(pool, diff, type, state) {
+    // 488 普通节点使用 4 只正式普通怪（按 ABCD 编号、1~4 只、可重复）。
+    if (type === "normal") {
+      const count = rand(1, 4, state), picked = [],
+        normalPool = (window.GameDataDemonCastleEnemies || []).filter(e => e.type === "normal");
+      for (let i = 0; i < count; i++) picked.push(pickRepeatable(normalPool, picked, state));
+      return withLabels(picked.map(e => scaleEnemy(e, diff, type)));
+    }
     if (type === "boss") return fixedGroup(pool, diff, type, sample([
       ["mecha_minotaur", "mechanical_bull_king", "skeleton_patrol"], ["pursuer_edis"],
     ], state), state);
     if (type === "elite") return eliteGroup(pool, diff,
       sample(["elrana_clone", "krow_doctor", "invader_chiyo"], state), state);
-    const count = rand(1, 4, state), picked = [], normalPool = pool.filter(e => e.type === "normal");
-    for (let i = 0; i < count; i++) picked.push(pickRepeatable(normalPool, picked, state));
-    return withLabels(picked.map(e => scaleEnemy(e, diff, type)));
+    return [];
   }
   function ruinsEnemies(pool, diff, type, state) {
     if (type === "boss") return fixedGroup(pool, diff, type, sample([

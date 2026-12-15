@@ -41,22 +41,26 @@ check("A1", "data-ivandi.js：⚔️【文武决斗】描述以「出牌阶段�
   && !d.includes('text: "非锁定技，出牌阶段限一次')
   && !!mText2, { head: mText?.[1]?.slice(0, 60) });
 
-// A2：399 全库总护栏计数同步到 33 数据源 / 187 技能本体
+// A2：399 全库总护栏计数同步（488 起 34 数据源 / 191 技能本体）
 const g399 = text(G399);
-check("A2", "399 总护栏 A1 计数更新为 33 / 187 且文案含 458 伊万迪 2 条",
-  g399.includes("dataFiles.length === 33 && skills.length === 187")
+check("A2", "399 总护栏 A1 计数更新为 34 / 191 且文案含 458 伊万迪 2 条",
+  g399.includes("dataFiles.length === 34 && skills.length === 191")
   && /458 伊万迪 2 条/.test(g399));
 
-// A3：公告两处误标签清零 / 468 条目在位 / 仍 150 行 11 条 items
+// A3：公告两处误标签清零 / 468 条目在位 / 仍 150 行 15 条 items
 const notice = text(NOTICE);
 const itemsMatch = /window\.UpdateNoticeRecent = \[\{ title: "2026年12月11日 · 今日更新", items: (\[.*?\]) \}, \{ title: "2026年12月7日/s.exec(notice);
 let first = [];
 try { first = JSON.parse(itemsMatch[1]); } catch (e) { /* 注入破坏结构则 first 为空，本项打红 */ }
-check("A3", "公告 12月11日 与 12月7日 两处「⚔️【文武决斗】非锁定技，」清零；468 条目在位、150 行、11 条 items",
+check("A3", "公告 12月11日 与 12月7日 两处「⚔️【文武决斗】非锁定技，」清零；468 条目在位、150 行、15 条 items（488/489/490/491 首期内嵌）",
   !notice.includes("⚔️【文武决斗】非锁定技")
   && notice.includes("【468 文武决斗描述标签修正】")
   && notice.split("\n").length === 150
-  && first.length === 11 && first[10].includes("【468 文武决斗描述标签修正】"),
+  && first.length === 15 && first[10].includes("【468 文武决斗描述标签修正】")
+  && first[11].includes("【488 魔王城 4 只普通怪")
+  && first[12].includes("【489 魔王城 4 只普通怪技能复查")
+  && first[13].includes("【490 魔王城 4 只普通怪技能第三轮复查")
+  && first[14].includes("【491 魔王城 4 只普通怪技能第四轮复查"),
   { n: first.length, lines: notice.split("\n").length });
 
 // A4：458 护栏与实机断言同步新口径

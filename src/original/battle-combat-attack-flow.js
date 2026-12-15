@@ -13,6 +13,12 @@ window.BattleCombatAttackFlow = (api, values) => {
       state.battle.opheliaGuardRedirectUid = null;
       state.battle.opheliaGuardRepeats = 0;
     }
+    // 488 龙人剑士【剑心】：展示后本回合同色牌不可响应，与既有
+    // _tempIgnoreResponse 同口径，clearPlayFlags 会随结算清理，不污染共享牌堆。
+    if (!card.ignoreResponse && window.DemonCastleSkills?.swordHeartActive?.(actor, card)) {
+      card._tempIgnoreResponse = true;
+      card.ignoreResponse = true;
+    }
     let base = values.cardPower(card);
     // 复合伤害战术牌（【枪林弹雨】）没有基础伤害字段，伤害全部来自攻击力+魔力加成，
     // 不能只靠 base>0 判断「这张牌会打伤害」，否则删掉基础值后整段结算不会执行。
@@ -82,6 +88,8 @@ window.BattleCombatAttackFlow = (api, values) => {
     window.BattleLog.add(state, noCost
       ? `${card.name}不消耗淫气。`
       : `淫气消耗${spent}点，剩余${actor.intent}。`);
+    // 488 魔后的精奴【精华喷射】：我方其他角色真实消耗 1 点淫气后触发。
+    if (spent) window.DemonCastleSkills?.afterIntentSpend?.(state, actor, spent, deps.intentMax);
   }
 
   // 时停取值：这里只用于「跳过钩子」，缺模块时按未时停处理（不额外改变行为）。

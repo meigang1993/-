@@ -57,8 +57,8 @@ check("B3 .githooks/pre-commit 未被改动（门禁五项与 diff 守门仍在�
 check("B4 QA catalog 登记 484 护栏与注入表",
   ['"check-484-git-perf-risk.js"', '"check-484-injects.js"']
     .every(k => files.catalog.includes(k)));
-check("B5 475 计数夹具随登记同步 763→765→767→769（484 风险 + 485 并行 + 486 清理，lives / groups 不变）",
-  /C\.tests\.length === 769/.test(files.audit) && /769 tests/.test(files.audit)
+check("B5 475 计数夹具随登记同步 763→765→767→769→772→775→778→781→781（484 风险 + 485 并行 + 486 清理，lives / groups 不变）",
+  /C\.tests\.length === 781/.test(files.audit) && /781 tests/.test(files.audit)
   && /484 风险记忆/.test(files.audit));
 const total = pass + red.length;
 console.log(`\n484 提交性能风险记忆护栏  ${pass} / ${total}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));

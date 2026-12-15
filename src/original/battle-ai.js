@@ -86,6 +86,9 @@ window.BattleAI = (() => {
     const relicSkill = skillMove(actor, team, foes, canPlay, true);
     if (relicSkill) return relicSkill;
     const characterMoves = [
+      // 488 魔王城 4 只普通怪：剑心展示 / 同色出牌 / 打针治疗抢在默认 AI 之前。
+      () => window.DemonCastleSkills?.aiMove?.(
+        window.state, actor, team, foes, rawHand, canPlay, context),
       // 研究所 4 只普通怪的专属 AI 排在最前：需要「先蓄力再输出」「跳过保命战术」
       // 时抢在 tacticMove / skillMove 之前；防爆队内部返回 null 交回默认 AI。
       () => window.TenriInstituteAI?.aiMove?.(

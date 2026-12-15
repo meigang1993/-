@@ -93,13 +93,13 @@ check("A4 事件：5 句合规台词 / ids+evidence / local-core 分支 / modal 
   && files.globals.includes('"DemonCastleUnlockEvents"')
   && files.manifest.includes("demon-castle-unlock-events.js"), lines);
 // ---------- A5 入口守卫与公告 ----------
-check("A5 devLocked 守卫 8 处零改动且生效 / 公告仍 150 行含【481】 / 版本戳 540",
+check("A5 devLocked 守卫 8 处零改动且生效 / 公告仍 150 行含【481】 / 版本戳 549",
   ["villa-team.js", "local-core-dungeon.js", "local-core-dungeon-settlement.js",
     "app-render-state.js", "hall-party-actions.js", "store-migration-runs.js",
     "bounty-task-generator.js", "butler-manual-progress.js"].every(f =>
     read(S + f).includes("devLocked"))
   && files.notice.split("\n").length === 150 && files.notice.includes("【481 魔王城副本骨架")
-  && files.html.includes("20260915-540"));
+  && files.html.includes("20260915-549"));
 // ---------- A6 文档同步 ----------
 check("A6 AGENTS / 开发日记 / 英文契约 / 骨架文档 481 / QA catalog / 479 设计稿尾注",
   files.agents.includes("- **481 魔王城副本骨架落地") && files.diary.includes("## §481 魔王城副本骨架落地")
@@ -113,9 +113,12 @@ check("A6 AGENTS / 开发日记 / 英文契约 / 骨架文档 481 / QA catalog /
 // ---------- B VM 真实执行 dungeon-enemies.js ----------
 const ENEMIES = ["mechanical_goblin", "machine_succubus", "skeleton_patrol", "mecha_minotaur",
   "elrana_clone", "krow_doctor", "invader_chiyo", "mechanical_bull_king", "pursuer_edis"];
+// 488 起普通节点改用 4 只正式普通怪；精英/BOSS 仍沿用机械工厂临时池。
+const NORMALS = ["demon_queen_thrall", "elf_ninja", "dragon_swordsman", "succubus_nurse"];
 function makeVm() {
   const ctx = {
-    window: { state: { random: 1 }, RelicSystem: {} },
+    window: { state: { random: 1 }, RelicSystem: {},
+      GameDataDemonCastleEnemies: NORMALS.map(id => ({ id, type: "normal" })) },
     GameData: {
       difficulties: { normal: { enemyRelics: false } },
       enemies: {
@@ -142,7 +145,7 @@ try {
     const out = G.enemiesFor({ missionId: "demon_castle", difficultyId: "normal" }, "normal", c.window.state);
     if (out.length < 1 || out.length > 4) { vmOk = false; vmDetail = "normal count " + out.length; break; }
     const ids = out.map(e => e.id);
-    if (ids.some(id => !ENEMIES.includes(id))) { vmOk = false; vmDetail = "池外 id " + ids; break; }
+    if (ids.some(id => !NORMALS.includes(id))) { vmOk = false; vmDetail = "正式池外 id " + ids; break; }
     const dup = ids.filter(id => seen.add(id));
     out.forEach(e => { if (ids.filter(x => x === e.id).length > 1 && !/^[A-D]$/.test(e.label || "")) { vmOk = false; vmDetail = "缺 ABCD"; } });
     if (!vmOk) break;
@@ -154,7 +157,7 @@ try {
     if ([...boss, ...elite, ...from].some(e => !ENEMIES.includes(e.id)) || !from.length) { vmOk = false; vmDetail = "boss/elite/fromIds 池外或空"; }
   }
 } catch (e) { vmOk = false; vmDetail = String(e.message).slice(0, 160); }
-check("B1 VM 真实执行 enemiesFor/fromIds：normal 1~4 只、ABCD、boss/elite 全在临时池内",
+check("B1 VM 真实执行 enemiesFor/fromIds：normal 1~4 只、ABCD 且全在 488 正式普通池，boss/elite 全在临时池内",
   vmOk, vmDetail);
 check("B2 VM 补证：其它 4 个副本分支未受 poolFor 影响（源码逐字保留）",
   ["underwater_train", "orc_dungeon", "ruins_sand_city", "tenri_institute"].every(id =>

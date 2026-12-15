@@ -26,6 +26,9 @@ window.SkillOncePerTurn = (() => {
     ["ruinsLandmineRps", "usedRuinsLandmineRps"],
     ["radar", "radarUsed"], ["poisonGrenade", "grenadeUsed"], ["bullHammer", "hammerUsed"],
     ["ultimateBlade", "usedUltimateBlade"],
+    // 488 魔王城两张主动技能卡：限一次标记与置灰共用本登记表。
+    ["demonCastleSwordHeart", "usedSwordHeart"],
+    ["demonCastleInjection", "usedInjection"],
   ];
   const SPECIAL = [
     // 【快乐梦境】/【淫技技师手套】的限一次标记存的是「发动时的 battle.turn」

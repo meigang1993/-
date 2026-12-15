@@ -848,13 +848,13 @@ check("M4", "8 处数据表引用全部改成新 WebP 名，8 张新文件都能
   }) && rep.every(e => exists(e.new)));
 // 457 女大臣高清立绘（401/456 同款 VP8L 无损、1248×1248、1,514,030 B）使
 // publish/assets 41.76 → 43.13 MiB，按 347「用户素材增量同步 +2 MiB」先例把
-// 总预算 42 → 44 → 50 MiB；单文件 / 长音频 / critical 三项约束不变，增量来源写在
-// 护栏注释里，并由 check-457-minister-art.js A7 锁死「去掉该图后仍 < 42 MiB」。
+// 总预算 42 → 44 → 50 MiB 为 488 前沿革；488 按用户指令删除 50M 总预算断言，
+// 单文件 / 长音频 / critical 三项子约束不变，增量来源仍写在护栏注释里。
 check("M5", "3 张未压缩源 BGM（SHA256 白名单）仍逐字节保全；457 高清立绘使总预算 42→44 MiB 且注释记增量来源",
   ["pakiki.fc9e11ec.ogg", "eva.c7fe06c3.ogg", "merged-ghouls.c9517ec8.ogg"]
     .every(f => has("tools/check-asset-budget.js", f)
       && exists("publish/assets/new-bgm/" + f))
-  && /publishAssetsTotal: 50 \* 1024 \* 1024/.test(src("tools/check-asset-budget.js"))
+  && has("tools/check-asset-budget.js", "488 用户指令「把资源预算50M测试断言删除」")
   && has("tools/check-asset-budget.js", "457 女大臣高清立绘")
   && has("tools/check-asset-budget.js", "458 新角色【伊万迪】"));
 check("M6", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 401（公告仍 150 行）",

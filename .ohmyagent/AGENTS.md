@@ -527,7 +527,7 @@
 
 - **472 技能图标飞行 + 指向线（2026-12-12，用户「给所有技能牌增加技能图标飞行动画+指向线」）**：**这是 383 纪律的产品口径升级，不是回退**——383「技能牌只保留指向线、不得有任何飞出动画」当时是为了去掉「飞出写着技能的牌面」，现在用户要的是**技能图标**飞行。实现：① 新增 `battle-skill-icon.js`（图标单一真相源，与技能栏 `UICommonSkillModel.skillIcon` / 勾玉 `TenriJaminChargeIcon.svg()` 同源；主动 ⚔️、触发 🔵、被动 ⭐、虚拟/转换/突袭牌 ✦、饰品主动技走 `RelicSystem.skillIcon`；不恢复已删的 53 张 skill-art 图片）与 `battle-skill-icon-flight.js`（`runAnim` 飞行徽章、与战斗速度同源、`cardMove` 音效、`_skillIconFlightDone` 去重、`__skillIconFlights` 实机可观测）；② `publish/battle-skill-icon-flight.css` 注册进 `GameBattleStyles.core`；③ `BattleTargetLine.record` 推的 `targetLine` 事件附 `card / icon / iconHtml / iconKind`，`BattleEffectTargetLine` handler 用 `Promise.all` 让**图标飞行与既有指向线并行**（同一 `center()` 起终点）；④ 无目标技能牌由 `BattleEffectPlay` 的 `flyTargetlessSkillIcon` 飞到公共区，有目标一律交给 record 事件，避免重复。**纪律**：技能牌仍不得创建 `.flying-card` 牌面 DOM（`isSkillFlightCard` / 出牌区过滤 / 383 护栏 19 项全绿）；新增任何技能牌发动路径必须能走到 `record` 或 helper，否则只有结算没有视觉。守护：`check-472-skill-icon-flight.js`（22 项 + 15 组 REVERT）、`test-472-skill-icon-flight-live.js`（真实浏览器 12 项，含真实点技能按钮链）、QA catalog 登记。
 
-- **473 漏项复查 / 火力压制与以牙还牙残留（2026-12-12，用户「检查有没有漏，检查火力压制和以牙还牙有没有残留」）**：**472 本身无漏**——全库 `targetLine` 事件只有 `BattleTargetLine.record` 一处产生点，必带 `card / icon / iconHtml / iconKind`，`mark` 路径自动继承 472 图标飞行，无目标技能牌由 `BattleEffectPlay.flyTargetlessSkillIcon` 补飞；383「技能牌不飞牌面」不变。查出的是 **373 以来残留的两处独立发动**：`orc-combat-skills.js`【火力压制】与 `bondi-skills.js`【以牙还牙】都有 `BattleLines.skill(...)` 台词与明确目标，但载荷不走技能卡 / 虚拟牌 / `useCard` 与 `directDamage` 两处挂点，373 的 23 处 mark 清单、464 与 472 全都没登记 → 既无发动指向线也无技能图标飞行。以牙还牙与 `hitwell-skills.js`【心血之咒】是同款「受实体牌伤害后」被动，心血之咒已接线而它漏掉，是最明确的漏网。现按 373 同款在台词后各补 `BattleTargetLine.mark`（火力压制 actor→target；以牙还牙 受伤者→伤害来源），图标由 472 `BattleSkillIcon` 按数据表 ⭐ 自动解析；373 护栏计数 **23 → 25**、新增 **B21** 与 `noSuppressionMark` / `noRevengeMark` 两组 REVERT。**残留审计结论**：火力压制判据已收窄为 `originalName === "杀（普攻）"`（无 singleSlash 旧判据残留，`CardUtils.isPlainSlash` 单一源）、以牙还牙保持 306 回原版口径不接 `BattleCounterattackRules`、删除的【快速装弹】源码零残留（只在公告与历史夹具留档）、两处接线不创建 `.flying-card`。守护：`check-473-leftover-skill-lines.js`（17 项 + 16 组 REVERT）、`test-473-leftover-skill-lines-live.js`（真实浏览器 10 项）、QA catalog 登记。
+- **473 漏项复查 / 火力压制与以牙还牙残留（2026-12-12，用户「检查有没有漏，检查火力压制和以牙还牙有没有残留」）**：**472 本身无漏**——全库 `targetLine` 事件只有 `BattleTargetLine.record` 一处产生点，必带 `card / icon / iconHtml / iconKind`，`mark` 路径自动继承 472 图标飞行，无目标技能牌由 `BattleEffectPlay.flyTargetlessSkillIcon` 补飞；383「技能牌不飞牌面」不变。查出的是 **373 以来残留的两处独立发动**：`orc-combat-skills.js`【火力压制】与 `bondi-skills.js`【以牙还牙】都有 `BattleLines.skill(...)` 台词与明确目标，但载荷不走技能卡 / 虚拟牌 / `useCard` 与 `directDamage` 两处挂点，373 的 23 处 mark 清单、464 与 472 全都没登记 → 既无发动指向线也无技能图标飞行。以牙还牙与 `hitwell-skills.js`【心血之咒】是同款「受实体牌伤害后」被动，心血之咒已接线而它漏掉，是最明确的漏网。现按 373 同款在台词后各补 `BattleTargetLine.mark`（火力压制 actor→target；以牙还牙 受伤者→伤害来源），图标由 472 `BattleSkillIcon` 按数据表 ⭐ 自动解析；373 护栏计数 **23 → 25**、新增 **B21** 与 `noSuppressionMark` / `noRevengeMark` 两组 REVERT。**残留审计结论**：火力压制判据已收窄为 `originalName === "杀（普攻）"`（无 singleSlash 旧判据残留，`CardUtils.isPlainSlash` 单一源）、以牙还牙保持 306 回原版口径不接 `BattleCounterattackRules`、删除的【快速装弹】源码零残留（只在公告与历史夹具留档）、两处接线不创建 `.flying-card`。守护：`check-473-leftover-skill-lines.js`（17 项 + 15 组 REVERT）、`test-473-leftover-skill-lines-live.js`（真实浏览器 10 项）、QA catalog 登记。
 
 - **471 三件制出包口径（2026-12-12，取代 469 两 ZIP 口径）**：用户 525 出包后追问「还有个呀，怎么只有ZIP」——469 口径把超限裸 `app.asar` 完全拿掉,但用户期待桌面版仍随包交付。现把 469 预留的「asar 压成 ≤49M 的 zip」升为**每轮默认第 3 件**:`deliveries/` 恒为 3 个各自独立可解压的普通 ZIP(完整项目 part1 / part2 + `魅魔杀-桌面版-<日期>-<NNN>.zip`，包内单文件 `app.asar`、`ZIP_DEFLATED` level 9),各自 ≤49,000,000 B、各自 `testzip()` 通过;525 轮桌面版包 46,461,704 B,SHA256 `1fcda047b1a912d472e6d30cefb00cd93a92e73600a0d460d19fef1cb96d3471`,`verify_three_zips_525.py` 19/19。完整包留 `ops/package/.full/`、裸 asar 留 `deliveries_backup/<版本>-split/`,禁止 `.z01` 分卷 / `.001` 切片。纪律原文在仓库外的 `ops/package/PACKAGING_DISCIPLINE.md`（不进仓库、不推送）。469 的「只留 2 个 part zip」为当时状态,以本条为准。
 - **474 记忆文件整理（2026-12-13，用户「整理记忆文件」）**：**只增不改**——425 行 / 156 条编号原文一字未动(57 个护栏拿它们当静态契约锚点),只做三件事:① 刷新「当前状态指针」到 474 口径(远端 `db22e1ef`、本地 529 版本戳、deliveries 525 三件、471 三件制、472/473/474 待推);② 新增「编号索引」(编号 → 主题 → 类型,86 个编号)与「记忆文件维护约定」(只增不改 / 追加位置 / 不重排 / 3 个记账文件 / 状态会过期);③ 补回缺失的 **471 三件制条目**并追加本条 474 回执。同步 `docs/开发日记.md` §474、`docs/original/game-settings.md` 474 canonical、QA catalog 与 `check-474-memory-index.js`。公告 / 源码 / bundle 零改动,版本戳保持 529。守护:474 护栏 **9/9** + 5 组 REVERT、57 个含 AGENTS 断言的历史护栏中 **47 绿 / 10 个 472 前既有假红**(用 HEAD 版 AGENTS 对跑确认与整理无关)、`check:all` 7/7、lint 三项。**状态**:本地记账,未推送、未出包。
@@ -538,7 +538,7 @@
 
 - **476 尸鬼进化双方阵亡复查（2026-12-13，用户「检查尸鬼进化有没有BUG，双方角色死亡会不会触发」）**：真实 publish 浏览器逐场景跑 `BattleSetup.create` + `BattleSystem.damage` 真实伤害链（不手动调 afterAnyDeath），确认 `MuzanEvolution.afterAnyDeath` 的 `all = [...b.allies, ...b.enemies]` 双方同批统计、各计一次：敌死1 / 我方队友死1 / 双方同时死 / 敌全灭 / 470 领主真死连带两只小兵退场（27/40、explore 3）/ 副本 run 重放全部正确；自身阵亡（isMuzan 要求 hp>0）、我方全灭、待复活单位、时停期间阵亡且解除后不补发，均属既有口径。**查出并修掉 1 个真 BUG**：`_muzanDeathCounted` 是挂在单位上的持久一次性守卫，单位满血复活（研究所【快速复生】/ 丽莎【不死食尸鬼】/ 测试模式生命恢复）后标记残留，二次阵亡不再计入成长（复现 20/30 → 22/33 后 stacks 恒为 1），与 316 确立的「复活后重新结算、不挂持久守卫」纪律同类漏网。现 `afterAnyDeath` 开头补一行「只清 `u.hp > 0 && u._muzanDeathCounted` 的复活单位」，本批死者 hp<=0 的幂等标记、待复活排除、时停与自身存活守卫一字未动；真实链里复活后的 checkDefeat / afterDamage 结算入口天然会跑清理，不需新挂点。守护：`check-476-evolution-death.js`（静态 + VM 真实执行 5 组矩阵 + 9 组 REVERT）、`test-476-evolution-death-live.js`（真实浏览器 11/11）、QA catalog 登记 3 项、公告首期末条内嵌【476】仍 150 行、开发日记 §476、英文契约 476 canonical。版本戳由 529 自动 bump 到 `20260915-531`（11 组 bundle 重建）。**状态**：本地改动，未推送、未出包。
 
-- **477 技能图标飞行 + 指向线全量补齐（2026-12-13，用户「技能图标飞行动画漏了，检查所有怪物，角色等技能，还有，图标飞行没有指向线」）**：472/473 只覆盖技能卡 / 虚拟牌 / 25 处 mark；全库 91 个技能发动台词名里 80 个从未接线，且无目标技能牌的就地图标飞行整条路径没有指向线。现以 `BattleLines.skill` 单一挂点接入 `BattleTargetLine.cast`，新增 `zone` 与唯一 `pushLine`：无目标画公共区指向线 + 图标同起终点飞行，有目标由 record / mark 升级待播事件，同发动者去重、按 pendingTarget 推断目标、实体牌链内附属台词豁免；383 纪律与机制数值未动。护栏 `check-477-skill-cast-line.js`（静态 + VM 23/23 + 16 组 REVERT）、实机 `test-477-skill-cast-line-live.js`（14/14）、QA catalog 3 项、383 实机等待窗口随新增成对动画由 500ms 适配为 1400ms（B3 虚拟牌飞牌验收 14/14，纪律本身未变）。公告首期末条内嵌【477】仍 150 行、开发日记 §477、英文契约 477 canonical。**状态**：本地改动，未推送、未出包。
+- **477 技能图标飞行 + 指向线全量补齐（2026-12-13，用户「技能图标飞行动画漏了，检查所有怪物，角色等技能，还有，图标飞行没有指向线」）**：472/473 只覆盖技能卡 / 虚拟牌 / 25 处 mark；全库 91 个技能发动台词名里 80 个从未接线，且无目标技能牌的就地图标飞行整条路径没有指向线。现以 `BattleLines.skill` 单一挂点接入 `BattleTargetLine.cast`，新增 `zone` 与唯一 `pushLine`：无目标画公共区指向线 + 图标同起终点飞行，有目标由 record / mark 升级待播事件，同发动者去重、按 pendingTarget 推断目标、实体牌链内附属台词豁免；383 纪律与机制数值未动。护栏 `check-477-skill-cast-line.js`（静态 + VM 23/23 + 15 组 REVERT）、实机 `test-477-skill-cast-line-live.js`（14/14）、QA catalog 3 项、383 实机等待窗口随新增成对动画由 500ms 适配为 1400ms（B3 虚拟牌飞牌验收 14/14，纪律本身未变）。公告首期末条内嵌【477】仍 150 行、开发日记 §477、英文契约 477 canonical。**状态**：本地改动，未推送、未出包。
 
 - **478 技能发动表现规则写入 + 全库漏网复查（2026-12-13，用户「确认没有漏网之鱼，把技能图标飞行，线写进规则」）**：全库入口清单核死——唯一 `pushLine`、唯一 `iconFlight.fly`、台词单一挂点 `BattleLines.skill → cast`（`hasSkill` 覆盖 `unit.skills` / 曼妮 `MannySkills.skills` 动态重火器 / `RelicSystem.isKnown`）、`record` 两挂点、26 处 `mark`；93 个台词名按真实归属分类（72 技能本体 / 6 饰品 / 1 技能卡定义 / 12 台词别名 / 1 正则误抓），台词别名与 334 G1、464 选目标提示线、纯被动数值效果按规则豁免。**查出并修掉 1 处真漏网**：机械牛王【电磁反制装置】是「受实体/虚拟牌伤害后」独立发动，台词名不是技能本体 / 饰品 / 技能卡定义，cast 被 hasSkill 拒绝且无 record 路径，按 473 以牙还牙同款补 `mark(state, target, actor, ...)`；373 计数 25 → 26、B21 扩三项、新增 `noElectroMark` REVERT，473/477 护栏计数同步。规则正文写进 `update-notice-rules.js` 新增章节「技能发动表现」（4 条：一条线 + 一次图标飞行 / 图标同源与牌面纪律 / 豁免口径 / 选目标提示线），英文契约 478 canonical、开发日记 §478、公告首期末条内嵌【478】仍 150 行。护栏/实机补规则文本、入口唯一性、别名豁免、曼妮动态武器与真实伤害链矩阵断言 + REVERT。**状态**：本地改动，未推送、未出包。
 
@@ -574,3 +574,61 @@
 
 
 - **487 素材资产轮次与推送回执（2026-12-15，用户「远端我上传了新BGM压缩包拉取解压，删除对应旧BGM之后将魔王城素材重新打包，将包推送，删除远端2个压缩包」）**：远端新提交 `f5d8ba05`「替换BGM」上传 `新BGM.zip`（8,638,527 B，blob `5504561e…968`）含 3 首 OGG（凯西姆 / 盖伊 / 玛薇卡），与 482 素材区 3 个同名旧 BGM 逐名精确对应。素材区旧 3 首备份后删除、新 3 首落位，其余 4 首（普雷希 / 破灭者贝丝妲 / 魔后艾恩 / 魔王城普通战斗）与 10 张 WebP 原样保留；仍 **17 文件**（10 WebP + 7 OGG）、26,302,740 B。新 3 首 ffprobe 校验 Vorbis / 44100 Hz / 2ch、OggS 魔数正确，规格与 SHA256 同步进仓库外 `ops/assets/魔王城素材清单.json`（`replacedBy=487`）与 `魔王城素材记录.md` 的 487 章节。重打包 `魔国首都布兰迪克：魔王城-素材合集.zip`（26,172,992 B，SHA256 `c5490cac…26de`），保持内层目录 `魔国首都布兰迪克：魔王城/`（1 目录 + 17 文件）、Deflate level 9、UTF-8 标志、`testzip()` 通过；本地落地一份到仓库根目录与远端对齐。**推送**：清单 PUT 1 / DELETE 2（旧 2 包逐项写进 `ops/releases/487.json` 的 `allow_delete` 白名单），`expected_base` 锁 `f5d8ba05`、dry-run 通过；推前 `check:all` 7/7、lint 三项 0、关键护栏全绿、本地记账 `10cc6ab`。**业务版单 commit `7aa7ca8a9f0e20d8feb435f485434f2c4ad164cc`**（父 `f5d8ba05`，tree `561c1a1d`，说明 29 行），走 `push_release_delete.py` 的 DELETE 白名单 + `sha:null` 两步法（PUT_TREE `ab9d4a85` → DELETE_TREE `561c1a1d` removed 2），远端 `新BGM.zip` 与 `魔国首都布兰迪克：魔王城.zip` 均已删除、只保留新素材合集包。三通道：① 全树 1966 blob DIFF 0 / MISSING 0 / EXTRA 0；② contents **1/1 MATCH**；③ codeload 46,487,705 B / 282 文件 = 本地 publish 逐字节一致、`CONTENT_ASSERT 16/16`。**边界**：纯素材资产轮次，未接入 `publish/`、未改数据表 / bundles / 公告 / 版本戳（仍 `20260915-540` / electron `26.0915.540`）、玩法数值零改动；推送轮次未出包，`deliveries/` 仍是 480 口径 4 件；正式怪物表 / 普雷希状态流转 / 30 级与成长 +40% 仍待单独指令。`.remote_head` 记业务版 `7aa7ca8a`，随后本记账同步 commit 只推 `.remote_head` / AGENTS / 开发日记回执 3 文件。
+
+- **488 魔王城 4 只普通怪落地与 50M 预算断言删除（2026-12-15，用户「魔国首都布兰迪克：魔王城 普通怪物」稿 + 「把资源预算50M测试断言删除」）**：**4 只正式普通怪**按稿落 `src/original/data-demon-castle-enemies.js`（`GameDataDemonCastleEnemies`，不写 `GameData.enemies.demon_castle`，避免 481 已确立的 testEnemies / 管家手册重复怪 id）：魔后的精奴（男，400/62/45/60，淫气1 手牌5 摸牌加成3/2）、精灵忍者、龙人剑士、魅魔护士；`drawPerTurn` / `initialDraw` 按研究所同口径存加成值 N，旧称「杀意上限」统一写作「淫气上限」。🔵 按 399 契约补「非锁定技，」前缀、⚔️ 主动技不带标签（399 A1 同步 34 数据源 / 191 技能本体，468 A2 与 453 夹具同步）。技能实现集中在新模块 `demon-castle-skills.js`（battle-skills）：【精华喷射】挂 `spendIntent` 后（消耗者意图 +1、精奴弃 1 牌，「女性角色存活时不会对男性发动」AI 逻辑按性别判定）、【替身术】挂 `hitWithoutDodge` 前（实体/虚拟牌伤害可防，`type=skill` 载荷与状态 DOT 不防，与 407 同口径）、【剑心】展示牌 + 同色 `_tempIgnoreResponse`（clearPlayFlags 清理不污染共享堆）、【打针】弃实体【杀】按魔力值治疗，群体【杀】改全体；两条主动技经 `BattleCombatCardEffects`/`SkillOncePerTurn` 限一次，`BattleLines.skill` 单一挂点自动补 478 指向线与图标飞行。AI 决策挂 `battle-ai.js` characterMoves 首位（剑心先展示后同色出牌、打针对不满血我方发动），四句技能台词进 `battle-line-data.js`。4 张立绘按 482/487 素材合集原样接入 `publish/assets/demon-castle-enemies/`（SHA256 前缀对齐台账）；**普通节点** `demonCastleEnemies` 改用正式池（1~4 只按 ABCD 编号、可重复），精英/BOSS 未设计仍沿用机械工厂临时池，`devLocked` 入口保持锁定。**50M 预算断言删除**：`check-asset-budget.js` 移除 `publishAssetsTotal: 50 * 1024 * 1024` 与 `if (total > limits.publishAssetsTotal)` 检查，400 M5 / 457 A7 / 458 A7 三处历史断言按新口径收敛（457 A7 的「去掉女大臣立绘后 < 42 MiB」因 4 张新立绘放宽到 < 43 MiB），单文件 2 MiB / 长音频 21 MiB / critical 2 MiB 三项子约束不变。**夹具同步**：481 骨架护栏 B1 与实机 D1 的普通节点抽样改认正式池、版本戳 540→542（bundle 两次自动升版）、486 D2 / 468 计数夹具同步、475 计数 769→772。**验证**：488 护栏 10/10 + 12 组 REVERT 全精准、488 真实浏览器实机 12/12、481 骨架/通关两实机复跑全绿、`check:all` 7/7、lint 三项 0、11 组 bundle current。**状态**：版本戳 `20260915-542` / electron `26.0915.541`，公告仍 150 行（首期内嵌【488】），本地记账，未推送、未出包，`deliveries/` 仍是 480 口径 4 件；普雷希状态流转、30 级与成长 +40%、精英/BOSS 怪与入口开放仍待单独指令。
+
+- **489 魔王城 4 只普通怪技能复查与 5 个真 BUG 修复（2026-12-15，用户「检查4个怪物技能有没有BUG」）**：真实 publish 浏览器 + VM 逐条复查挂点链，查出并修掉 5 处（修复前诊断留证：resetBeginTurn 后三标记仍 true / "red"、9 点淫气被砍到 1、圣痕不解且治疗链缺失、3 类载荷判据漂移）。① **BUG-1（严重）** `usedSwordHeart` / `usedInjection` / `swordHeartColor` 漏登 `BattleTurnState.resetBeginTurn`，"出牌阶段限一次"实为整场限一次，剑心"本回合"同色不可响应残留为本场永久生效；现随回合开始无条件清零，与 458 `usedIvandiDuel` 同口径。② **BUG-2** `afterIntentSpend` 按 `stats.bloodlust` 硬钳，漏 `intentMaxBonus`（罗曼血之狂暴 / 奥菲莉娅加成），且 `Math.min(cap, before+1)` 把 9 点加成态淫气砍回 1；现 `battle-combat-attack-flow.js` 传 `deps.intentMax`、`actor.intent = Math.min(Math.max(cap, before), before + 1)` 只增不减。③ **BUG-3** `useInjection` 直接 `BattleHpValue.applyHeal` 绕过 `BattleCardSpecials.healUnit`，漏 `BattleStats.heal` 治疗统计、`clearHolyScar` 圣痕解除、`EnemySkills.onHeal`（母亲照片）、`ElranaAceNanaliSkills` / `HitwellSkills` / `BertisGerlotSkills` 各 afterHeal 钩子与 `beforeHeal` 恢复封锁；现单体/群体逐一走 `api.specials.healUnit(state, actor, unit, {name:"打针", heal:魔力值})`，群体【杀】的 `BattleLines.skill` 目标改传 null（公共区）。④ **BUG-4** 替身术自写 `isEntityOrVirtual` 判据，对技能卡载体 / 障碍牌 / `generatedBySkill` 非 virtual 三类载荷与权威 `CardUtils.isEntityOrVirtualCard` 漂移；现收敛到单一真相源（407 同口径）。⑤ **BUG-5** `card.slime`（【粘液】）也是消耗杀意路径却未触发精奴，`battle-combat-card-effects.js` 补挂 `afterIntentSpend(..., deps.intentMax)`。**验证**：489 护栏 8/8 + 15 组 REVERT 全精准、489 真实浏览器实机 8/8（真实 `BattleCardSpecials` / `BattleTurnState` / `BattleStats` / `CardUtils` / 478 cast，零 JS 错误）、481 两实机 + 488 实机复跑全绿、`check:all` 7/7、lint 三项 0、11 组 bundle current。488 旧夹具按新挂点签名 / 统一治疗链 / 单一判据同步（数据表与 4 技能机制一字未改），481 / 486 / 488 / 468 夹具口径随版本戳 549 与首期 13 条 items 同步。**状态**：版本戳 `20260915-549` / electron `26.0915.543`，公告仍 150 行（首期内嵌【489】），475 计数 775，四处同步与 QA catalog 3 项登记；本地记账，未推送、未出包，`deliveries/` 仍是 480 口径 4 件。
+
+- **490 魔王城 4 只普通怪技能第三轮复查（2026-12-15，用户「再次复查4个怪物技能」）**：
+  真实 publish 实机 + VM 逐条复查 4 技能的挂点链、AI 决策链、时停口径与全库淫气扣费路径，
+  修复前留证（大乱杀扣 1 淫气后精奴不弃牌不补回 / 手牌空时剑心 AI 仍返回空卡 /
+  时停单位剑心与打针全绕过 / 同色战术牌不被选中），**修 4 处**：
+  ① `tenri-eva-cards.js` 的 `payRampageIntent`（337 起【大乱杀】专用扣费，
+  全库第三条「消耗杀意」真实路径、不走 `spendIntent`）漏挂 `afterIntentSpend`，
+  489 只补了【粘液】；现扣费后按 `api.intentMax` 补触发，三条路径闭合。
+  ② `demon-castle-skills.js` 的 `aiMove` 剑心分支不看可展示牌，手牌空 / 全 `_pendingDraw` /
+  全无颜色时仍返回剑心技能卡；`useSwordHeart` 失败按口径不消耗限一次，
+  `autoEnemy` 便反复点空卡打到 48 次上限（每轮 450ms ≈ 21 秒卡住出牌阶段，
+  与 331 快乐梦境同款）。现 AI 与结算同用 `vis(actor).find(c => colorOf(c))`，
+  无牌时返回 null 交回默认 AI。
+  ③ 时停守卫漏 4 处（`swordHeartActive` / `useSwordHeart` / `useInjection` / `aiMove`），
+  按 400 复查五「时停按技能归属方禁用技能」补齐 `stopped(actor)`；
+  精奴与忍者的两处 `stopped` 守卫 488 已有，本轮不动。
+  ④ AI 逻辑「使用展示后同颜色手牌」此前只认同色杀牌，
+  现同色可打牌优先杀牌、无杀牌选同色 `targetless` / `allyTarget` 牌，绝不回落异色牌。
+  **夹具同步**：481 / 486 / 488 / 489 护栏与实机版本戳 549→546（bundle 自动升版）、
+  468 A3 首期 14 条 items、475 计数 775→778、484/485/486/489 计数断言与注入表同步、
+  QA catalog 登记 3 项；公告首期内嵌【490】仍 150 行，四处同步。
+  **验证**：490 护栏 8/8 + 12 组 REVERT 全精准、490 真实浏览器实机 7/7、
+  481/488/489 历史实机复跑全绿、check:all 7/7、lint 三项 0、11 组 bundle current。
+  **状态**：版本戳 `20260915-549` / electron `26.0915.546`，本地记账，未推送、未出包，
+  `deliveries/` 仍是 480 口径 4 件；精英/BOSS 怪、普雷希状态流转、30 级与成长 +40%、
+  入口开放仍待单独指令。**如实保留的边界**：替身术防伤在护甲吸收前（护甲全额吸收也会弃牌，
+  「即将受到伤害」广义口径）、无同色牌时 AI 交回默认 AI、healCard 无 `_groupHeal`
+  （敌方治疗不触发【无限暗刃】的 `target.side === "ally"` 分支），均按既有设计，未改机制。
+
+- **491 魔王城 4 只普通怪技能第四轮复查（2026-12-15，用户「再次复查」）**：
+  按 488 用户稿的四条 `aiLogic` 与技能描述逐字反查真实 publish 决策链 / 结算链，
+  修复前 real publish 实机留证（展示后无同色牌时 `BattleAI.choose` 打出异色【黑杀】、
+  群杀打针指定敌方目标整段失败），**修 2 处真 BUG**：
+  ① `aiMove` 剑心展示后分支（`swordHeartColor` 已设置）无同色可打牌时返回 null，
+  `choose` 的 `characterMoves` 链继续走 `tacticMove` / `ensureSlash` 打出异色牌，
+  违背用户稿「使用展示后同颜色手牌」与 490 公告「绝不回落异色牌」；
+  现返回「停止出牌」信号 `{ card: null, target: null }`，`choose` 的 `if (result) return result`
+  直接收口，`autoEnemy` 既有 `!move?.target || !move.card` 判据 break 结束出牌阶段。
+  展示前无可展示牌仍按 490 口径返回 null 交回默认 AI，两者不混淆。
+  ② `useInjection` 弃群体【杀】「改为我方全体恢复」却仍要求 `victim` 合法我方；
+  `target` 为敌方 / 空时整段失败、写「没有合法的我方目标」、牌不弃、无人治疗、限一次未消耗。
+  现 `group` 提前到失败判据之前，`if (!cost || (!group && !victim))`，群体版只要求有实体【杀】可弃，
+  `team(state, actor)` 逐个走 `healUnit`、`line` 仍指公共区；单体版目标判据一字未放宽。
+  **夹具同步**：481/486/488/489/490 护栏与实机版本戳 549→548（bundle 自动升版）、
+  468 A3 首期 15 条 items、475 计数 778→781、484/485/486/489/490 计数断言与注入表同步、
+  QA catalog 登记 3 项；公告首期内嵌【491】仍 150 行，四处同步。
+  **验证**：491 护栏 6/6 + 7 组 REVERT 全精准、491 真实浏览器实机 6/6、
+  481/488/489/490 历史实机复跑全绿、check:all 7/7、lint 三项 0、11 组 bundle current。
+  **状态**：本地记账，未推送、未出包，`deliveries/` 仍是 480 口径 4 件。
+  **如实保留的边界**：替身术防伤在护甲吸收前（护甲全额吸收也会弃牌，
+  「即将受到伤害」广义口径）、`healCard` 无 `_groupHeal`（敌方治疗不触发【无限暗刃】
+  的 `target.side === "ally"` 分支）、群体打针对满血友方仍逐个走统一治疗链（含 0 值飘字），
+  均按既有设计，未改机制。精奴性别判据、忍者载荷矩阵、剑心 `ignoreResponse` 清理链
+  与双精奴同阵营矩阵本轮逐项复验通过，无新 BUG。
