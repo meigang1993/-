@@ -45,13 +45,15 @@ window.DungeonEnemyGroups = (() => {
     };
     return fixedGroup(pool, diff, "elite", groups[id] || [id], state);
   }
-  // 481 骨架期临时指向魔国机械工厂池；488 起 4 只正式普通怪落地，
-  // 普通节点改用正式池（demonCastleEnemies），精英/BOSS 分支仍沿用临时池。
-  // 仍不写 GameData.enemies.demon_castle，避免 testEnemies / 管家手册出现重复怪 id。
+  // 481 骨架期临时指向魔国机械工厂池；488 起普通节点改用 4 只正式普通怪，
+  // 精英/BOSS 分支仍沿用临时池。493 自有分组只供测试选怪 / 模板 / 手册解析，
+  // 副本怪物链仍整体走机械工厂池，避免 fixedGroup 回退采样出错配普通怪。
   function poolFor(run) {
     const key = run?.missionId, own = GameData.enemies?.[key];
+    // 493：精英/BOSS 未设计，enemiesFor / fromIds 一律用临时池。
+    if (key === "demon_castle") return GameData.enemies?.machine_factory || [];
     if (Array.isArray(own) && own.length) return own;
-    return key === "demon_castle" ? (GameData.enemies?.machine_factory || []) : [];
+    return [];
   }
   function enemiesFor(run, type, state = window.state) {
     const diff = GameData.difficulties[run.difficultyId], pool = poolFor(run);
@@ -129,6 +131,9 @@ window.DungeonEnemyGroups = (() => {
   // pickRepeatable / withLabels；精英与 BOSS 从临时池的固定组合里等概率抽取。
   // 正式怪物表完成后替换本分支为自有池组合，不改动其余副本分支。
   function demonCastleEnemies(pool, diff, type, state) {
+    // 493：精英/BOSS 未设计，仍按 481/488 走机械工厂临时池；自有分组上线后
+    // pool 已是 4 只正式普通怪，不能再拿它做 fixedGroup 的回退池。
+    const legacy = GameData.enemies?.machine_factory || [];
     // 488 普通节点使用 4 只正式普通怪（按 ABCD 编号、1~4 只、可重复）。
     if (type === "normal") {
       const count = rand(1, 4, state), picked = [],
@@ -136,10 +141,10 @@ window.DungeonEnemyGroups = (() => {
       for (let i = 0; i < count; i++) picked.push(pickRepeatable(normalPool, picked, state));
       return withLabels(picked.map(e => scaleEnemy(e, diff, type)));
     }
-    if (type === "boss") return fixedGroup(pool, diff, type, sample([
+    if (type === "boss") return fixedGroup(legacy, diff, type, sample([
       ["mecha_minotaur", "mechanical_bull_king", "skeleton_patrol"], ["pursuer_edis"],
     ], state), state);
-    if (type === "elite") return eliteGroup(pool, diff,
+    if (type === "elite") return eliteGroup(legacy, diff,
       sample(["elrana_clone", "krow_doctor", "invader_chiyo"], state), state);
     return [];
   }

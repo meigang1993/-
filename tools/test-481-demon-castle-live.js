@@ -45,7 +45,7 @@ const ck = (n, ok, d) => {
       A.has && A.name === "魔国首都布兰迪克：魔王城" && A.devLocked === true
       && A.devHint === "未开发完成（怪物设计中）" && A.route?.layers === 18
       && A.route?.rest?.[0] === 17 && A.route?.boss?.[0] === 18
-      && A.requiresFlag === "demonCastleUnlocked" && A.meta === "20260915-549", A);
+      && A.requiresFlag === "demonCastleUnlocked" && A.meta === "20260915-552", A);
     ck("A2 参数：金币 230 / 经验 6 倍 / 全局 25 与 1.3 未动",
       A.gold?.goldMultiplier === 230 && A.exp === 6 && A.maxLevel === 25 && A.growthScale === 1.3);
 
@@ -69,8 +69,11 @@ const ck = (n, ok, d) => {
     })()`);
     ck("B1 大厅出征面板显示「未开发完成（怪物设计中）」且出征按钮禁用",
       B.cards === 1 && B.text.includes("未开发完成") && B.disabled === true, B);
-    ck("B2 不新增 GameData.enemies key，testEnemies 零重复 id",
-      !B.poolKeys.includes("demon_castle") && B.testEnemyDup === 0, B.poolKeys);
+    // 493 口径演进：481 骨架期不新增 key 是因为只能指回机械工厂池、会重复 id；
+    // 488 正式怪落地后 493 登记自有分组供测试战斗选怪，4 个 id 全库唯一。
+    ck("B2 493 魔王城自有分组在末位、testEnemies 零重复 id",
+      B.poolKeys.includes("demon_castle")
+      && B.poolKeys[B.poolKeys.length - 1] === "demon_castle" && B.testEnemyDup === 0, B.poolKeys);
     const B3 = await page.evaluate(`(async () => {
       const ok = await window.ServerCore.call("startDungeon", { missionId: "demon_castle", difficultyId: "normal" }, window.state);
       return { ok: !!ok?.ok, status: ok?.outcome || ok?.status || "" };

@@ -56,8 +56,8 @@ check("A1 mission：demon_castle / 18 层 / 17 篝火 / 18 BOSS / devLocked / re
   && F.includes('lockedHint: "首次通关天日国鹰7研究所·冒险级后触发剧情开放"')
   && F.includes("...window.GameEconomy.missionRewards.demon_castle"));
 // ---------- A2 临时池 ----------
-check("A2 临时池：poolFor 回退 machine_factory / demonCastleEnemies 分支 / 1~4 + ABCD / 不新增 enemies key",
-  E.includes("function poolFor(run)") && E.includes('key === "demon_castle" ? (GameData.enemies?.machine_factory || [])')
+check("A2 临时池：poolFor 回退 machine_factory / demonCastleEnemies 分支 / 1~4 + ABCD / 493 自有分组只供选怪",
+  E.includes("function poolFor(run)") && E.includes('if (key === "demon_castle") return GameData.enemies?.machine_factory || [];')
   && E.includes('if (run.missionId === "demon_castle") return demonCastleEnemies(pool, diff, type, state);')
   && E.includes("function demonCastleEnemies(") && E.includes("rand(1, 4, state)")
   && E.includes("pickRepeatable(normalPool, picked, state)") && E.includes("withLabels(")
@@ -99,7 +99,7 @@ check("A5 devLocked 守卫 8 处零改动且生效 / 公告仍 150 行含【481�
     "bounty-task-generator.js", "butler-manual-progress.js"].every(f =>
     read(S + f).includes("devLocked"))
   && files.notice.split("\n").length === 150 && files.notice.includes("【481 魔王城副本骨架")
-  && files.html.includes("20260915-549"));
+  && files.html.includes("20260915-552"));
 // ---------- A6 文档同步 ----------
 check("A6 AGENTS / 开发日记 / 英文契约 / 骨架文档 481 / QA catalog / 479 设计稿尾注",
   files.agents.includes("- **481 魔王城副本骨架落地") && files.diary.includes("## §481 魔王城副本骨架落地")

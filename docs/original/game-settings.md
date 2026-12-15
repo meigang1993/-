@@ -2191,3 +2191,89 @@ edges and the 37-hero denominator. Notice still 150 lines.
   `target.side === "ally"` branch); group injection still calls the unified heal chain
   for full-HP allies (including zero-value floats). Thrall gender rule, ninja payload
   matrix, sword-heart `ignoreResponse` cleanup and double-thrall matrix all re-verified.
+
+## 549 packaging receipt (canonical)
+
+- User: "出 549 包". Follows the 480 long-term discipline: 2 independently
+  extractable ZIPs for the full project + desktop `app.asar` split at the 50M
+  byte boundary; `deliveries/` always holds 4 files, exactly 2 of them `.zip`.
+  Remote baseline `b7e12d76` (491 sync), tree `6441c1b8`, 1984 blobs.
+- Full zip `ops/package/.full/549-full.zip` 80,334,363 B, SHA256 `d2a7bcd1…bf5`;
+  1984 entries with per-entry git blob SHA diff 0; three ledger files taken from
+  remote blob values.
+- **549 grouping detail**: the 487 root asset 「魔国首都布兰迪克：魔王城-素材合集.zip」
+  (26,172,992 B) is an archive asset, not the game runtime, so it goes to part2;
+  otherwise part1 would be 73,163,620 B compressed and break the 49,000,000 B cap.
+  New `make_two_zips_549.py` gives part1 47,037,043 B / 303 entries and part2
+  33,297,342 B / 1681 entries; union still equals all 1984 remote blobs.
+- Desktop: `app.asar` 52,718,576 B (SHA256 `539cbe16…09b`, entry `26.0915.549`)
+  in `deliveries_backup/549-split/`; `.001` 49,000,000 B + `.002` 3,718,576 B,
+  concatenation byte-identical to the original. Old 538 four files backed up.
+- Verification: new `verify_four_files_549.py` 18/18 and `smoke_two_zips_549.js`
+  10/10 (real file:// browser from part1 alone, zero JS errors). The 480 guard's
+  A4 baseline was synced to 549 (8/8, 6 REVERT precise); `check:all` 7/7, lint
+  three zero. Packaging round does not push: remote `main` stays `b7e12d76`.
+
+## 492 desktop zip (canonical)
+
+- User feedback: "桌面怎么都是分卷，360压缩打不开". The 480 `.001`/`.002` byte
+  slices are not archives and cannot be opened by 360-Zip or similar tools.
+  The 480 slice exception is revoked; the desktop build is packed as **one
+  standalone ZIP** (`ZIP_DEFLATED` level 9, single entry `app.asar`), restoring
+  the 471 desktop asar ZIP shape. The 469 "2 independent ZIPs for the full
+  project" rule and the 549 grouping detail remain valid.
+- `deliveries/` always holds **3 files, 3 independently extractable ZIPs**
+  (part1 / part2 / desktop), all ≤49,000,000 B / <50M / ≤49 MiB; no `.001`/`.002`
+  slices, no `.z01` volumes, no merge tool required.
+- 549 landing: `魅魔杀-桌面版-20261215-549.zip` 46,890,686 B
+  (SHA256 `f5a99dd0…5b2`), unpacks byte-identical to the 549 `app.asar`
+  (52,718,576 B / `539cbe16…09b`); slices backed up to
+  `deliveries_backup/549-slices/`. Discipline rewritten as 492 with a 480
+  history section; new `check-492-desktop-zip.js` + injects, 480 guard A group
+  synced, catalog 2 entries, 475 count 783. Packaging/round correction does
+  not push: remote `main` stays `b7e12d76`.
+
+## 493 test enemy picker (canonical)
+
+- User: "测试战斗里面没有新怪物，选择不了，怎么回事". The 481 skeleton-era rule
+  "do not add a demon_castle key to GameData.enemies" (to avoid duplicate ids while
+  the dungeon borrowed the machine-factory pool) was never lifted when 488 shipped
+  the 4 official normal monsters in `GameDataDemonCastleEnemies`. The test-battle
+  picker renders `GameData.testEnemies`, which is flattened from
+  `GameDataWorld.enemies`, so the 549 build showed only 44 enemy cards with none
+  of the new monsters.
+- Fix: append a conditional `demon_castle: window.GameDataDemonCastleEnemies`
+  group last in `data-world.js` (4 unique ids, existing picker indices unchanged);
+  `dungeon-enemies.js` keeps `poolFor` returning the machine-factory temporary
+  pool for demon_castle and elite/BOSS use a `legacy` pool, while normal nodes
+  still use the official 4 with ABCD labels. `testBattleMissionId` reverse lookup
+  now resolves a pure new-monster selection to `demon_castle`.
+- Verified in a real file:// browser: 48 cards, indices 44–47 selectable, battle
+  starts with `missionId=demon_castle`, 4 skills present, portraits 1248×1248,
+  zero JS errors. New guard `check-493-test-enemy-picker.js` + injects and live
+  test, 481/488 fixtures synced, notice still 150 lines with 【493】 embedded,
+  build `20260915-552` / electron `26.0915.552`, catalog 786. Not pushed, no new
+  package: `deliveries/` still holds the 549 three ZIPs without this fix.
+
+## 494 enemy data discipline (canonical)
+
+- User: "为了避免再次发生这种事，记下来，确认带推，推送". The 493 picker gap was a
+  data-source contract gap, not a one-off bug. Long-term rule:
+  `GameDataWorld.enemies` is the single source of truth; `GameData.testEnemies`
+  is flattened from it and feeds the test-battle picker, enemy templates,
+  the butler manual, skill model and bounty tasks.
+- Any new enemy group (including a standalone global like
+  `GameDataDemonCastleEnemies`) must be conditionally expanded into that group,
+  **appended last** so existing picker indices never shift, with unique ids.
+  The 481 skeleton-era "no demon_castle key" temporary ban is explicitly
+  lifted by 493 (it only existed while the dungeon borrowed the machine-factory
+  pool). Before every new enemy group or package, open the real publish browser
+  "准备启程 → 测试战斗" and check each new monster is visible, selectable,
+  starts a battle with skills and portrait, zero JS errors; the package
+ 专项 must include a "picker contains all new monsters" assertion.
+- Guards `check-493-test-enemy-picker.js` + `check-494-enemy-data-discipline.js`
+  with REVERT matrices are permanent; a red guard blocks both packaging and
+  pushing. The 492 packaging discipline and 549 grouping detail are unchanged.
+  Build 20260915-552 / electron 26.0915.552, notice 150 lines, catalog 788.
+  This round confirms and pushes 492 + 493 + 494 together, then does the
+  customary 494-sync bookkeeping push; packaging rounds never push.

@@ -61,17 +61,17 @@ check("B3 hook 10 个契约 token 与 484 B3 口径不变（不含 checkStat）"
 check("B4 484 回执补 485 提速注记（并行前后基线可对照）",
   /## 485 补注：门禁并行化/.test(files.receipt)
   && /18\.4~19\.0 s/.test(files.receipt) && /16\.4~16\.9 s/.test(files.receipt));
-check("B5 QA catalog 登记 485 两项、475 计数夹具 765→767→769→772→775→778→781→781（486 再登记 2 项）",
+check("B5 QA catalog 登记 485 两项、475 计数夹具 765→767→769→772→775→778→781→783→786→788（494 再登记 2 项）",
   ['"check-485-parallel-gates.js"', '"check-485-injects.js"']
     .every(k => files.catalog.includes(k))
-  && /C\.tests\.length === 781/.test(files.audit) && /781 tests/.test(files.audit));
+  && /C\.tests\.length === 788/.test(files.audit) && /788 tests/.test(files.audit));
 const C = require(path.join(ROOT, "tools", "qa-test-catalog.js"));
 // 拼接构造，避免完整文件名被 475 C2 的「无驱动入口」扫描当成新的引用来源。
 const KEEP = ["345-three-audits-live", "drop-enemy-ids", "jamin-skills-relics-strict",
   "resistance-audit", "wendy-tutor-pool"].map(s => "check-" + s + ".js");
 check("C1 不删清单：5 个无驱动护栏文件仍在、catalog validate 通过",
   KEEP.every(f => fs.existsSync(path.join(ROOT, "tools", f)))
-  && C.tests.length === 781 && C.standalone.length === 10
+  && C.tests.length === 788 && C.standalone.length === 10
   && (() => { try { C.validate(ROOT); return true; } catch { return false; } })());
 const total = pass + red.length;
 console.log(`\n485 过期清理与并行门禁护栏  ${pass} / ${total}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
