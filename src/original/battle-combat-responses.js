@@ -49,7 +49,7 @@ window.BattleCombatResponses = (api) => {
         window.BattleLog.add(state,
           `${actor.name} 使用${p.cardName}，偷走并消耗${target.name}的${shown.name}状态牌。`);
       } else {
-        if (!shown.stolenFromUid) shown.stolenFromUid = target.uid; if (b.animQueue) shown._pendingDraw = true; actor.hand.push(shown); window.BattleCards?.syncStatusCards?.(actor);
+        if (!shown.stolenFromUid && !shown.originSide) shown.stolenFromUid = target.uid; if (b.animQueue) shown._pendingDraw = true; actor.hand.push(shown); window.BattleCards?.syncStatusCards?.(actor);
         b.animQueue?.push({ type: "stealCard", fromUid: target.uid, fromSide: target.side, toUid: actor.uid, toSide: actor.side, count: 1, cards: [shown] }); afterHandLost(state, target);
         window.BattleLog.add(state, `${actor.name} 使用${p.cardName}，获得${target.name}一张${shown.suit || ""}${shown.name}。`);
       }
@@ -66,7 +66,7 @@ window.BattleCombatResponses = (api) => {
       target.hand.splice(target.hand.indexOf(shown), 1);
       // 与 AI 路径 gainBorrowedCard 保持一致：牌用完要回到原主牌库，
       // 否则玩家路径会永久占有队友的牌，两条路径行为不一致。
-      if (!shown.stolenFromUid) shown.stolenFromUid = target.uid;
+      if (!shown.stolenFromUid && !shown.originSide) shown.stolenFromUid = target.uid;
       if (b.animQueue) shown._pendingDraw = true;
       actor.hand.push(shown); window.BattleCards?.syncStatusCards?.(actor);
       afterHandLost(state, target);

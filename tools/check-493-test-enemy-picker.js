@@ -139,15 +139,15 @@ check("A7 公告仍 150 行、首期内嵌【493】、468 静态护栏同步 16 
   && has(f.g468, "first.length === 16") && has(f.g468, 'first[15].includes("【493 测试战斗选怪'));
 
 // ---------- A8 版本戳 ----------
-check("A8 版本戳 20260915-552 / electron 26.0915.552",
-  has(f.html, "20260915-552") && has(f.pkg, '"version": "26.0915.552"'));
+check("A8 版本戳 20260915-562 / electron 26.0915.562",
+  has(f.html, "20260915-562") && has(f.pkg, '"version": "26.0915.562"'));
 
 // ---------- A9 catalog 与计数夹具 ----------
-check("A9 QA catalog 登记 493 三项、475 计数 788、492 C2 同步 786",
+check("A9 QA catalog 登记 493 三项、475 计数 797、492 C2 同步 797",
   has(f.catalog, '"check-493-test-enemy-picker.js"')
   && has(f.catalog, '"check-493-injects.js"')
-  && has(f.audit475, "C.tests.length === 788")
-  && has(f.g492, "C.tests.length === 788"));
+  && has(f.audit475, "C.tests.length === 799")
+  && has(f.g492, "C.tests.length === 799"));
 
 // ---------- A10 四处记忆与实机登记 ----------
 check("A10 AGENTS 493 / 开发日记 §493 / 英文契约 493 canonical / 493 实机已登记",

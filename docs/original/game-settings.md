@@ -2277,3 +2277,182 @@ edges and the 37-hero denominator. Notice still 150 lines.
   Build 20260915-552 / electron 26.0915.552, notice 150 lines, catalog 788.
   This round confirms and pushes 492 + 493 + 494 together, then does the
   customary 494-sync bookkeeping push; packaging rounds never push.
+
+## 495 converted-hand loan (canonical)
+
+User: "继承归属。淫技师手套也是转换手牌". Fix for the 494-era gap:
+when a relic/skill converts an entity hand card via `CardUtils.convertAs`
+(刺客胶衣→刺杀, 魅魔钢叉→魅杀, 鬼王扑克→魔法对决/魔弹特攻,
+**淫技技师手套→淫杀**, 疯狂射击→机枪扫杀, 终焉鬼影斩→魔杀),
+the original card is already discarded and the converted card never enters
+any pile, so `resolveBattleDrill` must fall back to `copyPlayable`.
+The copy now inherits `stolenFromUid` / `originSide` from
+`_entitySourceCard` (single source of truth); if neither exists it is marked
+as a loan (`stolenFromUid = 艾伦格`). Enemy-owned cards keep enemy ownership
+and return to the enemy pile — no card is whitened into an ally resource or
+left ownerless in the ally deck cycle. In-place conversions (快乐玩具 /
+冰心双刺剑) keep the original object in hand and move it without copying.
+Long-term rule: any product converted from an entity hand card must inherit
+the source card's ownership in every cross-unit transfer; a red 495 guard
+blocks packaging and pushing. The 248 entity-conversion trigger rule,
+player-visible card names, notice 150 lines,
+492 packaging discipline and 549 grouping detail are unchanged; 11 bundles rebuilt, build auto-bumped `20260915-552`→`20260915-562`, catalog 799.
+
+## 496 share-original audit (canonical)
+
+User: "移动原牌、牌名变回原牌，检查所有交牌类技能有没有同类BUG".
+`resolveBattleDrill` now MOVES the original card and never duplicates:
+`battleDrill` points the picker at `_entitySourceCard` (the entity hand card
+converted by `convertAs`, only when that card really sits in a pile), so the
+prompt bar and battle log show the original card name (刺杀 → 杀（普攻）);
+`pileOf` locates it across every unit's hand/discard/consumed (enemy-owned
+cards may already have been returned to the enemy shared pile) and splices it.
+The 495 `copyPlayable` fallback is deleted; a missing card ends the prompt and
+unlocks (English rule "it must never duplicate that card"). Covers 6
+conversion entries: 刺客胶衣, 魅魔钢叉, 鬼王扑克, **淫技技师手套**,
+疯狂射击, 终焉鬼影斩. In-place conversions (快乐玩具 / 冰心双刺剑) still
+move the original object without copying.
+Full audit of every share/loan skill found and fixed a second real bug:
+`cardIdentity` keeps only `originSide`, not `stolenFromUid`; after a load an
+enemy card has only `originSide=enemy`, and the naked guard
+`if (!card.stolenFromUid) card.stolenFromUid = giver.uid` whitened it into an
+ally resource via `CardOwnership.destination` (same family as the 495 gap,
+and log/pile agree on the wrong side). All 22 assignment sites now use
+`!stolenFromUid && !originSide`, matching the archived "keep existing
+ownership" rule; cross-side steals still tag the enemy victim. All 38
+`hand.push` sites and 21 share/loan entries move the same object (splice +
+push, no card-count growth); 4 designed generators (解答迷惑 / 杀欲窥视 /
+影舞步 / 拷贝魔眼) carry `temporary` / `void` and never enter the deck cycle.
+Long-term rule: no share/transfer entry may create a new card for the deck
+cycle, and ownership writes must check `originSide` first; a red 495/496
+guard blocks packaging and pushing. 11 bundles rebuilt, notice 150 lines,
+492 packaging discipline and 549 grouping detail unchanged, catalog 799.
+
+## 497 daily bug discipline (canonical)
+
+User: "今天修复的BUG记下来，避免后续更新技能没有补上。严格检查今天更新有没有BUG和副作用".
+Three real bugs fixed today, now permanent regression criteria:
+(1) 495/496 converted-hand duplication: relics/skills converting an entity hand
+card via `CardUtils.convertAs` (刺客胶衣, 魅魔钢叉, 鬼王扑克, 淫技技师手套,
+疯狂射击, 终焉鬼影斩) discard the original and never put the product in a pile;
+【战斗演练】 used to `copyPlayable` a new ownerless card into the ally deck
+cycle. It now points the picker at `_entitySourceCard`, locates the original
+with `pileOf` across all units, splices it, shows the original card name, and
+never duplicates. (2) 496 load-time ownership whitening: `cardIdentity`
+keeps `originSide` but not `stolenFromUid`; an enemy card with only
+`originSide=enemy` was tagged `stolenFromUid = giver.uid` by naked guards and
+returned to the ally pile. All 23 ownership assignments now require
+`!stolenFromUid && !originSide`; the reverse case (an ally-owned card stolen
+back by 窃取) is fixed by the same rule. (3) 497 `_repeat` extra-settlement
+copies pass `isEntityCard` but sit in no pile; they used to open a share
+prompt that could not deliver. `battleDrill` now excludes `card?._repeat`.
+Future-skill checklist (must pass for every new/updated skill, relic or
+share entry): (a) register any new `hand.push` site in `PUSH_REGISTRY` and
+state whether it moves the original or is a designed `temporary`/`void`
+generator; no copy-style share; (b) guard every `.stolenFromUid =` with
+`!originSide` and verify `CardOwnership.destination`; (c) every new
+`convertAs` entry carries `convertedFrom` + `_entitySourceCard` and joins the
+495/496 six-entry matrix; (d) verify all three unlock paths of a pending
+share (deliver / skip / missing card) plus `resumeInterruptedActions`;
+(e) `_entitySourceCard` is the single ownership truth, never create an
+ownerless card for the deck cycle. Guards use dynamic scanning (not hardcoded
+counts) and run in the `prebrowser` gate via the catalog battle group.
+Strict recheck of today's 67-file diff: 22 ownership upgrades are pure guard
+additions; `CardOwnership.fix` only sets `originSide` when `stolenFromUid`
+exists and `teamPile` is shared per side, so only the load-time state changes;
+`_repeat`, shared-pile multi-enemy, hook chains, missing-card unlock and
+reverse whitening all pass live browser matrices with zero JS errors.
+11 bundles rebuilt, notice 150 lines, catalog 799, 492 packaging discipline
+and 549 grouping detail unchanged.
+
+## 498 recheck (canonical)
+
+User: "再次复查". Third independent pass over today's 70-file diff found and
+fixed one remaining edge introduced by 496: `pileOf` searched only
+hand/discard/consumed, so if a reshuffle moved the converted original card
+from the discard pile back into the deck while the 战斗演练 prompt was pending,
+delivering it to a teammate hit "card not in any pile → abandon", leaving a
+prompt that shows the original card name but cannot deliver (same family as
+the 497 `_repeat` case, different trigger). Reproduced in the real publish
+browser; `pileOf` now also checks `unit?.deck`, splicing the very same card
+out of the deck into the teammate's hand — total card count unchanged, never
+duplicated, ownership travels with the card.
+Discipline gap closed: all 9 `convertAs(` call sites are now scanned
+dynamically (8-line window after the call, since the extra object spans
+lines); each must carry `_entitySourceCard` or be a registered exception.
+The two exceptions are in-place rewrite (冰心双刺剑, `Object.assign(card,
+converted)`, card itself stays in a pile) and enemy-AI product (无脑冲撞,
+actor.ref !== aileng, never enters battleDrill). REVERT injections simulating
+"future new convertAs missing anchor" and "existing anchor deleted" both turn
+the guard red precisely.
+Strict recheck: 6 conversion entries × normal/loaded-enemy 12 VM cases, 7
+share entries × 2 scenes, hook chains, shared-pile multi-enemy, reverse
+whitening, `_repeat`, missing-card unlock, and the new washed-into-deck scene
+all pass live browser matrices with zero JS errors. The `actor.side !==
+"ally"` branch is an unreachable legacy dead branch (no enemy data source
+defines 战斗演练), not introduced today and left untouched. `check:all` 7/7,
+lint 0, all REVERT matrices precise, historical live suites green. Four-way
+sync and notice embed 【498 再次复查】, notice 150 lines, catalog 799,
+11 bundles current, build auto-bumped; 492 packaging discipline and 549
+grouping detail unchanged.
+
+## 499 four monster skill test (canonical)
+
+User: "测试4个新怪物技能". Dedicated real-publish-browser live suite for the
+four 488 demon-castle normal monsters (19/19), using the real
+`DemonCastleSkills`, `BattleTurnState.resetBeginTurn`, `BattleCards.put`,
+`BattleLines.skill` and 478 cast chain, no mocked settlement.
+- 精华喷射 (魔后的精奴): discard 1 card to restore 1 intent after a teammate
+spends intent; does not help a male spender while a female ally lives; a
+9-point intentMaxBonus state is only increased, never clamped back to 1;
+no self-trigger and no trigger without a discardable card.
+- 替身术 (精灵忍者): entity / virtual / obstacle cards are prevented by
+discarding 1 card into the discard pile; `type:"skill"` payloads and
+`generatedBySkill` non-virtual cards do not trigger; time-stop disables it.
+- 剑心 (龙人剑士): reveals a colored card, same-color cards become
+unrespondable for the turn while off-color cards stay normal; per-turn
+limit and color cleared at begin-turn; AI shows first, plays only same-color
+cards, stops playing when none, and falls back to default AI when nothing is
+showable.
+- 打针 (魅魔护士): discards an entity 【杀】 to heal via the unified
+`healUnit` chain for the unit's magic value (60); a group 【杀】 heals the
+whole team even when the given target is an enemy; failure paths keep the
+card and the per-turn limit; AI only fires on wounded allies.
+All 489/490/491 fixes reproduce as fixed and no regression after 498.
+Pure test round: no new bug, no product code change. Suite registered in the
+catalog battle gate (797→798), 475 fixture 668/658, four-way sync and notice
+embed 【499 4 个新怪物技能测试】, notice still 150 lines, 11 bundles current.
+492 packaging discipline and 549 grouping detail unchanged.
+
+## 500 generic AI intent slash (canonical)
+
+User: "检查通用AI有杀意情况下知不知道继续使用杀牌".
+Conclusion: yes, the generic AI keeps playing 【杀】 cards while it has intent;
+no bug, pure inspection round, no product code change. Dedicated
+real-publish-browser live suite 10/10 using real `BattleAI.choose`,
+`BattleSystem.canPlay`, `BattleSystem.useCard` (including `spendIntent`) and
+the `BattleAutoEnemy` auto-play loop, no mocked settlement.
+Coverage: 3 intent + 4 entity kills → 3 kills played, stopping exactly when
+intent reaches 0; real settlement deducts intent twice with correct log
+lines and a clean damage chain; at intent 0 all entity kills are greyed out
+by the `battle-card-playability.js` single truth source
+`deps.isKillCard(card) && !card.virtual && !intentFree && (actor.intent||0)<=0`;
+the three designed exceptions `noIntentCost` / `virtual` / skill-generated
+kills still play at intent 0; a tactic card taking priority by
+`tacticMove` score still hands the next decision back to kills;
+`frozenSlash` blocks entity kills even with intent; 精华喷射 restoring 1
+intent immediately enables another kill; an `intent=9` capped-up state
+plays 4 kills and still has 5 left (no premature stop at the base cap 1);
+real `autoEnemy` plays 3 kills end-to-end, deducting 1 intent each, no
+idle-spin toward the 48-action limit.
+Mechanism: `choose` has no "one kill per turn" guard (`playedSlashThisTurn`
+only serves relic/discard rules), `autoEnemy` calls `choose` again each
+iteration, `canPlay` filters entity kills against the live `actor.intent`,
+and `spendIntent` deducts 1 per kill — together they make "keep playing
+kills while intent remains, stop when exhausted" hold naturally.
+Discipline: added to the 497 future-skill checklist — no new AI module,
+dedicated `aiMove` or intent-related skill may introduce a once-per-turn
+kill guard or an entry point bypassing `canPlay`; the live suite is in the
+catalog battle gate (798→799), 475 fixture 669/659, four-way sync and notice
+embed 【500 通用 AI 淫气连续出杀复查】, notice still 150 lines, 11 bundles
+current. 492 packaging discipline and 549 grouping detail unchanged.

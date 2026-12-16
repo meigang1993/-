@@ -87,7 +87,7 @@ window.BondiSkills = (() => {
     pile.discard.splice(index, 1);
     entity._bondiClaimed = true;
     entity.bondiRevenge = true;
-    if (!entity.stolenFromUid) entity.stolenFromUid = sourceUserUid(units, actor, sourceCard);
+    if (!entity.stolenFromUid && !entity.originSide) entity.stolenFromUid = sourceUserUid(units, actor, sourceCard);
     if (state.battle.animQueue) entity._pendingDraw = true;
     target.hand.push(entity);
     state.battle.animQueue?.push({ type: "gainCards", fromZone: "public", uid: target.uid, side: target.side, count: 1, cards: [entity] });

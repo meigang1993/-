@@ -166,7 +166,7 @@ window.TenriJaminCombat = (() => {
     // 此前这里写的是 uid/side（动画处理器读 fromUid/fromSide），飞牌起点会
     // 静默退化到公共区、敌方接收样式也不生效。
     card._pendingDraw = true;
-    if (!card.stolenFromUid) card.stolenFromUid = actor.uid;
+    if (!card.stolenFromUid && !card.originSide) card.stolenFromUid = actor.uid;
     (receiver.hand ||= []).push(card);
     window.NoaCharmSkills?.onHandGained?.(window.state, receiver);
     window.BattleCards?.syncStatusCards?.(receiver);

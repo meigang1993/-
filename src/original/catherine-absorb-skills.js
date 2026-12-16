@@ -29,7 +29,7 @@ window.CatherineAbsorbSkills = ({
         // 回收的是队友用过的牌，弃置时须回到该队友牌堆，否则等于把队友的牌转成自己的。
         // 但若该牌本就是队友从敌方夺来的（已有 stolenFromUid 指向敌方），必须保留原归属：
         // 友方只是临时持有，牌仍属敌方阵营，凯瑟琳弃置时要回到敌方牌堆，不能洗成友方的。
-        if (!gained.stolenFromUid) gained.stolenFromUid = actor.uid;
+        if (!gained.stolenFromUid && !gained.originSide) gained.stolenFromUid = actor.uid;
         if (battle.animQueue) gained._pendingDraw = true;
         unit.hand.push(gained);
         window.BattleCards?.syncStatusCards?.(unit);

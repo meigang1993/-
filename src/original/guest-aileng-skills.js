@@ -69,14 +69,45 @@ window.GuestAilengSkills = (() => {
   function afterCardPlayed(state, actor, card) {
     if (actor?.ref === "aileng") battleDrill(state, actor, card);
   }
+  // 496/498 移动原牌：找出这张牌当前所在的堆（同阵营共享 pileStats 会重复引用，
+  // 取第一个命中即可；归属固化后的敌方牌可能已回到敌方共享堆）。
+  // 498：deck 也必须查——挂起期间若发生洗牌，转换原牌会从 discard 被洗回摸牌堆，
+  // 只查 hand/discard/consumed 会走「找不到原牌→放弃发动」，提示交牌却交不出。
+  // 从 deck 就地 splice 出来交给队友仍是移动同一对象、牌堆总数守恒、绝不复制。
+  function pileOf(battle, card) {
+    const seen = new Set();
+    for (const unit of (battle?.allies || []).concat(battle?.enemies || [])) {
+      for (const pile of [unit?.hand, unit?.discard, unit?.consumed, unit?.deck]) {
+        if (Array.isArray(pile) && !seen.has(pile)) {
+          seen.add(pile);
+          if (pile.includes(card)) return pile;
+        }
+      }
+    }
+    return null;
+  }
   function battleDrill(state, actor, card) {
     // 战斗演练只接管玩家真正使用的实体牌：妖刀村雨等虚拟杀、技能生成牌、
     // 技能卡与非牌伤害载荷都不弹交牌提示，尤其避免在准备阶段把 battle.locked 挂死。
-    if (!hasSkill(actor, "战斗演练") || !isEntityCard(card) || (!isSlash(card) && card.type !== "tactic")) return;
+    // 497：【克罗研究记录】额外结算的 _repeat 展开副本虽被 isEntityCard 放行（248 纪律、
+    // 供看破/后空翻抵消），但它不是玩家打出的实体牌、也永远不在任何堆里；
+    // 若挂起交牌提示，点队友只会走「找不到原牌→放弃发动」，等于提示要交牌却交不出。
+    // 直接在入口排除，与原注释「只接管玩家真正使用的实体牌」口径一致。
+    if (!hasSkill(actor, "战斗演练") || card?._repeat || !isEntityCard(card)
+      || (!isSlash(card) && card.type !== "tactic")) return;
     const receivers = state.battle.allies.filter(unit => unit.uid !== actor.uid && alive(unit));
     if (!receivers.length) return;
+    // 496 转换手牌交出的是「被转换的实体原牌」：convertAs 打出时转换的产物
+    // 带 convertedFrom / _entitySourceCard、原牌已按归属进入弃牌堆，产物从未入堆。
+    // 覆盖 6 类入口：刺客胶衣→刺杀、魅魔钢叉→魅杀、鬼王扑克→魔法对决/魔弹特攻、
+    // 淫技技师手套→淫杀、疯狂射击→机枪扫杀、终焉鬼影斩→魔杀。
+    // 挂起时就改指向原牌，提示条与战报的牌名一并变回原牌名（如【刺杀】→【杀（普攻）】）。
+    // 只有原牌确实在某个堆里才替换，避免 _repeat 等展开副本的 _entitySourceCard 误伤。
+    const source = card?._entitySourceCard;
+    const shareCard = source && source !== card && !!card.convertedFrom && !card.virtual
+      && pileOf(state.battle, source) ? source : card;
     // 非锁定技：挂起「不交」提示时不播台词/字幕；确认交牌由 resolveBattleDrill 播放。
-    if (actor.side === "ally") { state.battle.ailengDrillPicker = { actorUid: actor.uid, card }; state.battle.locked = true; return; }
+    if (actor.side === "ally") { state.battle.ailengDrillPicker = { actorUid: actor.uid, card: shareCard }; state.battle.locked = true; return; }
     resolveBattleDrill(state, receivers.sort((a, b) => visible(a).length - visible(b).length)[0].uid);
   }
   function resolveBattleDrill(state, targetUid) {
@@ -86,15 +117,21 @@ window.GuestAilengSkills = (() => {
     if (!picker || !actor) return false;
     if (!targetUid) { battle.ailengDrillPicker = null; battle.locked = false; window.BattleLog.add(state, `${actor.name} 放弃发动战斗演练。`); return true; }
     if (!receiver) return false;
-    const card = picker.card, handIndex = actor.hand.indexOf(card), pile = [actor.discard, actor.consumed].find(cards => cards?.includes(card));
-    if (handIndex >= 0) actor.hand.splice(handIndex, 1);
-    else if (pile) pile.splice(pile.indexOf(card), 1);
-    const moved = handIndex >= 0 || pile ? card : window.CardUtils.copyPlayable(card);
-    if (!moved.name) return false;
-    if (battle.animQueue) moved._pendingDraw = true;
-    // 战斗演练=借：原牌仍属艾伦格（复制品无原主，不标记）
-    if (moved === card && !moved.stolenFromUid) moved.stolenFromUid = actor.uid;
-    receiver.hand.push(moved); window.NoaCharmSkills?.onHandGained?.(window.state, receiver); battle.animQueue?.push({ type: "giveCards", fromUid: actor.uid, fromSide: actor.side, toUid: receiver.uid, toSide: receiver.side, count: 1, cards: [moved] });
+    // 496 只移动、绝不复制：牌在手牌或任意弃牌/消耗堆里，就地 splice 出来交给队友。
+    // 495 的 copyPlayable 兜底会凭空新建一张牌（牌堆净 +1），与英文契约
+    // "it must never duplicate that card" 冲突，已删除；找不到时按放弃发动收口解锁。
+    const card = picker.card, pile = pileOf(battle, card);
+    if (!pile || !card?.name) {
+      battle.ailengDrillPicker = null; battle.locked = false;
+      window.BattleLog.add(state, `${actor.name} 的战斗演练未能交出${card?.name || "卡牌"}：该牌已不在牌堆。`);
+      return true;
+    }
+    pile.splice(pile.indexOf(card), 1);
+    if (battle.animQueue) card._pendingDraw = true;
+    // 移动的就是原牌自身，归属天然随牌走：已有 stolenFromUid / originSide 一律保留，
+    // 无归属才按「借」标记艾伦格为原主（敌方偷来的牌不会洗成我方资源）。
+    if (!card.stolenFromUid && !card.originSide) card.stolenFromUid = actor.uid;
+    receiver.hand.push(card); window.NoaCharmSkills?.onHandGained?.(window.state, receiver); battle.animQueue?.push({ type: "giveCards", fromUid: actor.uid, fromSide: actor.side, toUid: receiver.uid, toSide: receiver.side, count: 1, cards: [card] });
     battle.ailengDrillPicker = null; battle.locked = false; line(state, actor, "战斗演练", receiver); window.BattleLog.add(state, `${actor.name} 发动战斗演练，将${card.name}交给${receiver.name}。`);
     return true;
   }

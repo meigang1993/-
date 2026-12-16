@@ -102,10 +102,10 @@ check("B5 549 字节分片已移出 deliveries 并备份、旧 538 桌面版 ZIP
 check("C1 AGENTS 492 条目 / 开发日记 §492 / 英文契约 492 canonical 同步",
   has(f.agents, "- **492 桌面版") && has(f.diary, "## §492 桌面版")
   && has(f.english, "492 desktop zip (canonical)"));
-check("C2 QA catalog 登记 492 两项、475 计数夹具同步 788",
+check("C2 QA catalog 登记 492 两项、475 计数夹具同步 797",
   has(f.catalog, '"check-492-desktop-zip.js"')
   && has(f.catalog, '"check-492-injects.js"')
-  && has(f.audit475, "C.tests.length === 788"));
+  && has(f.audit475, "C.tests.length === 799"));
 check("C3 480 护栏 A 组同步为 492 口径、B 组纪律锚点与 6 组 REVERT 不动",
   has(f.guard480, "492 口径夹具同步")
   && has(f.guard480, 'check("A1 deliveries 恰好 3 文件')

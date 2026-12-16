@@ -59,7 +59,7 @@ window.CatherineSkills = (() => {
         `${actor.name} 使用窃取，移除并消耗${victim.name}的${card.name}状态牌。`);
       return true;
     }
-    if (!card.stolenFromUid) card.stolenFromUid = victim.uid;
+    if (!card.stolenFromUid && !card.originSide) card.stolenFromUid = victim.uid;
     if (battle.animQueue) card._pendingDraw = true;
     receiver.hand.push(card);
     window.NoaCharmSkills?.onHandGained?.(window.state, receiver);

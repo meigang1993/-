@@ -20,7 +20,7 @@ window.GerdaSkills = (() => {
     const battle = state?.battle;
     actor.hand.splice(actor.hand.indexOf(given), 1);
     // 标明原主：跨阵营交牌，牌弃置时须回到原主牌堆，不变成我方资源。
-    if (!given.stolenFromUid) given.stolenFromUid = actor.uid;
+    if (!given.stolenFromUid && !given.originSide) given.stolenFromUid = actor.uid;
     if (battle?.animQueue) given._pendingDraw = true;
     target.hand.push(given);
     window.NoaCharmSkills?.onHandGained?.(state, target);
