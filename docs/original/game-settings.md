@@ -2562,3 +2562,32 @@ synced to "no limit" (non-empty file only); B-group discipline anchors,
 A-group static contracts and REVERT matrices untouched;
 `verify_three_zips_564.py` checks 02/14 synced; discipline gained a
 "565 口径演进" section, 564 record retained as history.
+
+## 566 card flight anchor self-healing (canonical)
+
+User reported the enemy's 与我一战 card staying at the top-left instead of flying to the
+player, then asked to audit **all cards** for the same class of bug. The audit found it is not
+duel-specific: all 60 entity card types share it. `ui-battle-scene.js` rebuilds the whole
+`.battle-screen` innerHTML on every render, while `enemyPlay` / `virtualPlay`, `flyPlay` /
+`flyPlayAoe`, `playCard` and transfer animations cache `.unit-art` / `.public-zone` elements
+before their `await waitHold` / `await ready` windows. A throttled render inside such a window
+detaches those anchors; `getBoundingClientRect()` becomes all-zero and
+`BattleEffectGeometry.center()` returns (0,0), so both the flying card and its target line land
+in the top-left corner (pre-fix real-publish evidence: 4 representative cards under
+renderDuringWait all had first=(0,0), width 0px, single-frame tracks).
+
+Fix: `center()` gained `refreshAnchor`, a single source of truth, and `BattleEffectCardDOM.create` now parks a newly created flying card off-screen until the caller sets left/top (no first-frame flash at the body default position); that re-resolves a stale
+element by `[data-target]` uid, `.public-zone`, `[data-pile-zone]` or `[data-hand-owner]`
+against the current DOM; `BattleEffectUtils.center` exposes the same function to every flight
+chain. No mechanics, numbers, 383 skill-card no-flight, 464 targetless exemption, 477
+one-line-per-cast discipline, flight chains or scene renderer were changed; no second line or
+flight entry was added. After the fix: 60 card types x normal / render-during-wait = 120
+scenarios, 120/120 flights start at the enemy portrait, 102 line geometries correct
+(42 single-target + 5 AoE + 4 ally-target, doubled), 18 targetless self-buff scenarios stay
+line-free by design, zero JS errors. Added `check-566-card-anchor-stale.js` (10 static + VM
+checks), `check-566-injects.js` (14 REVERT keys) and `test-566-card-anchor-stale-live.js`;
+four-way docs sync, inlined 【566】 notice (still 150 lines), catalog 3 entries (802→805,
+lives 670→671), 475 counter and lineage-chain sync, 21 version-stamp fixtures 564→565
+(auto-bumped `20260915-567` / electron `26.0915.567`), 11 bundles current.
+Repair round: no push, no package; remote `main` stays `fa7968ef`, deliveries stay the 564
+three ZIPs.

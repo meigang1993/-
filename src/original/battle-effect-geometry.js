@@ -1,6 +1,36 @@
 window.BattleEffectGeometry = (() => {
+  // 566 全库飞牌 / 指向线锚点自愈：render 会在动画等待窗口内整段重建
+  // .battle-screen 的 innerHTML，先前缓存的 .unit-art / .public-zone 等元素
+  // 随之脱离文档，getBoundingClientRect() 全零，飞牌与线被算到 (0,0) 左上角
+  //（用户反馈「敌方使用与我一战牌在左上角，没有飞往玩家角色」的根因）。
+  // 这里按 uid / 区域类型实时重查当前 DOM，覆盖敌方 enemyPlay、virtualPlay、
+  // 玩家 playCard、飞牌飞行、弃牌与摸牌转移等所有走 center() 的动画链。
+  const refreshAnchor = element => {
+    if (typeof document === "undefined" || !element) return null;
+    const rect = element.getBoundingClientRect?.();
+    const stale = element.isConnected === false
+      || !rect || (rect.width <= 0 && rect.height <= 0);
+    if (!stale) return element;
+    const uid = element.closest?.("[data-target]")?.dataset?.target;
+    if (uid) {
+      const fresh = document.querySelector(`[data-target="${uid}"] .unit-art`);
+      if (fresh) return fresh;
+    }
+    if (element.classList?.contains("public-zone"))
+      return document.querySelector(".public-zone");
+    const pile = element.dataset?.pileZone;
+    if (pile) {
+      const side = element.closest?.(".pile-stats")?.classList.contains("enemy")
+        ? "enemy" : "ally";
+      return document.querySelector(`.pile-stats.${side} [data-pile-zone="${pile}"]`);
+    }
+    const owner = element.dataset?.handOwner;
+    if (owner) return document.querySelector(`.active-hand[data-hand-owner="${owner}"]`);
+    return null;
+  };
   const center = element => {
-    const rect = element.getBoundingClientRect();
+    const rect = refreshAnchor(element)?.getBoundingClientRect?.();
+    if (!rect) return { x: 0, y: 0 };
     return {
       x: rect.left + rect.width / 2,
       y: rect.top + rect.height / 2,

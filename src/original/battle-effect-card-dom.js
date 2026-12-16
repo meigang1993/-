@@ -90,6 +90,10 @@ window.BattleEffectCardDOM = (() => {
         <div class="card-flight-side card-flight-back" aria-hidden="true"></div>
       </div>`;
     bindArt(shell);
+    // 566：创建到调用方设 left/top 之间（含 ready() 等美术解码）元素会停在
+    // body 默认位置闪一帧，先离屏，所有飞行链设置坐标后才进入视野。
+    shell.style.left = "-9999px";
+    shell.style.top = "-9999px";
     document.body.appendChild(shell);
     return shell;
   }

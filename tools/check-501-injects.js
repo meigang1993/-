@@ -21,8 +21,8 @@ const injects = {
   noDiary: f => { f.diary = f.diary.replace(/## §501/g, "## §599"); },
   noEnglish: f => { f.english = f.english.replace("501 demon castle BGM and picker role (canonical)", "501X"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-501-demon-castle-bgm-role.js",', '"check-501X.js",'); },
-  noAudit475: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === 802/g, "C.tests.length === 799"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-564/g, "20260915-562"); },
+  noAudit475: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === 805/g, "C.tests.length === 799"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-567/g, "20260915-562"); },
 };
 module.exports = injects;
 module.exports.expected = expected;
