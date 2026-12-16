@@ -1,5 +1,5 @@
 /* global GameBGM */
-// BGM 全量可播放性检查：28 首被引用的曲目逐首走真实 WebAudio 适配器，
+// BGM 全量可播放性检查：全部被引用的曲目（501 起含魔王城普通战斗曲）逐首走真实 WebAudio 适配器，
 // 并覆盖 bgm.js 的 4 个 track key、battleTrack 回落链、bgmOverride、
 // primeBattle、时停挂起/恢复、胜利停止后回大厅，以及 file: 协议原生回退路径。
 // REVERT=<组> 对源码做真实替换，要求对应组精准打红。
@@ -54,11 +54,13 @@ try {
     return Number(out) || 0;
   });
 } catch (_) { durations = list.map(() => 0); }
-check("A", "A5 28 首均可被解码（ffprobe duration > 0）", durations.every(d => d > 0),
+check("A", "A5 全部引用曲目均可被解码（ffprobe duration > 0）", durations.every(d => d > 0),
   `min=${Math.min(...durations).toFixed(2)}s max=${Math.max(...durations).toFixed(2)}s`);
-// 337：用户提供的未压缩源素材（帕琦琦 / 夏娃）逐字节接入，单独计量，
+// 337/347/501：用户提供的未压缩源素材（帕琦琦 / 夏娃 / 缝合女尸领主 /
+// 魔王城普通战斗曲）逐字节接入，单独计量，
 // 与 check-asset-budget.js 的 SHA256 白名单同口径，不挤占既有场景音频预算。
-const UNCOMPRESSED_SOURCE = new Set(["pakiki.fc9e11ec.ogg", "eva.c7fe06c3.ogg"]);
+const UNCOMPRESSED_SOURCE = new Set(["pakiki.fc9e11ec.ogg", "eva.c7fe06c3.ogg",
+  "merged-ghouls.c9517ec8.ogg", "demon-castle-battle.18cccf0b.ogg"]);
 check("A", "A6 每首都 < 场景音频上限 1.75 MiB（未压缩源素材按白名单豁免）",
   files.every(p => UNCOMPRESSED_SOURCE.has(path.basename(p))
     || fs.statSync(p).size <= 1750 * 1024));

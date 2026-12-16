@@ -1,0 +1,27 @@
+// 501 魔王城 BGM 与选怪定位护栏 REVERT 注入表：纯内存字符串替换，绝不改磁盘文件。
+const expected = {
+  noBgm: ["A3", "B1", "B2"], noRole: ["A1", "B2"], noAudioSha: ["A4"], noBudgetPath: ["A4"],
+  noPlayableWhitelist: ["A4"], noNotice: ["A6"], noAgents: ["A6"], noDiary: ["A6"],
+  noEnglish: ["A6"], noCatalog: ["A6"], noAudit475: ["A6"], noVersion: ["A6"],
+};
+const injects = {
+  noBgm: f => { f.future = f.future.replace(
+    '    bgm: "./assets/new-bgm/demon-castle-battle.18cccf0b.ogg",\n', ""); },
+  noRole: f => { f.enemies = f.enemies.replace(/, role: "[^"]+"/g, ""); },
+  noAudioSha: f => { f.budget = f.budget.replace(
+    "18cccf0b9a0836012f1ead089eff29dd29f36ee2ac23ef108f80a1bd65c14d0e",
+    "0000000000000000000000000000000000000000000000000000000000000000"); },
+  noBudgetPath: f => { f.budget = f.budget.replace(
+    '  "assets/new-bgm/demon-castle-battle.18cccf0b.ogg":\n', '  "assets/new-bgm/other.ogg":\n'); },
+  noPlayableWhitelist: f => { f.bgmPlayable = f.bgmPlayable.replace(
+    '"demon-castle-battle.18cccf0b.ogg"', '"other.ogg"'); },
+  noNotice: f => { f.notice = f.notice.replace("【501 魔王城 BGM 与选怪定位】", "【501X】"); },
+  noAgents: f => { f.agents = f.agents.replace("- **501 魔王城 BGM", "- **501X 魔王城 BGM"); },
+  noDiary: f => { f.diary = f.diary.replace("## §501", "## §599"); },
+  noEnglish: f => { f.english = f.english.replace("501 demon castle BGM and picker role (canonical)", "501X"); },
+  noCatalog: f => { f.catalog = f.catalog.replace('"check-501-demon-castle-bgm-role.js",', '"check-501X.js",'); },
+  noAudit475: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === 802/g, "C.tests.length === 799"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-564/g, "20260915-562"); },
+};
+module.exports = injects;
+module.exports.expected = expected;

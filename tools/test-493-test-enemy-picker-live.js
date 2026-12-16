@@ -51,7 +51,7 @@ const SKILLS = ["精华喷射", "替身术", "剑心", "打针"];
       && A.newCards.map(x => x.idx).join() === "44,45,46,47" && A.dup === 0, A);
     ck("A2 自有分组进 enemies keys、既有 index 0 不漂移、版本戳 552",
       A.poolKeys[A.poolKeys.length - 1] === "demon_castle" && A.first === "mechanical_goblin"
-      && A.meta === "20260915-562", { keys: A.poolKeys, first: A.first, meta: A.meta });
+      && A.meta === "20260915-564", { keys: A.poolKeys, first: A.first, meta: A.meta });
 
     // 真实点击：先取消默认选中的 index 0，再点 4 只新怪
     await page.locator('[data-test-enemy="0"]').click();
@@ -97,9 +97,11 @@ const SKILLS = ["精华喷射", "替身术", "剑心", "打针"];
       mixed: testBattleMissionId([0, 44]),
       trackPure: window.GameBGM?.battleTrack?.("demon_castle", []),
     }))()`);
-    ck("A6 纯新怪选 demon_castle、混合回退 machine_factory、BGM 轨道口径不变",
+    // 501：demon_castle 接上魔王城普通战斗曲后，纯新怪选的 battleTrack 从默认
+    // battle 键（机械工厂曲）改为 mission.bgm；混合回退与选怪分组反查一字未动。
+    ck("A6 纯新怪选 demon_castle、混合回退 machine_factory、501 新曲接线",
       D.pure === "demon_castle" && D.mixed === "machine_factory"
-      && D.trackPure === "battle", D);
+      && D.trackPure === "./assets/new-bgm/demon-castle-battle.18cccf0b.ogg", D);
     ck("Z 全程零 JS 错误", errors.length === 0, errors.slice(0, 4));
   } finally { await browser.close(); }
   const red = R.filter(x => !x[1]);

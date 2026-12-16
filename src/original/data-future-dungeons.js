@@ -28,6 +28,11 @@ window.GameDataFutureDungeons = [
     devHint: "未开发完成（怪物设计中）",
     reward: { gold: 0, ...window.GameEconomy.missionRewards.demon_castle },
     subtitle: "贝丝妲向魔后艾恩寄出挑战书，魔王军四大将普雷希、盖伊、凯西姆、玛薇卡迎战",
+    // 501：素材合集包「魔王城普通战斗.ogg」逐字节接入，作为魔王城副本战斗曲。
+    // 4 只正式普通怪无专属 BGM（台账 482/487：4 张立绘无对应 BGM），
+    // battleTrack 按「敌人专属曲 → mission.bgm → 默认 battle」回落到此曲；
+    // 测试战斗纯选 4 只新怪时由 testBattleMissionId 反查为 demon_castle，同一链生效。
+    bgm: "./assets/new-bgm/demon-castle-battle.18cccf0b.ogg",
     route: { type: "fixed-random", layers: 18, rest: [17], boss: [18] },
   },
 ];

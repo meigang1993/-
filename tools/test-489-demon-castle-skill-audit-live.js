@@ -187,7 +187,7 @@ const ck = (n, ok, d) => {
       four: !!(window.GameDataDemonCastleEnemies?.length === 4 && window.DemonCastleSkills?.aiMove),
     }))()`);
     ck("F1 公告内嵌【489】、版本戳 549、4 怪与技能模块在位",
-      F.notice === true && F.meta === "20260915-562" && F.four === true, F);
+      F.notice === true && F.meta === "20260915-564" && F.four === true, F);
     const badErrors = errs.filter(e => !/favicon|404 \(Not Found\)/.test(e));
     ck("Z 零 JS 错误", badErrors.length === 0, badErrors.slice(0, 5));
     console.log(`\n489 复查实机 ${pass} 通过 / ${fail} 失败`);

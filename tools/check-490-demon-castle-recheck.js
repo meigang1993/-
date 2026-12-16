@@ -89,7 +89,7 @@ check("A6 4 技能本体与描述零改动（数据表 / 4 条 text / 4 条 aiLo
   && has(f.skills, "function useSkillCard") && has(f.skills, "function aiMove")
   && has(f.skills, "U()?.isEntityOrVirtualCard?.(card)")
   && has(f.skills, "api?.specials?.healUnit?.(state, actor, unit, healCard)"));
-check("A7 公告首期内嵌【490】仍 150 行、四处同步、catalog 3 项、475 计数 797、版本戳 549",
+check("A7 公告首期内嵌【490】仍 150 行、四处同步、catalog 3 项、475 计数 802、版本戳 549",
   has(f.notice, "【490 魔王城 4 只普通怪技能第三轮复查")
   && f.notice.split("\n").length === 150
   && has(f.agents, "490 魔王城 4 只普通怪技能第三轮复查")
@@ -97,8 +97,8 @@ check("A7 公告首期内嵌【490】仍 150 行、四处同步、catalog 3 项�
   && has(f.catalog, '"check-490-demon-castle-recheck.js"')
   && has(f.catalog, '"check-490-injects.js"')
   && has(f.catalog, '"test-490-demon-castle-recheck-live.js"')
-  && has(f.audit475, "C.tests.length === 799")
-  && has(f.html, "20260915-562"));
+  && has(f.audit475, "C.tests.length === 802")
+  && has(f.html, "20260915-564"));
 
 // ---------- B VM 真实执行 ----------
 let vmOk = true, vmDetail = "";

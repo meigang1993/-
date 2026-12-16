@@ -2486,3 +2486,31 @@ Package round does not push: remote ref still `9a2aa23c`, build
 `20260915-562` / electron `26.0915.562`, notice 150 lines, catalog 799,
 11 bundles current unchanged. Only the two guard baselines and the
 four-way receipts are pending for the next push.
+
+## 501 demon castle BGM and picker role (canonical)
+
+User supplied a screenshot: the four new monsters had no descriptor line under
+their names in the test-battle picker, and the battle BGM was the machine
+factory theme instead of the new demon castle music.
+Root causes: (1) `VillaTestUI.selectable` renders `<p class="role-line">` only
+when `u.role` exists, and the four 488 monster entries had no `role`;
+(2) the `demon_castle` mission had no `bgm`, so `GameBGM.battleTrack` fell
+through to the default `battle` key = `machine-factory-battle.ogg`, even though
+`testBattleMissionId` already resolved a pure four-monster selection to
+`demon_castle`.
+Fix: added four roles (弃牌补淫气 / 弃牌防伤 / 同色不可响应 / 弃杀治疗) with no
+change to stats, skill text or AI logic; copied `魔王城普通战斗.ogg` byte-for-byte
+from the 487 asset bundle to
+`publish/assets/new-bgm/demon-castle-battle.18cccf0b.ogg`
+(4,409,710 B, SHA256 `18cccf0b…14d0e`, Vorbis 44100Hz 2ch / 193.75s) and set
+it as `mission.bgm`. Asset-budget and BGM-playability uncompressed-source
+whitelists synced; check-resources 366 refs. Pure four-monster test battles and
+future dungeon battles now resolve the new track; mixed selections still fall
+back to machine_factory. The four normal monsters have no personal BGM, and
+the three four-general character themes await the undesigned elite/boss entries.
+Guards: `check-501-demon-castle-bgm-role.js` 8/8 (static + VM real selection
+chain) with 12 precise REVERT groups, and
+`test-501-demon-castle-bgm-role-live.js` 6/6 in a real browser.
+Catalog 802, notice 150 lines with an embedded 【501】 note, build
+`20260915-564` / electron `26.0915.564`, 11 bundles current. Not pushed, no
+package issued.

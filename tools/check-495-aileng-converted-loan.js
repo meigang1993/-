@@ -47,14 +47,14 @@ check("A2 源码注释锚点：496 移动原牌、_entitySourceCard 单一真相
   has(f.src, "496/498 移动原牌") && has(f.src, "496 转换手牌交出的是")
   && has(f.src, "只移动、绝不复制") && has(f.src, "淫技技师手套")
   && !has(f.src, "window.CardUtils.copyPlayable"));
-check("A3 catalog 799 / 475 计数 797 / 494 A6 同步 794 / 公告仍 150 行 / 版本戳 557（11 组 bundle 重建）",
+check("A3 catalog 802 / 475 计数 802 / 494 A6 同步 794 / 公告仍 150 行 / 版本戳 557（11 组 bundle 重建）",
   has(f.catalog, '"check-495-aileng-converted-loan.js"')
   && has(f.catalog, '"check-495-injects.js"')
   && has(f.catalog, '"check-496-share-audit.js"')
-  && has(f.audit475, "C.tests.length === 799")
-  && has(f.g494, "C.tests.length === 799")
+  && has(f.audit475, "C.tests.length === 802")
+  && has(f.g494, "C.tests.length === 802")
   && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-562") && has(f.pkg, '"version": "26.0915.562"'));
+  && has(f.html, "20260915-564") && has(f.pkg, '"version": "26.0915.564"'));
 
 // ---------- B VM 真实执行 ----------
 const ENTRIES = [

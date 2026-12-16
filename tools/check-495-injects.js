@@ -16,7 +16,7 @@ const injects = {
   noSourceAnchor: f => { f.src = f.src.replace("只移动、绝不复制", "找不到时按模板复制一份"); },
   noCatalog495: f => { f.catalog = f.catalog.replace(
     '"check-495-aileng-converted-loan.js",', '"check-495-aileng-converted-loanX.js",'); },
-  noCounts794: f => { f.audit475 = f.audit475.replace("C.tests.length === 799", "C.tests.length === 791"); },
+  noCounts794: f => { f.audit475 = f.audit475.replace("C.tests.length === 802", "C.tests.length === 791"); },
   noNotice150: f => { f.notice += "\n// extra line to break 150"; },
   noShareCard: f => { f.src = f.src.replace(
     "    const shareCard = source && source !== card && !!card.convertedFrom && !card.virtual\n      && pileOf(state.battle, source) ? source : card;",

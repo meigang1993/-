@@ -87,17 +87,17 @@ check("A6 4 技能本体与 488 挂点零回归（数据表 / 6 挂点 / 限一�
   && has(f.once, '["demonCastleSwordHeart", "usedSwordHeart"]')
   && has(f.once, '["demonCastleInjection", "usedInjection"]')
   && (f.skills.match(/window\.BattleLines\?\.skill\?\./g) || []).length === 1);
-check("A7 公告首期内嵌【489】仍 150 行、四处同步、catalog 3 项、475 计数 797、版本戳 549",
+check("A7 公告首期内嵌【489】仍 150 行、四处同步、catalog 3 项、475 计数 802、版本戳 549",
   has(f.notice, "【489 魔王城 4 只普通怪技能复查") && f.notice.split("\n").length === 150
   && has(f.agents, "489 魔王城 4 只普通怪技能复查") && has(f.diary, "§489")
   && has(f.english, "489 demon castle skill audit")
   && ['"check-489-demon-castle-skill-audit.js"', '"check-489-injects.js"',
     '"test-489-demon-castle-skill-audit-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 799")
-  && has(f.html, "20260915-562")
+  && has(f.audit475, "C.tests.length === 802")
+  && has(f.html, "20260915-564")
   && has(f.guard488, "489")
-  && has(f.guard481, "20260915-562")
-  && has(f.guard486, "20260915-562"));
+  && has(f.guard481, "20260915-564")
+  && has(f.guard486, "20260915-564"));
 
 // ---------- B VM 真实执行：修复后的技能模块 + 回合状态 ----------
 let vmOk = true, vmDetail = "";

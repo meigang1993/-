@@ -45,6 +45,10 @@ const UNCOMPRESSED_SOURCE_AUDIO = Object.freeze({
   // 逐字节接入，未压缩未转码，SHA256 与素材清单一致。
   "assets/new-bgm/merged-ghouls.c9517ec8.ogg":
     "c9517ec8fb8573dd3bf1368dd06d737362f98e967e0cfd64acf70f4265a1def6",
+  // 501 魔王城普通战斗曲：487 素材合集包「魔王城普通战斗.ogg」逐字节接入，
+  // 未压缩未转码，SHA256 与素材清单/台账一致（193.75s / 4,409,710 B）。
+  "assets/new-bgm/demon-castle-battle.18cccf0b.ogg":
+    "18cccf0b9a0836012f1ead089eff29dd29f36ee2ac23ef108f80a1bd65c14d0e",
 });
 
 function criticalAssets() {
