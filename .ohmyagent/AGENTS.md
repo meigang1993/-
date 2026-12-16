@@ -677,3 +677,16 @@
 - **566 全库飞牌锚点自愈**（用户「与我一战和魔法对决飞牌异常，我看到敌方使用与我一战牌在左上角，没有飞往玩家角色」→「检查所有卡牌有没有同类BUG，发现一起修复」）：**同类 BUG 不止决斗两张，是全库 60 种实体牌共有**。根因在 `ui-battle-scene.js` 每次 render 整段重建 `.battle-screen` 的 innerHTML，而 `BattleEffectCardPlays.enemyPlay` / `virtualPlay`、`BattleEffectPlayedCardFlight.flyPlay` / `flyPlayAoe`、`BattleEffectPlay.playCard` 与摸弃牌转移动画都在 `await waitHold` / `await ready` 窗口之前缓存 `.unit-art` / `.public-zone` 等 DOM 元素；drain 的 renderThrottled 在等待窗口内重绘后锚点脱离文档、`getBoundingClientRect()` 全零，`BattleEffectGeometry.center()` 返回 (0,0)，飞牌与指向线一起落到左上角（用户看到的正是决斗两张，修复前真实 publish 浏览器留证：4 张代表牌 × renderDuringWait 全部 first=(0,0)、线宽 0px、轨迹 n=1）。**修法**：`center()` 单一真相源加 `refreshAnchor` 锚点自愈——元素失效（isConnected=false 或 rect 全零）时按 `closest("[data-target]")` 的 uid 重查 `.unit-art`，或按 `.public-zone` / `[data-pile-zone]` / `[data-hand-owner]` 重查对应区域；覆盖敌方出牌、虚拟牌、玩家出牌、群体线、弃牌/摸牌转移全部路径。另把飞行 DOM 创建瞬间的默认位置改为离屏（等调用方设 left/top 后才进入视野），消除首帧闪在 body 默认位置。机制数值、383 技能牌不飞牌、477 一次发动一条线、464 无目标牌不画线等纪律一字未动，三条飞牌链与场景渲染零改动、未开第二套画线入口。修复后 60 种牌 × 正常 / 重绘干扰双场景 120/120 起点为敌方头像 (201,68)、单体 42×2 与群体 5×2 及友方目标 4×2 共 102 场景线几何正确、9 种无目标自益牌按既有口径无线、零 JS 错误。新增 `check-566-card-anchor-stale.js`（10 项静态 + VM 真实执行）、`check-566-injects.js`（14 组 REVERT）与 `test-566-card-anchor-stale-live.js` 真实浏览器全库实机；四处同步、公告内嵌【566】仍 150 行、catalog 登记 3 项（802→805、lives 670→671）、475 计数与沿革链全库同步、27 个版本戳夹具同步（构建工具按源码指纹自动升版 `20260915-567` / electron `26.0915.567`）。**修复轮次不推送、不出包**：修复当时远端仍 `fa7968ef`，`deliveries/` 仍为 564 三 ZIP 一字未动。
 
 - **566 推送回执**（用户「推送」）：主版 `fd4396dd`（父 `fa7968ef`，tree `a647ae74`、2009 blob、说明 45 行）纯增量 **PUT 48 / DELETE 0 / 一致 1960**，48 项一项未漏：2 处产品源码、566 护栏+注入表+实机、四处同步/公告/catalog/475 计数/沿革链/27 个版本戳夹具、版本戳 567 的 index.html / villa.css / electron-entry/package.json，以及 battle-presentation 与 hall 的 4 组 bundle 产物。推前 dry-run 通过、expected_base 锁基线、路径越权 0 / 本地专属混入 0 / 0 字节 js 0 / 真 token 明文 0。三通道全绿：① 全树 DIFF 0 / MISSING 0 / EXTRA 0；② contents 20/20 MATCH；③ codeload 51,291,441 B / 287 文件逐字节一致、CONTENT_ASSERT 16/16、`ARCHIVE_SHA256 efe75488…5ed`。收尾清单 PUT 0 / DELETE 0、一致 2008。推后 check:all 7/7、lint 三项 0、19 套关键护栏 0 红、REVERT 全矩阵 141 组全精准、11 组 bundle current、566 实机 9/9、564 冒烟 15/15、501 实机 6/6。**推送轮次不出包**：`deliveries/` 仍 564 三 ZIP 一字未动；`.remote_head` 按 500 惯例继续记业务版 `81470b51`。
+
+- **567 出包回执**（用户「出包」）：566 全库飞牌锚点自愈推送后重发三 ZIP。
+  `deliveries/` 恒为 3 个独立可解压 ZIP：完整项目 part1 47,049,118 B / 303 条、
+  part2 37,799,590 B / 1706 条、桌面版单 ZIP 51,312,051 B / 1 条 `app.asar`。
+  完整包 `.full/567-full.zip` 84,848,686 B 逐条 git blob SHA 与远端基线
+  `148f17ac`（2009 blob）DIFF 0 / EXTRA 0；`app.asar` 57,159,008 B
+  （`3ff9cadf…a49e`）只留 `deliveries_backup/567-split/`，旧 564 三件备份
+  `deliveries_backup/564/`。480 A4 / 492 B4 asar 基准同步 567，纪律追加
+  「567 落地记录」；494 出包前必检四套实机（501 6/6、493 7/7、488 12/12、566 9/9），
+  `verify_three_zips_567.py` 16/16、`smoke_two_zips_567.js` 16/16（S16 包内真实
+  重绘干扰下飞牌不落 (0,0)）。桌面版按 565 长期口径不设体积上限，完整项目两件三口径全过。
+  **出包轮次不推送**：远端仍 `148f17ac`、`.remote_head` 仍 `81470b51`，
+  本轮 5 个待推 PUT（两条护栏基准 + 三处回执）随下轮带。

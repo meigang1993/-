@@ -71,7 +71,7 @@ check("A3 三个 ZIP 各自独立可解压（真实 ZipFile.testzip 通过）",
   zipOk && DIS.includes("单独就能解压"), zipDetail);
 // 564：桌面版 ZIP 解压出的 app.asar 与 564 asar 原件逐字节一致（按实测同步）。
 // 538 / 549 的分片与 SHA 留档在 PACKAGING_DISCIPLINE.md 的 480 历史章节。
-const bak = "/data/workspace/deliveries_backup/564-split/app.asar";
+const bak = "/data/workspace/deliveries_backup/567-split/app.asar";
 const orig = fs.readFileSync(bak);
 const dz = zips.find(f => /桌面版/.test(f));
 let asarFromZip = Buffer.alloc(0);
@@ -82,9 +82,9 @@ if (dz) {
       path.join(D, dz)], { maxBuffer: 80 * 1024 * 1024 }));
   } catch (e) { /* 留到断言里报红 */ }
 }
-check("A4 桌面版 ZIP 解压 app.asar 等于 564 asar 原件且 SHA256 一致",
+check("A4 桌面版 ZIP 解压 app.asar 等于 567 asar 原件且 SHA256 一致",
   !!dz && asarFromZip.equals(orig)
-  && sha(asarFromZip) === "3ac63a941919ef6960d6c0b5ef3d8e83743f117337dcda0f1a77a9972f22c9b7",
+  && sha(asarFromZip) === "3ff9cadfdf3ccb920908a97d9d04525cabe14d0e9bdc86de146e36e2a412d49e",
   { zip: dz, joined: asarFromZip.length, orig: orig.length, sha: sha(asarFromZip) });
 check("A5 549 字节分片已移出 deliveries 并备份，旧 538 桌面版 ZIP 已备份",
   fs.existsSync("/data/workspace/deliveries_backup/549-slices/魅魔杀-桌面版-20261215-549.app.asar.001")

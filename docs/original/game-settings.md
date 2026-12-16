@@ -2591,3 +2591,25 @@ lives 670→671), 475 counter and lineage-chain sync, 21 version-stamp fixtures 
 (auto-bumped `20260915-567` / electron `26.0915.567`), 11 bundles current.
 Repair round: no push, no package; remote `main` stays `fa7968ef`, deliveries stay the 564
 three ZIPs.
+
+## 567 packaging (canonical)
+
+After the 566 card-flight anchor repair push, user asked to "出包" (package).
+Three independently extractable ZIPs are always present in deliveries/:
+full project part1 47,049,118 B / 303 entries, part2 37,799,590 B / 1706 entries,
+desktop single ZIP 51,312,051 B / one `app.asar` entry.
+Full archive `.full/567-full.zip` 84,848,686 B matches remote baseline `148f17ac`
+(tree `7f0131e3`, 2009 blobs) per-entry git blob SHA with DIFF 0 / EXTRA 0;
+three bookkeeping files take remote blob values. The two parts are disjoint and
+their union is 2009 entries; extracting both into one directory restores the project.
+`app.asar` 57,159,008 B (`3ff9cadf…a49e`) lives only in `deliveries_backup/567-split/`;
+the old 564 three ZIPs were backed up to `deliveries_backup/564/`.
+480 A4 / 492 B4 asar baselines synced to the 567 measurement; discipline gained a
+"567 落地记录" section. 494 pre-package check: four live browser suites
+(501 6/6, 493 7/7, 488 12/12, 566 9/9); new `verify_three_zips_567.py` 16/16 and
+`smoke_two_zips_567.js` 16/16 (S16 verifies the 566 fix inside the package under a
+real render-during-wait so the flying card never lands at (0,0)).
+The desktop ZIP has no size cap per the 565 long-term rule; both full-project parts
+still pass all three limits. Packaging rounds never push: remote stays `148f17ac`,
+`.remote_head` stays `81470b51`, and this round leaves 5 PUTs for the next push
+(two guard baselines + three bookkeeping receipts).
