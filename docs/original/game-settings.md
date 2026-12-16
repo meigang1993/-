@@ -2456,3 +2456,33 @@ kill guard or an entry point bypassing `canPlay`; the live suite is in the
 catalog battle gate (798→799), 475 fixture 669/659, four-way sync and notice
 embed 【500 通用 AI 淫气连续出杀复查】, notice still 150 lines, 11 bundles
 current. 492 packaging discipline and 549 grouping detail unchanged.
+
+## 562 package receipt (canonical)
+
+User: "出包". Built under the 492 discipline (three independently
+extractable ZIPs), the 549 grouping detail (root asset archive in part2)
+and the 494 pre-package must-check (test-battle enemy picker point-by-point
+verification in a real browser).
+Remote baseline `9a2aa23c` (500-sync, 2002 blobs); full zip
+`ops/package/.full/562-full.zip` 80,426,808 B with every git blob SHA
+matching the remote tree (DIFF 0 / EXTRA 0), the three ledger files taken
+from remote blob originals.
+Deliveries: part1 47,045,205 B / 303 entries, part2 33,381,625 B / 1699
+entries, desktop ZIP 46,898,704 B with a single `app.asar` entry whose
+bytes equal the 52,739,831 B original kept in `deliveries_backup/562-split/`.
+All three pass the <=49,000,000 B / <50,000,000 B / <=49 MiB limits; no byte
+slices, no split volumes, no merge tool needed. Old 549 three ZIPs backed
+up to `deliveries_backup/549/`.
+Verification: `verify_three_zips_562.py` 16/16 (including the new
+494-mandated "test battle picker contains all new monsters" check),
+`smoke_two_zips_562.js` 13/13 from part1 alone over real `file://`
+(S11~S13 point-by-point: 48 cards, four new monsters at index 44~47
+selectable, real battle with `missionId=demon_castle` and all skills, zero
+JS errors). 480 A4 and 492 B4 asar baselines synced to 562 without touching
+discipline anchors or REVERT matrices (6 + 11 groups precise). Discipline
+file gained a "562 落地记录" section; 492/480 history and 549 detail intact.
+`check:all` 7/7, lint three 0, key guards 0 red, 115 REVERT groups precise.
+Package round does not push: remote ref still `9a2aa23c`, build
+`20260915-562` / electron `26.0915.562`, notice 150 lines, catalog 799,
+11 bundles current unchanged. Only the two guard baselines and the
+four-way receipts are pending for the next push.

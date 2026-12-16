@@ -12,7 +12,7 @@ const D = "/data/workspace/deliveries";
 const REVERT = process.env.REVERT || "";
 const read = f => fs.readFileSync(f, "utf8");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
-const ASAR_SHA = "539cbe168bc08d964c5405f984ad2f9e19c8ba56efc940310a0224ae6b00709b";
+const ASAR_SHA = "700d45eadab883734996b29a21224d8a13b7bbd2370d1d94fa4f5a0e1bf8955f";
 const f = {
   discipline: read(path.join(OPS, "PACKAGING_DISCIPLINE.md")),
   agents: read(path.join(ROOT, ".ohmyagent/AGENTS.md")),
@@ -22,7 +22,7 @@ const f = {
   audit475: read(path.join(ROOT, "tools/check-475-memory-test-audit.js")),
   guard480: read(path.join(ROOT, "tools/check-480-desktop-split.js")),
   filesList: fs.readdirSync(D).filter(x => fs.statSync(path.join(D, x)).isFile()).sort().join("\n"),
-  asarSha: sha(fs.readFileSync("/data/workspace/deliveries_backup/549-split/app.asar")),
+  asarSha: sha(fs.readFileSync("/data/workspace/deliveries_backup/562-split/app.asar")),
 };
 const INJECTS = require("./check-492-injects.js");
 if (REVERT) {
@@ -88,7 +88,7 @@ if (dz) {
       path.join(D, dz)], { maxBuffer: 80 * 1024 * 1024 }));
   } catch (e) { /* 断言里报红 */ }
 }
-check("B4 桌面版 ZIP 包内单条目 app.asar、解压字节等于 549 原件且 SHA 一致",
+check("B4 桌面版 ZIP 包内单条目 app.asar、解压字节等于 562 原件且 SHA 一致",
   !!dz && dzRow && dzRow[2].length === 1 && dzRow[2][0] === "app.asar"
   && fromZip.length > 0 && sha(fromZip) === f.asarSha && f.asarSha === ASAR_SHA,
   { zip: dz, entries: dzRow && dzRow[2], size: fromZip.length, sha: sha(fromZip) });
