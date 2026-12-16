@@ -12,7 +12,7 @@ const D = "/data/workspace/deliveries";
 const REVERT = process.env.REVERT || "";
 const read = f => fs.readFileSync(f, "utf8");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
-const ASAR_SHA = "700d45eadab883734996b29a21224d8a13b7bbd2370d1d94fa4f5a0e1bf8955f";
+const ASAR_SHA = "3ac63a941919ef6960d6c0b5ef3d8e83743f117337dcda0f1a77a9972f22c9b7";
 const f = {
   discipline: read(path.join(OPS, "PACKAGING_DISCIPLINE.md")),
   agents: read(path.join(ROOT, ".ohmyagent/AGENTS.md")),
@@ -22,7 +22,7 @@ const f = {
   audit475: read(path.join(ROOT, "tools/check-475-memory-test-audit.js")),
   guard480: read(path.join(ROOT, "tools/check-480-desktop-split.js")),
   filesList: fs.readdirSync(D).filter(x => fs.statSync(path.join(D, x)).isFile()).sort().join("\n"),
-  asarSha: sha(fs.readFileSync("/data/workspace/deliveries_backup/562-split/app.asar")),
+  asarSha: sha(fs.readFileSync("/data/workspace/deliveries_backup/564-split/app.asar")),
 };
 const INJECTS = require("./check-492-injects.js");
 if (REVERT) {
@@ -66,8 +66,13 @@ check("B1 deliveries 恰好 3 文件 = 3 个 ZIP；无 .00N 分片 / .z01 / 裸 
   files.length === 3 && zips.length === 3 && pieces.length === 0
   && !files.some(x => x.endsWith(".z01") || x.endsWith(".asar"))
   && zips.filter(x => /桌面版/.test(x)).length === 1, files);
-check("B2 全部 3 件 ≤49,000,000 / <50,000,000 / ≤49 MiB 三口径全过",
-  Object.values(sizes).every(v => v <= 49_000_000 && v < 50_000_000 && v <= 49 * 1024 * 1024), sizes);
+// 565 用户「桌面版不再限制包大小，记住」：取代 564 的 49 MiB 临时放行，
+// 桌面版单 ZIP 不设任何体积上限（仅校验文件非空）；完整项目两件仍三口径全过。
+// A 组静态契约与 11 组 REVERT 一字未动。
+check("B2 完整项目两件三口径全过、桌面版不再限制包大小（565 起）",
+  Object.entries(sizes).every(([f, v]) => /桌面版/.test(f)
+    ? v > 0
+    : (v <= 49_000_000 && v < 50_000_000 && v <= 49 * 1024 * 1024)), sizes);
 const zipRows = (() => {
   try {
     return JSON.parse(execFileSync("python3", ["-c",
@@ -88,7 +93,7 @@ if (dz) {
       path.join(D, dz)], { maxBuffer: 80 * 1024 * 1024 }));
   } catch (e) { /* 断言里报红 */ }
 }
-check("B4 桌面版 ZIP 包内单条目 app.asar、解压字节等于 562 原件且 SHA 一致",
+check("B4 桌面版 ZIP 包内单条目 app.asar、解压字节等于 564 原件且 SHA 一致",
   !!dz && dzRow && dzRow[2].length === 1 && dzRow[2][0] === "app.asar"
   && fromZip.length > 0 && sha(fromZip) === f.asarSha && f.asarSha === ASAR_SHA,
   { zip: dz, entries: dzRow && dzRow[2], size: fromZip.length, sha: sha(fromZip) });

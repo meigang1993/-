@@ -50,8 +50,13 @@ check("A1 deliveries 恰好 3 文件 = 3 个独立 ZIP；无 .00N 分片 / .z01 
   files.length === 3 && zips.length === 3 && pieces.length === 0
   && !files.some(f => f.endsWith(".z01") || f.endsWith(".asar"))
   && zips.filter(f => /桌面版/.test(f)).length === 1, files);
-check("A2 全部 3 件 ≤49,000,000 / <50,000,000 / ≤49 MiB 三口径全过",
-  Object.values(sizes).every(v => v <= 49_000_000 && v < 50_000_000 && v <= 49 * 1024 * 1024), sizes);
+// 565 用户「桌面版不再限制包大小，记住」：取代 564 的 49 MiB 临时放行，
+// 桌面版单 ZIP 不设任何体积上限（仅校验文件非空）；完整项目两件仍三口径全过。
+// B 组纪律锚点与 6 组 REVERT 一字未动。
+check("A2 完整项目两件三口径全过、桌面版不再限制包大小（565 起）",
+  Object.entries(sizes).every(([f, v]) => /桌面版/.test(f)
+    ? v > 0
+    : (v <= 49_000_000 && v < 50_000_000 && v <= 49 * 1024 * 1024)), sizes);
 const { execFileSync } = require("child_process");
 let zipOk, zipDetail;
 try {
@@ -64,9 +69,9 @@ try {
 } catch (e) { zipOk = false; zipDetail = String(e.message).slice(0, 120); }
 check("A3 三个 ZIP 各自独立可解压（真实 ZipFile.testzip 通过）",
   zipOk && DIS.includes("单独就能解压"), zipDetail);
-// 492：桌面版 ZIP 解压出的 app.asar 与 562 asar 原件逐字节一致（549 出包后按实测同步）。
+// 564：桌面版 ZIP 解压出的 app.asar 与 564 asar 原件逐字节一致（按实测同步）。
 // 538 / 549 的分片与 SHA 留档在 PACKAGING_DISCIPLINE.md 的 480 历史章节。
-const bak = "/data/workspace/deliveries_backup/562-split/app.asar";
+const bak = "/data/workspace/deliveries_backup/564-split/app.asar";
 const orig = fs.readFileSync(bak);
 const dz = zips.find(f => /桌面版/.test(f));
 let asarFromZip = Buffer.alloc(0);
@@ -77,9 +82,9 @@ if (dz) {
       path.join(D, dz)], { maxBuffer: 80 * 1024 * 1024 }));
   } catch (e) { /* 留到断言里报红 */ }
 }
-check("A4 桌面版 ZIP 解压 app.asar 等于 562 asar 原件且 SHA256 一致",
+check("A4 桌面版 ZIP 解压 app.asar 等于 564 asar 原件且 SHA256 一致",
   !!dz && asarFromZip.equals(orig)
-  && sha(asarFromZip) === "700d45eadab883734996b29a21224d8a13b7bbd2370d1d94fa4f5a0e1bf8955f",
+  && sha(asarFromZip) === "3ac63a941919ef6960d6c0b5ef3d8e83743f117337dcda0f1a77a9972f22c9b7",
   { zip: dz, joined: asarFromZip.length, orig: orig.length, sha: sha(asarFromZip) });
 check("A5 549 字节分片已移出 deliveries 并备份，旧 538 桌面版 ZIP 已备份",
   fs.existsSync("/data/workspace/deliveries_backup/549-slices/魅魔杀-桌面版-20261215-549.app.asar.001")

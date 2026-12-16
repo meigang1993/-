@@ -2514,3 +2514,51 @@ chain) with 12 precise REVERT groups, and
 Catalog 802, notice 150 lines with an embedded 【501】 note, build
 `20260915-564` / electron `26.0915.564`, 11 bundles current. Not pushed, no
 package issued.
+
+## 564 package release (2026-12-16, user "出包")
+
+User chose the 49 MiB interpretation: the 501 demon-castle battle track
+(4,409,710 B, byte copy from the 487 asset bundle) pushes the desktop single
+ZIP to 51,310,748 B — still <= 49 MiB, Deflate level 9, one entry `app.asar`,
+`testzip()` clean and openable in 360压缩, but above 50,000,000 decimal bytes
+(LZMA 50,651,551 B and BZIP2 50,863,206 B also cannot fit 50M). Only the
+desktop ZIP is released under the 49 MiB rule; both project parts still pass
+all three limits. Guards 480 A4 / 492 B4 asar baselines synced to the 564
+measurement, B-group discipline anchors and REVERT matrices untouched,
+discipline file gained a "564 落地记录" section.
+Remote `a9aec55d` (2006 blobs); `564-full.zip` 84,826,938 B
+(SHA256 `53e95280…4e34`) with per-entry git blob SHA DIFF 0 / EXTRA 0.
+`make_two_zips_564.py` follows the 549 grouping plus the 564 evolution (the
+501 track is a byte copy of the OGG inside the asset bundle, so it goes to
+part2 with the archive): part1 47,046,852 B / 303 entries,
+part2 37,780,108 B / 1703 entries, union 2006. `app.asar` 57,153,155 B
+(`3ac63a94…c9b7`) stays in `deliveries_backup/564-split/`; desktop ZIP
+51,310,748 B (`1fd0627a…a727`) extracts byte-identically. Old 562 three Zips
+backed up to `deliveries_backup/562/`.
+494 pre-package checks: 501 live 6/6, 493 live 7/7, 488 live 12/12;
+`verify_three_zips_564.py` 16/16, `smoke_two_zips_564.js` 15/15 (S11~S13
+picker roll-call, S14 four role-line texts, S15 mission.bgm / battleTrack
+new track / mixed fallback). check:all 7/7, lint three zero, 18 guards zero
+red, 127 REVERT groups precise, 11 bundles current. **Package rounds do not
+push**: remote ref remains `a9aec55d`, 5 PUTs follow next round.
+Risk kept on record: the desktop ZIP exceeds 50,000,000 decimal bytes, so
+platforms enforcing a decimal 50 MB limit will reject it; 49 MiB platforms
+and 360压缩 are unaffected.
+
+## 565 discipline evolution (2026-12-16, user "桌面版不再限制包大小，记住")
+
+**The desktop single ZIP no longer has any package size limit**, replacing the
+temporary 564 "49 MiB interpretation". No check for <=49,000,000 B,
+<50,000,000 B, <=49 MiB or any other numeric bound applies to the desktop ZIP;
+the 564 desktop ZIP of 51,310,748 B is kept as-is, with no need to transcode the
+501 track, change the grouping shape, or shrink back under 50M decimal. The 564
+receipt's risk note about platforms enforcing a decimal 50 MB limit is revoked.
+Unchanged: 492 single ZIP (exactly one `app.asar` entry), 3 independent Zips,
+360压缩 openable, 480 slice exception revoked, 549 grouping rule, 494
+pre-package checks, **all three limits still apply to the two project parts**,
+package rounds do not push / push rounds do not package, per-entry git blob SHA,
+byte-identical asar extraction. Guards 480 A2 / 492 B2 desktop size branches
+synced to "no limit" (non-empty file only); B-group discipline anchors,
+A-group static contracts and REVERT matrices untouched;
+`verify_three_zips_564.py` checks 02/14 synced; discipline gained a
+"565 口径演进" section, 564 record retained as history.
