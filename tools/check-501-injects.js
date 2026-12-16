@@ -17,7 +17,8 @@ const injects = {
     '"demon-castle-battle.18cccf0b.ogg"', '"other.ogg"'); },
   noNotice: f => { f.notice = f.notice.replace("【501 魔王城 BGM 与选怪定位】", "【501X】"); },
   noAgents: f => { f.agents = f.agents.replace("- **501 魔王城 BGM", "- **501X 魔王城 BGM"); },
-  noDiary: f => { f.diary = f.diary.replace("## §501", "## §599"); },
+  // 501-sync 后开发日记同时有 §501 修复节与 §501 推送回执节，须全局替换。
+  noDiary: f => { f.diary = f.diary.replace(/## §501/g, "## §599"); },
   noEnglish: f => { f.english = f.english.replace("501 demon castle BGM and picker role (canonical)", "501X"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-501-demon-castle-bgm-role.js",', '"check-501X.js",'); },
   noAudit475: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === 802/g, "C.tests.length === 799"); },
