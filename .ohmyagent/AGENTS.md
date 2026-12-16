@@ -690,3 +690,5 @@
   重绘干扰下飞牌不落 (0,0)）。桌面版按 565 长期口径不设体积上限，完整项目两件三口径全过。
   **出包轮次不推送**：远端仍 `148f17ac`、`.remote_head` 仍 `81470b51`，
   本轮 5 个待推 PUT（两条护栏基准 + 三处回执）随下轮带。
+
+- **567 推送回执**（用户「这次『推送』+此包」）：主版 `4de49c6b`（父 `148f17ac`，tree `bfeff56d`、2009 blob、说明 22 行）纯增量 **PUT 5 / DELETE 0 / 一致 2003**，5 项一项未漏：三处回执（AGENTS / 开发日记 §567 / 英文契约 567 packaging canonical）+ 两条护栏 567 asar 基准同步（`check-480-desktop-split.js` A4、`check-492-desktop-zip.js` B4，基准 `3ff9cadf…49e`）。推前 dry-run 通过、expected_base 锁基线、路径越权 0 / 本地专属混入 0 / 0 字节 js 0 / 真 token 明文 0。三通道：① 全树 DIFF 0 / MISSING 0 / EXTRA 0；② contents 5/5 MATCH；③ codeload 51,290,362 B / 287 文件逐字节一致、CONTENT_ASSERT 16/16、`ARCHIVE_SHA256 40ba6aac…a95`。收尾清单 PUT 0 / DELETE 0、一致 2008。**同轮交付「此包」**：`deliveries/` 567 三 ZIP（part1 47,049,118 B / part2 37,799,590 B / 桌面版 51,312,051 B）作为交付物交出，一字未重出、包内容与远端 2009 blob 逐条 git blob SHA 一致；`verify_three_zips_567.py` 16/16、`smoke_two_zips_567.js` 16/16（S16 566 锚点自愈在包内实测）。本轮不改任何游戏逻辑与包内容，版本戳 `20260915-567` / electron `26.0915.567`、公告 150 行、catalog 805、11 组 bundle current 不变；`.remote_head` 按 500 惯例继续记业务版 `81470b51`。
