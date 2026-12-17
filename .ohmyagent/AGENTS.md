@@ -719,3 +719,5 @@
   只增不改保留。开发日记 4 处历史条目里的「武将」按 append-only 留档，
   在 A6 动态扫描白名单内。**修复轮次不推送、不出包**：远端仍 `027a6696`，
   `deliveries/` 仍是 568 三 ZIP。
+
+- **570 推送回执**（用户「确认带推」）：570 武将→角色术语补充与 568 出包轮次 5 项回执合并为主版 `4d91fae7`（父 `027a6696`，tree `718edc72`、2012 blob、说明 31 行）纯增量 **PUT 50 / DELETE 0 / 一致 1961**；16 个关键文件 KEY_MATCH 16/16、contents 50/50 MATCH、全树 DIFF 0 / MISSING 0 / EXTRA 0、codeload 51,291,189 B / 287 文件逐字节一致且 **CONTENT_ASSERT 16/16**（含 570 起「杀意 / 武将」双零残留、无短语豁免）、`ARCHIVE_SHA256 f2d1ac8d…fb64`。推前按 569 纪律只跑相关验证（568 护栏 11/11、568 实机 7/7、568 REVERT 16 组全精准、check:all 7/7、lint 三项 0；check:bundles 因 git safe.directory 丢失假红一次、恢复后单独复跑通过），安全项全 0，未跑无关历史实机与跨轮 REVERT 矩阵。版本戳 `20260915-569` / electron `26.0915.569`、公告 150 行、catalog 808、11 组 bundle current 不变；`.remote_head` 仍 `81470b51`，推送轮次不出包，`deliveries/` 仍是 568 三 ZIP。要让玩家拿到 570 文案修复，需单独出 569 包。
