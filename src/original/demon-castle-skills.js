@@ -26,7 +26,7 @@ window.DemonCastleSkills = (() => {
   const cardName = c => `${c?.suit || ""}${c?.name || "牌"}`;
   const magicOf = u => HP()?.currentStat?.(u, "magic") || u?.stats?.magic || 0;
 
-  // 🔵【精华喷射】：我方其他角色消耗杀意后，弃一张牌使其恢复 1 点杀意。
+  // 🔵【精华喷射】：我方其他角色消耗淫气后，弃一张牌使其恢复 1 点淫气。
   // AI 逻辑「女性角色存活时不会对男性发动此技能」按消耗者性别与同阵营存活女性判定。
   function afterIntentSpend(state, actor, spent, intentMax) {
     if (!spent || !state?.battle) return;
@@ -44,7 +44,7 @@ window.DemonCastleSkills = (() => {
         : Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0)));
       actor.intent = Math.min(Math.max(cap, before), before + 1);
       line(state, u, "精华喷射", actor);
-      log(state, `${u.name} 弃置${cardName(cost)}发动精华喷射，${actor.name}恢复1点杀意（${before}→${actor.intent}）。`);
+      log(state, `${u.name} 弃置${cardName(cost)}发动精华喷射，${actor.name}恢复1点淫气（${before}→${actor.intent}）。`);
     });
   }
 

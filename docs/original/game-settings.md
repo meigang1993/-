@@ -2613,3 +2613,36 @@ The desktop ZIP has no size cap per the 565 long-term rule; both full-project pa
 still pass all three limits. Packaging rounds never push: remote stays `148f17ac`,
 `.remote_head` stays `81470b51`, and this round leaves 5 PUTs for the next push
 (two guard baselines + three bookkeeping receipts).
+
+## 568 player-visible terminology (canonical)
+
+User asked why the old term still appeared ("出现杀意2个字了，没有修改成淫气怎么回事").
+488 shipped three classes of player-visible strings with the draft's old word:
+the 精华喷射 skill description in data-demon-castle-enemies.js (startup bundle),
+the 精华喷射 battle log in demon-castle-skills.js (battle-skills bundle), and
+488/490/499/500 notice entries in update-notice-recent.js (hall bundle).
+The 491/500 exact-phrase exemptions in the out-of-repo codeload verifier hid them.
+568 normalizes every player-visible string to 淫气, removes all verifier
+exemptions (strict zero old term across .js/.map/.html/.css/.json/.txt), rebuilds
+11 bundles (auto-bumped 20260915-568 / electron 26.0915.568), syncs 27 version
+fixtures, and adds check-568-term-unification.js / check-568-injects.js /
+test-568-term-unification-live.js with a dynamic repo-wide whitelist scan.
+Future skills, notices and bundles must use 淫气 only; no phrase exemption may
+be reintroduced. Notice stays 149 content lines (150-line budget), no new date entry.
+Repair round only: no push, no package; remote 8ded353c, deliveries 567 three ZIPs.
+
+## 569 post-change test scoping (canonical)
+
+User: "修改源码后置测试相关影响范围，不要测试无关的浪费时间，记住".
+After a source change, scope post-change tests by impact before running:
+(1) publish-bundles.json source→bundle mapping (build script auto-bumps by
+fingerprint); (2) the affected check-XXX guards and their REVERT inject
+baselines (version stamp / 475 counts / catalog registration fixture chain);
+(3) the corresponding catalog `-live.js` browser suites; (4) the fixed gates
+check:all 7 + three lint checks. Run only the relevant subset; unrelated
+historical live suites and cross-round REVERT matrices are skipped unless the
+user explicitly asks for a strict recheck / full test. Push rounds still require
+expected_base + dry-run + three channels + closing push list; packaging rounds
+still require the 494 pre-package must-check and the package/smoke verifiers.
+The 568 term-unification repair already followed this scoping; 569 makes it
+a standing rule. This round is memory + push only, no unrelated live reruns.

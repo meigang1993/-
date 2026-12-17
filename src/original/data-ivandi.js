@@ -1,6 +1,6 @@
 // 458【伊万迪 · 魅魔国大臣·巴比伦大魅魔】角色数据、立绘、台词与解锁口径。
 // 立绘已有：457 接入的 1248×1248 VP8L lossless WebP，剧情事件与角色栏共用同一副本。
-// 术语：用户稿「杀意上限」按 312 起全库口径写「淫气」（stats.bloodlust 为上限）。
+// 术语：用户稿上限旧称按 312 起全库口径写「淫气」（stats.bloodlust 为上限）。
 // 摸牌字段按项目纪律存「加成值 N」：基础 2+2 / 4+1 → drawPerTurn 2 / initialDraw 1。
 window.GameDataIvandi = (() => {
   const ART = "./assets/images/succubus-minister-portrait.ab29aaa3.webp";

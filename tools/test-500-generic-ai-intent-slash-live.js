@@ -1,4 +1,4 @@
-// 500 专项：检查通用 AI 有淫气（杀意）时知不知道继续使用杀牌
+// 500 专项：检查通用 AI 有淫气时知不知道继续使用杀牌
 // 真实 publish 浏览器、真实 BattleAI.choose / BattleSystem.canPlay / BattleSystem.useCard
 // （含 spendIntent 扣淫气）/ BattleAutoEnemy 自动出牌循环，不 mock 结算。
 // 覆盖：决策层连续出杀、结算层淫气扣减、淫气耗尽停止、免淫气/虚拟/技能生成杀例外、

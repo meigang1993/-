@@ -1,7 +1,7 @@
 // 453【合成少女 · 鬼王之女】角色数据、立绘、台词与解锁口径。
 // 原 BOSS【被合体的食尸鬼少女们】的可入队版本：三技能结算链全部复用
 // tenri-ghoul-core.js（六体女尸 / 群尸齐攻 / 尸鬼飞袭），不重写伤害与续算。
-// 术语：用户稿的杀意字段按 312 起全库口径写「淫气」。
+// 术语：用户稿旧称字段按 312 起全库口径写「淫气」。
 // 摸牌字段存加成值：基础 2+2 / 4+1 → drawPerTurn 2 / initialDraw 1。
 window.GameDataFusedGirl = (() => {
   const ART = "./assets/tenri-enemies/merged-ghouls.8f413ed4.webp";

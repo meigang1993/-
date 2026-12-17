@@ -163,7 +163,7 @@ const ck = (n, ok, d) => {
 
     for (const A of R.A) {
       if (A.t === "A1 正常")
-        ck("A1 精华喷射：消耗杀意后弃 1 牌、回 1 点杀意、战报与动画齐",
+        ck("A1 精华喷射：消耗淫气后弃 1 牌、回 1 点淫气、战报与动画齐",
           A.spenderIntent === 2 && A.thrallHand === 0 && A.discard === 1
           && A.log.length === 1 && A.anim >= 1, A);
       else if (A.t === "A2 女性存活≠男性")

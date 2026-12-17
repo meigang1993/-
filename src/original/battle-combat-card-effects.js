@@ -8,7 +8,7 @@ window.BattleCombatCardEffects = api => {
     if (card.slime) {
       actor.intent = Math.max(0, (actor.intent || 0) - 1);
       window.BattleLog.add(state, `${actor.name} 消耗1点淫气使用粘液，将其移入消耗牌堆。`);
-      // 489 BUG-5：除实体杀牌外，【粘液】也是「消耗杀意」的真实路径，补触发精华喷射。
+      // 489 BUG-5：除实体杀牌外，【粘液】也是「消耗淫气」的真实路径，补触发精华喷射。
       window.DemonCastleSkills?.afterIntentSpend?.(state, actor, 1, deps.intentMax);
       return true;
     }

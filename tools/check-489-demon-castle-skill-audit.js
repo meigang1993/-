@@ -71,7 +71,7 @@ check("A4 BUG-4 替身术：判据收敛到 CardUtils.isEntityOrVirtualCard 单�
   && !has(f.skills, '["skill", "status", "obstacle"]')
   && has(f.cardUtils, "const isEntityOrVirtualCard = card =>")
   && has(f.skills, "489 BUG-4"));
-check("A5 BUG-5 粘液补触发：消耗杀意的非杀牌路径也进精华喷射钩子",
+check("A5 BUG-5 粘液补触发：消耗淫气的非杀牌路径也进精华喷射钩子",
   has(f.effects, "489 BUG-5")
   && has(f.effects, "DemonCastleSkills?.afterIntentSpend?.(state, actor, 1, deps.intentMax)")
   && f.effects.indexOf("消耗1点淫气使用粘液") < f.effects.indexOf("489 BUG-5"));
@@ -87,17 +87,17 @@ check("A6 4 技能本体与 488 挂点零回归（数据表 / 6 挂点 / 限一�
   && has(f.once, '["demonCastleSwordHeart", "usedSwordHeart"]')
   && has(f.once, '["demonCastleInjection", "usedInjection"]')
   && (f.skills.match(/window\.BattleLines\?\.skill\?\./g) || []).length === 1);
-check("A7 公告首期内嵌【489】仍 150 行、四处同步、catalog 3 项、475 计数 805、版本戳 549",
+check("A7 公告首期内嵌【489】仍 150 行、四处同步、catalog 3 项、475 计数 808、版本戳 549",
   has(f.notice, "【489 魔王城 4 只普通怪技能复查") && f.notice.split("\n").length === 150
   && has(f.agents, "489 魔王城 4 只普通怪技能复查") && has(f.diary, "§489")
   && has(f.english, "489 demon castle skill audit")
   && ['"check-489-demon-castle-skill-audit.js"', '"check-489-injects.js"',
     '"test-489-demon-castle-skill-audit-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 805")
-  && has(f.html, "20260915-567")
+  && has(f.audit475, "C.tests.length === 808")
+  && has(f.html, "20260915-568")
   && has(f.guard488, "489")
-  && has(f.guard481, "20260915-567")
-  && has(f.guard486, "20260915-567"));
+  && has(f.guard481, "20260915-568")
+  && has(f.guard486, "20260915-568"));
 
 // ---------- B VM 真实执行：修复后的技能模块 + 回合状态 ----------
 let vmOk = true, vmDetail = "";

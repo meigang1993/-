@@ -81,7 +81,7 @@ const KEEP = ["345-three-audits-live", "drop-enemy-ids", "jamin-skills-relics-st
   "resistance-audit", "wendy-tutor-pool"].map(s => "check-" + s + ".js");
 check("C4 不删清单：5 个无驱动护栏仍在、catalog validate 通过 775 / 10",
   KEEP.every(f => fs.existsSync(path.join(toolsDir, f)))
-  && C.tests.length === 805 && C.standalone.length === 10
+  && C.tests.length === 808 && C.standalone.length === 10
   && (() => { try { C.validate(ROOT); return true; } catch { return false; } })());
 // ---------- D 无回归 ----------
 check("D1 485 双并行与 hook 契约未动（check-all 7 项 / 10 token / 不含 checkStat）",
@@ -91,7 +91,7 @@ check("D1 485 双并行与 hook 契约未动（check-all 7 项 / 10 token / 不�
       "grep -nP", "game-save-guard.last"].every(k => files.hook.includes(k))
   && !files.hook.includes("checkStat"));
 check("D2 纯工具/记忆轮次：公告仍 150 行、版本戳 549（488 升版）、publish 不含 486 字样",
-  files.notice.split("\n").length === 150 && /20260915-567/.test(files.html)
+  files.notice.split("\n").length === 150 && /20260915-568/.test(files.html)
   && !/486/.test(files.html));
 const total = pass + red.length;
 console.log(`\n486 漏网清理与测试优化护栏  ${pass} / ${total}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));

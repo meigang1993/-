@@ -121,14 +121,14 @@ check("A4 4 个设计内生成副本模块均带 temporary / void（弃置即焚
   TEMP_GENERATORS.every(n => /temporary:\s*true/.test(f.sources[n])
     && /void:\s*true/.test(f.sources[n])),
   TEMP_GENERATORS.filter(n => !/void:\s*true/.test(f.sources[n])));
-check("A5 catalog 805 / 475 计数 805 / 494 A6 同步 797 / 公告仍 150 行 / 版本戳 557",
+check("A5 catalog 805 / 475 计数 808 / 494 A6 同步 797 / 公告仍 150 行 / 版本戳 557",
   ["check-496-share-audit.js", "check-496-injects.js", "test-496-share-audit-live.js",
     "check-497-daily-bug-discipline.js", "check-497-injects.js", "test-497-side-effects-live.js"]
     .every(k => has(f.catalog, `"${k}"`))
-  && has(f.audit475, "C.tests.length === 805")
-  && has(f.g494, "C.tests.length === 805")
+  && has(f.audit475, "C.tests.length === 808")
+  && has(f.g494, "C.tests.length === 808")
   && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-567") && has(f.pkg, '"version": "26.0915.567"'));
+  && has(f.html, "20260915-568") && has(f.pkg, '"version": "26.0915.568"'));
 // ---------- B 497 后续新增技能必检清单 ----------
 check("B1 AGENTS 497 条目写明五关必检清单与三个 BUG 判据，护栏按动态扫描登记在 catalog battle 组",
   has(f.agents, "497 必检清单") && has(f.agents, "PUSH_REGISTRY")

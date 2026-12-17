@@ -33,8 +33,8 @@ const injects = {
   noDiary: f => { f.diary = f.diary.replace(/## §566/g, "## §599"); },
   noEnglish: f => { f.english = f.english.replace("566 card flight anchor self-healing (canonical)", "566X"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-566-card-anchor-stale.js",', '"check-566X.js",'); },
-  noAudit475: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === 805/g, "C.tests.length === 802"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-567/g, "20260915-566"); },
+  noAudit475: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === 808/g, "C.tests.length === 802"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-568/g, "20260915-566"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

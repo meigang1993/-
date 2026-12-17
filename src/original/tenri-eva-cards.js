@@ -29,7 +29,7 @@ window.TenriEvaCards = (() => {
     if (ragePaid) return;
     C.log(state, spent ? `淫气消耗${spent}点，剩余${actor.intent}。`
       : `${card.name}不消耗淫气。`);
-    // 490 第三轮复查：全库第三条「消耗杀意」真实路径（337 大乱杀专用扣费，
+    // 490 第三轮复查：全库第三条「消耗淫气」真实路径（337 大乱杀专用扣费，
     // 不走 spendIntent）。489 只补了【粘液】，此处漏挂让【精华喷射】整段不触发。
     if (spent) window.DemonCastleSkills?.afterIntentSpend?.(
       state, actor, spent, api?.intentMax);
