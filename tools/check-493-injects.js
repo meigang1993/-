@@ -26,7 +26,7 @@ const injects = {
     'if (key === "demon_castle") return GameData.enemies?.machine_factory || [];', 'return [];'); },
   noNotice: f => { f.notice = f.notice.replace("【493 测试战斗选怪", "【493X 测试战斗选怪"); },
   noNoticeItems: f => { f.g468 = f.g468.replace("first.length === 16", "first.length === 15"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-568/g, "20260915-549"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-569/g, "20260915-549"); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-493-test-enemy-picker.js",', '"check-493-test-enemy-pickerX.js",'); },
   noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 808", "C.tests.length === 783"); },

@@ -79,7 +79,7 @@ window.GameUIBattleUnits = (U, I) => {
     return items.length ? `<div class="mark-badges">${items.join("")}</div>` : "";
   }
 
-  // 角色牌上的存储牌（移出游戏）要像三国杀武将牌上的「军/田/醇」一样公开可见：
+  // 角色牌上的存储牌（移出游戏）要像三国杀角色牌上的「军/田/醇」一样公开可见：
   // 头像上挂「存×N」徽章，悬停列出牌名，避免玩家以为牌凭空消失了。
   function storedCardBadge(unitData) {
     const cards = window.BattleCharacterCardStorage?.cardsOf?.(unitData) || [];

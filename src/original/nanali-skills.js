@@ -22,7 +22,7 @@ window.NanaliSkills = deps => {
     const cards = count ? takeVisible(target, count) : [];
     if (cards.length) window.BattleCards?.afterHandLost?.(state.battle, target);
     if (!cards.length) return;
-    // 三国杀「置于武将牌上」口径：扣出的牌放到目标自己的角色牌上（存储牌、
+    // 三国杀「置于角色牌上」口径：扣出的牌放到目标自己的角色牌上（存储牌、
     // 移出游戏），不再挂在魔刀私有的 nanaliSealed 字段里。缺模块时显式抛错，
     // 避免静默退回到旧行为。
     if (!window.BattleCharacterCardStorage?.store) throw new Error(

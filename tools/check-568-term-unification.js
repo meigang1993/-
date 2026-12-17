@@ -30,6 +30,13 @@ const f = {
   english: R("docs/original/game-settings.md"),
   catalog: R("tools/qa-test-catalog.js"),
   audit475: R("tools/check-475-memory-test-audit.js"),
+  kelly: R("src/original/data-guard-kelly.js"),
+  storage: R("src/original/battle-character-card-storage.js"),
+  defeat: R("src/original/battle-combat-defeat.js"),
+  nanali: R("src/original/nanali-skills.js"),
+  units: R("src/original/ui-battle-units.js"),
+  storageLive: R("tools/test-character-card-storage-live.js"),
+  docs05: R("docs/05-怪物与怪物技能与饰品.txt"),
 };
 const INJECTS = require("./check-568-injects.js");
 if (REVERT) {
@@ -44,8 +51,12 @@ const check = (name, ok, detail) => {
 };
 const has = (s, x) => !!s && s.includes(x);
 const OLD = "杀意";
+// 570 补充：用户「还发现了武将2个字，修改成角色」。与 568 同口径纳入长期判据，
+// 统一为「角色（牌）」；不新开轮次、不改 catalog 登记，只扩本护栏与注入表。
+const OLD_TERMS = ["杀意", "武将"];
 // 玩家可见范围：产品源码模块、公告、入口与样式、electron 入口、全部 bundle 产物。
 const visible = () => [f.data, f.skills, f.notice, f.combat, f.tenri,
+  f.kelly, f.storage, f.defeat, f.nanali, f.units, f.storageLive, f.docs05,
   f.html, f.villa, f.pkg, ...f.bundles].join("\n");
 // 判据字面与历史回执例外：tools 里的「扫描目标」必须含旧称字面才能验收，
 // AGENTS / 开发日记 / 英文契约记录的是用户稿与历史口径，按 474 只增不改。
@@ -64,7 +75,7 @@ function scanRepo() {
       const p = path.join(dir, e.name);
       if (e.isDirectory()) { walk(p); continue; }
       if (!e.isFile()) continue;
-      try { if (read(p).includes(OLD)) out.push(path.relative(ROOT, p)); } catch (_) { /* binary */ }
+      try { if (OLD_TERMS.some(x => read(p).includes(x))) out.push(path.relative(ROOT, p)); } catch (_) { /* binary */ }
     }
   };
   walk(ROOT);
@@ -72,8 +83,9 @@ function scanRepo() {
 }
 
 // ---------- A 静态与动态扫描 ----------
-check("A1 玩家可见范围（产品模块 / 公告 / 入口 / 全部 bundle）零「杀意」",
-  !visible().includes(OLD), (visible().match(new RegExp(OLD, "g")) || []).length);
+check("A1 玩家可见范围（产品模块 / 公告 / 入口 / 全部 bundle）零「杀意」与零「武将」",
+  !OLD_TERMS.some(x => visible().includes(x)),
+  OLD_TERMS.map(x => [x, (visible().match(new RegExp(x, "g")) || []).length]));
 check("A2 精华喷射技能描述逐字为淫气版，且 488 护栏 TEXTS 同步",
   has(f.data, 'text: "非锁定技，当我方其他角色消耗淫气后，你可以弃置一张牌，使该角色恢复1点淫气。"')
   && !f.data.includes(OLD)
@@ -94,8 +106,8 @@ check("A4 公告 5 条相关 items 均不含旧称，且统一为淫气措辞",
   && f.notice.split("\n").length === 150);
 check("A5 codeload 验证脚本已删除精确短语豁免，恢复严格 0 残留断言",
   !has(f.codeload, "ALLOWED_OLD_TERM") && !has(f.codeload, "no_stale_resource_name")
-  && has(f.codeload, "568 术语统一")
-  && has(f.codeload, "旧资源名「杀意」0 残留（无豁免）")
+  && has(f.codeload, "568 术语统一 + 570 补充")
+  && has(f.codeload, "旧资源名「杀意」/「武将」0 残留（无豁免）")
   && has(f.codeload, "if k.endswith(('.js', '.map', '.html', '.css', '.json', '.txt'))"));
 check("A6 全库动态扫描：含旧称的文件仅限判据字面与历史回执白名单",
   (() => { const hit = scanRepo(); return hit.every(p => WHITELIST.has(p)); })(),
@@ -107,9 +119,20 @@ check("A7 四处同步与 catalog 登记：AGENTS 568 / 开发日记 §568 / 英
   && has(f.catalog, '"check-568-injects.js"')
   && has(f.catalog, '"test-568-term-unification-live.js"')
   && has(f.audit475, "805→808"));
-check("A8 版本戳 20260915-568 / electron 26.0915.568 / 11 组 bundle current",
-  has(f.html, "20260915-568") && has(f.pkg, '"version": "26.0915.568"')
+check("A8 版本戳 20260915-569 / electron 26.0915.569 / 11 组 bundle current",
+  has(f.html, "20260915-569") && has(f.pkg, '"version": "26.0915.569"')
   && f.bundles.length === 22);
+
+check("A9 570 武将→角色：凯莉技能/存储牌注释/设定文档/公告/bundle 全用「角色牌」且零旧称",
+  has(f.kelly, "你将角色牌翻面") && !f.kelly.includes("武将")
+  && has(f.storage, "置于角色牌上 / 旁") && !f.storage.includes("武将")
+  && !f.defeat.includes("武将") && !f.nanali.includes("武将")
+  && !f.units.includes("武将") && !f.storageLive.includes("武将")
+  && has(f.docs05, "你将角色牌翻面") && !f.docs05.includes("武将")
+  && has(f.english, "你将角色牌翻面") && !f.english.includes("武将")
+  && has(f.notice, "从自己角色牌起线一致") && has(f.notice, "扣置于角色牌旁")
+  && !f.notice.includes("武将") && !f.bundles.join("\n").includes("武将")
+  && has(f.catalog, '"test-character-card-storage-live.js"'));
 
 // ---------- B VM 真实执行 ----------
 let box = null, boxErr = "";
@@ -149,7 +172,7 @@ check("B2 VM 真实发动精华喷射：战报文本为「恢复1点淫气」且
       && !logs[0].includes(OLD) && actor.intent === 2;
   })(), boxErr || "no box");
 
-const total = 10;
+const total = 11;
 console.log(`CHECK ${pass} / ${total} FAILED ${JSON.stringify(red)}`);
 if (REVERT) {
   const exp = (INJECTS.expected[REVERT] || []).sort();

@@ -73,9 +73,9 @@ check("C2 开发日记 §486 / 英文契约 486 canonical 同步",
   && /## 486 leftover sweep, deletable files and test optimization \(canonical\)/.test(files.settings)
   && ["stem-accurate reference graph", "1058 → 1032", "--jobs=N", "default 1"]
     .every(k => files.settings.includes(k)));
-check("C3 QA catalog 登记 486 两项、475 计数夹具 767→769→772→775→778→781→783→786→788→790→791→794→797→798→799→802→805（500 再登记 1 项，501 再登记 3 项，566 再登记 3 项）",
+check("C3 QA catalog 登记 486 两项、475 计数夹具 767→769→772→775→778→781→783→786→788→790→791→794→797→798→799→802→808（500 再登记 1 项，501 再登记 3 项，566 再登记 3 项）",
   ['"check-486-cleanup.js"', '"check-486-injects.js"'].every(k => files.catalog.includes(k))
-  && /C\.tests\.length === 805/.test(files.audit) && /805 tests/.test(files.audit));
+  && /C\.tests\.length === 808/.test(files.audit) && /808 tests/.test(files.audit));
 const C = require(path.join(ROOT, "tools", "qa-test-catalog.js"));
 const KEEP = ["345-three-audits-live", "drop-enemy-ids", "jamin-skills-relics-strict",
   "resistance-audit", "wendy-tutor-pool"].map(s => "check-" + s + ".js");
@@ -91,7 +91,7 @@ check("D1 485 双并行与 hook 契约未动（check-all 7 项 / 10 token / 不�
       "grep -nP", "game-save-guard.last"].every(k => files.hook.includes(k))
   && !files.hook.includes("checkStat"));
 check("D2 纯工具/记忆轮次：公告仍 150 行、版本戳 549（488 升版）、publish 不含 486 字样",
-  files.notice.split("\n").length === 150 && /20260915-568/.test(files.html)
+  files.notice.split("\n").length === 150 && /20260915-569/.test(files.html)
   && !/486/.test(files.html));
 const total = pass + red.length;
 console.log(`\n486 漏网清理与测试优化护栏  ${pass} / ${total}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));

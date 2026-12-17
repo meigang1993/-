@@ -21,7 +21,7 @@ window.BattleCombatDefeat = ({ deps, allUnits, pendingFatalAnim, clearSelection 
         window.BattleLog.add(state, `${u.name} 被击倒，弃置所有手牌。`);
       }
       // 角色牌上的存储牌即使手牌为空也要清：按三国杀破军 FAQ，被击倒时
-      // 扣置于武将牌旁的牌直接置入弃牌堆，不回到手牌、不触发获得牌类效果。
+      // 扣置于角色牌旁的牌直接置入弃牌堆，不回到手牌、不触发获得牌类效果。
       if (!u.storedDiscarded) {
         window.BattleCharacterCardStorage?.discardForDead?.(state, u);
         u.storedDiscarded = true;

@@ -422,7 +422,7 @@ gameplay values and behavior remain here rather than being duplicated in
 - 突破重围: her black cards may be played as 看破 and her red cards may be played as 佯攻.
 - 精灵守护: after another ally takes hp damage, that ally gains armor equal to 凯丽's magic.
 - Canonical 三国杀-style descriptions:
-  - 坚守阵地: `锁定技，结束阶段，你将武将牌翻面，然后摸X张牌（X为你本回合使用过的牌数）。`
+  - 坚守阵地: `锁定技，结束阶段，你将角色牌翻面，然后摸X张牌（X为你本回合使用过的牌数）。`
   - 突破重围: `你可以将一张黑色牌当【看破】使用或打出；你可以将一张红色牌当【佯攻】使用或打出。`
   - 精灵守护: `锁定技，当一名其他友方角色受到生命值伤害后，若其存活，你令其获得X点护甲（X为你的魔力值）。`
 - AI: prioritize 蓄力 when a kill is available, then kill cards; preserve remaining cards for 突破重围 responses.
@@ -657,7 +657,7 @@ gameplay values and behavior remain here rather than being duplicated in
 - 2026-11-26 【为我护驾】连击/时停两处 BUG 修复（291/292 深查）：`guest-ophelia-guard.js` 原本只在「承伤」与「跳过」两条出口设 `card._opheliaGuardDone = true`；「护驾者出闪抵消」与「邦迪 `cancelKillCard` 使杀失效」两条出口漏设，导致 `resolveOpheliaGuard` 写出的 `manualDodgeResume` 副本不带标记，连击剩余段会重新触发护驾弹窗（表现为重复弹窗 / 丢段）。现 4 条出口统一打标记。另补 `MieryulaTimeStop.isSkillDisabled(target)` 拦截：护驾是非锁定技，技能归属方被时停时不得发动（与通用触发面板、回合开始/结束、增减伤各中枢同口径）；此前不拦截会让被时停者仍可指定队友替出【闪】，绕过「不可响应 + 技能失效」。`check-ophelia-guard-deep.js` 13/13（含 3 组反向）、实机 `test-ophelia-guard-combo-deep-live.js` 7/7（护驾只弹 1 次、第 2 段正常结算、时停 0 次弹窗）硬证。
 - 2026-11-26 拆分副作用严格复查：`check-split-damage-side-effects.js` 16/16 + 4 组反向，逐条锁住修正链 16 个钩子的顺序与调用次数（20 个钩子 vm 实测各一次）、`skipDamageModify` 短路、免疫在 `Math.max(1,...)` 之前、时停 incoming 抑制、`sourceLabel` 透传、无 `state.battle` 写入、全局名唯一、无跨包依赖、装配点不被重复实例化；`test-split-damage-chain-live.js` 实机 12/12 覆盖实体杀/战术牌/skipDamageModify/群体杀/时停 5 种来源，钩子不重不漏、数值一致、无状态残留、无 JS 错误。结论：拆分后无 BUG、无副作用。
 - 【眩晕】与【封魔】均具有虚无属性并在持有者的判定阶段逐张判定。【眩晕】判定为黑色时跳过本回合出牌阶段；【封魔】判定为红色时跳过摸牌阶段，并禁止该角色在本回合通过卡牌、技能或其他效果摸牌，包括【战争号角】等从牌堆定向获得牌的效果。封魔期间任何摸牌入口都不得改变牌堆、手牌或摸牌动画队列；相关战报必须按实际摸牌数记录，明确显示封魔阻断，群体摸牌需分别反映正常与被封魔角色。封魔锁覆盖完整结束阶段，在本回合全部结束阶段效果和交互完成后解除；不得继续阻止该角色在其他角色后续回合中获得摸牌。两者在持有者回合结束时进入消耗牌堆。
-- 2026-11-27 新增「角色牌存储牌」通用机制模块 `battle-character-card-storage.js`（参考三国杀界徐盛【破军】与「置于武将牌上/旁」规则）：官网界徐盛【破军】为「当你使用【杀】指定一个目标后，你可以将其至多X张牌扣置于该角色的武将牌旁（X为其体力值）；若如此做，当前回合结束后，该角色获得这些牌」，OL 版表述为「移出游戏直到回合结束」；规则术语明确「(扣)置于武将牌上/旁的牌都是移出游戏的牌」，不为任何角色所拥有、不计手牌上限、不能使用/打出/弃置，武将牌上的牌默认正面朝上；官方 FAQ 补充「被击倒时扣置牌直接置入弃牌堆」「装备牌返还进手牌而非装备区」「一次性扣置」。【魔刀阿波罗】原先扣出的牌挂在角色私有字段 `nanaliSealed`（语义上是暂存手牌），现统一改为 `unit.storedCards = [{ card, source, ownerUid, release, storedTurn }]`，由模块提供 `store / cardsOf / count / release / endTurn / discardForDead / clear`：存储牌不计手牌、头像显示「存×N」徽章并悬停列牌名；`sealCards` 动画落点改为目标角色牌、`gainCards` 返还起点同为角色牌（`fromZone:"characterCard"`）；任意角色回合结束返还 `release:"anyTurnEnd"` 条目（保留魔刀既有平衡，与界徐盛「当前回合结束时获得」近似），`release:"currentTurnEnd" / "manual"` 两种口径预留给以后新技能；阵亡由 `battle-combat-defeat.js` 调 `discardForDead` 直接入弃牌堆，有复活判定的角色不提前清理；旧存档 `nanaliSealed` 由 `ensure` 自动迁移。**以后任何「把牌放到角色牌上」的新技能必须走此模块**，不得再自建私有暂存字段。数据源技能描述、`docs/开发日记.md`、公告、装配顺序（bundle/runtime-globals/harness/fixtures）、`test-nanali-skills.js` 与预览 spec 同步。
+- 2026-11-27 新增「角色牌存储牌」通用机制模块 `battle-character-card-storage.js`（参考三国杀界徐盛【破军】与「置于角色牌上/旁」规则）：官网界徐盛【破军】为「当你使用【杀】指定一个目标后，你可以将其至多X张牌扣置于该角色的角色牌旁（X为其体力值）；若如此做，当前回合结束后，该角色获得这些牌」，OL 版表述为「移出游戏直到回合结束」；规则术语明确「(扣)置于角色牌上/旁的牌都是移出游戏的牌」，不为任何角色所拥有、不计手牌上限、不能使用/打出/弃置，角色牌上的牌默认正面朝上；官方 FAQ 补充「被击倒时扣置牌直接置入弃牌堆」「装备牌返还进手牌而非装备区」「一次性扣置」。【魔刀阿波罗】原先扣出的牌挂在角色私有字段 `nanaliSealed`（语义上是暂存手牌），现统一改为 `unit.storedCards = [{ card, source, ownerUid, release, storedTurn }]`，由模块提供 `store / cardsOf / count / release / endTurn / discardForDead / clear`：存储牌不计手牌、头像显示「存×N」徽章并悬停列牌名；`sealCards` 动画落点改为目标角色牌、`gainCards` 返还起点同为角色牌（`fromZone:"characterCard"`）；任意角色回合结束返还 `release:"anyTurnEnd"` 条目（保留魔刀既有平衡，与界徐盛「当前回合结束时获得」近似），`release:"currentTurnEnd" / "manual"` 两种口径预留给以后新技能；阵亡由 `battle-combat-defeat.js` 调 `discardForDead` 直接入弃牌堆，有复活判定的角色不提前清理；旧存档 `nanaliSealed` 由 `ensure` 自动迁移。**以后任何「把牌放到角色牌上」的新技能必须走此模块**，不得再自建私有暂存字段。数据源技能描述、`docs/开发日记.md`、公告、装配顺序（bundle/runtime-globals/harness/fixtures）、`test-nanali-skills.js` 与预览 spec 同步。
 - 2026-11-27 阿波罗实际效果复查与一次性放牌动画（299 轮）：**查出并修复 2 个真实 BUG**。① 敌方单位 `handSpot(uid,"enemy")` 退化成 `unitArt(uid)`，298 轮把扣置落点改为角色牌后，起点与终点变成同一个 DOM 节点，牌「原地闪」；且 `flyFrontCards` 即使 `stagger:0` 也会为每张牌各建一个 DOM 并行飞，十几张扣置牌观感是一堆牌散开而非「一次性放到角色牌上」。现新增 `BattleEffectCardMotion.placeStoredCards`：`sealCards` 事件带 `toCharacterCard + placeOnce` 时走此分支，整批只建 1 个飞牌 DOM（叠层最多 3 层 + `×N` 角标）、1 段 Web Animation、1 次 `cardLand` 落位音效；起点终点重合（距离 <24px）时把起点抬到角色牌上方（夹回视口内），保证可见位移。② 时停（`MieryulaTimeStop.isSkillDisabled`）会令 `battle-end-phase.js` 执行 `steps.length = 0`，而 298 轮把存储牌返还挂在 `ElranaAceNanaliSkills.endTurn`（steps 里的一条）→ 时停回合结束时返还被吞，存储牌滞留到下个非时停回合甚至战斗结束。返还属于「牌临时移出游戏后的规则清算」，不是技能发动，现从 steps 里移除该条，改在 `while` 全部结束步骤成功跑完之后、`cleanupTurn` 之前**无条件**调用 `BattleCharacterCardStorage.endTurn(state)`（挂起返回 false 时不会走到这里，语义正确）；`ElranaAceNanaliSkills.endTurn` / `NanaliSealed.returnSealed` 转发层保留，供预览 spec 与既有调用方使用。实机深查另核对：扣置牌不在手牌/弃牌/消耗区（真移出游戏）、存档 JSON 深拷贝保留 `storedCards` 且 `ensure` 可读、连击多次扣置一次全部返还、阵亡整批入弃牌堆（手牌已空也清）、`pendingRevival` 不误清、返还按「获得这些牌」整批进手牌（弃牌阶段已过允许暂超上限，与三国杀破军同口径）、旧存档 `nanaliSealed` 迁移。护栏 `check-character-card-storage.js` 21/21 + 8 组反向（新增 `timestop` / `once`），实机 `test-character-card-storage-live.js` 13/13（A3b spy 验证 1 个 DOM / 1 次落位 / 可见位移）、`test-apollo-storage-deep-live.js` 11/11，均登记 QA 目录。
 - 2026-11-27 阿波罗不同扣牌数 × 目标手牌数显示复查（301 轮）：**查出并修复 1 个真实 BUG**。既有口径是「Response events apply relative hand-count deltas」（`BattleCards.queueResponse` 给事件写 `visualHandDelta`，`battle-effect-handlers.response` 用 `Math.max(0, current + evt.visualHandDelta)` 推进），但 `battle-effect-card-transfers-exit.js` 的 `sealCards` 一直用 `unit.visualHandCount = event.visualHandCount`（扣置瞬间的绝对快照）覆盖。当动画队列里两条 `sealCards` 之间夹着目标获得牌 / 摸牌 / 返还事件时，后播的扣置会把前面已 `syncIncomingHand +=` 的张数抹掉：真实浏览器 MutationObserver 实测「连击 2/1/2 张 + 中途获得 1 张」显示序列 `6→4→3→1→2`（第 4 帧应为 4→3→4→2 中的 2，旧值 1 错），另一个顺序 `6→4→2→3`（旧值 2 错）。修复：`nanali-skills.js` 的扣置事件补 `visualHandDelta: -cards.length`，`sealCards` 改成与响应事件完全相同的 `current = unit.visualHandCount ?? event.visualHandBefore ?? …` + `Math.max(0, current + event.visualHandDelta)`；旧事件无 delta 时仍退回绝对快照保持兼容。修复后实测序列 `6→4→3→2` 与 `6→4→5→3`，末帧直接等于真实可见手牌数，不再需要靠 `clearVisuals` 跳回。**不同扣牌数核对全部正常**：扣 0（不产事件）、扣 1/2/3 张、扣牌数 > 目标手牌数（按实际可取张数扣、事件 count 与 cards 一致）、目标空手、扣 1 张扣空、目标手牌 5 张扣 3 张、连击不同扣牌数 2/1/2 张逐次 `5→3→2→0`、真实 `BattleSystem.useCard` 完整链路 5 组、返还后回到原手牌数、头像「存×N」徽章与实际扣牌数一致。相对增量按**事件幂等消耗**：`sealCards` 播放后写 `event._handDeltaApplied`，同一事件因动画恢复 / 预览夹具（实测 `preview-battle-effects` 的后台 drain 会先消费队首事件）重播时不再重复扣减；不带 `visualHandDelta` 的旧事件仍走绝对快照，天然兼容。此前绝对快照版本对该竞态无感，改成相对增量后若不幂等会让既有预览 spec 的 `3→2→1→0` 变成 `3→1→0→0`。新增 `tools/test-apollo-handcount-matrix-live.js`（26/25→26/26，含混合队列 BUG 回归与重播幂等），`tools/check-character-card-storage.js` 扩到 24/24 + 11 组反向（新增 `handDelta` / `absCover` / `idempotent` 三组精准打红），均登记 QA 目录。
 - 所有`elite`与`boss`敌人在战斗初始化时自动获得可见专属非锁定技【霸王色抗性】，未来新增的精英与BOSS同样由类型统一注入。该技能在准备阶段自动触发；若自身持有任意状态牌且另有至少2张可见手牌，必须先弃置其中2张其他手牌，再消耗并移除1张状态牌，随后继续后续准备流程；其他手牌不足2张时不得移除状态牌，该状态牌照常进入判定阶段。
@@ -2646,3 +2646,44 @@ expected_base + dry-run + three channels + closing push list; packaging rounds
 still require the 494 pre-package must-check and the package/smoke verifiers.
 The 568 term-unification repair already followed this scoping; 569 makes it
 a standing rule. This round is memory + push only, no unrelated live reruns.
+
+## 568 packaging canonical
+
+User "出包" after the 568 terminology fix and 569 test-scoping rule. Built from
+remote baseline 027a6696 (2012 blobs) under the 492 single-desktop-ZIP rule,
+549 grouping detail, 565 "no desktop size limit", 494 pre-package must-check,
+and 569 impact-scoped verification. Deliveries: part1 47,049,037 B / 303 entries,
+part2 37,813,437 B / 1709 entries, desktop single ZIP 51,312,004 B
+(SHA256 36ef868b…a797, one app.asar entry, opens directly in 360压缩).
+Full archive 84,862,452 B with per-entry git blob SHA DIFF 0; asar original
+57,158,945 B (34e99a38…538c) kept only in deliveries_backup/568-split/;
+old 567 three ZIPs backed up to deliveries_backup/567/.
+480 A4 / 492 B4 asar baselines synced to 568; discipline gained a 568 record.
+verify_three_zips_568.py 17/17 (strict zero old term, no phrase exemptions),
+smoke_two_zips_568.js 17/17 (S17 terminology in-package real check),
+494 must-check 568 live 6/6. Per 569 only the relevant subset was run:
+568 10/10, 475 11/11, 480 8/8, 492 12/12, 488 10/10, 30 REVERT groups,
+check:all 7/7, three lint checks; no unrelated historical lives or cross-round
+REVERT matrices. Version 20260915-568 / electron 26.0915.568, notice 150 lines,
+catalog 808 unchanged. Packaging round: no push, remote stays 027a6696,
+.remote_head stays 81470b51, 5 pending PUTs for the next round.
+
+## 570 wujiang-to-character (canonical)
+
+User reported another two-character old unit term and asked to unify it to 角色.
+Following the 568 terminology fix, that old term still appeared in player-visible
+text: Kelly's 坚守阵地 skill wording, notice items 【380 指向线起点】 and the
+character-card storage mechanic entry, five source comments, docs/05 and this
+settings document, plus a live-test comment (18 hits). All unified to 角色(牌):
+角色牌 / 从自己角色牌起线一致 / 扣置于角色牌旁 / 置于角色牌上的牌均为移出游戏.
+No mechanic, numeric, notice line/item count or catalog registration changed.
+Long-term guard: check-568-term-unification.js extended to dual-term (11 checks,
+A1/A6 dynamic scan, new A9), check-568-injects.js to 16 REVERT groups
+(oldGuardText / oldGuardNotice / oldGuardBundle simulate future regressions),
+test-568-term-unification-live.js to 7 checks (A6 real-browser verification);
+external verify_codeload.py now asserts zero old resource term and zero old
+unit term with no phrase exemptions. Per the 569 scoping rule no new guard round, catalog entry
+or 475 count was added — only the relevant existing subset was extended.
+11 bundles rebuilt; version auto-bumped to 20260915-569 / electron 26.0915.569;
+27 version-stamp fixtures synced; historical receipts keep 568 per 474.
+Packaging/push untouched: remote stays 027a6696, deliveries still three 568 ZIPs.

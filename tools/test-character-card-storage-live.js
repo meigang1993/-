@@ -1,6 +1,6 @@
 // 【角色牌存储牌】真实浏览器实机：魔刀阿波罗扣出的牌放到目标自己的角色牌上，
 // 头像显示「存×N」、动画以角色牌为起落点、回合结束返还、阵亡直接入弃牌堆、
-// 旧存档私有字段自动迁移。机制参考三国杀界徐盛【破军】/「置于武将牌上」规则。
+// 旧存档私有字段自动迁移。机制参考三国杀界徐盛【破军】/「置于角色牌上」规则。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
   || "/data/workspace/.pw-browsers";
 const path = require("path");
