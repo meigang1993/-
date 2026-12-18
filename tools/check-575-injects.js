@@ -30,7 +30,7 @@ const injects = {
     '"check-575-character-preshi-training.js",', '"check-575X.js",'); },
   noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 820", "C.tests.length === 819"); },
   noAgents: f => { f.agents = f.agents.replace("- **575 角色普雷希新技能", "- **575X 角色普雷希新技能"); },
-  noDiary: f => { f.diary = f.diary.replace("## §575", "## §599"); },
+  noDiary: f => { f.diary = f.diary.split("## §575").join("## §599"); },
   noEnglish: f => { f.english = f.english.replace("575 character preshi training (canonical)", "575X"); },
   noVersion: f => { f.html = f.html.replace(/20260915-578/g, "20260915-538"); },
   noSync574: f => { f.live574 = f.live574.replace(
