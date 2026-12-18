@@ -17,6 +17,8 @@ window.BattleEndPhase = deps => {
       () => window.BertisGerlotSkills?.endTurn?.(state, unit),
       () => window.CharacterSkinFX?.endTurn?.(state, unit),
       () => window.EnemySkills?.endTurn?.(state, unit, draw, combat.damage),
+      // 591【魔后宝石】：敌方回合结束阶段核对本回合实体牌命中记录。
+      () => window.DemonCastleBossSkills?.endTurn?.(state, unit),
       // 【火龙火箭筒】玩家侧「发动/跳过」面板要挂起整个结束阶段：
       // 吞掉 false 会让 cleanupTurn 在玩家决策前跑完（310 三轮实查真 BUG）。
       () => window.TenriJaminSkills?.endTurn?.(state, unit),
@@ -54,6 +56,8 @@ window.BattleEndPhase = deps => {
     // 与存储牌返还同款位置：挂起（return false）时不到这里，回合仍在进行、加成该留；
     // 所有步骤跑完或时停清空步骤后都无条件执行。
     window.RomanSkills?.clearRageBonus?.(unit);
+    // 591【魔后刺剑】：本回合淫气上限加成同样在回合收口清（时停后也执行）。
+    window.DemonCastleBossSkills?.clearRapierBonus?.(unit);
     // 角色牌上的存储牌「回合结束回归」是牌临时移出游戏后的规则清算，不是
     // 技能发动：时停会清空上面整个 steps，若挂在 steps 里会漏返还，牌会滞留
     // 到下个非时停回合甚至战斗结束。故放在所有结束步骤成功跑完之后、

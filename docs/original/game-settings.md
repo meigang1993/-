@@ -2816,3 +2816,10 @@ parts plus one desktop ZIP holding a single app.asar), 2050 blobs bound to remot
 Package-level 494 checks cover 581/582/586 fixes and 588 queen-training scope
 via 17/17 verification and 19/19 smoke (S19). Build stamp 20260915-587,
 electron 26.0915.587, notice 150 lines, catalog 830. Package round does not push.
+
+## 591 demon castle boss: Demon Queen Ein
+
+- `demon_queen_ein` (boss, female): attack 64, magic 75, speed 74, HP 1200, bloodlust 2, hand limit 3, draw 2+2, initial draw 4+3. Source dungeon: 魔国首都布兰迪克：魔王城.
+- Skills: ⭐ Lamia Tyranny (stackable "tyrant" marks; extra slash resolutions equal to mark count; hitting an unmarked foe clears prior marks), ⭐ Demon Sword System (extra group-slash resolutions equal to ♠ cards in hand), ⚔️ Return Demon Eye (once per play phase, judge and record suit; after taking same-suit entity-card damage, take one card from each enemy).
+- Drops: 速杀 (slash, 5000), 整理箱 (consume, 6000); accessories ⚔️ 魔后刺剑 (discard all consume cards for bloodlust cap and reset) and ⭐ 魔后宝石 (draw 1 at enemy end phase if no entity-card damage dealt to owner).
+- Bundled as six split source files to respect the 189-line cap; boss group, bounty hunt, butler manual boss targets, test-enemy picker and two status badges are all derived from the same data source.

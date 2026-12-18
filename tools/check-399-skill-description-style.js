@@ -131,8 +131,8 @@ for (const s of skills) {
   if (bad.length) violations.push({ name: s.name, file: s.file.split("/").pop(),
     icon, bad, head: text.slice(0, 70) });
 }
-check("A1", `扫描 ${dataFiles.length} 个数据源、${skills.length} 个技能本体（195，含 400 罗曼 5 条、450 无零 2 条、453 合成少女 3 条、458 伊万迪 2 条与 488 魔王城 4 条）`,
-  dataFiles.length === 37 && skills.length === 195,
+check("A1", `扫描 ${dataFiles.length} 个数据源、${skills.length} 个技能本体（198，含 400 罗曼 5 条、450 无零 2 条、453 合成少女 3 条、458 伊万迪 2 条、488 魔王城 4 条与 591 领主 3 条）`,
+  dataFiles.length === 40 && skills.length === 198,
   { files: dataFiles.length, skills: skills.length });
 check("A2", "全库技能描述符合三国杀式标签契约（白名单表：狂战意志 / 血之狂暴）",
   violations.length === 0, violations.slice(0, 8));

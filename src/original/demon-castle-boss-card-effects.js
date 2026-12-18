@@ -1,0 +1,70 @@
+// 591 魔后艾恩掉落牌与主动饰品结算：速杀 / 整理箱 / 魔后刺剑
+// 速杀走既有攻击流程（淫气消耗、闪抵消、飞牌、指向线全部复用），
+// 只在 BattleCombatAttackValues.modifyAttackAmount 内把伤害基数改写成速度值。
+// 整理箱与魔后刺剑走 BattleCombatCardEffects.resolve 的专属分支（与 571 同款 run 链）。
+window.DemonCastleBossCardEffects = (() => {
+  const log = (s, t) => window.BattleLog.add(s, t);
+  const line = (s, u, n, t) => window.BattleLines?.skill?.(s, u, n, t);
+  const put = (b, u, c) => window.BattleCards?.put?.(b, u, c, "discard", { skipAnim: true });
+  const speedOf = u => window.BattleHpValue?.currentStat?.(u, "speed") || 0;
+
+  // 【速杀】对敌方一名角色造成等同速度值的伤害；速度大于目标则翻倍。
+  function speedKillAmount(state, actor, target, card, amount, statOf) {
+    if (!card?.speedKill) return amount;
+    const base = statOf ? statOf(actor, "speed") : speedOf(actor);
+    const doubled = target && speedOf(actor) > speedOf(target);
+    const value = doubled ? base * 2 : base;
+    log(state, `${actor.name} 的速杀按速度值结算${doubled ? `（速度快于${target.name}，伤害翻倍）` : ""}：${value}点伤害。`);
+    return value;
+  }
+
+  // 【整理箱】对自己使用，弃置所有手牌，然后摸等量的牌。
+  function organizeBox(state, actor, card, ctx) {
+    if (!card?.organizeBox) return false;
+    const b = state.battle;
+    const hand = (actor.hand || []).slice();
+    hand.forEach(c => {
+      const i = actor.hand.indexOf(c);
+      if (i >= 0) actor.hand.splice(i, 1);
+      put(b, actor, c);
+    });
+    window.BattleCards?.syncStatusCards?.(actor);
+    line(state, actor, "整理箱");
+    log(state, `${actor.name} 使用整理箱，弃置${hand.length}张手牌。`);
+    if (hand.length) window.BattleSystem?.draw?.(actor, hand.length, b);
+    window.BattleCards?.afterHandLost?.(b, actor);
+    return true;
+  }
+
+  // ⚔️【魔后刺剑】出牌阶段限一次：弃置所有消耗牌，本回合增加等量淫气上限并重置淫气。
+  // intentMaxBonus 是全库「本回合淫气上限加成」既有真相源（罗曼血之狂暴同款），
+  // 回合结束由 BattleEndPhase 的 clearRageBonus 口径统一清理，不新开清理链。
+  function queenRapier(state, actor, card, ctx) {
+    if (!card?.queenRapier || actor.usedQueenRapier) return false;
+    if (!window.RelicSystem?.hasEquipped?.(state, actor, "魔后刺剑")) return false;
+    const b = state.battle;
+    const consumables = (actor.hand || []).filter(c => c && c.type === "consume");
+    if (!consumables.length) return false;
+    consumables.forEach(c => {
+      const i = actor.hand.indexOf(c);
+      if (i >= 0) actor.hand.splice(i, 1);
+      put(b, actor, c);
+    });
+    actor.usedQueenRapier = true;
+    actor.intentMaxBonus = (actor.intentMaxBonus || 0) + consumables.length;
+    const cap = Math.min(99, Math.max(1,
+      (actor.stats?.bloodlust || 1) + actor.intentMaxBonus));
+    actor.intent = cap;
+    line(state, actor, "魔后刺剑");
+    log(state, `${actor.name} 发动魔后刺剑，弃置${consumables.length}张消耗牌，本回合淫气上限+${consumables.length}并重置淫气（${cap}点）。`);
+    return true;
+  }
+
+  function resolve(state, actor, target, card, ctx) {
+    if (card?.organizeBox) return organizeBox(state, actor, card, ctx);
+    if (card?.queenRapier) return queenRapier(state, actor, card, ctx);
+    if (card?.magicEye) return window.DemonCastleBossSkills?.useMagicEye?.(state, actor, card);
+    return false;
+  }
+  return { speedKillAmount, organizeBox, queenRapier, resolve };
+})();

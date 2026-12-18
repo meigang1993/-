@@ -41,6 +41,7 @@ window.DungeonEnemyGroups = (() => {
       // hilde 若不写会落到 groups[id] || [id] 回退（结果同 [id]），此处显式声明以免歧义。
       // 573 魔王城精英：赏金战与正常精英战保持同一固定组合。
       four_general_preshi: window.GameDataDemonCastleEliteGroup,
+      demon_queen_ein: window.GameDataDemonCastleBossGroup,
       attack_helicopter: ["merca_tank", "attack_helicopter"],
       armored_carrier: ["merca_tank", "armored_carrier", "noble_soldier", "noble_soldier"],
       hilde: ["hilde"],
@@ -52,8 +53,8 @@ window.DungeonEnemyGroups = (() => {
   // 副本怪物链仍整体走机械工厂池，避免 fixedGroup 回退采样出错配普通怪。
   function poolFor(run) {
     const key = run?.missionId, own = GameData.enemies?.[key];
-    // 571：正式精英上线，fromIds（讨伐/赏金战）须能解析到普雷希；BOSS 未设计仍回退临时池。
-    if (key === "demon_castle") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);
+    // 591 正式领主上线：精英 / 领主 / 普通怪都要能被 fromIds（讨伐/赏金战）解析。
+    if (key === "demon_castle") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleBoss || [], window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);
     if (Array.isArray(own) && own.length) return own;
     return [];
   }
@@ -129,12 +130,9 @@ window.DungeonEnemyGroups = (() => {
     for (let i = 0; i < count; i++) picked.push(pickRepeatable(normalPool, picked, state));
     return withLabels(picked.map(e => scaleEnemy(e, diff, type)));
   }
-  // 481 魔王城骨架期：普通节点 1~4 只怪 + ABCD 编号直接复用既有 rand /
-  // pickRepeatable / withLabels；精英与 BOSS 从临时池的固定组合里等概率抽取。
-  // 正式怪物表完成后替换本分支为自有池组合，不改动其余副本分支。
+  // 481 骨架期普通节点复用 rand/pickRepeatable/withLabels；591 起精英与 BOSS 用正式怪池。
   function demonCastleEnemies(pool, diff, type, state) {
-    // 493：精英/BOSS 未设计，仍按 481/488 走机械工厂临时池；自有分组上线后
-    // pool 已是 4 只正式普通怪，不能再拿它做 fixedGroup 的回退池。
+    // 自有分组已是正式怪，不能再拿它做 fixedGroup 的回退池；legacy 仅兜底采样。
     const legacy = GameData.enemies?.machine_factory || [];
     // 488 普通节点使用 4 只正式普通怪（按 ABCD 编号、1~4 只、可重复）。
     if (type === "normal") {
@@ -143,10 +141,9 @@ window.DungeonEnemyGroups = (() => {
       for (let i = 0; i < count; i++) picked.push(pickRepeatable(normalPool, picked, state));
       return withLabels(picked.map(e => scaleEnemy(e, diff, type)));
     }
-    if (type === "boss") return fixedGroup(legacy, diff, type, sample([
-      ["mecha_minotaur", "mechanical_bull_king", "skeleton_patrol"], ["pursuer_edis"],
-    ], state), state);
-    // 571：正式精英怪四大将普雷希上线；BOSS 未设计仍走临时池。
+    // 591 正式领主：魔后艾恩单独登场，不再回退机械工厂临时池。
+    if (type === "boss") return fixedGroup((window.GameDataDemonCastleBoss || []).concat(window.GameDataDemonCastleElite || [], window.GameDataDemonCastleEnemies || [], legacy), diff, type, window.GameDataDemonCastleBossGroup, state);
+    // 571：正式精英怪四大将普雷希上线。
     if (type === "elite") return fixedGroup((window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], legacy), diff, type, window.GameDataDemonCastleEliteGroup, state);
     return [];
   }

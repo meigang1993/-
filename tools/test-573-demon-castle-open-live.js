@@ -27,7 +27,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     });
     ck("A1 573 正式开放：无 devLocked/devHint、requiresFlag 与 18 层不动、进管家手册、版本戳 574",
       A.devLocked == null && A.devHint == null && A.requiresFlag === "demonCastleUnlocked"
-      && A.layers === 18 && A.manual && A.meta === "20260915-587", A);
+      && A.layers === 18 && A.manual && A.meta === "20260915-589", A);
     ck("A2 精英固定组合：四大将普雷希 + 魔后的精奴 ×2 + 魅魔护士，节点/赏金/fromIds 同源且 ABCD",
       A.group.join() === "four_general_preshi,demon_queen_thrall,demon_queen_thrall,succubus_nurse"
       && A.elite.map(e => e.id).join() === A.group.join()

@@ -31,6 +31,8 @@ window.SkillOncePerTurn = (() => {
     // 488 魔王城两张主动技能卡：限一次标记与置灰共用本登记表。
     ["demonCastleSwordHeart", "usedSwordHeart"],
     ["demonCastleInjection", "usedInjection"],
+    // 591 魔后艾恩：回归魔眼与魔后刺剑（出牌阶段限一次）。
+    ["magicEye", "usedMagicEye"], ["queenRapier", "usedQueenRapier"],
   ];
   const SPECIAL = [
     // 【快乐梦境】/【淫技技师手套】的限一次标记存的是「发动时的 battle.turn」

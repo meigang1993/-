@@ -20,6 +20,7 @@
     "GameDataBakarEnemy", "GameDataCharactersExtra", "GameDataFutureCharacters", "GameDataFutureDungeons", "GameDataFutureEnemies", "GameDataFutureOrcEnemies", "GameDataTenriInstitute", "GameDataTenriInstituteEnemies", "TenriInstituteUnlockEvents",
     "GameDataDemonCastleEnemies", "DemonCastleSkills",
     "GameDataDemonCastleElite", "GameDataDemonCastleEliteGroup", "DemonCastlePreshiLock", "DemonCastleEliteSkills", "GameDataDemonCastleCards", "DemonCastleCardEffects", "GameDataDemonCastleRelics",
+    "GameDataDemonCastleBoss", "GameDataDemonCastleBossGroup", "GameDataDemonCastleBossCards", "GameDataDemonCastleBossRelics", "DemonCastleBossSkills", "DemonCastleBossAI", "DemonCastleBossCardEffects",
     "TenriInstituteCommon", "TenriInstituteSkills", "TenriAssaultSkills", "TenriGuardSkills",
     "TenriRailgunSkills", "TenriGhoulRevival", "TenriGhoulLeaderDeath", "TenriInstituteAI",
     "GameDataFutureRelics", "GameDataRelics", "GameDataWorld", "GameEconomy", "GameStore", "GameStoreCompact", "GameStoreIO", "GameStoreIOMutations", "GameStoreIORecovery", "GameStoreIOSelection", "GameStorePauseQueue", "GameStoreSaveLimits", "GameStoreSaveSchema", "GameStoreSaveValidation",

@@ -86,6 +86,8 @@ window.BattleAI = (() => {
     const relicSkill = skillMove(actor, team, foes, canPlay, true);
     if (relicSkill) return relicSkill;
     const characterMoves = [
+      // 591 魔后艾恩：暴虐追击 / 魔天剑制摸牌优先 / 英雄级魔后刺剑。
+      () => window.DemonCastleBossAI?.aiMove?.(window.state, actor, team, foes, rawHand, canPlay, context),
       // 571 四大将普雷希：女王调教标记后蓄力 + 单体【杀】持续追击。
       () => window.DemonCastleEliteSkills?.aiMove?.(window.state, actor, team, foes, rawHand, canPlay, context),
       // 488 魔王城 4 只普通怪：剑心展示 / 同色出牌 / 打针治疗抢在默认 AI 之前。

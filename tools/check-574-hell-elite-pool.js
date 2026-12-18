@@ -46,20 +46,20 @@ check("A2 「调教」标记专属徽章：trainedBy 运行时字段接线 / 存
   && has(f.status, 'class="status-icon training-mark"')
   && has(f.status, 'title="调教：被四大将普雷希【女王调教】标记')
   && has(f.status, "摸1张牌并恢复1点淫气")
-  && has(f.status, "${burning}${lock}${training}${statuses}")
+  && has(f.status, "${burning}${lock}${training}${tyrant}${magicEye}${statuses}")
   && !has(f.status, "trainingMarkX"));
 check("A3 CSS 专属样式与既有标记区分（渐变 / 边框 / 光晕、不与 sensitive 同色）",
   has(f.css, ".status-icon.training-mark {")
   && has(f.css, "#a3328c, #4a1246") && has(f.css, "border: 1px solid #ff9ce0")
   && has(f.css, "rgba(255,110,210,.75)")
   && has(f.css, ".status-icon.sensitive-mark {"));
-check("A4 公告 150 行含【574】 / catalog 3 项 / 475 计数 817 / 四处记忆 / 版本戳 576",
+check("A4 公告 150 行含【574】 / catalog 3 项 / 475 计数 833 / 四处记忆 / 版本戳 576",
   f.notice.split("\n").length === 150 && has(f.notice, "【574 英雄级精英池与调教徽章】")
   && ['"check-574-hell-elite-pool.js"', '"check-574-injects.js"',
     '"test-574-hell-elite-pool-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 823")
+  && has(f.audit475, "C.tests.length === 833")
   && has(f.agents, "- **574 四大将普雷希英雄级怪物池") && has(f.diary, "## §574")
-  && has(f.english, "574 hell pool (canonical)") && has(f.html, "20260915-587"));
+  && has(f.english, "574 hell pool (canonical)") && has(f.html, "20260915-589"));
 
 // ---------- B VM 真实执行 ----------
 let badgeVm = null, badgeErr = "";

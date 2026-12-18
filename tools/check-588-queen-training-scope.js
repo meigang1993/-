@@ -36,10 +36,10 @@ check("A3 AI 重置后再次发动：无存活标记目标 + 次数可用 + 目�
 check("A4 有存活标记目标时不重复发动、改为单体杀追击被标记者",
   has(f.elite, "if (!marked) return null;")
   && has(f.elite, "return { card: kills[0], target: marked };"));
-check("A5 同步链：catalog 830 / 588 实机登记 / 475 计数 830",
+check("A5 同步链：catalog 833 / 588 实机登记 / 475 计数 833",
   has(f.catalog, '"test-588-queen-training-scope-live.js"')
-  && require("./qa-test-catalog").tests.length === 830
-  && has(f.audit475, "C.tests.length === 830"));
+  && require("./qa-test-catalog").tests.length === 833
+  && has(f.audit475, "C.tests.length === 833"));
 check("A6 588 实机覆盖无标记打/击杀不误触发与重置后 AI 两条路径",
   ["A1 真实出牌链", "A3 边界", "A4 真实击杀", "B1 重置后 AI", "B2 仍有存活标记目标"]
     .every(k => has(f.live, k)));

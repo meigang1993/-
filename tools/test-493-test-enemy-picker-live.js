@@ -45,17 +45,17 @@ const SKILLS = ["精华喷射", "替身术", "剑心", "打针"];
           .map(c => ({ idx: Number(c.dataset.testEnemy), name: c.querySelector("b")?.textContent })),
       };
     })()`);
-    // 573 正式精英进池后魔王城自有分组 4→5（4 普通 + 四大将普雷希），
-    // 选怪列表 48→49；4 只普通怪仍在 index 44~47，精英追加在末尾 48。
-    ck("A1 49 张敌方角色卡、4 只新怪在末尾前 4 位、573 精英追加在最后",
-      A.cards === 49 && A.n === 49 && A.own === 5
-      && A.tail.join() === "elf_ninja,dragon_swordsman,succubus_nurse,four_general_preshi"
-      && A.newCards.length === 5
-      && A.newCards.map(x => x.name).join() === NAMES.concat("四大将普雷希").join()
-      && A.newCards.map(x => x.idx).join() === "44,45,46,47,48" && A.dup === 0, A);
-    ck("A2 自有分组进 enemies keys、既有 index 0 不漂移、版本戳 552",
+    // 573 精英 + 591 领主进池后魔王城自有分组 4→6（4 普通 + 精英 + 领主），
+    // 选怪列表 48→50；4 只普通怪仍在 index 44~47，精英 48、领主追加 49。
+    ck("A1 50 张敌方角色卡、4 只新怪在末尾前 4 位、573 精英与 591 领主追加最后",
+      A.cards === 50 && A.n === 50 && A.own === 6
+      && A.tail.join() === "dragon_swordsman,succubus_nurse,four_general_preshi,demon_queen_ein"
+      && A.newCards.length === 6
+      && A.newCards.map(x => x.name).join() === NAMES.concat("四大将普雷希", "魔后艾恩").join()
+      && A.newCards.map(x => x.idx).join() === "44,45,46,47,48,49" && A.dup === 0, A);
+    ck("A2 自有分组进 enemies keys、既有 index 0 不漂移、版本戳 589",
       A.poolKeys[A.poolKeys.length - 1] === "demon_castle" && A.first === "mechanical_goblin"
-      && A.meta === "20260915-587", { keys: A.poolKeys, first: A.first, meta: A.meta });
+      && A.meta === "20260915-589", { keys: A.poolKeys, first: A.first, meta: A.meta });
 
     // 真实点击：先取消默认选中的 index 0，再点 4 只新怪
     await page.locator('[data-test-enemy="0"]').click();

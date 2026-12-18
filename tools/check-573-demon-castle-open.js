@@ -64,14 +64,14 @@ check("A4 精英怪物池：四大将普雷希 + 魔后的精奴 ×2 + 魅魔护
   && has(f.elite, '"four_general_preshi", "demon_queen_thrall", "demon_queen_thrall", "succubus_nurse",')
   && has(f.dungeon, "diff, type, window.GameDataDemonCastleEliteGroup, state)")
   && has(f.dungeon, "four_general_preshi: window.GameDataDemonCastleEliteGroup,")
-  && has(f.dungeon, "concat(window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || [])"));
-check("A5 公告 150 行含【573】 / catalog 3 项 / 475 计数 814 / 四处记忆 / 版本戳 574",
+  && has(f.dungeon, "concat(window.GameDataDemonCastleBoss || [], window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || [])"));
+check("A5 公告 150 行含【573】 / catalog 3 项 / 475 计数 833 / 四处记忆 / 版本戳 574",
   f.notice.split("\n").length === 150 && has(f.notice, "【573 魔王城正式开放】")
   && ['"check-573-demon-castle-open.js"', '"check-573-injects.js"',
     '"test-573-demon-castle-open-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 823")
+  && has(f.audit475, "C.tests.length === 833")
   && has(f.agents, "- **573 魔王城正式开放") && has(f.diary, "## §573")
-  && has(f.english, "573 open (canonical)") && has(f.html, "20260915-587"));
+  && has(f.english, "573 open (canonical)") && has(f.html, "20260915-589"));
 
 // ---------- B VM 真实执行 ----------
 let lockVm = null, lockErr = "";
@@ -116,7 +116,9 @@ try {
   const ctx = { window: { state: { random: 1 }, RelicSystem: {},
     GameDataDemonCastleEnemies: normals.map(id => ({ id, type: "normal" })),
     GameDataDemonCastleElite: [{ id: "four_general_preshi", type: "elite", ref: "preshi" }],
-    GameDataDemonCastleEliteGroup: GROUP },
+    GameDataDemonCastleEliteGroup: GROUP,
+    GameDataDemonCastleBoss: [{ id: "demon_queen_ein", type: "boss" }],
+    GameDataDemonCastleBossGroup: ["demon_queen_ein"] },
     GameData: { difficulties: { normal: { enemyRelics: false } },
       enemies: { machine_factory: mf.map((id, i) => ({ id, type: i ? "boss" : "normal" })) },
       scaleEnemyStats: (base, diff, type) => ({ ...base, diff, type }) },
@@ -133,9 +135,9 @@ try {
   const boss = G.enemiesFor(run, "boss", ctx.window.state);
   groupVm = { elite: elite.map(e => e.id), bounty: bounty.map(e => e.id),
     from: from.map(e => e.id), labels: elite.map(e => e.label),
-    boss: boss.map(e => e.id).every(id => mf.includes(id)) };
+    boss: boss.map(e => e.id).join() === "demon_queen_ein" };
 } catch (e) { groupErr = String(e.message).slice(0, 200); }
-check("B2 VM 精英固定组合：节点/赏金/fromIds 同为 4 只且 ABCD 编号、BOSS 仍临时池",
+check("B2 VM 精英固定组合：节点/赏金/fromIds 同为 4 只且 ABCD 编号、591 领主组合",
   !!groupVm && groupVm.elite.join() === groupVm.bounty.join()
   && groupVm.elite.join() === "four_general_preshi,demon_queen_thrall,demon_queen_thrall,succubus_nurse"
   && groupVm.from.join() === groupVm.elite.join() && groupVm.labels.join() === ",A,B,"

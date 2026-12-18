@@ -68,6 +68,8 @@ const WHITELIST = new Set([
   "tools/test-568-term-unification-live.js",
   // 571 欲=淫长期判据与注入表同样含旧称字面（仅判据，不是玩家可见文案）。
   "tools/check-571-demon-castle-elite.js", "tools/check-571-injects.js",
+  // 591 领主双术语判据字面与注入表同样含旧称（仅判据，不是玩家可见文案）。
+  "tools/check-591-demon-castle-boss.js", "tools/check-591-injects.js",
 ]);
 function scanRepo() {
   const out = [];
@@ -121,8 +123,8 @@ check("A7 四处同步与 catalog 登记：AGENTS 568 / 开发日记 §568 / 英
   && has(f.catalog, '"check-568-injects.js"')
   && has(f.catalog, '"test-568-term-unification-live.js"')
   && has(f.audit475, "805→808"));
-check("A8 版本戳 20260915-587 / electron 26.0915.587 / 11 组 bundle current",
-  has(f.html, "20260915-587") && has(f.pkg, '"version": "26.0915.587"')
+check("A8 版本戳 20260915-589 / electron 26.0915.589 / 11 组 bundle current",
+  has(f.html, "20260915-589") && has(f.pkg, '"version": "26.0915.589"')
   && f.bundles.length === 22);
 
 check("A9 570 武将→角色：凯莉技能/存储牌注释/设定文档/公告/bundle 全用「角色牌」且零旧称",

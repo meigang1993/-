@@ -22,7 +22,7 @@ const injects = {
     "if (!card) return sideOf(battle, card);"); },
   noCatalog497: f => { f.catalog = f.catalog.replace(
     '"check-497-daily-bug-discipline.js",', '"check-497-daily-bug-disciplineX.js",'); },
-  noCounts797: f => { f.audit475 = f.audit475.replace("C.tests.length === 823", "C.tests.length === 794"); },
+  noCounts797: f => { f.audit475 = f.audit475.replace("C.tests.length === 833", "C.tests.length === 794"); },
   noNotice150: f => { f.notice += "\n// extra line to break 150"; },
   noRepeatExclude: f => { f.src = f.src.replace(" || card?._repeat", ""); },
   noAgents498: f => { f.agents = f.agents.replace("- **498 再次复查", "- **498X 再次复查"); },

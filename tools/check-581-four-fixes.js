@@ -71,11 +71,11 @@ check("A6 非锁定技反击面板按钮收成 flex 紧凑宽度（不被 grid �
   has(f.overlays, ".counter-trigger-actions { grid-column: 1 / -1; display: flex;")
   && has(f.overlays, ".counter-trigger-actions button { flex: 0 0 auto; min-width: 96px; max-width: 180px; }"));
 check("A7 版本戳 581 / 公告内嵌【581】仍 150 行 / catalog 登记 3 项 / 475 计数 826",
-  has(f.html, "20260915-587") && has(f.notice, "【581 ")
+  has(f.html, "20260915-589") && has(f.notice, "【581 ")
   && f.notice.split("\n").length === 150
   && ["check-581-four-fixes.js", "check-581-injects.js", "test-581-four-fixes-live.js"]
     .every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 830")
+  && has(f.audit475, "C.tests.length === 833")
   && has(f.catalog, '"test-581-relic-grey-live.js"'));
 check("A8 实机覆盖四项修复与零 JS 错误断言",
   ["A1 点击饰品技能栏", "B1 【闪】抵消", "B2 真实命中", "C1 所有非锁定技", "D1 黑色【杀】"]

@@ -129,3 +129,6 @@
 /* 348【六体女尸】女体标记：青绿尸光胶囊徽章，与默认粉色圆点 / 梦紫 / 食金 / 敏粉一眼区分；
    width:auto 容纳「女体N」三字，数字随标记消耗实时刷新（badge() 每次重写 statuses）。 */
 .status-icon.ghoul-bodies { width: auto; min-width: 32px; padding: 0 5px; border-radius: 999px; background: linear-gradient(150deg, #35c9a3, #0e5147); color: #eafff8; border: 1px solid #8dffdc; font-size: 10px; font-weight: 900; box-shadow: 0 0 10px rgba(60,230,180,.72); }
+/* 591 魔后艾恩：暴虐标记层数 / 回归魔眼记录花色（与调教徽章同款独立渐变） */
+.status-icon.tyrant-mark { width: auto; min-width: 20px; padding: 0 4px; border-radius: 6px; background: linear-gradient(150deg, #b3242b, #3d0a14); color: #ffe4e6; border: 1px solid #ff8f98; font-weight: 900; box-shadow: 0 0 10px rgba(255,70,90,.7); }
+.status-icon.magic-eye-suit { width: auto; min-width: 20px; padding: 0 4px; border-radius: 6px; background: linear-gradient(150deg, #3b2b8c, #10104a); color: #e9e5ff; border: 1px solid #a99cff; font-weight: 900; box-shadow: 0 0 10px rgba(130,110,255,.7); }

@@ -76,10 +76,15 @@ window.BattleCombatAttackValues = api => {
     // 已改到 battle-damage-resolution.js 的统一伤害结算链，覆盖所有战术牌路径。
     amount = window.TenriInstituteSkills?.modifyAttackAmount?.(
       state, actor, target, card, amount) ?? amount;
+    // 591【速杀】：伤害等同速度值，速度快于目标则翻倍；其余攻击流程照常复用。
+    amount = window.DemonCastleBossCardEffects?.speedKillAmount?.(
+      state, actor, target, card, amount, statOf) ?? amount;
     return card.mannyDouble ? amount * 2 : amount;
   }
 
   function applyAttackRelics(state, actor, target, card) {
+    // 591 魔后艾恩【拉米亚暴虐】/【魔天剑制】：统一攻击流程内追加结算次数。
+    window.DemonCastleBossSkills?.onSlashResolve?.(state, actor, target, card);
     if (isSingleSlash(card)
       && actor.ref === "manny" && actor.mannyWeapon === "ak47") {
       window.BattleLines?.skill(state, actor, "刺刀AK47");

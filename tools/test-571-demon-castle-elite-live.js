@@ -52,9 +52,10 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
         dialog: dialog.length, dmg, duel, party,
       };
     });
-    ck("A1 精英怪在分组末尾、testEnemies 尾部追加且 index 不漂移",
-      A.last === "four_general_preshi" && A.groupLen === 5 && A.lastTest === "four_general_preshi"
-      && A.testEnemies === 49 && !!A.role, { groupLen: A.groupLen, testEnemies: A.testEnemies });
+    // 591 领主追加后精英位于分组倒数第二、领主在末尾；既有 index 仍不漂移。
+    ck("A1 精英在分组倒数第二、591 领主末尾追加、index 不漂移",
+      A.last === "demon_queen_ein" && A.groupLen === 6 && A.lastTest === "demon_queen_ein"
+      && A.testEnemies === 50 && !!A.role, { groupLen: A.groupLen, testEnemies: A.testEnemies });
     ck("A2 普雷希专属 BGM 与 573 精英固定组合、501 定位行口径延续",
       A.bgm === "./assets/new-bgm/four-general-preshi.59804ca1.ogg"
       && A.elitePool.join() === "four_general_preshi,demon_queen_thrall,demon_queen_thrall,succubus_nurse",

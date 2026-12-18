@@ -29,13 +29,13 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
         bossIds: boss.map(e => e.id),
         mfIds: (W.GameData.enemies.machine_factory || []).map(e => e.id) };
     });
-    ck("A1 英雄级精英池：4 只固定组合 / 300% 缩放 / 仅普雷希带 2 件掉落饰品 / BOSS 仍临时池",
+    ck("A1 英雄级精英池：4 只固定组合 / 300% 缩放 / 仅普雷希带 2 件掉落饰品 / 591 领主组合",
       A.ids.join() === "four_general_preshi,demon_queen_thrall,demon_queen_thrall,succubus_nurse"
       && A.labels.join() === ",A,B," && A.pct === 300
       && A.hp[0] === A.baseHp * 3 && A.attack === A.baseAttack * 3 && A.magic === Math.round(A.baseMagic * 3)
       && A.relics[0].length === 2 && A.relics.slice(1).every(r => !r.length)
       && A.enemyRelicsFlag && A.ref === "preshi" && A.ai === "four_general_preshi"
-      && A.bossIds.every(id => A.mfIds.includes(id)), A);
+      && A.bossIds.join() === "demon_queen_ein", A);
 
     const B = await page.evaluate(async () => {
       const W = window, st = W.state;

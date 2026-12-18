@@ -48,6 +48,9 @@ window.BattleTurnState = (() => {
     // 此前漏登三处，usedSwordHeart / usedInjection 整场战斗只清一次（变成「整场限一次」），
     // swordHeartColor 残留更让「本回合」同色不可响应变成「本场」永久生效。
     unit.usedSwordHeart = false; unit.usedInjection = false; unit.swordHeartColor = null;
+    // 591 魔后艾恩：限一次标记与【魔后刺剑】本回合淫气上限加成随回合开始清零。
+    unit.usedMagicEye = false; unit.usedQueenRapier = false;
+    if (unit?.ref !== "roman") unit.intentMaxBonus = 0;
     unit.evaSlashThisTurn = 0; if (unit.shockHandCannonReady) unit.shockHandCannonExpiresThisTurn = true;
     unit.newMoonActive = false; unit.newMoonSuits = []; unit.mimicUid = null; unit.mimicName = null; unit.mannyBarrettSuit = null; unit.playedSlashThisTurn = false; unit.recklessPromptDone = false; unit.angelicaSlashCount = 0; unit.angelicaMightBonus = 0; unit.angelicaMightTurn = null; unit.usedUltimateBlade = false; unit.noaSlashCount = 0; unit.noaSlashTurn = null; delete unit.noaUltimateBladePending; delete unit.noaUltimateBladeTurn;
     unit.statuses = (unit.statuses || []).filter(s => s !== "暴走" && s !== "极速");

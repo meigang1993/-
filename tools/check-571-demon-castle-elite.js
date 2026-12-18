@@ -70,7 +70,7 @@ check("A5 「欲就是淫」：新牌名淫斗/淫肉派对、新文件零欲字
   && has(f.cards, "price: 4000") && has(f.relics, '"魅魔女王鞭": {')
   && has(f.relics, "魅魔女王母乳") && has(f.relics, "void: true") === false);
 check("A6 管家手册 / 讨伐任务链路：分组末尾追加精英、eliteUnlocks 登记普雷希",
-  has(f.world, "GameDataDemonCastleEnemies.concat(window.GameDataDemonCastleElite || [])")
+  has(f.world, "GameDataDemonCastleEnemies.concat(window.GameDataDemonCastleElite || [], window.GameDataDemonCastleBoss || [])")
   && has(f.cards, "C.eliteUnlocks.four_general_preshi")
   && has(f.dungeon, "window.GameDataDemonCastleEliteGroup, state)")
   && has(f.elite, "window.GameDataDemonCastleEliteGroup =")
