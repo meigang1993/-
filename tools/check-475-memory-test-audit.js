@@ -107,13 +107,15 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 574 英雄级精英池与调教徽章：登记 3 项（2 check + 1 live），计数 814→817、lives 674→675。
 // 575 角色普雷希补【女王调教】：登记 3 项（2 check + 1 live），计数 817→820、lives 675→676。
 // 576 虚无回合结束消耗：登记 3 项（2 check + 1 live），计数 820→823、lives 676→677。
-check("C1 catalog.validate 通过 / 823 tests / standalone 恰为 10 个 scenes fixture / groups 648",
-  validateOK && C.tests.length === 829
-  && dangling.length === 0 && lives.length === 677
+// 581/582 四项修复与饰品置灰、586 冲突复查：共登记 4 项（live），计数 823→829、lives 677→681。
+// 588 女王调教作用域复查：登记 1 项（live），计数 829→830、lives 681→682。
+check("C1 catalog.validate 通过 / 830 tests / standalone 恰为 10 个 scenes fixture / groups 648",
+  validateOK && C.tests.length === 830
+  && dangling.length === 0 && lives.length === 682
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
-  && lives.filter(f => !standaloneNames.includes(f)).length === 667,
+  && lives.filter(f => !standaloneNames.includes(f)).length === 672,
   { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
 check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
   undriven.length === 5

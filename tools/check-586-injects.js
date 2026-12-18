@@ -13,7 +13,7 @@ const injects = {
   noTrainingGuard: f => { f.elite = f.elite.replace("if (card?._extraSlashResolution) return;", "if (false) return;"); },
   noProfitCatalog: f => { f.catalog = f.catalog.replace('"test-586-profit-picker-live.js",', '"test-586X.js",'); },
   noWhipCatalog: f => { f.catalog = f.catalog.replace('"test-586-queen-whip-conflict-live.js",', '"test-586Y.js",'); },
-  noAuditCount: f => { f.audit475 = f.audit475.replace("C.tests.length === 829", "C.tests.length === 827"); },
+  noAuditCount: f => { f.audit475 = f.audit475.replace("C.tests.length === 830", "C.tests.length === 828"); },
   noNotice586: f => { f.notice = f.notice.replace("【586 依赖接线 / 女王鞭冲突 / 零头小利复查】", "【586X】"); },
   noAgents586: f => { f.agents = f.agents.replace("586 依赖接线 / 女王鞭冲突 / 零头小利复查", "586X"); },
   noDiary586: f => { f.diary = f.diary.replace("## §586 依赖接线 / 女王鞭冲突 / 零头小利复查", "## §586X"); },

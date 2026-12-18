@@ -2799,3 +2799,13 @@ exactly one virtual pleasure kill, matching the extra-segment discipline used
 by queen training and other hooks. Small profit picker flow verified end to
 end with a real 3-of-1 popup. Build stamp 20260915-587, notice 150 lines,
 catalog 829.
+
+589 active-skill grey-out discipline (canonical): any active skill or active
+relic whose uses are exhausted must be visibly greyed out with a state reason,
+never merely lose its click handler. Every new or changed active skill must
+wire the UI disabled/usable single source of truth, the once-per-turn registry
+(SPECIAL turn predicates and autoFlags exceptions), the equipment predicate,
+and the live test matrix; unlimited-use skills (e.g. army order) must be
+explicitly exempted so they are not wrongly greyed out. Guarded by
+check-581-four-fixes A9/A11 and their REVERT injections. No product code,
+notice, bundle, catalog or build stamp change in this discipline round.

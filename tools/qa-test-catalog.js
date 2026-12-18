@@ -644,6 +644,7 @@ const groups = Object.freeze({
     "test-581-relic-grey-live.js",
     "test-586-profit-picker-live.js",
     "test-586-queen-whip-conflict-live.js",
+    "test-588-queen-training-scope-live.js",
     "check-384-group-designation.js",
     "test-384-group-designation-live.js",
     "check-385-group-resume.js",

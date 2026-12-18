@@ -75,7 +75,7 @@ check("A7 版本戳 581 / 公告内嵌【581】仍 150 行 / catalog 登记 3 �
   && f.notice.split("\n").length === 150
   && ["check-581-four-fixes.js", "check-581-injects.js", "test-581-four-fixes-live.js"]
     .every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 829")
+  && has(f.audit475, "C.tests.length === 830")
   && has(f.catalog, '"test-581-relic-grey-live.js"'));
 check("A8 实机覆盖四项修复与零 JS 错误断言",
   ["A1 点击饰品技能栏", "B1 【闪】抵消", "B2 真实命中", "C1 所有非锁定技", "D1 黑色【杀】"]
@@ -91,6 +91,10 @@ check("A9 主动饰品置灰：UI 传 disabled / 尸女乳房回合号登记 / �
   && has(f.once, '"armyOrder",') && has(f.once, '"targetless", "noIntentCost", "virtual",')
   && has(f.playability, 'card?.ghoulBreast ? "尸女乳房"')
   && has(f.greyLive, "G1 全库主动饰品恰好 10 件") && has(f.greyLive, "G4 真实【尸女乳房】发动"));
+check("A11 589 长期纪律：主动技次数用尽置灰已写入三处记忆（防后续新增技能漏补）",
+  has(f.agents, "589 长期纪律：主动技没有次数（次数用尽）必须置灰")
+  && has(f.diary, "## §589 主动技次数用尽置灰纪律")
+  && has(f.english, "589 active-skill grey-out discipline (canonical)"));
 console.log(`\n581 四项修复 + 饰品置灰护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {
   const want = INJECTS.expected[REVERT];

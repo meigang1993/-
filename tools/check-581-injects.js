@@ -41,6 +41,9 @@ const injects = {
 };
 module.exports = injects;
 module.exports.expected = expected;
+Object.assign(module.exports.expected, {
+  noAgents589: ["A11"], noDiary589: ["A11"], noEnglish589: ["A11"],
+});
 
 Object.assign(module.exports, {
   noGreyDisabled: f => { f.handView = f.handView.replace('skill.type === "active" && !state.usable', "false"); },
@@ -57,4 +60,10 @@ Object.assign(module.exports, {
   noDiary581: f => { f.diary = f.diary.replace("## §581 四项修复 + §582 主动饰品置灰全库复查", "## §581X"); },
   noEnglish581: f => { f.english = f.english.replace("581 four fixes and 582 active-relic grey-out audit (canonical)", "581X"); },
   noNotice582: f => { f.notice = f.notice.replace("【582 主动饰品置灰全库复查】", "【582X】"); },
+});
+
+Object.assign(module.exports, {
+  noAgents589: f => { f.agents = f.agents.replace("589 长期纪律：主动技没有次数（次数用尽）必须置灰", "589X"); },
+  noDiary589: f => { f.diary = f.diary.replace("## §589 主动技次数用尽置灰纪律", "## §589X"); },
+  noEnglish589: f => { f.english = f.english.replace("589 active-skill grey-out discipline (canonical)", "589X"); },
 });

@@ -37,11 +37,11 @@ check("A2 女王鞭钩子按 _extraSlashResolution 跳过额外伤害段",
 check("A3 女王调教同挂点同口径跳过额外段",
   has(f.elite, "if (card?._extraSlashResolution) return;")
   && has(f.elite, "function afterTrainingDamage"));
-check("A4 同步链：catalog 829 / 两项实机登记 / 475 计数 829",
+check("A4 同步链：catalog 830 / 两项实机登记 / 475 计数 830",
   has(f.catalog, '"test-586-profit-picker-live.js"')
   && has(f.catalog, '"test-586-queen-whip-conflict-live.js"')
-  && require("./qa-test-catalog").tests.length === 829
-  && has(f.audit475, "C.tests.length === 829"));
+  && require("./qa-test-catalog").tests.length === 830
+  && has(f.audit475, "C.tests.length === 830"));
 check("A5 公告 150 行且内嵌【586】",
   has(f.notice, "【586 依赖接线 / 女王鞭冲突 / 零头小利复查】")
   && f.notice.split("\n").length === 150);

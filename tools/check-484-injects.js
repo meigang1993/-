@@ -16,7 +16,7 @@ const injects = {
   noScriptNote: f => { f.script = f.script.replace(/# 已知风险[\s\S]*?提交与长验证链拆开跑。\n/, ""); },
   noHookUntouched: f => { f.hook = f.hook.replace("git diff --quiet --", "git diff --cached --quiet --"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-484-git-perf-risk.js",', '"check-484-git-perf-risk-x.js",'); },
-  noAuditSync: f => { f.audit = f.audit.replace("C.tests.length === 823", "C.tests.length === 763"); },
+  noAuditSync: f => { f.audit = f.audit.replace("C.tests.length === 830", "C.tests.length === 763"); },
 };
 module.exports = injects;
 module.exports.expected = expected;
