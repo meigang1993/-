@@ -1,5 +1,5 @@
 // 481 专项 · 魔王城骨架通关链实机（真实 publish 浏览器）
-// 口径：只在页面运行时把 mission.devLocked 置 false 作为测试夹具，不改任何产品源码；
+// 口径：573 正式开放后本实机走正规流程，夹具只补剧情标记与队伍，不改任何产品源码；
 // 真实点击出征 → 18 层逐节点 enter/结算 → 第 18 层 BOSS → confirmReward → finish → 回大厅。
 // 战斗胜利由 DungeonNodeRewards.completeBattle 驱动结算链（与
 // test-tenri-institute-clear-live.js 同口径），验证副本骨架、临时池、6 倍经验与
@@ -31,7 +31,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       const ok = await window.ServerCore.call("startDungeon", { missionId: "demon_castle", difficultyId: "normal" }, window.state);
       return { ok: !!ok?.ok };
     })()`);
-    ck("0 正规流程：devLocked 未被夹具绕过时 startDungeon 拒绝", before.ok === false, before);
+    ck("0 正规流程：剧情标记未写时 startDungeon 拒绝", before.ok === false, before);
 
     // 测试夹具：仅页面运行时解锁，验证骨架本身能否通关
     await page.evaluate(() => {

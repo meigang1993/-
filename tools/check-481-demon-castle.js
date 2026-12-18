@@ -48,21 +48,22 @@ const check = (name, ok, detail) => {
 };
 const F = files.future, E = files.enemies, V = files.event;
 // ---------- A1 mission ----------
-check("A1 mission：demon_castle / 18 层 / 17 篝火 / 18 BOSS / devLocked / requiresFlag",
+check("A1 mission：demon_castle / 18 层 / 17 篝火 / 18 BOSS / 573 正式开放 / requiresFlag",
   F.includes('id: "demon_castle"') && F.includes('name: "魔国首都布兰迪克：魔王城"')
-  && F.includes("layers: 18, rest: [17], boss: [18]") && F.includes("devLocked: true,")
-  && F.includes('devHint: "未开发完成（怪物设计中）"')
+  && F.includes("layers: 18, rest: [17], boss: [18]") && !F.includes("devLocked: true,")
+  && !F.includes('devHint: "未开发完成（怪物设计中）"') && F.includes("573 正式开放")
   && F.includes('requiresFlag: "demonCastleUnlocked"')
   && F.includes('lockedHint: "首次通关天日国鹰7研究所·冒险级后触发剧情开放"')
   && F.includes("...window.GameEconomy.missionRewards.demon_castle"));
 // ---------- A2 临时池 ----------
-check("A2 临时池：poolFor 回退 machine_factory / demonCastleEnemies 分支 / 1~4 + ABCD / 493 自有分组只供选怪",
-  E.includes("function poolFor(run)") && E.includes('if (key === "demon_castle") return GameData.enemies?.machine_factory || [];')
+check("A2 正式池：poolFor 精英+4 普通+机械工厂 / 573 精英固定组合 / 1~4 + ABCD / 493 自有分组只供选怪",
+  E.includes("function poolFor(run)") && E.includes('if (key === "demon_castle") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);')
   && E.includes('if (run.missionId === "demon_castle") return demonCastleEnemies(pool, diff, type, state);')
   && E.includes("function demonCastleEnemies(") && E.includes("rand(1, 4, state)")
   && E.includes("pickRepeatable(normalPool, picked, state)") && E.includes("withLabels(")
   && E.includes("eliteGroup(pool, diff,") && E.includes("sample([")
   && E.includes("const diff = GameData.difficulties[run.difficultyId], pool = poolFor(run)")
+  && E.includes("window.GameDataDemonCastleEliteGroup, state)")
   && !files.world.includes("enemies.demon_castle"));
 // ---------- A3 参数 ----------
 check("A3 参数：金币 230 / 经验 6 倍 / 全局 maxLevel 25 与 growthScale 1.3 未动",
@@ -99,7 +100,7 @@ check("A5 devLocked 守卫 8 处零改动且生效 / 公告仍 150 行含【481�
     "bounty-task-generator.js", "butler-manual-progress.js"].every(f =>
     read(S + f).includes("devLocked"))
   && files.notice.split("\n").length === 150 && files.notice.includes("【481 魔王城副本骨架")
-  && files.html.includes("20260915-569"));
+  && files.html.includes("20260915-578"));
 // ---------- A6 文档同步 ----------
 check("A6 AGENTS / 开发日记 / 英文契约 / 骨架文档 481 / QA catalog / 479 设计稿尾注",
   files.agents.includes("- **481 魔王城副本骨架落地") && files.diary.includes("## §481 魔王城副本骨架落地")
@@ -113,12 +114,15 @@ check("A6 AGENTS / 开发日记 / 英文契约 / 骨架文档 481 / QA catalog /
 // ---------- B VM 真实执行 dungeon-enemies.js ----------
 const ENEMIES = ["mechanical_goblin", "machine_succubus", "skeleton_patrol", "mecha_minotaur",
   "elrana_clone", "krow_doctor", "invader_chiyo", "mechanical_bull_king", "pursuer_edis"];
-// 488 起普通节点改用 4 只正式普通怪；精英/BOSS 仍沿用机械工厂临时池。
+// 488 起普通节点改用 4 只正式普通怪；573 精英节点固定组合，BOSS 仍沿用机械工厂临时池。
 const NORMALS = ["demon_queen_thrall", "elf_ninja", "dragon_swordsman", "succubus_nurse"];
+const ELITE_GROUP = ["four_general_preshi", "demon_queen_thrall", "demon_queen_thrall", "succubus_nurse"];
 function makeVm() {
   const ctx = {
     window: { state: { random: 1 }, RelicSystem: {},
-      GameDataDemonCastleEnemies: NORMALS.map(id => ({ id, type: "normal" })) },
+      GameDataDemonCastleEnemies: NORMALS.map(id => ({ id, type: "normal" })),
+      GameDataDemonCastleElite: [{ id: "four_general_preshi", type: "elite", ref: "preshi" }],
+      GameDataDemonCastleEliteGroup: ELITE_GROUP },
     GameData: {
       difficulties: { normal: { enemyRelics: false } },
       enemies: {
@@ -154,10 +158,11 @@ try {
     const boss = G.enemiesFor({ missionId: "demon_castle", difficultyId: "normal" }, "boss", c.window.state);
     const elite = G.enemiesFor({ missionId: "demon_castle", difficultyId: "normal" }, "elite", c.window.state);
     const from = G.fromIds({ missionId: "demon_castle", difficultyId: "normal" }, "boss", ["pursuer_edis"], c.window.state);
-    if ([...boss, ...elite, ...from].some(e => !ENEMIES.includes(e.id)) || !from.length) { vmOk = false; vmDetail = "boss/elite/fromIds 池外或空"; }
+    if ([...boss, ...from].some(e => !ENEMIES.includes(e.id)) || !from.length) { vmOk = false; vmDetail = "boss/fromIds 池外或空"; }
+    if (elite.map(e => e.id).join() !== ELITE_GROUP.join()) { vmOk = false; vmDetail = "精英固定组合不符 " + elite.map(e => e.id); }
   }
 } catch (e) { vmOk = false; vmDetail = String(e.message).slice(0, 160); }
-check("B1 VM 真实执行 enemiesFor/fromIds：normal 1~4 只、ABCD 且全在 488 正式普通池，boss/elite 全在临时池内",
+check("B1 VM 真实执行 enemiesFor/fromIds：normal 1~4 只、ABCD 且全在 488 正式普通池，精英 573 固定组合、boss/fromIds 在临时池内",
   vmOk, vmDetail);
 check("B2 VM 补证：其它 4 个副本分支未受 poolFor 影响（源码逐字保留）",
   ["underwater_train", "orc_dungeon", "ruins_sand_city", "tenri_institute"].every(id =>

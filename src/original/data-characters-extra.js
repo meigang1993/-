@@ -135,10 +135,11 @@ window.GameDataCharactersExtra = [
   {
     id: "preshi", name: "普雷希", gender: "female", face: "普", art: "./assets/images/preshi-portrait.97741e33.webp", avatar: "./assets/images/preshi-portrait.97741e33.webp", role: "魅魔女王", locked: true,
     stats: { attack: 10, magic: 10, speed: 11, maxHp: 112, bloodlust: 1, handLimit: 4, drawPerTurn: 1, initialDraw: 1 },
-    evaluation: "手牌数量驱动的压制型输出。女王威压在出牌时以手牌数压制敌方响应，并在手牌为全场最多时令自身使用实体牌造成与受到的伤害翻倍；女王榨取以友方男性的手牌换取过牌。",
+    evaluation: "手牌数量驱动的压制型输出。女王威压在出牌时以手牌数压制敌方响应，并在手牌为全场最多时令自身使用实体牌造成与受到的伤害翻倍；女王榨取以友方男性的手牌换取过牌；女王调教标记敌方后以实体单体【杀】追击换取摸牌、淫气与手牌上限。",
     skills: [
       { name: "女王威压", type: "passive", icon: "⭐", text: "锁定技，当你使用的牌指定敌方角色为目标时，若你的手牌数大于该角色，该角色不可响应你的牌。若你的手牌数为全场最多，你使用实体牌造成或受到的伤害为2倍（技能伤害、技能生成的牌与虚拟牌不触发）。" },
-      { name: "女王榨取", type: "active", icon: "⚔️", text: "出牌阶段限一次，你可以指定我方一名男性角色，对其造成等同于你魔力值的伤害，弃置其所有手牌，然后你摸等量的牌。", card: { name: "女王榨取", type: "tactic", preshiDrain: true, allyTarget: true, icon: "⚔️", text: "指定我方一名男性角色，对其造成等同于你魔力值的伤害，弃置其所有手牌，然后你摸等量的牌。" } }
+      { name: "女王榨取", type: "active", icon: "⚔️", text: "出牌阶段限一次，你可以指定我方一名男性角色，对其造成等同于你魔力值的伤害，弃置其所有手牌，然后你摸等量的牌。", card: { name: "女王榨取", type: "tactic", preshiDrain: true, allyTarget: true, icon: "⚔️", text: "指定我方一名男性角色，对其造成等同于你魔力值的伤害，弃置其所有手牌，然后你摸等量的牌。" } },
+      { name: "女王调教", type: "active", icon: "🔺", text: "限定技，出牌阶段，你可以指定敌方一名角色，对其施加「调教」标记。你使用实体单体【杀】牌对拥有「调教」标记的角色造成伤害后，你摸1张牌并恢复1点淫气。若你使用实体单体【杀】牌击杀了拥有「调教」标记的角色，重置此技能的使用次数，且你本场战斗手牌上限+1。", card: { name: "女王调教", type: "skill", queenTraining: true, noIntentCost: true, icon: "🔺" } }
     ]
   },
   {

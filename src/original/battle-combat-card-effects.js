@@ -3,7 +3,6 @@ window.BattleCombatCardEffects = api => {
     deps, specials, useCard, damage, statOf, pushFloat,
     checkDefeat, checkEnd, repeatIfDone,
   } = api;
-
   function resolve(state, actor, target, card) {
     if (card.slime) {
       actor.intent = Math.max(0, (actor.intent || 0) - 1);
@@ -137,6 +136,7 @@ window.BattleCombatCardEffects = api => {
     }
     if (card.drawTeam) return run(() => specials.drawTeam(state, actor, card), () => specials.repeatTactic(state, actor, target, card));
     if (card.demonInvasion) return run(() => specials.demonInvasion(state, actor, card), () => specials.repeatTactic(state, actor, target, card));
+    if (card.queenTraining || card.pleasureDuel || card.pleasureParty || card.queenMilk) return run(() => window.DemonCastleCardEffects?.resolve(state, actor, target, card, { deps, damage, statOf, useCard }), () => specials.repeatTactic(state, actor, target, card));
     if (card.teamHealPct) return run(() => specials.healTeam(state, actor, card, target));
     if (card.discardTarget) return repeatAfterUnlocked(state, actor, target, card, specials.discardTarget(state, actor, target, card));
     if (card.stealCard) {

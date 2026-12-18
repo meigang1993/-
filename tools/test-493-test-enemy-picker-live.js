@@ -45,13 +45,17 @@ const SKILLS = ["精华喷射", "替身术", "剑心", "打针"];
           .map(c => ({ idx: Number(c.dataset.testEnemy), name: c.querySelector("b")?.textContent })),
       };
     })()`);
-    ck("A1 48 张敌方角色卡、4 只新怪出现在选怪列表末尾",
-      A.cards === 48 && A.n === 48 && A.own === 4 && A.tail.join() === IDS.join()
-      && A.newCards.length === 4 && A.newCards.map(x => x.name).join() === NAMES.join()
-      && A.newCards.map(x => x.idx).join() === "44,45,46,47" && A.dup === 0, A);
+    // 573 正式精英进池后魔王城自有分组 4→5（4 普通 + 四大将普雷希），
+    // 选怪列表 48→49；4 只普通怪仍在 index 44~47，精英追加在末尾 48。
+    ck("A1 49 张敌方角色卡、4 只新怪在末尾前 4 位、573 精英追加在最后",
+      A.cards === 49 && A.n === 49 && A.own === 5
+      && A.tail.join() === "elf_ninja,dragon_swordsman,succubus_nurse,four_general_preshi"
+      && A.newCards.length === 5
+      && A.newCards.map(x => x.name).join() === NAMES.concat("四大将普雷希").join()
+      && A.newCards.map(x => x.idx).join() === "44,45,46,47,48" && A.dup === 0, A);
     ck("A2 自有分组进 enemies keys、既有 index 0 不漂移、版本戳 552",
       A.poolKeys[A.poolKeys.length - 1] === "demon_castle" && A.first === "mechanical_goblin"
-      && A.meta === "20260915-569", { keys: A.poolKeys, first: A.first, meta: A.meta });
+      && A.meta === "20260915-578", { keys: A.poolKeys, first: A.first, meta: A.meta });
 
     // 真实点击：先取消默认选中的 index 0，再点 4 只新怪
     await page.locator('[data-test-enemy="0"]').click();

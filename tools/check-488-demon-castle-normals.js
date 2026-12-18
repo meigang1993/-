@@ -102,11 +102,13 @@ check("A5 6 处挂点接线（淫气消耗 / 命中前 / 攻击流程 / 技能�
   && has(f.effects, "DemonCastleSkills?.useSkillCard?.(state, actor, target, card")
   && has(f.ai, "DemonCastleSkills?.aiMove?.(")
   && (f.skills.match(/window\.BattleLines\?\.skill\?\./g) || []).length === 1);
-check("A6 池切换：普通节点用正式池、精英/BOSS 仍临时池、poolFor 未新增 enemies key",
+check("A6 池切换：普通节点用正式池、573 精英固定组合、BOSS 仍临时池、poolFor 未新增 enemies key",
   has(f.enemies, "normalPool = (window.GameDataDemonCastleEnemies || []).filter(e => e.type === \"normal\")")
   && has(f.enemies, "type === \"normal\") {")
-  && has(f.enemies, "if (key === \"demon_castle\") return GameData.enemies?.machine_factory || [];")
+  && has(f.enemies, "if (key === \"demon_castle\") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);")
   && (f.enemies.match(/GameData\.enemies\?\.\[key\]/g) || []).length === 1
+  && has(f.enemies, "window.GameDataDemonCastleEliteGroup, state)")
+  && has(f.enemies, "four_general_preshi: window.GameDataDemonCastleEliteGroup")
   && !f.enemies.includes("enemies.demon_castle ="));
 check("A7 资源预算 50M 测试断言已删除（4 处历史护栏同步、三项子约束仍在）",
   !has(f.budget, "if (total > limits.publishAssetsTotal)")
@@ -115,9 +117,9 @@ check("A7 资源预算 50M 测试断言已删除（4 处历史护栏同步、三
   && ["criticalTotal", "longAudioTotal", "singleFile"].every(k => f.budget.includes(k))
   && has(f.g457, "488 已删除总预算断言") && has(f.g458, "488 已删除 50M 总预算断言")
   && has(f.g400, "488 按用户指令删除 50M 总预算断言"));
-check("A8 夹具计数同步（399 34/191、481 实机 543、486 / 457 预算口径）",
-  has(f.g399, "dataFiles.length === 34 && skills.length === 191")
-  && has(f.g481, 'files.html.includes("20260915-569")')
+check("A8 夹具计数同步（399 37/195、481 实机 543、486 / 457 预算口径）",
+  has(f.g399, "dataFiles.length === 37 && skills.length === 195")
+  && has(f.g481, 'files.html.includes("20260915-578")')
   && has(f.g481, "4 只正式普通怪")
   && has(f.g457, "< 43 * MiB"));
 check("A9 公告首期内嵌【488】且仍 150 行、四处同步与 catalog 登记",
@@ -125,7 +127,7 @@ check("A9 公告首期内嵌【488】且仍 150 行、四处同步与 catalog �
   && has(f.agents, "488 魔王城 4 只普通怪") && has(f.diary, "§488")
   && has(f.english, "488 demon castle")
   && has(f.catalog, '"check-488-demon-castle-normals.js"')
-  && has(f.html, "20260915-569"));
+  && has(f.html, "20260915-578"));
 
 // ---------- B VM 真实执行技能模块 ----------
 let vmOk = true, vmDetail = "";

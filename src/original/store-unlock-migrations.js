@@ -106,6 +106,9 @@ window.StoreUnlockMigrations = (() => {
     unlock(state, "catherine");
     state.flags.catherineUnlockSeen = true;
   }
+  function syncDemonCastlePreshiLock(state) {
+    window.DemonCastlePreshiLock?.syncOpenState?.(state);
+  }
   function syncNewCharacterUnlocks(state) {
     if (done(state, "gerda_nursery")) {
       state.flags.gerdaNurseryUnlocked = true;
@@ -134,6 +137,7 @@ window.StoreUnlockMigrations = (() => {
     unlockAilengAfterUnderwaterTrain,
     syncBestaNurseryUnlock,
     syncCatherineUnlock,
+    syncDemonCastlePreshiLock,
     syncNewCharacterUnlocks,
     ...recovery,
   };

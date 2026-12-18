@@ -19,7 +19,7 @@ const INJECT = {
   no468Notice: { [P.NOTICE]: [[
     '【468 文武决斗描述标签修正】', '【467 出包分卷长期口径】']] },
   no399Count: { [P.G399]: [[
-    'dataFiles.length === 34 && skills.length === 191',
+    'dataFiles.length === 37 && skills.length === 195',
     'dataFiles.length === 32 && skills.length === 185']] },
   no458Guard: { [P.G458]: [[
     `&& has(D, 'text: "出牌阶段限一次，你可以弃置所有手牌，视为对一名敌方角色使用一张虚拟牌。')`,

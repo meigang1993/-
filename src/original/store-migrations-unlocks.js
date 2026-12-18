@@ -21,7 +21,7 @@ window.StoreMigrationsUnlocks = deps => {
       "unlockOrcDungeonAfterEvent",
       "unlockAilengAfterUnderwaterTrain", "syncBestaNurseryUnlock",
       "recoverPostUnderwaterTrainEvents", "syncCatherineUnlock",
-      "syncNewCharacterUnlocks",
+      "syncDemonCastlePreshiLock", "syncNewCharacterUnlocks",
     ].forEach(name => unlocks[name](state));
     const after = JSON.stringify({
       unlockEvents: state.unlockEvents,

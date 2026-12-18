@@ -18,14 +18,14 @@ const injects = {
   noPackageAssert: f => { f.discipline = f.discipline.replace(
     /测试战斗选怪列表含本版全部新怪/g, "测试战斗选怪列表不作要求"); },
   noWorldGroup: f => { f.world = f.world.replace(
-    "...(window.GameDataDemonCastleEnemies ? { demon_castle: window.GameDataDemonCastleEnemies } : {}),", ""); },
+    "...(window.GameDataDemonCastleEnemies ? { demon_castle: window.GameDataDemonCastleEnemies.concat(window.GameDataDemonCastleElite || []) } : {}),", ""); },
   noPickPath: f => { f.villa = f.villa.replace(
     "GameData.testEnemies.map((e, i) => selectable(", "GameDataDemonCastleEnemies.map((e, i) => selectable("); },
   noGuard493: f => { f.guard493 = f.guard493.replace("493 测试战斗选怪护栏", "493X 测试战斗选怪护栏"); },
   noCatalog494: f => { f.catalog = f.catalog.replace(
     '"check-494-enemy-data-discipline.js",', '"check-494-enemy-data-disciplineX.js",'); },
-  noCounts788: f => { f.audit475 = f.audit475.replace("C.tests.length === 808", "C.tests.length === 786"); },
-  noVersion552: f => { f.html = f.html.replace(/20260915-569/g, "20260915-549"); },
+  noCounts788: f => { f.audit475 = f.audit475.replace("C.tests.length === 820", "C.tests.length === 786"); },
+  noVersion552: f => { f.html = f.html.replace(/20260915-578/g, "20260915-549"); },
   noNotice150: f => { f.notice = f.notice.replace("【493 测试战斗选怪", "【493X 测试战斗选怪"); },
 };
 module.exports = injects;

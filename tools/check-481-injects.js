@@ -10,10 +10,10 @@ const expected = {
 };
 const injects = {
   noMission: f => { f.future = f.future.replace('id: "demon_castle"', 'id: "demon_castle_x"'); },
-  noDevLocked: f => { f.future = f.future.replace("devLocked: true,", "devLocked: false,"); },
+  noDevLocked: f => { f.future = f.future.replace("573 正式开放", "573X 正式开放"); },
   noLayers18: f => { f.future = f.future.replace("layers: 18, rest: [17], boss: [18]", "layers: 14, rest: [13], boss: [14]"); },
   noTempPool: f => { f.enemies = f.enemies.replace(
-    'if (key === "demon_castle") return GameData.enemies?.machine_factory || [];',
+    'if (key === "demon_castle") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);',
     'if (key === "demon_castle") return [];'); },
   noEnemyBranch: f => { f.enemies = f.enemies.replace(
     'if (run.missionId === "demon_castle") return demonCastleEnemies(pool, diff, type, state);', ""); },
@@ -29,7 +29,7 @@ const injects = {
   noXComplete: f => { f.modal = f.modal.replace(
     "demonCastleUnlock: window.DemonCastleUnlockEvents?.complete,", ""); },
   noNotice481: f => { f.notice = f.notice.replace("【481 魔王城副本骨架", "【481X 魔王城副本骨架"); },
-  noVersion540: f => { f.html = f.html.replace(/20260915-569/g, "20260915-538"); },
+  noVersion540: f => { f.html = f.html.replace(/20260915-578/g, "20260915-538"); },
   noAgents481: f => { f.agents = f.agents.replace("- **481 魔王城副本骨架落地", "- **481X 魔王城副本骨架落地"); },
   noDiary481: f => { f.diary = f.diary.replace("## §481 魔王城副本骨架落地", "## §481X 魔王城副本骨架落地"); },
   noSkeleton481: f => { f.skeleton = f.skeleton.replace("## 481 骨架落地状态", "## 481X 骨架落地状态"); },

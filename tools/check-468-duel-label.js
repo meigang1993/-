@@ -44,7 +44,7 @@ check("A1", "data-ivandi.js：⚔️【文武决斗】描述以「出牌阶段�
 // A2：399 全库总护栏计数同步（488 起 34 数据源 / 191 技能本体）
 const g399 = text(G399);
 check("A2", "399 总护栏 A1 计数更新为 34 / 191 且文案含 458 伊万迪 2 条",
-  g399.includes("dataFiles.length === 34 && skills.length === 191")
+  g399.includes("dataFiles.length === 37 && skills.length === 195")
   && /458 伊万迪 2 条/.test(g399));
 
 // A3：公告两处误标签清零 / 468 条目在位 / 仍 150 行 16 条 items

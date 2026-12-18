@@ -63,7 +63,7 @@ window.GameDataWorld = {
     // 当时只能指回机械工厂池、会让选怪与手册出现重复 id；现在自有 4 只 id 全库唯一，
     // 前提已不成立。分组放在最后，展平出的 testEnemies 只在尾部追加 4 项，
     // 既有存档里按 index 记录的选怪不漂移；选怪、模板解析与管家手册同源。
-    ...(window.GameDataDemonCastleEnemies ? { demon_castle: window.GameDataDemonCastleEnemies } : {}),
+    ...(window.GameDataDemonCastleEnemies ? { demon_castle: window.GameDataDemonCastleEnemies.concat(window.GameDataDemonCastleElite || []) } : {}),
   },
   testEnemies: [],
 };

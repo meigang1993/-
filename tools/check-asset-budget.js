@@ -49,6 +49,10 @@ const UNCOMPRESSED_SOURCE_AUDIO = Object.freeze({
   // 未压缩未转码，SHA256 与素材清单/台账一致（193.75s / 4,409,710 B）。
   "assets/new-bgm/demon-castle-battle.18cccf0b.ogg":
     "18cccf0b9a0836012f1ead089eff29dd29f36ee2ac23ef108f80a1bd65c14d0e",
+  // 571 四大将普雷希专属曲：482/487 魔王城素材合集「四大将普雷希.ogg」
+  // 逐字节接入，未压缩未转码，SHA256 与素材清单一致（112.45s / 2,320,114 B）。
+  "assets/new-bgm/four-general-preshi.59804ca1.ogg":
+    "59804ca1429343288dc9ea325f01edaffe709f73ddee3e86884a2514873c804a",
 });
 
 function criticalAssets() {

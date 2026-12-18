@@ -93,6 +93,8 @@ window.BattleLineIntro = ({ showMany, showPages, lineOf, lineKeyOf, refsOf }) =>
     const besta = battle?.allies?.find(ally => ally.ref === "besta" && ally.hp > 0);
     const bakaar = battle?.enemies?.find(enemy => enemy.id === "demon_king_bakaar" && enemy.hp > 0);
     const jamin = battle?.enemies?.find(enemy => enemy.ai === "tenri_jamin" && enemy.hp > 0);
+    const preshi = battle?.enemies?.find(enemy => enemy.id === "four_general_preshi" && enemy.hp > 0);
+    if (besta && preshi) return showExchange(state, withQueue(window.DemonCastleEliteSkills.bestaIntro(preshi, besta)));
     if (angelica && jamin) return showExchange(state, withQueue(jaminIntro(angelica, jamin)));
     if (angelica && edis) return showExchange(state, withQueue(edisIntro(angelica, edis)));
     if (besta && bakaar) return showExchange(state, withQueue(bakaarBestaIntro(bakaar, besta)));

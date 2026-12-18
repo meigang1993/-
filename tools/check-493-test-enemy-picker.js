@@ -46,9 +46,9 @@ const NEW_IDS = ["demon_queen_thrall", "elf_ninja", "dragon_swordsman", "succubu
 
 // ---------- A1 自有分组 ----------
 check("A1 data-world 把 4 只正式怪登记为 demon_castle 自有分组、且排在最后不冲击既有 index",
-  has(f.world, "...(window.GameDataDemonCastleEnemies ? { demon_castle: window.GameDataDemonCastleEnemies } : {}),")
+  has(f.world, "...(window.GameDataDemonCastleEnemies ? { demon_castle: window.GameDataDemonCastleEnemies.concat(window.GameDataDemonCastleElite || []) } : {}),")
   && has(f.world, "...(window.GameDataFutureEnemies || {}),")
-  && f.world.indexOf("...(window.GameDataFutureEnemies || {}),") < f.world.indexOf("{ demon_castle: window.GameDataDemonCastleEnemies }")
+  && f.world.indexOf("...(window.GameDataFutureEnemies || {}),") < f.world.indexOf("{ demon_castle: window.GameDataDemonCastleEnemies.concat")
   && has(f.world, "493：488 的 4 只正式普通怪升级为魔王城自有分组")
   && !f.world.includes("enemies.demon_castle"));
 
@@ -98,9 +98,14 @@ try {
       scaleEnemyStats: (base, diff, type) => ({ ...base, diff, type }),
     },
     GameRandom: { int: (a, b) => a + (ctx.seed++ % (b - a + 1)), sample: arr => arr[ctx.seed++ % arr.length] },
+    GameDataDemonCastleElite: [{ id: "four_general_preshi", type: "elite" }],
+    GameDataDemonCastleEnemies: NEW_IDS.map(id => ({ id, type: "normal" })),
+    GameDataDemonCastleEliteGroup: ["four_general_preshi", "demon_queen_thrall", "demon_queen_thrall", "succubus_nurse"],
     seed: 0,
   };
   ctx.window.GameRandom = ctx.GameRandom;
+  ["GameDataDemonCastleElite", "GameDataDemonCastleEnemies", "GameDataDemonCastleEliteGroup"]
+    .forEach(k => { ctx.window[k] = ctx[k]; });
   vm.createContext(ctx); vm.runInContext(f.enemies, ctx);
   const G = ctx.window.DungeonEnemyGroups, run = { missionId: "demon_castle", difficultyId: "normal" };
   const boss = G.enemiesFor(run, "boss", ctx.window.state).map(e => e.id);
@@ -109,10 +114,11 @@ try {
   const normal = G.enemiesFor(run, "normal", ctx.window.state).map(e => e.id);
   const mfIds = MF.map(e => e.id);
   dungeonVm = { boss, elite, from, normal,
-    okBoss: [...boss, ...elite, ...from].every(id => mfIds.includes(id)) && from.length > 0,
+    okBoss: [...boss, ...from].every(id => mfIds.includes(id)) && from.length > 0
+      && elite.join() === ctx.GameDataDemonCastleEliteGroup.join(),
     okNormal: normal.length >= 1 && normal.length <= 4 && normal.every(id => NEW_IDS.includes(id)) };
 } catch (e) { dungeonDetail = String(e.message).slice(0, 160); }
-check("A4 VM dungeon-enemies：normal 仍是正式 4 只、boss/elite/fromIds 仍在机械工厂临时池",
+check("A4 VM dungeon-enemies：normal 仍是正式 4 只、573 精英固定组合、boss/fromIds 仍在机械工厂临时池",
   !!dungeonVm && dungeonVm.okBoss && dungeonVm.okNormal, dungeonVm || dungeonDetail);
 
 // ---------- A5 testBattleMissionId 反查 ----------
@@ -127,10 +133,10 @@ check("A5 VM testBattleMissionId：纯新怪选 demon_castle、混合回退 mach
   !!hallVm && hallVm.pure === "demon_castle" && hallVm.mixed === "machine_factory", hallVm || hallDetail);
 
 // ---------- A6 481/488 夹具口径同步 ----------
-check("A6 481/488 静态夹具与 481 实机 B2 同步到 493 口径、REVERT 注入表同步",
-  has(f.g481, 'if (key === "demon_castle") return GameData.enemies?.machine_factory || [];')
-  && has(f.g488, 'has(f.enemies, "if (key === \\"demon_castle\\") return GameData.enemies?.machine_factory || [];")')
-  && has(f.g481i, 'if (key === "demon_castle") return GameData.enemies?.machine_factory || [];')
+check("A6 481/488 静态夹具与 481 实机 B2 同步到 493/573 口径、REVERT 注入表同步",
+  has(f.g481, 'if (key === "demon_castle") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);')
+  && has(f.g488, 'has(f.enemies, "if (key === \\"demon_castle\\") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);")')
+  && has(f.g481i, 'if (key === "demon_castle") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);')
   && has(f.live481, 'B.poolKeys.includes("demon_castle")'));
 
 // ---------- A7 公告 ----------
@@ -139,15 +145,15 @@ check("A7 公告仍 150 行、首期内嵌【493】、468 静态护栏同步 16 
   && has(f.g468, "first.length === 16") && has(f.g468, 'first[15].includes("【493 测试战斗选怪'));
 
 // ---------- A8 版本戳 ----------
-check("A8 版本戳 20260915-569 / electron 26.0915.569",
-  has(f.html, "20260915-569") && has(f.pkg, '"version": "26.0915.569"'));
+check("A8 版本戳 20260915-578 / electron 26.0915.578",
+  has(f.html, "20260915-578") && has(f.pkg, '"version": "26.0915.578"'));
 
 // ---------- A9 catalog 与计数夹具 ----------
 check("A9 QA catalog 登记 493 三项、475 计数 808、492 C2 同步 797",
   has(f.catalog, '"check-493-test-enemy-picker.js"')
   && has(f.catalog, '"check-493-injects.js"')
-  && has(f.audit475, "C.tests.length === 808")
-  && has(f.g492, "C.tests.length === 808"));
+  && has(f.audit475, "C.tests.length === 820")
+  && has(f.g492, "C.tests.length === 820"));
 
 // ---------- A10 四处记忆与实机登记 ----------
 check("A10 AGENTS 493 / 开发日记 §493 / 英文契约 493 canonical / 493 实机已登记",

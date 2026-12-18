@@ -102,13 +102,17 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 501 魔王城 BGM 与选怪定位：登记 3 项（2 check + 1 live），计数 799→802、lives 669→670。
 // 566 全库飞牌锚点自愈：登记 3 项（2 check + 1 live），计数 802→805、lives 670→671。
 // 568 玩家可见术语统一：登记 3 项（2 check + 1 live），计数 805→808、lives 671→672。
-check("C1 catalog.validate 通过 / 808 tests / standalone 恰为 10 个 scenes fixture / groups 648",
-  validateOK && C.tests.length === 808
-  && dangling.length === 0 && lives.length === 672
+// 571 魔王城精英怪：登记 3 项（2 check + 1 live），计数 808→811、lives 672→673。
+// 573 魔王城正式开放：登记 3 项（2 check + 1 live），计数 811→814、lives 673→674。
+// 574 英雄级精英池与调教徽章：登记 3 项（2 check + 1 live），计数 814→817、lives 674→675。
+// 575 角色普雷希补【女王调教】：登记 3 项（2 check + 1 live），计数 817→820、lives 675→676。
+check("C1 catalog.validate 通过 / 820 tests / standalone 恰为 10 个 scenes fixture / groups 648",
+  validateOK && C.tests.length === 820
+  && dangling.length === 0 && lives.length === 676
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
-  && lives.filter(f => !standaloneNames.includes(f)).length === 662,
+  && lives.filter(f => !standaloneNames.includes(f)).length === 666,
   { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
 check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
   undriven.length === 5

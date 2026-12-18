@@ -9,7 +9,7 @@ const expected = {
 };
 const injects = {
   noGroup: f => { f.world = f.world.replace(
-    '...(window.GameDataDemonCastleEnemies ? { demon_castle: window.GameDataDemonCastleEnemies } : {}),', ''); },
+    '...(window.GameDataDemonCastleEnemies ? { demon_castle: window.GameDataDemonCastleEnemies.concat(window.GameDataDemonCastleElite || []) } : {}),', ''); },
   noGroupLast: f => { f.world = f.world.replace(
     "493：488 的 4 只正式普通怪升级为魔王城自有分组", "493X：488 的 4 只正式普通怪升级为魔王城自有分组"); },
   noPickerSync: f => { f.world = f.world.replace(
@@ -19,17 +19,17 @@ const injects = {
     'const legacy = GameData.enemies?.machine_factory || [];',
     'const legacy = GameData.enemies?.demon_castle || [];'); },
   noPoolFor: f => { f.enemies = f.enemies.replace(
-    'if (key === "demon_castle") return GameData.enemies?.machine_factory || [];', ''); },
+    'if (key === "demon_castle") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);', ''); },
   noMissionLookup: f => { f.hall = f.hall.replace(
     'const groups = window.GameDataWorld?.enemies || {};', 'const groups = {};'); },
   noFixtureSync: f => { f.g481 = f.g481.replace(
-    'if (key === "demon_castle") return GameData.enemies?.machine_factory || [];', 'return [];'); },
+    'if (key === "demon_castle") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);', 'return [];'); },
   noNotice: f => { f.notice = f.notice.replace("【493 测试战斗选怪", "【493X 测试战斗选怪"); },
   noNoticeItems: f => { f.g468 = f.g468.replace("first.length === 16", "first.length === 15"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-569/g, "20260915-549"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-578/g, "20260915-549"); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-493-test-enemy-picker.js",', '"check-493-test-enemy-pickerX.js",'); },
-  noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 808", "C.tests.length === 783"); },
+  noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 820", "C.tests.length === 783"); },
   noAgents: f => { f.agents = f.agents.replace("- **493 测试战斗选怪", "- **493X 测试战斗选怪"); },
   noDiary: f => { f.diary = f.diary.replace("## §493 测试战斗选怪", "## §493X 测试战斗选怪"); },
   noEnglish: f => { f.english = f.english.replace(

@@ -56,7 +56,7 @@ window.BattleCardPlayability = deps => {
     : card?.withererTongueActive ? "1124号长舌头"
       : card?.pakikiGlove ? "淫技技师手套"
         : card?.evaMasterwork ? "魔王名器"
-          : card?.armyOrder ? "军令状" : null;
+          : card?.armyOrder ? "军令状" : card?.queenMilk ? "魅魔女王母乳" : null;
   function activeRelicUnavailable(actor, card, battle) {
     const relic = activeRelicOf(card);
     if (!relic) return false;

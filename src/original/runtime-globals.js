@@ -19,6 +19,7 @@
     "AppActionGuard", "GameBGM", "BGMLoopMetadata", "BGMWebAudio", "GameBattleStyles", "GameConfirm", "GameData", "GameDataCards", "GameDataCharacters", "GameDataCharactersCore", "GameRandom", "GameSkinData",
     "GameDataBakarEnemy", "GameDataCharactersExtra", "GameDataFutureCharacters", "GameDataFutureDungeons", "GameDataFutureEnemies", "GameDataFutureOrcEnemies", "GameDataTenriInstitute", "GameDataTenriInstituteEnemies", "TenriInstituteUnlockEvents",
     "GameDataDemonCastleEnemies", "DemonCastleSkills",
+    "GameDataDemonCastleElite", "GameDataDemonCastleEliteGroup", "DemonCastlePreshiLock", "DemonCastleEliteSkills", "GameDataDemonCastleCards", "DemonCastleCardEffects", "GameDataDemonCastleRelics",
     "TenriInstituteCommon", "TenriInstituteSkills", "TenriAssaultSkills", "TenriGuardSkills",
     "TenriRailgunSkills", "TenriGhoulRevival", "TenriGhoulLeaderDeath", "TenriInstituteAI",
     "GameDataFutureRelics", "GameDataRelics", "GameDataWorld", "GameEconomy", "GameStore", "GameStoreCompact", "GameStoreIO", "GameStoreIOMutations", "GameStoreIORecovery", "GameStoreIOSelection", "GameStorePauseQueue", "GameStoreSaveLimits", "GameStoreSaveSchema", "GameStoreSaveValidation",

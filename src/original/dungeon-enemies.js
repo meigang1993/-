@@ -39,6 +39,8 @@ window.DungeonEnemyGroups = (() => {
       //   组合二 梅尔卡坦克 + 装甲运输车 + 贵族军士兵 + 贵族军士兵
       //   组合三 内英组杀手希尔德单独出场
       // hilde 若不写会落到 groups[id] || [id] 回退（结果同 [id]），此处显式声明以免歧义。
+      // 573 魔王城精英：赏金战与正常精英战保持同一固定组合。
+      four_general_preshi: window.GameDataDemonCastleEliteGroup,
       attack_helicopter: ["merca_tank", "attack_helicopter"],
       armored_carrier: ["merca_tank", "armored_carrier", "noble_soldier", "noble_soldier"],
       hilde: ["hilde"],
@@ -50,8 +52,8 @@ window.DungeonEnemyGroups = (() => {
   // 副本怪物链仍整体走机械工厂池，避免 fixedGroup 回退采样出错配普通怪。
   function poolFor(run) {
     const key = run?.missionId, own = GameData.enemies?.[key];
-    // 493：精英/BOSS 未设计，enemiesFor / fromIds 一律用临时池。
-    if (key === "demon_castle") return GameData.enemies?.machine_factory || [];
+    // 571：正式精英上线，fromIds（讨伐/赏金战）须能解析到普雷希；BOSS 未设计仍回退临时池。
+    if (key === "demon_castle") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);
     if (Array.isArray(own) && own.length) return own;
     return [];
   }
@@ -144,8 +146,8 @@ window.DungeonEnemyGroups = (() => {
     if (type === "boss") return fixedGroup(legacy, diff, type, sample([
       ["mecha_minotaur", "mechanical_bull_king", "skeleton_patrol"], ["pursuer_edis"],
     ], state), state);
-    if (type === "elite") return eliteGroup(legacy, diff,
-      sample(["elrana_clone", "krow_doctor", "invader_chiyo"], state), state);
+    // 571：正式精英怪四大将普雷希上线；BOSS 未设计仍走临时池。
+    if (type === "elite") return fixedGroup((window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], legacy), diff, type, window.GameDataDemonCastleEliteGroup, state);
     return [];
   }
   function ruinsEnemies(pool, diff, type, state) {

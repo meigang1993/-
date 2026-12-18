@@ -13,6 +13,7 @@ window.DungeonSettlementActions = (() => {
           state.log.unshift("首次击败莫迪奥：商店商品位与任务列表上限扩展至7，BOSS讨伐任务可跨副本同时出现。");
         }
         state.log.unshift(`首次击败${label}：${enemy?.name || id}，新卡牌已加入商店池。`);
+        if (id === "four_general_preshi") window.DemonCastlePreshiLock?.unlockAfterElite?.(state);
       });
   }
 

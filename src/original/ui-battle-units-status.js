@@ -44,6 +44,11 @@ window.GameUIBattleUnitStatus = (U) => {
     const lock = unitData.lockSuit
       ? `<span class="status-icon lock-suit" title="锁定标记：${U.esc(unitData.lockSuit)}">${U.esc(unitData.lockSuit)}</span>`
       : "";
+    // 574：【女王调教】的「调教」是 trainedBy 运行时字段、不进 statuses 数组，
+    // 但必须像女体 / 射线 / 梦一样在头像旁公开可见（含完整悬停说明）。
+    const training = unitData.trainedBy && unitData.hp > 0
+      ? `<span class="status-icon training-mark" title="调教：被四大将普雷希【女王调教】标记；其使用实体单体【杀】牌对你造成伤害后摸1张牌并恢复1点淫气，若以此击杀则重置限定技且本场战斗手牌上限+1">调</span>`
+      : "";
     // 判定已生效的状态不再重复显示"持牌"图标（持牌图标与生效标记会并排出现两次）
     const lockedNames = [];
     if (unitData.skipPlayPhase && unitData.skipPlayReason === "麻痹") lockedNames.push("麻痹");
@@ -63,7 +68,7 @@ window.GameUIBattleUnitStatus = (U) => {
     const freeze = unitData.frozenSlash
       ? `<span class="status-icon freeze-locked" title="冰冻：本回合无法使用【杀】牌">冻</span>` : "";
     // 323：离子导弹不再在头像旁挂蓄力徽章，统一走技能栏点击发动。
-    return `<div class="status-icons">${burning}${lock}${statuses}${paralysis}${stun}${seal}${freeze}</div>`;
+    return `<div class="status-icons">${burning}${lock}${training}${statuses}${paralysis}${stun}${seal}${freeze}</div>`;
   }
   return { statusIcons };
 };

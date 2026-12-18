@@ -26,6 +26,8 @@ window.SkillOncePerTurn = (() => {
     ["ruinsLandmineRps", "usedRuinsLandmineRps"],
     ["radar", "radarUsed"], ["poisonGrenade", "grenadeUsed"], ["bullHammer", "hammerUsed"],
     ["ultimateBlade", "usedUltimateBlade"],
+    // 571【魅魔女王母乳】：出牌阶段限一次，随 battle-turn-state 回合开始清零。
+    ["queenMilk", "usedQueenMilk"],
     // 488 魔王城两张主动技能卡：限一次标记与置灰共用本登记表。
     ["demonCastleSwordHeart", "usedSwordHeart"],
     ["demonCastleInjection", "usedInjection"],

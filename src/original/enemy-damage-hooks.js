@@ -38,6 +38,9 @@ window.EnemyDamageHooks = ({ hasSkill, machine, discardOne, status }) => {
   }
 
   function afterDamage(state, actor, target, card, hpLoss, damage, cardUser = actor, directDamage = null) {
+    // 571 女王调教 / 魅魔女王鞭：实体单体【杀】造成伤害后追加效果。
+    window.DemonCastleEliteSkills?.afterTrainingDamage?.(state, actor, target, card, hpLoss, damage, cardUser);
+    window.DemonCastleCardEffects?.whipAfterDamage?.(state, cardUser || actor, target, card, hpLoss, damage);
     // 精灵守护属受击触发（其他友方受伤后给护甲），按设计逐段结算。
     window.GuardKellySkills?.afterDamage?.(state, actor, target, card, hpLoss, cardUser);
     // 感电是「主动攻击造成伤害时」的追加电击；毒/燃烧等状态 DOT 段属于持续

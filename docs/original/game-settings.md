@@ -2687,3 +2687,84 @@ or 475 count was added — only the relevant existing subset was extended.
 11 bundles rebuilt; version auto-bumped to 20260915-569 / electron 26.0915.569;
 27 version-stamp fixtures synced; historical receipts keep 568 per 474.
 Packaging/push untouched: remote stays 027a6696, deliveries still three 568 ZIPs.
+
+## 571 elite (canonical)
+
+User supplied the elite-enemy design for 魔国首都布兰迪克：魔王城: 四大将普雷希
+(820/51/65/64, bloodlust 1, hand limit 4, draw bonuses 1/1). ref=preshi reuses
+PreshiSkills 女王威压 / 女王榨取 (the drain AI prefers allied male characters);
+new limited skill 女王调教 marks an enemy, then entity single-target kill cards
+that damage the marked target draw 1 card and restore 1 淫气, and a kill resets
+the limited use plus +1 hand limit for the battle; AI prefers 蓄力 + single kills
+on the marked target. Ten-line pre-battle special dialogue when 贝丝妲 is in the
+party, entrance line and three skill lines added. Portrait and dedicated BGM from
+the 482/487 asset bundle wired in; elite nodes now use the formal elite, BOSS
+still uses the machine-factory temp pool, mission devLocked stays locked.
+**User rule "欲就是淫"**: 【欲杀】is the existing 【淫杀】; 欲斗→淫斗,
+欲肉派对→淫肉派对; all future names use the unified 淫 term, never a new 欲
+card name; 杀意 stays 淫气 per the 312 rule. Two new tactic cards at 4000
+莉莉丝元 each and two relics (魅魔女王鞭 locked skill / 魅魔女王母乳 active
+once generating 2 void 【淫杀】) landed. Butler manual elite goals, bounty hunt
+tasks, shop/drops/codex, notice【571】, catalog 811, bundle manifest and global
+names synced. User "创建几个文件，防行数": five new source files each ≤141 lines,
+seven touched hook files all within the 189-line hard limit. Guard, 17 REVERT
+groups and real-browser live check added. Round: local commit only, no push,
+no package.
+
+## 572 audit (canonical)
+
+Checked whether the new dungeon unlock locks the character 普雷希: no such logic.
+Character preshi is `locked:true` in the character template and is unlocked by an
+independent story chain (defeat mech_ai_dragon → preshiUnlock →
+completePreshiUnlockEvent); the institute dungeon requires preshi/mieryula
+unlocked, and the demon-castle story requires clearing the institute on
+adventure difficulty, so character unlock is an indirect prerequisite of the
+dungeon opening. `devLocked:true` and the 481 note about "普雷希状态流转" stay
+as design TODO, not a bug. Fixed 5 real bugs: battle-setup now uses
+`ref: e.ref || e.id` (PreshiSkills reuse was dead), elite 女王榨取 is active
+with a preshiDrain card and AI prefers allied males, kill bonus writes
+`stats.handLimit` (the engine's only consumed field), usedQueenMilk is reset
+each turn and registered in skill-once-per-turn, plus 571 poolFor / BGM
+whitelist recheck. Guard 11/11, 20 REVERT groups, live 9/9, related REVERT
+chain 157 groups all precise, check:all 7/7, lint 0. Build stamp
+20260915-573. Audit round: no push, no package.
+
+## 573 open (canonical)
+
+Demon castle is now formally open (devLocked / devHint removed, requiresFlag
+demonCastleUnlocked kept). Opening temporarily locks the playable character
+普雷希 via DemonCastlePreshiLock (single source of truth): only an already
+unlocked preshi is locked, level / exp / stats / enhance / hp are never touched,
+and the locked character is removed from the party. The first defeat of the elite
+four_general_preshi automatically re-unlocks preshi through both settlement
+hooks (client log + server notices), clears the lock flag and restores hp,
+keeping previous level and attribute enhancements, idempotently. Legacy saves
+with demonCastleUnlocked are migrated by syncDemonCastlePreshiLock. The elite
+node group is GameDataDemonCastleEliteGroup: four_general_preshi,
+demon_queen_thrall ×2, succubus_nurse, shared by enemiesFor / eliteGroup /
+poolFor / fromIds with A/B labels; BOSS still falls back to machine_factory.
+Guard 7/7, 21 REVERT groups, live 8/8, check:all 7/7, lint 0. Build stamp
+20260915-578. Landing round: no push, no package.
+
+## 574 hell pool (canonical)
+
+Hell (heroic) difficulty scales the demon castle elite fixed group (573) to 300%
+and attaches the two drop relics (魅魔女王鞭 / 魅魔女王母乳) only to the elite
+four_general_preshi; the enemy-relic badge, skill page and effect chains are
+verified in a real browser. The playable character 普雷希 still has exactly two
+skills; 【女王调教】 belongs to the elite enemy. Its 调教 mark (runtime field
+trainedBy) previously had no visible badge; statusIcons now renders a dedicated
+training-mark capsule badge with a full tooltip, hidden when the marked unit is
+dead, coexisting with other status icons. CSS class .status-icon.training-mark
+is distinct from sensitive-mark. Guard 6/6, 15 REVERT groups, live 6/6,
+check:all 7/7, lint 0. Build stamp 20260915-578. Landing round: no push, no package.
+
+575 character preshi training (canonical): the playable character 普雷希 now
+has three skills; the 571 limited skill 【女王调教】 is added as an active 🔺
+skill with a queenTraining skill card (noIntentCost). The elite-skill guard
+now accepts any unit owning 【女王调教】, so the elite enemy and the character
+share one implementation of useQueenTraining / afterTrainingDamage / aiMove.
+Three voice lines are added to the preshi line table and CharacterSkillAccess
+registers the card as an enemy-target skill. The 478 line cast, icon flight and
+the 574 training-mark badge apply to the character side unchanged. Build stamp
+20260915-578, notice 150 lines, catalog 820. Landing round: no push, no package.

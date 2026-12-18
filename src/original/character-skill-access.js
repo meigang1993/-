@@ -30,6 +30,8 @@ window.CharacterSkillAccess = (() => {
     { flags: ["ailengCharge"], name: "充能精华", target: "friendlyFemale" },
     { flags: ["catherineSteal"], name: "窃取", target: "enemy" },
     { flags: ["preshiDrain"], name: "女王榨取", target: "friendlyMale" },
+    // 575 角色普雷希【女王调教】：限定技指定敌方，复用 571 精英技能卡的结算链。
+    { flags: ["queenTraining"], name: "女王调教", target: "enemy" },
     { flags: ["mieryulaBloodthirst"], name: "渴血杀戮", target: "friendlyMale" },
     { flags: ["mieryulaTimeStop"], name: "神奇怀表", target: "self" },
   ];
