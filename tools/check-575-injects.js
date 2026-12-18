@@ -32,7 +32,7 @@ const injects = {
   noAgents: f => { f.agents = f.agents.replace("- **575 角色普雷希新技能", "- **575X 角色普雷希新技能"); },
   noDiary: f => { f.diary = f.diary.split("## §575").join("## §599"); },
   noEnglish: f => { f.english = f.english.replace("575 character preshi training (canonical)", "575X"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-580/g, "20260915-538"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-587/g, "20260915-538"); },
   noSync574: f => { f.live574 = f.live574.replace(
     'E.charSkills.join() === "女王威压,女王榨取,女王调教" && E.charInState === 3',
     'E.charSkills.join() === "女王威压,女王榨取" && E.charInState === 2'); },

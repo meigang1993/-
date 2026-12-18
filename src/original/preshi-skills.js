@@ -61,13 +61,16 @@ window.PreshiSkills = (() => {
   function modifyOutgoingDamage(state, actor, amount, card) {
     if (!doubling(state, actor) || !(amount > 0)) return amount;
     if (!isEntityCard(card)) return amount;
-    line(state, actor, "女王威压造成伤害");
+    // 581：数值修正链在响应判定之前执行，不能在这里播台词/战报/字幕/指向线，
+    // 否则目标用【闪】抵消后玩家仍看到「女王威压」触发。只打临时标记，
+    // 由 resolveDamage 在真实命中出口读取并播放（读取即删，绝不残留牌堆）。
+    card._preshiDoubleOut = true;
     return amount * 2;
   }
   function modifyIncomingDamage(state, target, amount, card) {
     if (!doubling(state, target) || !(amount > 0)) return amount;
     if (!isEntityCard(card)) return amount;
-    line(state, target, "女王威压受到伤害");
+    card._preshiDoubleIn = true;
     return amount * 2;
   }
 
@@ -103,8 +106,10 @@ window.PreshiSkills = (() => {
     return true;
   }
 
+  // 581：只在伤害真正落地（非闪抵消、非防止、非失效）后播一次发动表现。
+  function emitDamageLine(state, unit, name) { line(state, unit, name); }
   return {
     beforeCardPlayed, suppressesResponse, modifyOutgoingDamage, modifyIncomingDamage,
-    handleSpecialCard, topHand,
+    handleSpecialCard, topHand, emitDamageLine,
   };
 })();

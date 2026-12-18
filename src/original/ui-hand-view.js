@@ -33,9 +33,12 @@ window.GameUIHandView = (() => {
     const skills = U.skillsOf(actor).map((skill, index) => {
       if (skill.source !== "relic" && skill.source !== "derived") return "";
       const state = U.skillState(actor, skill, battle);
+      // 581：饰品主动技次数用尽 / 条件不足时必须视觉置灰。此前第 6 个
+      // disabled 参数恒传 false，图标只是丢掉 data-skill-index（点了没反应），
+      // 玩家看不出「本出牌阶段已用过」；与 ui-battle-units 角色栏同口径。
       return U.skillName(
         skill, index, state.usable, battle.selectedSkillCard?.name === skill.card?.name,
-        false, false, state, actor
+        false, skill.type === "active" && !state.usable, state, actor
       );
     }).join("");
     return skills

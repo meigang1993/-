@@ -1,0 +1,11 @@
+/* 581 黑暗之力暗属性攻击特效：紫黑暗刃 + 拖尾 + 暗符 + 命中暗环 */
+.dark-attack-fx { position: fixed; z-index: 24; width: 86px; height: 86px; pointer-events: none; transform: translate(-50%,-50%); }
+.dark-attack-fx::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: radial-gradient(circle, rgba(150,60,200,.55), rgba(30,4,48,.5) 52%, transparent 74%); box-shadow: 0 0 26px rgba(120,40,180,.75); animation: darkAttackAura var(--battle-ms-340,.34s) ease-out both; }
+.dark-attack-core { position: absolute; left: 50%; top: 50%; width: 20px; height: 72px; transform: translate(-50%,-50%) rotate(45deg) skewY(-12deg); border-radius: 60% 60% 12% 12%; background: linear-gradient(180deg, #f0c8ff, #8a2fd0 42%, #2a0642 100%); box-shadow: 0 0 18px #a13ce6, 0 0 34px rgba(90,16,140,.85); }
+.dark-attack-trail { position: absolute; left: 50%; top: 62%; width: 46px; height: 108px; transform: translate(-50%,-50%) rotate(45deg); background: linear-gradient(180deg, transparent, rgba(112,36,180,.7) 55%, transparent); filter: blur(7px); animation: darkAttackTrail var(--battle-ms-340,.34s) ease-out both; }
+.dark-attack-rune { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font: 900 20px/1 "WenQuanYi Micro Hei", sans-serif; color: #ffd9ff; text-shadow: 0 0 10px #b545ee, 0 0 20px #5c0e8c; }
+.dark-attack-fx::after { content: ""; position: absolute; inset: 4px; border: 2px solid rgba(181,69,238,.85); border-radius: 50%; opacity: 0; animation: darkAttackRing var(--battle-ms-340,.34s) ease-out both; }
+.dark-attack-fx.enemy-dark .dark-attack-core { background: linear-gradient(180deg, #d9b0ff, #6f1bb5 42%, #19042e 100%); }
+@keyframes darkAttackAura { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(1.5); } }
+@keyframes darkAttackTrail { from { opacity: .85; } to { opacity: 0; } }
+@keyframes darkAttackRing { 0%,60% { opacity: 0; transform: scale(.5); } 100% { opacity: .9; transform: scale(1.6); } }

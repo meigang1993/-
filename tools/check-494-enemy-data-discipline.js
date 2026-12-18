@@ -99,8 +99,8 @@ check("A6 493 护栏与注入表在位、494 两项登记 catalog、475 计数 8
   && has(f.g468, "first.length === 16"));
 
 // ---------- A7 版本戳与公告 ----------
-check("A7 版本戳 20260915-580 / electron 26.0915.580 / 公告仍 150 行含【493】",
-  has(f.html, "20260915-580") && has(f.pkg, '"version": "26.0915.580"')
+check("A7 版本戳 20260915-587 / electron 26.0915.587 / 公告仍 150 行含【493】",
+  has(f.html, "20260915-587") && has(f.pkg, '"version": "26.0915.587"')
   && f.notice.split("\n").length === 150 && has(f.notice, "【493 测试战斗选怪"));
 
 console.log(`\n494 怪物数据源纪律护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));

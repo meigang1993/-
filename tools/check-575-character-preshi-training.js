@@ -52,7 +52,7 @@ check("A3 公告 150 行含【575】 / catalog 3 项 / 475 计数 820 / 四处�
   && has(f.audit475, "C.tests.length === 823")
   && has(f.agents, "- **575 角色普雷希新技能") && has(f.diary, "## §575")
   && has(f.english, "575 character preshi training (canonical)")
-  && has(f.html, "20260915-580"));
+  && has(f.html, "20260915-587"));
 check("A4 574 实机 A5 与 399 计数同步到 3 技能 / 37 数据源 195 技能本体",
   has(f.live574, 'E.charSkills.join() === "女王威压,女王榨取,女王调教" && E.charInState === 3')
   && has(f.audit399, "dataFiles.length === 37 && skills.length === 195"));

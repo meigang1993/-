@@ -2777,3 +2777,25 @@ end-phase steps, before cleanupTurn; it is a rule settlement, so it still runs
 when time stop empties the steps, and does not run while the end phase is
 suspended. Status cards keep their existing statusExpiresEndTurn chain and are
 never handled twice. Build stamp 20260915-580, notice 150 lines, catalog 823.
+
+580 package release (canonical): three independent ZIPs, 2036 blobs, 20260915-580, desktop ZIP size unlimited per 565, void-card end-turn consumption verified in-package.
+
+581 four fixes and 582 active-relic grey-out audit (canonical): queen milk
+generated cards now land via gainCards instead of an unconsumed draw event;
+queen pressure doubling cues emit only after a real hit, never on a dodge;
+counter-trigger buttons are compact flex buttons; dark-power black slashes show
+a dedicated darkAttackFx flight. All 10 active relics now grey out once their
+per-turn use is spent: the hand skill bar passes disabled, ghoul breast uses a
+turn-number registry entry, and non-skill booleans are excluded from autoFlags;
+army order remains unlimited. Build stamp 20260915-585, notice 150 lines,
+catalog 827.
+
+586 dependency wiring and relic conflict audit (canonical): espree and its
+acorn family are wired from the permanent QA dependency directory via
+ensure-qa-bins, so runtime risk checks no longer fail with MODULE_NOT_FOUND.
+The queen whip no longer treats an extra slash resolution segment (as produced
+by the Edis chainsaw sword) as a new card use: one entity single kill triggers
+exactly one virtual pleasure kill, matching the extra-segment discipline used
+by queen training and other hooks. Small profit picker flow verified end to
+end with a real 3-of-1 popup. Build stamp 20260915-587, notice 150 lines,
+catalog 829.

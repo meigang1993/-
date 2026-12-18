@@ -425,6 +425,7 @@
     "witherer-skills.js",
     "guest-ophelia-guard.js",
     "guest-aileng-skills.js",
+    "guest-dark-power-fx.js",
     "guest-characters-skills.js",
     "catherine-absorb-skills.js",
     "catherine-skills.js",
@@ -547,6 +548,7 @@
     "battle-effect-handlers.js",
     "battle-effect-play.js",
     "battle-effect-event-runner.js",
+    "battle-dark-attack-fx.js",
     "battle-effect-drain-recovery.js",
     "battle-effect-drain.js",
     "battle-effects.js"

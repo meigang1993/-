@@ -44,7 +44,7 @@ const injects = {
   noCatalog: f => { f.catalog = f.catalog.replace('"check-489-demon-castle-skill-audit.js",', ""); },
   noSync: f => { f.agents = f.agents.replace("489 魔王城 4 只普通怪技能复查", "489X 复查"); },
   noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 823", "C.tests.length === 772"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-580/g, "20260915-540"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-587/g, "20260915-540"); },
   noVmTurn: f => { f.skills = f.skills.replace(
     "actor.swordHeartColor = color;", "actor.swordHeartColor = \"black\";"); },
 };

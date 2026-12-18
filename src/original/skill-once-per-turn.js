@@ -45,6 +45,10 @@ window.SkillOncePerTurn = (() => {
     ["jaminPotential", (actor, battle) => actor.usedPotentialTurn === battle?.turn],
     // 【夏娃重刃】魔王名器：出牌阶段限一次，同样按 battle.turn 号比较。
     ["evaMasterwork", (actor, battle) => actor.usedEvaMasterworkTurn === battle?.turn],
+    // 581【尸女乳房】：出牌阶段限一次按 battle.turn 号记（ghoulBreastTurn），
+    // 与 384 AI / 结算守卫同源。此前漏登，autoFlags 推导出 usedTargetless /
+    // usedGhoulBreast 都对不上实际字段 → 用完次数仍可点、图标也不置灰。
+    ["ghoulBreast", (actor, battle) => actor.ghoulBreastTurn === battle?.turn],
     ["speedAssault", (actor, battle) => (battle?.phase === 6
       ? actor.usedSpeedAssaultEnd : actor.usedSpeedAssaultPrepare)],
     ["berserkWill", actor => !window.AngelicaLukaSkills?.canUseBerserkWill?.(actor)],
@@ -54,6 +58,12 @@ window.SkillOncePerTurn = (() => {
   const DERIVE_SKIP = new Set([
     ...FLAGS.map(entry => entry[0]), ...SPECIAL.map(entry => entry[0]),
     "lokarWindSlash", "withererShift", "slime",
+    // 581：这些是牌面布尔而非技能 flag，不能被 autoFlags 推导成 usedXxx
+    // （曾把 targetless 推成 usedTargetless，让 fieldFor 返回错误字段）。
+    "targetless", "noIntentCost", "virtual",
+    // 【军令状】描述是「出牌阶段，你可以…」无限次，不能被 autoFlags 误推导成
+    // usedArmyOrder 限一次；否则本该能连发却因标记被整张置灰。
+    "armyOrder",
   ]);
   const deriveField = flag => `used${flag[0].toUpperCase()}${flag.slice(1)}`;
   const autoFlags = card => card?._skill

@@ -71,7 +71,7 @@ check("A6 catalog 805 / 475 计数 808 / 494 A6 同步 797 / 公告仍 150 行 /
   && has(f.audit475, "C.tests.length === 823")
   && has(f.g494, "C.tests.length === 823")
   && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-580") && has(f.pkg, '"version": "26.0915.580"'));
+  && has(f.html, "20260915-587") && has(f.pkg, '"version": "26.0915.587"'));
 check("A8 498 再次复查锚点：pileOf 含 deck、AGENTS 498 条目与英文契约 498 canonical 同步",
   has(f.src, "[unit?.hand, unit?.discard, unit?.consumed, unit?.deck]")
   && has(f.src, "498：deck 也必须查")

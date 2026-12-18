@@ -69,7 +69,11 @@ window.DemonCastleCardEffects = (() => {
         _entitySourceCard: card._entitySourceCard || card };
       if (state.battle.animQueue) c._pendingDraw = true;
       actor.hand.push(c);
-      state.battle.animQueue?.push({ type: "draw", uid: actor.uid,
+      // 581 真 BUG 修复：type:"draw" 不在 BattleEffectEventRunner 的事件表里，
+      // drain 时整段丢弃，落位钩子 syncIncomingHand 不会清 _pendingDraw，
+      // 两张牌进了手牌却被 visible() 永远过滤（表现为「发动了但没生成牌」）。
+      // 与武器库 / 影舞步同款走 gainCards，逐张带 cards 落位清标记。
+      state.battle.animQueue?.push({ type: "gainCards", uid: actor.uid,
         side: actor.side, count: 1, cards: [c] });
     }
     log(state, `${actor.name} 发动魅魔女王母乳，生成2张虚无【淫杀】（不消耗淫气）。`);
@@ -79,6 +83,11 @@ window.DemonCastleCardEffects = (() => {
   // ⭐【魅魔女王鞭】锁定技：实体单体【杀】造成伤害后，对同目标视为使用虚拟【淫杀】。
   function whipAfterDamage(state, actor, target, card, hpLoss, damage) {
     if (!(hpLoss > 0) || !target || target.hp <= 0) return;
+    // 586 与【伊迪斯电锯剑】冲突修复：电锯剑把同一张实体单体杀结算成第 2 段伤害，
+    // 载荷带 _extraSlashResolution（全库「额外伤害段」统一标记）。那段不是新的
+    // 「使用牌」，不该再追加 1 张虚拟【淫杀】，否则一次使用触发两次鞭、还连锁
+    // 「敏感」翻倍。与 400 战斗之勇 / 多目标连锁抑制重复结算同口径。
+    if (card?._extraSlashResolution) return;
     if (!window.CardUtils?.isEntityCard?.(card) || !window.CardUtils?.isSingleKill?.(card)) return;
     if (!window.RelicSystem?.hasEquipped?.(state, actor, "魅魔女王鞭")) return;
     line(state, actor, "魅魔女王鞭", target);

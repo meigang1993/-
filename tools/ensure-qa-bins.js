@@ -25,7 +25,10 @@ const SOURCES = {
 const MODULES = [
   "terser",
   "source-map",
-  "acorn",
+  // 582 复查：check-runtime-risks.js 直接 require("espree") 做源码 AST 检查，
+  // 之前没登记接线，沙箱重建后报 MODULE_NOT_FOUND、该门禁长期 0.64s 红。
+  // 三个包在永久目录 /data/workspace/qa-deps/node_modules 均已存在，无需联网安装。
+  "espree", "acorn", "acorn-jsx", "eslint-visitor-keys",
   "ajv",
   "@jridgewell",
   "@eslint",

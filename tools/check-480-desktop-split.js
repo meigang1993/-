@@ -69,9 +69,9 @@ try {
 } catch (e) { zipOk = false; zipDetail = String(e.message).slice(0, 120); }
 check("A3 三个 ZIP 各自独立可解压（真实 ZipFile.testzip 通过）",
   zipOk && DIS.includes("单独就能解压"), zipDetail);
-// 568：桌面版 ZIP 解压出的 app.asar 与 568 asar 原件逐字节一致（按实测同步）。
+// 580：桌面版 ZIP 解压出的 app.asar 与 580 asar 原件逐字节一致（按实测同步）。
 // 538 / 549 的分片与 SHA 留档在 PACKAGING_DISCIPLINE.md 的 480 历史章节。
-const bak = "/data/workspace/deliveries_backup/568-split/app.asar";
+const bak = "/data/workspace/deliveries_backup/580-split/app.asar";
 const orig = fs.readFileSync(bak);
 const dz = zips.find(f => /桌面版/.test(f));
 let asarFromZip = Buffer.alloc(0);
@@ -82,14 +82,16 @@ if (dz) {
       path.join(D, dz)], { maxBuffer: 80 * 1024 * 1024 }));
   } catch (e) { /* 留到断言里报红 */ }
 }
-check("A4 桌面版 ZIP 解压 app.asar 等于 568 asar 原件且 SHA256 一致",
+check("A4 桌面版 ZIP 解压 app.asar 等于 580 asar 原件且 SHA256 一致",
   !!dz && asarFromZip.equals(orig)
-  && sha(asarFromZip) === "34e99a38fae6f0e2ea3676445595548afdd6d338d6f8e67c8f11494e7a4d538c",
+  && sha(asarFromZip) === "5a1210a3d4b0ed32bb193bd51a999c532af95abf4e00bd5edd163ed0faf06421",
   { zip: dz, joined: asarFromZip.length, orig: orig.length, sha: sha(asarFromZip) });
-check("A5 549 字节分片已移出 deliveries 并备份，旧 538 桌面版 ZIP 已备份",
-  fs.existsSync("/data/workspace/deliveries_backup/549-slices/魅魔杀-桌面版-20261215-549.app.asar.001")
-  && fs.existsSync("/data/workspace/deliveries_backup/549-slices/魅魔杀-桌面版-20261215-549.app.asar.002")
-  && fs.existsSync("/data/workspace/deliveries_backup/538/魅魔杀-桌面版-20261213-538.zip"));
+// 576 清理垃圾后的最小备份口径：549-slices / 538 历史备份已移除，
+// 只保留上一版三件 ZIP 与当前版 asar 原件；480 切片例外撤销的历史留档不动。
+check("A5 576 清理后最小备份：旧 568 三件在 deliveries_backup/568/、580 asar 原件在 580-split",
+  fs.readdirSync("/data/workspace/deliveries_backup/568").length === 3
+  && fs.existsSync("/data/workspace/deliveries_backup/580-split/app.asar")
+  && !fs.existsSync("/data/workspace/deliveries_backup/549-slices"));
 // ---------- B 长期口径已记住 ----------
 check("B1 纪律核心三句：只有 ZIP 能 2 个压缩包 / 桌面版不是压缩包 / 按 50M 字节切片",
   DIS.includes("**只有 ZIP 内容才能用「2 个压缩包」**")

@@ -45,7 +45,7 @@ const ck = (n, ok, d) => {
       A.has && A.name === "魔国首都布兰迪克：魔王城" && A.devLocked == null
       && A.devHint == null && A.route?.layers === 18
       && A.route?.rest?.[0] === 17 && A.route?.boss?.[0] === 18
-      && A.requiresFlag === "demonCastleUnlocked" && A.meta === "20260915-580", A);
+      && A.requiresFlag === "demonCastleUnlocked" && A.meta === "20260915-587", A);
     ck("A2 参数：金币 230 / 经验 6 倍 / 全局 25 与 1.3 未动",
       A.gold?.goldMultiplier === 230 && A.exp === 6 && A.maxLevel === 25 && A.growthScale === 1.3);
 

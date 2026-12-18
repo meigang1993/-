@@ -200,3 +200,8 @@
 .dice-popup b { color: #ffe1a8; letter-spacing: 1px; font-size: 15px; }
 .dice-popup .dice-face { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 14px; font-size: 30px; font-weight: 700; color: #23180a; background: linear-gradient(180deg, #fff4d0, #ffd45f); box-shadow: 0 0 22px rgba(255,212,95,.9), inset 0 -3px 0 rgba(0,0,0,.18); }
 .dice-popup span { color: #ffe1a8; font-size: 13px; opacity: .9; }
+
+/* 581 非锁定技反击面板：.hand-body 是 grid，两个按钮原先被拉成整行
+   （实测「发动」1235px）。统一收成居中的紧凑按钮，发动/跳过都不再过长。 */
+.counter-trigger-actions { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: 10px; }
+.counter-trigger-actions button { flex: 0 0 auto; min-width: 96px; max-width: 180px; }

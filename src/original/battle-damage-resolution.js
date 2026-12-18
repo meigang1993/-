@@ -61,6 +61,20 @@ window.BattleDamageResolution = ({
     amount = mods.amount;
     source = mods.source;
     const { effectiveActor, tsBlocked, tsInStopped } = mods;
+    // 581：翻倍表现标记由数值修正链写下，读取即删（不落弃牌堆、不随重洗复用）。
+    // 只有「实际命中出口」拿到 hpLoss / blockLoss 才播，闪抵消 / 防止 / 失效一律不播。
+    const preshiOut = !!effectiveCard?._preshiDoubleOut;
+    const preshiIn = !!effectiveCard?._preshiDoubleIn;
+    if (effectiveCard) { delete effectiveCard._preshiDoubleOut; delete effectiveCard._preshiDoubleIn; }
+    const finishHit = result => {
+      if (result && !result.dodged && (result.hpLoss || result.blockLoss)) {
+        if (preshiOut && !tsBlocked)
+          window.PreshiSkills?.emitDamageLine?.(state, effectiveActor, "女王威压造成伤害");
+        if (preshiIn && !tsInStopped)
+          window.PreshiSkills?.emitDamageLine?.(state, target, "女王威压受到伤害");
+      }
+      return result;
+    };
     window.RuinsCardSkills?.beforeResponseCheck?.(state, actor, target, effectiveCard);
     // 粉色魅魔装（被动）：佩戴者使用的红色牌不可被响应。
     window.RuinsRelicEffects?.beforeResponseCheck?.(state, actor, target, effectiveCard);
@@ -152,8 +166,8 @@ window.BattleDamageResolution = ({
           state, effectiveCard);
         return { dodged: true, hpLoss: 0 };
       }
-      return getHitWithoutDodge()(
-        state, actor, target, amount, source, effectiveCard);
+      return finishHit(getHitWithoutDodge()(
+        state, actor, target, amount, source, effectiveCard));
     };
     // 护驾先于自动响应询问：有【闪】也能选让队友替出，不被自动用闪抢掉时机。
     const guarded = window.GuestCharacterSkills?.guardOphelia?.(

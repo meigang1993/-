@@ -36,6 +36,8 @@ window.DemonCastleEliteSkills = (() => {
     const source = cardUser || actor;
     if (!source || !isElite(source) || !target || target.trainedBy !== source.uid) return;
     if (!u?.isEntityCard?.(card) || !u?.isSingleKill?.(card) || !(hpLoss > 0)) return;
+    // 586：电锯剑第 2 段（_extraSlashResolution）不是新的「使用杀」，不得重复摸牌/回淫气。
+    if (card?._extraSlashResolution) return;
     if (stopped(source)) return;
     const before = source.intent || 0;
     const cap = Math.min(99, Math.max(1,

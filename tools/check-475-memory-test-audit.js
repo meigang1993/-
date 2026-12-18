@@ -108,7 +108,7 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 575 角色普雷希补【女王调教】：登记 3 项（2 check + 1 live），计数 817→820、lives 675→676。
 // 576 虚无回合结束消耗：登记 3 项（2 check + 1 live），计数 820→823、lives 676→677。
 check("C1 catalog.validate 通过 / 823 tests / standalone 恰为 10 个 scenes fixture / groups 648",
-  validateOK && C.tests.length === 823
+  validateOK && C.tests.length === 829
   && dangling.length === 0 && lives.length === 677
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10

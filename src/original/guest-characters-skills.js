@@ -77,7 +77,11 @@ window.GuestCharacterSkills = (() => {
     if (!isSlash(card) || card.scale !== "attack" || actor.ref === "ophelia") return amount;
     const replaceAttackWithMagic = () => Math.max(0, amount - stat(actor, "attack") + stat(actor, "magic"));
     const converted = window.CardUtils?.damageStatKey?.(actor, card) === "magic";
-    if (actor.ref === "besta" && black(card)) { card.dark = true; line(state, actor, "黑暗之力", target); return converted ? amount : replaceAttackWithMagic(); }
+    if (actor.ref === "besta" && black(card)) {
+      card.dark = true;
+      window.GuestDarkPowerFX?.cast?.(state, actor, target);
+      return converted ? amount : replaceAttackWithMagic();
+    }
     return amount;
   }
   function afterDamage(state, actor, target, card, hpLoss, api) {
