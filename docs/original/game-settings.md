@@ -2809,3 +2809,10 @@ and the live test matrix; unlimited-use skills (e.g. army order) must be
 explicitly exempted so they are not wrongly greyed out. Guarded by
 check-581-four-fixes A9/A11 and their REVERT injections. No product code,
 notice, bundle, catalog or build stamp change in this discipline round.
+
+587 package (canonical): three independently extractable ZIPs (two full-project
+parts plus one desktop ZIP holding a single app.asar), 2050 blobs bound to remote
+5087c89f with per-entry git blob SHA diff 0; desktop size uncapped per 565.
+Package-level 494 checks cover 581/582/586 fixes and 588 queen-training scope
+via 17/17 verification and 19/19 smoke (S19). Build stamp 20260915-587,
+electron 26.0915.587, notice 150 lines, catalog 830. Package round does not push.
