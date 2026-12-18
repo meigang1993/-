@@ -125,10 +125,10 @@ check("A5 catalog 805 / 475 计数 808 / 494 A6 同步 797 / 公告仍 150 行 /
   ["check-496-share-audit.js", "check-496-injects.js", "test-496-share-audit-live.js",
     "check-497-daily-bug-discipline.js", "check-497-injects.js", "test-497-side-effects-live.js"]
     .every(k => has(f.catalog, `"${k}"`))
-  && has(f.audit475, "C.tests.length === 820")
-  && has(f.g494, "C.tests.length === 820")
+  && has(f.audit475, "C.tests.length === 823")
+  && has(f.g494, "C.tests.length === 823")
   && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-578") && has(f.pkg, '"version": "26.0915.578"'));
+  && has(f.html, "20260915-580") && has(f.pkg, '"version": "26.0915.580"'));
 // ---------- B 497 后续新增技能必检清单 ----------
 check("B1 AGENTS 497 条目写明五关必检清单与三个 BUG 判据，护栏按动态扫描登记在 catalog battle 组",
   has(f.agents, "497 必检清单") && has(f.agents, "PUSH_REGISTRY")

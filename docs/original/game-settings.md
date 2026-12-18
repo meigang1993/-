@@ -2744,7 +2744,7 @@ node group is GameDataDemonCastleEliteGroup: four_general_preshi,
 demon_queen_thrall ×2, succubus_nurse, shared by enemiesFor / eliteGroup /
 poolFor / fromIds with A/B labels; BOSS still falls back to machine_factory.
 Guard 7/7, 21 REVERT groups, live 8/8, check:all 7/7, lint 0. Build stamp
-20260915-578. Landing round: no push, no package.
+20260915-580. Landing round: no push, no package.
 
 ## 574 hell pool (canonical)
 
@@ -2757,7 +2757,7 @@ trainedBy) previously had no visible badge; statusIcons now renders a dedicated
 training-mark capsule badge with a full tooltip, hidden when the marked unit is
 dead, coexisting with other status icons. CSS class .status-icon.training-mark
 is distinct from sensitive-mark. Guard 6/6, 15 REVERT groups, live 6/6,
-check:all 7/7, lint 0. Build stamp 20260915-578. Landing round: no push, no package.
+check:all 7/7, lint 0. Build stamp 20260915-580. Landing round: no push, no package.
 
 575 character preshi training (canonical): the playable character 普雷希 now
 has three skills; the 571 limited skill 【女王调教】 is added as an active 🔺
@@ -2767,4 +2767,13 @@ share one implementation of useQueenTraining / afterTrainingDamage / aiMove.
 Three voice lines are added to the preshi line table and CharacterSkillAccess
 registers the card as an enemy-target skill. The 478 line cast, icon flight and
 the 574 training-mark badge apply to the character side unchanged. Build stamp
-20260915-578, notice 150 lines, catalog 820. Landing round: no push, no package.
+20260915-580, notice 150 lines, catalog 820. Landing round: no push, no package.
+
+576 void cards end-of-turn consumption (canonical): the void property now
+has a second rule in addition to "consumed when it leaves the hand": any void
+card still in the hand at the end of its holder turn is consumed as well.
+BattleVoidCards.consumeAtTurnEnd is called from BattleEndPhase.run after all
+end-phase steps, before cleanupTurn; it is a rule settlement, so it still runs
+when time stop empties the steps, and does not run while the end phase is
+suspended. Status cards keep their existing statusExpiresEndTurn chain and are
+never handled twice. Build stamp 20260915-580, notice 150 lines, catalog 823.

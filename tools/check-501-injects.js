@@ -21,8 +21,10 @@ const injects = {
   noDiary: f => { f.diary = f.diary.replace(/## §501/g, "## §599"); },
   noEnglish: f => { f.english = f.english.replace("501 demon castle BGM and picker role (canonical)", "501X"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-501-demon-castle-bgm-role.js",', '"check-501X.js",'); },
-  noAudit475: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === 820/g, "C.tests.length === 799"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-578/g, "20260915-562"); },
+  // 576/577：475 计数夹具随登记演进（820→823），反向注入按当前值动态替换，
+  // 不硬编码过期数字，否则注入字面命中不到、REVERT 假精准。
+  noAudit475: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === \d+/g, "C.tests.length === 799"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-580/g, "20260915-562"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

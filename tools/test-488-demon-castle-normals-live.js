@@ -50,7 +50,7 @@ const ck = (n, ok, d) => {
       && A.stats[2].join("/") === "440/65/52/55/1/4/1/1"
       && A.stats[3].join("/") === "310/47/60/50/1/3/2/2"
       && A.skills.flat().join("/") === "精华喷射/替身术/剑心/打针"
-      && A.mod === "function" && A.once === "function" && A.meta === "20260915-578", A);
+      && A.mod === "function" && A.once === "function" && A.meta === "20260915-580", A);
     const ART = await page.evaluate(`(() => Promise.all((window.GameDataDemonCastleEnemies || [])
       .map(e => new Promise(res => { const im = new Image();
         im.onload = () => res([e.id, im.naturalWidth, im.naturalHeight]);
@@ -80,8 +80,10 @@ const ck = (n, ok, d) => {
     })()`);
     ck("B1 普通节点 80 次抽样全为 4 只正式怪、1~4 只、ABCD 编号",
       B.ok && B.min >= 1 && B.max <= 4 && B.labels > 0, B);
-    ck("B2 精英/BOSS 分支仍沿用机械工厂临时池（未设计的部分不抢跑）",
-      B.bossInTemp && B.eliteInTemp, B);
+    // 573 正式开放：精英节点改用「四大将普雷希 + 精奴×2 + 魅魔护士」固定组合，
+    // 不再回退机械工厂临时池；BOSS 未设计部分仍沿用临时池。
+    ck("B2 573 后精英走固定组合、BOSS 分支仍沿用机械工厂临时池（未设计的部分不抢跑）",
+      B.bossInTemp && !B.eliteInTemp, B);
 
     // ---- C 技能机制（真实模块 + 真实结算 API） ----
     const C = await page.evaluate(`(() => {

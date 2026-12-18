@@ -475,6 +475,7 @@
     "battle-prepare-sequence.js",
     "battle-discard-overflow.js",
     "battle-discard-flow.js",
+    "battle-void-cards.js",
     "battle-end-phase.js",
     "battle-runtime-helpers.js",
     "battle-relic-turns.js",

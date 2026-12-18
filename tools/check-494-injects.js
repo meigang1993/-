@@ -24,8 +24,8 @@ const injects = {
   noGuard493: f => { f.guard493 = f.guard493.replace("493 测试战斗选怪护栏", "493X 测试战斗选怪护栏"); },
   noCatalog494: f => { f.catalog = f.catalog.replace(
     '"check-494-enemy-data-discipline.js",', '"check-494-enemy-data-disciplineX.js",'); },
-  noCounts788: f => { f.audit475 = f.audit475.replace("C.tests.length === 820", "C.tests.length === 786"); },
-  noVersion552: f => { f.html = f.html.replace(/20260915-578/g, "20260915-549"); },
+  noCounts788: f => { f.audit475 = f.audit475.replace("C.tests.length === 823", "C.tests.length === 786"); },
+  noVersion552: f => { f.html = f.html.replace(/20260915-580/g, "20260915-549"); },
   noNotice150: f => { f.notice = f.notice.replace("【493 测试战斗选怪", "【493X 测试战斗选怪"); },
 };
 module.exports = injects;

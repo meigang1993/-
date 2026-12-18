@@ -73,10 +73,14 @@ check("C3 普雷希临时锁定保留等级与强化、首次通关魔王城后�
   D.includes("暂时锁定**：保留等级与属性强化，已在队伍里将消失")
   && D.includes("首次通关魔王城后**自动重新解锁**") && D.includes("不是角色删除")
   && S.includes("自动重新解锁，等级与属性强化不重置"));
-check("C4 479 为纯设计稿轮次；481 起按骨架期演进（devLocked 仍在）",
+// 573 正式开放后入口按剧情标记 demonCastleUnlocked 开放，devLocked 已移除；
+// 479 设计稿轮次「不改动 publish/、公告与版本戳」的历史事实仍成立。
+check("C4 479 为纯设计稿轮次；481 骨架期演进；573 起按剧情标记正式开放（devLocked 已移除）",
   !files.notice.includes("【479 ") && D.includes("不改动 `publish/`、公告与版本戳")
   && S.includes("运行时数据表与 bundles 均未改动")
-  && files.future.includes('id: "demon_castle"') && files.future.includes("devLocked: true,")
+  && files.future.includes('id: "demon_castle"')
+  && !files.future.includes("devLocked: true,")
+  && files.future.includes('requiresFlag: "demonCastleUnlocked"')
   && files.notice.includes("【481 魔王城副本骨架"));
 // ---------- D 四处同步 ----------
 check("D1 AGENTS 479 条目 / 开发日记 §479 / 英文契约 479 canonical",

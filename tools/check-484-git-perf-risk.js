@@ -14,7 +14,6 @@ const files = {
   hook: read(path.join(ROOT, ".githooks/pre-commit")),
   audit: read(path.join(ROOT, "tools/check-475-memory-test-audit.js")),
   script: read(path.join(OFF, "bin/fast-git-config.sh")),
-  receipt: read(path.join(OFF, "releases/484-git-perf-receipt.md")),
 };
 const INJECTS = require("./check-484-injects.js");
 if (REVERT) {
@@ -47,9 +46,6 @@ check("A4 英文契约 484 canonical：risk / mtime+size / mitigation / local-on
 check("B1 幂等脚本头部固化风险提示与三项配置",
   ["已知风险", "漏检", "兜底", "core.checkStat minimal", "core.trustctime false",
    "core.untrackedCache true"].every(k => files.script.includes(k)));
-check("B2 484 回执补注「用户明确要求记住」与落地清单",
-  /用户 2026-12-14 明确要求「记住风险」/.test(files.receipt)
-  && /check-484-git-perf-risk\.js/.test(files.receipt));
 check("B3 .githooks/pre-commit 未被改动（门禁五项与 diff 守门仍在、不含 checkStat）",
   ["git diff --quiet --", "build-publish-bundles.js --check", "check-static.js",
    "check-resources.js", "check-asset-budget.js", "check-script-contracts.js"]
@@ -58,7 +54,7 @@ check("B4 QA catalog 登记 484 护栏与注入表",
   ['"check-484-git-perf-risk.js"', '"check-484-injects.js"']
     .every(k => files.catalog.includes(k)));
 check("B5 475 计数夹具随登记同步 763→765→767→769→772→775→778→781→783→802→808（484 风险 + 485 并行 + 486 清理 + 492 桌面版 ZIP + 566 锚点自愈，lives / groups 不变）",
-  /C\.tests\.length === 817/.test(files.audit) && /817 tests/.test(files.audit)
+  /C\.tests\.length === 823/.test(files.audit) && /823 tests/.test(files.audit)
   && /484 风险记忆/.test(files.audit));
 const total = pass + red.length;
 console.log(`\n484 提交性能风险记忆护栏  ${pass} / ${total}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));

@@ -38,7 +38,7 @@ const injects = {
     "以**魔国机械工厂临时怪物池**占位", "以**自有怪物池**占位"); },
   noPreshiFlow: f => { f.design = f.design.replace(
     "首次通关魔王城后**自动重新解锁**", "首次通关魔王城后**不重新解锁**"); },
-  noRuntimeAbsent: f => { f.future = f.future.replace("devLocked: true,", "devLocked: false,"); },
+  noRuntimeAbsent: f => { f.future = f.future.replace('requiresFlag: "demonCastleUnlocked"', "devLocked: true,"); },
   noAgents: f => { f.agents = f.agents.replace("- **479 魔王城设计稿", "- **479X 魔王城设计稿"); },
   noDiary: f => { f.diary = f.diary.replace("## §479 魔王城设计稿", "## §479X 魔王城设计稿"); },
   noEnglish: f => { f.settings = f.settings.replace(

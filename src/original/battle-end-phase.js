@@ -64,6 +64,9 @@ window.BattleEndPhase = deps => {
     // 才登记额外回合；时停清空 steps 时不授予，与结束阶段技同口径。
     if (!timeStopped) window.GerdaSkills?.resolveQueenDecreeEndTurn?.(state, unit);
     window.BattleCharacterCardStorage?.endTurn?.(state);
+    // 576 虚无属性是「规则清算」而非技能发动：时停清空 steps 后仍要执行，
+    // 挂起（return false）时回合没结束、牌该留；位置与存储牌返还同款。
+    window.BattleVoidCards?.consumeAtTurnEnd?.(state, unit);
     window.BattleTurnState.cleanupTurn(b, unit, true, allUnits(b));
     return true;
   }
