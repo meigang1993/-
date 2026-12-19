@@ -10,9 +10,10 @@ const ROOT = path.resolve(__dirname, "..");
 const NEW_OGG = "./assets/new-bgm/demon-castle-battle.18cccf0b.ogg";
 const ROLES = ["弃牌补淫气", "弃牌防伤", "同色不可响应", "弃杀治疗", "调教标记与淫杀连击", "暴虐连击与魔眼夺牌"];
 const NAMES = ["魔后的精奴", "精灵忍者", "龙人剑士", "魅魔护士", "四大将普雷希", "魔后艾恩"];
-// 591 领主追加在分组末尾；精英专属曲仍由 battleTrack 优先，领主无专属曲。
-// 571 起精英自带专属曲，battleTrack 按「敌人专属曲 → mission.bgm → battle」回落。
+// 591 领主追加在分组末尾；571 起精英自带专属曲，597 领主补上专属曲。
+// battleTrack 按「boss 专属曲 → elite 专属曲 → 其它敌人专属曲 → mission.bgm → battle」回落。
 const ELITE_OGG = "./assets/new-bgm/four-general-preshi.59804ca1.ogg";
+const BOSS_OGG = "./assets/new-bgm/demon-queen-ein.01391996.ogg";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const R = [];
 const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"} ${n}${d !== undefined ? " — " + JSON.stringify(d).slice(0, 320) : ""}`); };
@@ -81,6 +82,8 @@ async function start(page, indices, cancelDefault = true) {
         oldRoles: [...document.querySelectorAll("[data-test-enemy] .role-line")].length,
         missionBgm: W.GameData?.missions?.find(m => m.id === "demon_castle")?.bgm || null,
         trackPure: W.GameBGM?.battleTrack?.("demon_castle", own),
+        trackElite: W.GameBGM?.battleTrack?.("demon_castle",
+          own.filter(e => e.type === "elite")),
         trackFallback: W.GameBGM?.battleTrack?.("machine_factory", []),
         noEnemyBgm: own.every(e => !e.bgm),
         noFourGenerals: ![...document.querySelectorAll("script")].some(s => /四大将/.test(s.src)) };
@@ -88,8 +91,9 @@ async function start(page, indices, cancelDefault = true) {
     ck("A1 591 后 50 张选怪卡、6 只魔王城怪名字下均有 role-line 且文本精确",
       A.cards === 50 && A.names.join() === NAMES.join() && A.roles.join() === ROLES.join()
       && A.oldRoles >= 44, A);
-    ck("A2 mission.bgm = 新曲 / 含精英时 battleTrack 优先精英专属曲 / 机械工厂仍回落 battle",
-      A.missionBgm === NEW_OGG && A.trackPure === ELITE_OGG && A.trackFallback === "battle"
+    ck("A2 mission.bgm = 新曲 / 597 领主专属曲优先 / 仅精英时落精英曲 / 机械工厂仍回落 battle",
+      A.missionBgm === NEW_OGG && A.trackPure === BOSS_OGG
+      && A.trackElite === ELITE_OGG && A.trackFallback === "battle"
       && !A.noEnemyBgm && A.noFourGenerals, A);
     const B = await start(page, [44, 45, 46, 47]);
     ck("A3 纯 4 新怪开战：missionId=demon_castle、battleBgm=新曲、primeBattle 预载新曲、无机械工厂曲",

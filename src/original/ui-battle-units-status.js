@@ -49,12 +49,11 @@ window.GameUIBattleUnitStatus = (U) => {
     const training = unitData.trainedBy && unitData.hp > 0
       ? `<span class="status-icon training-mark" title="调教：被四大将普雷希【女王调教】标记；其使用实体单体【杀】牌对你造成伤害后摸1张牌并恢复1点淫气，若以此击杀则重置限定技且本场战斗手牌上限+1">调</span>`
       : "";
-    // 591 魔后艾恩：【暴虐】标记层数与【回归魔眼】记录花色显示在角色牌上。
+    // 591 魔后艾恩：【暴虐】标记层数显示在角色牌上；【回归魔眼】记录花色
+    // 599 起改由 GameUIInfoMarks.magicEyeSuitMark 的头像中央大花色圆牌显示
+    // （与拉芙【鬼牌狂欢】同款），此处不再重复挂 9px「魔眼♥」状态胶囊。
     const tyrant = unitData.tyrantBy && unitData.tyrantMarks && unitData.hp > 0
       ? `<span class="status-icon tyrant-mark" title="暴虐标记×${U.esc(unitData.tyrantMarks)}：被魔后艾恩【拉米亚暴虐】标记；其使用实体单体【杀】牌指定你为目标时额外结算等同标记数的次数">暴虐${U.esc(unitData.tyrantMarks)}</span>`
-      : "";
-    const magicEye = unitData.magicEyeSuit && unitData.hp > 0
-      ? `<span class="status-icon magic-eye-suit" title="回归魔眼记录花色 ${U.esc(unitData.magicEyeSuit)}：受到同花色实体牌伤害后，魔后艾恩获得所有敌方角色各1张手牌">魔眼${U.esc(unitData.magicEyeSuit)}</span>`
       : "";
     // 判定已生效的状态不再重复显示"持牌"图标（持牌图标与生效标记会并排出现两次）
     const lockedNames = [];
@@ -75,7 +74,7 @@ window.GameUIBattleUnitStatus = (U) => {
     const freeze = unitData.frozenSlash
       ? `<span class="status-icon freeze-locked" title="冰冻：本回合无法使用【杀】牌">冻</span>` : "";
     // 323：离子导弹不再在头像旁挂蓄力徽章，统一走技能栏点击发动。
-    return `<div class="status-icons">${burning}${lock}${training}${tyrant}${magicEye}${statuses}${paralysis}${stun}${seal}${freeze}</div>`;
+    return `<div class="status-icons">${burning}${lock}${training}${tyrant}${statuses}${paralysis}${stun}${seal}${freeze}</div>`;
   }
   return { statusIcons };
 };

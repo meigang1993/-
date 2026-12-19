@@ -57,7 +57,8 @@ window.BattleCardPlayability = deps => {
       : card?.pakikiGlove ? "淫技技师手套"
         : card?.evaMasterwork ? "魔王名器"
           : card?.armyOrder ? "军令状" : card?.queenMilk ? "魅魔女王母乳"
-            : card?.ghoulBreast ? "尸女乳房" : null;
+            : card?.ghoulBreast ? "尸女乳房"
+              : card?.queenRapier ? "魔后刺剑" : null;
   function activeRelicUnavailable(actor, card, battle) {
     const relic = activeRelicOf(card);
     if (!relic) return false;
@@ -107,6 +108,13 @@ window.BattleCardPlayability = deps => {
     // 458/463 ⚔️【文武决斗】：弃置牌红黑相等（含空手）时整张技能卡置灰（不消耗次数）。
     // 模块缺失时不置灰，避免 VM 夹具误拦；装配由 check-458-ivandi.js A3 锁死。
     if (card.ivandiDuel && window.IvandiCommon && !window.IvandiCommon.canDuel(actor)) return true;
+    // 597 ⚔️【魔后刺剑】：effect 文本「若你的手牌中有消耗牌」。此前 canPlay 只查
+    // usedQueenRapier，没有消耗牌时通用 AI 的 relicSkill 仍把这张卡判为可打出（60 分），
+    // 结算却直接 return false 且不消耗限一次 → autoEnemy 反复点空卡打到上限、
+    // 通用 AI 永远接不上。与结算 / 专属 AI 共用 consumablesOf 单一真相源；
+    // 模块缺失时不置灰，避免 VM 夹具误拦（同 IvandiCommon 口径）。
+    if (card.queenRapier && window.DemonCastleBossCardEffects?.consumablesOf
+      && !window.DemonCastleBossCardEffects.consumablesOf(actor).length) return true;
     if (card.arsenal && !sameSideUnits(battle, actor).some(unit => unit.uid !== actor.uid && unit.hp > 0)) return true;
     if (card.bertisTakeFood && !(battle.allies || []).some(unit => unit.ref === "bertis" && unit.hp > 0 && (unit.food || 0) > 0)) return true;
     if (card.comboAttack && !canComboAttack(battle, actor, card)) return true;

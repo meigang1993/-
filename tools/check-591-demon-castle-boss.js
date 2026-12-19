@@ -21,6 +21,8 @@ const f = {
   values: read(S + "battle-combat-attack-values.js"),
   hooks: read(S + "enemy-damage-hooks.js"), endphase: read(S + "battle-end-phase.js"),
   bai: read(S + "battle-ai.js"), units: read(S + "ui-battle-units-status.js"),
+  infoMarks: read(S + "ui-info-marks.js"), info: read(S + "ui-info.js"),
+  battleUnits: read(S + "ui-battle-units.js"),
   css: read("publish/battle-units.css"), once: read(S + "skill-once-per-turn.js"),
   turnstate: read(S + "battle-turn-state.js"),
   catalog: read("tools/qa-test-catalog.js"),
@@ -69,8 +71,15 @@ check("A5 六挂点接线：gatlingRepeats / 速杀伤害 / 魔眼 / 暴虐 / �
   && has(f.combat, "card.organizeBox || card.queenRapier || card.magicEye")
   && has(f.hooks, "DemonCastleBossSkills?.afterDamage?") && has(f.hooks, "afterDamageTaken")
   && has(f.endphase, "DemonCastleBossSkills?.endTurn")
-  && has(f.units, "tyrant-mark") && has(f.units, "magic-eye-suit")
-  && has(f.css, ".status-icon.tyrant-mark") && has(f.css, ".status-icon.magic-eye-suit"));
+  && has(f.units, "tyrant-mark") && has(f.css, ".status-icon.tyrant-mark")
+  // 599：回归魔眼花色徽章按拉芙【鬼牌狂欢】同款改到头像中央大圆牌，
+  // 591 的「9px 魔眼♥ 状态胶囊」口径作废，护栏同步到新单一真相源。
+  && has(f.infoMarks, "function magicEyeSuitMark(u)")
+  && has(f.infoMarks, "joker-suit-badge magic-eye-suit-badge")
+  && has(f.info, "jokerSuitMark, magicEyeSuitMark, artinaSuitMark")
+  && (f.battleUnits.match(/I\.magicEyeSuitMark\(/g) || []).length === 2
+  && has(f.css, ".joker-suit-badge.magic-eye-suit-badge")
+  && !has(f.units, "status-icon magic-eye-suit"));
 check("A6 双术语零残留：六个新文件无「杀意」「武将」、公告内嵌【591】仍 150 行",
   ![f.boss, f.skills, f.ai, f.cards, f.effects, f.relics]
     .some(s => ["杀意", "武将"].some(x => has(s, x)))

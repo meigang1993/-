@@ -45,6 +45,17 @@ window.GameUIInfoMarks = () => {
     const mode = u.jokerMode === "red" ? "大鬼牌模式：惩罚红色牌" : "小鬼牌模式：惩罚黑色牌";
     return `<span class="joker-suit-badge ${red ? "red" : "black"}" title="鬼牌狂欢判定：${u.jokerSuit}；${mode}">${u.jokerSuit}</span>`;
   }
+  // 599：【回归魔眼】记录花色显示在角色牌上。591 原本只挂在状态栏里
+  // 一个 9px「魔眼♥」文字胶囊（头像右上角、花色几乎看不见），玩家反馈
+  // 「角色头像好像没有显示花色」；现按拉芙【鬼牌狂欢】jokerSuitMark 同款
+  // 做成头像中央的大花色圆牌（红/黑配色 + 完整悬停说明），两处头像共用。
+  function magicEyeSuitMark(u) {
+    if (!(u?.ai === "demon_queen_ein" || u?.id === "demon_queen_ein"
+      || u?.ref === "demon_queen_ein") || u.hp <= 0) return "";
+    if (!["♥", "♦", "♠", "♣"].includes(u.magicEyeSuit)) return "";
+    const red = u.magicEyeSuit === "♥" || u.magicEyeSuit === "♦";
+    return `<span class="joker-suit-badge magic-eye-suit-badge ${red ? "red" : "black"}" title="回归魔眼记录花色 ${u.magicEyeSuit}：当你受到与记录花色相同的实体牌伤害后，你获得所有敌方角色各1张手牌">${u.magicEyeSuit}</span>`;
+  }
   function artinaSuitMark(u) {
     if (u?.ref !== "artina") return "";
     const suits = ["♥", "♦", "♠", "♣"].filter(suit => (u.artinaSuits || {})[suit]);
@@ -85,5 +96,5 @@ window.GameUIInfoMarks = () => {
     const bonus = u.mariaBlessing || {};
     const gain = `攻击+${bonus.attack || 0}、魔力+${bonus.magic || 0}、速度+${bonus.speed || 0}`;
     return `<span class="green-hat-badge dome-suit-badge" title="荣誉祝福：${gain}；剩余花色${suits.join("、")}，每回合消失一个，全部消失后属性提升失效">祝福 ${suits.join("")}</span>`;
-  }  return { greenHatMark, foodMark, rageMark, tankShellMark, missionMark, idolSuitMark, karunaSuitMark, domeSuitMark, jokerSuitMark, artinaSuitMark, deathWaveSuitMark, vulnerableMark, mariaNumberMark, mariaBlessingMark };
+  }  return { greenHatMark, foodMark, rageMark, tankShellMark, missionMark, idolSuitMark, karunaSuitMark, domeSuitMark, jokerSuitMark, magicEyeSuitMark, artinaSuitMark, deathWaveSuitMark, vulnerableMark, mariaNumberMark, mariaBlessingMark };
 };

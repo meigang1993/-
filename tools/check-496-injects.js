@@ -24,7 +24,7 @@ const injects = {
     f.sources["wendy-skills.js"] = s.replace("temporary: true, void: true,", "temporary: true,"); },
   noCatalog496: f => { f.catalog = f.catalog.replace(
     '"check-496-share-audit.js",', '"check-496-share-auditX.js",'); },
-  noCounts794: f => { f.audit475 = f.audit475.replace("C.tests.length === 848", "C.tests.length === 791"); },
+  noCounts794: f => { f.audit475 = f.audit475.replace("C.tests.length === 866", "C.tests.length === 791"); },
   noNotice150: f => { f.notice += "\n// extra line to break 150"; },
   // 模拟"未来新增技能"：新文件含 hand.push 但未登记 PUSH_REGISTRY
   noNewPushSite: f => { f.sources["future-new-share-skill.js"] = "function give(){ target.hand.push(card); }"; },

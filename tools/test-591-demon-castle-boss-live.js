@@ -1,6 +1,6 @@
 // 591 魔后艾恩领主 · 真实 publish 浏览器实机（file://，不改产品代码）
 // 验收：分组/选怪/手册/讨伐掉落、真实点击开战、三技能与两件饰品机制、
-// 速杀/整理箱结算、专属 AI 与贝丝妲对话、暴虐与魔眼徽章、零 JS 错误。
+// 速杀/整理箱结算、专属 AI 与贝丝妲对话、暴虐与 599 魔眼大花色徽章、零 JS 错误。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || "/data/workspace/.pw-browsers";
 const path = require("path");
 const { chromium } = require(require.resolve("playwright", { paths: [__dirname, "/data/workspace/repo"] }));
@@ -118,6 +118,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       W.render?.();
       const badges = [...document.querySelectorAll(".status-icons .status-icon")]
         .map(el => el.className + "|" + el.textContent);
+      // 599：花色改由头像中央大圆牌显示（与拉芙鬼牌狂欢同款），不再读 9px 状态胶囊。
+      const eyeBadge = document.querySelector(".joker-suit-badge.magic-eye-suit-badge");
+      const eyeMark = eyeBadge ? { text: eyeBadge.textContent, cls: eyeBadge.className,
+        font: parseFloat(getComputedStyle(eyeBadge).fontSize),
+        w: Math.round(eyeBadge.getBoundingClientRect().width),
+        title: eyeBadge.getAttribute("title") } : null;
       const boxed = { uid: "a9", side: "ally", hand: [
         { name: "整理箱", type: "consume" }, { name: "闪", type: "response" }],
         discard: [], deck: [{ name: "闪", type: "response" }, { name: "闪", type: "response" }],
@@ -133,18 +139,20 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         (u, k) => u.stats[k]);
       const ai = W.DemonCastleBossAI.aiMove(st, ein, [], [foe], ein.hand, () => true, {});
       return { marks, once, extra: slash.gatlingRepeats, groupExtra: sweep.gatlingRepeats,
-        eye, suit, badges, box: [boxed.discard.length, boxed.hand.length],
+        eye, suit, badges, eyeMark, box: [boxed.discard.length, boxed.hand.length],
         rapier: [rapier.intentMaxBonus, rapier.intent], speedVal, ai: !!ai };
     });
     ck("A5 暴虐叠加/额外结算/魔天剑制/回归魔眼与徽章在真实浏览器生效",
       C.marks === 2 && C.once === 1 && C.extra === 3 && C.groupExtra === 2 && C.eye
       && !!C.suit && C.badges.some(x => /tyrant-mark/.test(x) && /暴虐2/.test(x))
-      && C.badges.some(x => /magic-eye-suit/.test(x)), C);
+      && !!C.eyeMark && C.eyeMark.text === C.suit && C.eyeMark.w === 26
+      && C.eyeMark.font === 18 && /回归魔眼记录花色/.test(C.eyeMark.title)
+      && !C.badges.some(x => /magic-eye-suit/.test(x)), C);
     ck("A6 整理箱等量摸牌 / 魔后刺剑上限加成 / 速杀速度伤害翻倍 / 专属 AI 返回决策",
       C.box[0] === 2 && C.box[1] === 2 && C.rapier[0] === 2
       && C.rapier[1] === 4 && C.speedVal === 148 && C.ai, C);
     ck("A7 贝丝妲在队 9 句特殊对话 / 版本戳 596 / 零 JS 错误",
-      A.dialog === 9 && A.meta === "20260915-601"
+      A.dialog === 9 && A.meta === "20260915-618"
       && errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e)).length === 0,
       { dialog: A.dialog, meta: A.meta, errors: errors.slice(0, 3) });
     console.log(`\n591 魔王城领主实机  ${R.length - R.filter(x => !x[1]).length} / ${R.length}`);

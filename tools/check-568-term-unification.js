@@ -123,8 +123,8 @@ check("A7 四处同步与 catalog 登记：AGENTS 568 / 开发日记 §568 / 英
   && has(f.catalog, '"check-568-injects.js"')
   && has(f.catalog, '"test-568-term-unification-live.js"')
   && has(f.audit475, "805→808"));
-check("A8 版本戳 20260915-601 / electron 26.0915.601 / 11 组 bundle current",
-  has(f.html, "20260915-601") && has(f.pkg, '"version": "26.0915.601"')
+check("A8 版本戳 20260915-618 / electron 26.0915.618 / 11 组 bundle current",
+  has(f.html, "20260915-618") && has(f.pkg, '"version": "26.0915.618"')
   && f.bundles.length === 22);
 
 check("A9 570 武将→角色：凯莉技能/存储牌注释/设定文档/公告/bundle 全用「角色牌」且零旧称",

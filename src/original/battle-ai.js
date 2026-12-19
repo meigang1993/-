@@ -83,11 +83,20 @@ window.BattleAI = (() => {
     const ghoulMove = window.TenriGhoulSkills?.aiMove?.(
       aiState, actor, team, foes, rawHand, canPlay, context);
     if (ghoulMove) return ghoulMove;
+    // 597 魔后艾恩专属决策必须抢在通用饰品技能之前：此前 skillMove(relicOnly)
+    // 以 60 分先把【魔后刺剑】返回，aiMove 连同「淫气耗尽 / 有消耗牌」守卫
+    // 一起被架空；结算失败又不消耗限一次 → autoEnemy 反复点空卡、通用 AI 接不上。
+    const einMove = window.DemonCastleBossAI?.aiMove?.(
+      aiState, actor, team, foes, rawHand, canPlay, context);
+    if (einMove) return einMove;
+    // 598：艾恩的刺剑全权归专属 AI（aiLogic「英雄级：没有淫气后发动」），
+    // 通用饰品技能位与通用技能位都不得抢回；597 只屏蔽了前者，
+    // normalSkill 仍会在淫气未耗尽时以 60 分返回刺剑（真实 autoEnemy 实机抓到）。
+    const einRapier = skill => window.DemonCastleBossAI?.isEin?.(actor)
+      && skill?.card?.queenRapier;
     const relicSkill = skillMove(actor, team, foes, canPlay, true);
-    if (relicSkill) return relicSkill;
+    if (relicSkill && !einRapier(relicSkill)) return relicSkill;
     const characterMoves = [
-      // 591 魔后艾恩：暴虐追击 / 魔天剑制摸牌优先 / 英雄级魔后刺剑。
-      () => window.DemonCastleBossAI?.aiMove?.(window.state, actor, team, foes, rawHand, canPlay, context),
       // 571 四大将普雷希：女王调教标记后蓄力 + 单体【杀】持续追击。
       () => window.DemonCastleEliteSkills?.aiMove?.(window.state, actor, team, foes, rawHand, canPlay, context),
       // 488 魔王城 4 只普通怪：剑心展示 / 同色出牌 / 打针治疗抢在默认 AI 之前。
@@ -131,7 +140,7 @@ window.BattleAI = (() => {
     const trainMove = window.UnderwaterTrainSkills?.slimeMove?.(actor);
     if (trainMove) return trainMove;
     const normalSkill = skillMove(actor, team, foes, canPlay);
-    if (normalSkill) return normalSkill;
+    if (normalSkill && !einRapier(normalSkill)) return normalSkill;
     const fallbackTactic = window.BattleAITactics.tacticMove(
       context, actor, team, foes, hand, ensureSlash, 1);
     if (fallbackTactic) return fallbackTactic;

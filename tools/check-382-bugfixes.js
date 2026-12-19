@@ -135,8 +135,8 @@ const srcDir = path.join(ROOT, "src", "original");
 const srcFiles = fs.readdirSync(srcDir).filter(f => f.endsWith(".js"));
 const over = srcFiles.filter(f =>
   fs.readFileSync(path.join(srcDir, f), "utf8").trimEnd().split("\n").length > 189);
-check("C5", "运行时源码 527 个、0 个超 189 行",
-  srcFiles.length === 527 && over.length === 0, { files: srcFiles.length, over });
+check("C5", "运行时源码 575 个、0 个超 189 行",
+  srcFiles.length === 575 && over.length === 0, { files: srcFiles.length, over });
 
 const red = results.filter(r => !r.ok).map(r => r.id);
 if (REVERT) {

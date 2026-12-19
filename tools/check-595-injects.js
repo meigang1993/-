@@ -30,7 +30,7 @@ const injects = {
     "const group = { card: sweepCard, targetUids, nextTargetIndex: ti + 1 };",
     "const group = null;"); },
   noNotice595: f => { f.notice = f.notice.replace("【595 艾恩链断续复查】", "【595X】"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-601/g, "20260915-589"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-618/g, "20260915-589"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-595-ein-continuation.js",',
     '"check-595X.js",'); },
   noMemory: f => { f.agents = f.agents.replace("595 艾恩链断续复查", "595X 断续复查"); },

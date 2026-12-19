@@ -33,11 +33,11 @@ const injects = {
   noRapierGuard: f => { f.bossAI = f.bossAI.replace(
     "if (actor?.intent > 0 || !ctx) return null;", "if (!ctx) return null;"); },
   noChecklist: f => { f.agents = f.agents.split("㈥").join("(六)"); },
-  noChecklistGuard: f => { f.g497 = f.g497.replace('check("A9 596 必检清单增补',
+  noChecklistGuard: f => { f.g497 = f.g497.replace('check("A9 596/600/601 必检清单增补',
     'check("A9X 596 必检清单增补'); },
   noNotice596: f => { f.notice = f.notice.replace(
     "【596 零头小利评分选牌与英雄级艾恩复查】", "【596X】"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-601/g, "20260915-589"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-618/g, "20260915-589"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-596-profit-score-heroic-ein.js",',
     '"check-596X.js",'); },
   noMemory: f => { f.agents = f.agents.replace(

@@ -7,6 +7,11 @@ window.DemonCastleBossCardEffects = (() => {
   const line = (s, u, n, t) => window.BattleLines?.skill?.(s, u, n, t);
   const put = (b, u, c) => window.BattleCards?.put?.(b, u, c, "discard", { skipAnim: true });
   const speedOf = u => window.BattleHpValue?.currentStat?.(u, "speed") || 0;
+  // 597：「有可见消耗牌」是全库单一真相源——结算、专属 AI、canPlay 置灰三处共用。
+  // 排除 _pendingDraw（待播动画牌），与 490「可见手牌」纪律一致；
+  // 否则 AI 或玩家点下一张还没落位的消耗牌会「点了没反应又不消耗限一次」。
+  const consumablesOf = actor => (actor?.hand || [])
+    .filter(c => c && !c._pendingDraw && c.type === "consume");
 
   // 【速杀】对敌方一名角色造成等同速度值的伤害；速度大于目标则翻倍。
   function speedKillAmount(state, actor, target, card, amount, statOf) {
@@ -51,7 +56,7 @@ window.DemonCastleBossCardEffects = (() => {
     if (!card?.queenRapier || actor.usedQueenRapier) return false;
     if (!window.RelicSystem?.hasEquipped?.(state, actor, "魔后刺剑")) return false;
     const b = state.battle;
-    const consumables = (actor.hand || []).filter(c => c && c.type === "consume");
+    const consumables = consumablesOf(actor);
     if (!consumables.length) return false;
     // 594 严格复查：与 593 整理箱同口径——「弃置所有消耗牌」必须走一条
     // discardBatch（403 出牌区轨迹、stagger:0 整批同时起飞一次落位），
@@ -78,5 +83,5 @@ window.DemonCastleBossCardEffects = (() => {
     if (card?.magicEye) return window.DemonCastleBossSkills?.useMagicEye?.(state, actor, card);
     return false;
   }
-  return { speedKillAmount, organizeBox, queenRapier, resolve };
+  return { speedKillAmount, organizeBox, queenRapier, resolve, consumablesOf };
 })();

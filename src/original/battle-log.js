@@ -1,6 +1,14 @@
 window.BattleLog = (() => {
+  // 601：牌局记录必须与存档校验的列表上限同源（GameStoreSaveLimits.lists.battleLog
+  // = 1000），留 1 条余量。此前 push 只截 state.log(30)，battleLog 无限增长：
+  // 长局（英雄级樱羽丽莎不死食尸鬼 + 记忆泡泡反复询问等）到 1001 条时
+  // GameStore.validateRaw 直接判 INVALID_SAVE_STRUCTURE，自动存档全线失败；
+  // 且牌局记录面板每次 render 都重建 N 条 DOM，条数越大界面越卡。
+  // 惰性取上限：本模块加载期 GameStoreSaveLimits 可能尚未装配。
+  const battleLogCap = () => Math.max(0,
+    (window.GameStoreSaveLimits?.limits?.lists?.battleLog ?? 1000) - 1);
   function push(state, text) {
-    state.battleLog = [text, ...(state.battleLog || [])];
+    state.battleLog = [text, ...(state.battleLog || [])].slice(0, battleLogCap());
     state.log = [text, ...(state.log || [])].slice(0, 30);
   }
   function unitRelics(state, unit) {

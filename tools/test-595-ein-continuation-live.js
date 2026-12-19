@@ -28,6 +28,11 @@ const INIT = `(() => {
     st.log = [];
     W.__lines = [];
   };
+  // 598 修好真实 AI 链后，真实回合推进会在夹具静置期触发敌方自动出牌
+  // （开眼 / 出杀），污染断续矩阵的段数与标记计数。本专项只测断续链，
+  // 手牌由夹具直接 useCard 打出，故夹具内禁用 AI 决策；真实 AI 决策链
+  // 由 597 / 598 的真实 choose + autoEnemy 专项实机覆盖。
+  W.BattleAI.choose = () => null;
   const origLine = W.BattleLines?.skill;
   if (origLine && !W.__lineHooked) {
     W.BattleLines.skill = function () { W.__lines?.push(arguments[2] || arguments[3] || ""); return origLine.apply(this, arguments); };
@@ -135,12 +140,15 @@ const AFTER = `(() => {
 
 async function settle(page) {
   const trace = [];
-  for (let i = 0; i < 40; i++) {
+  let clean = 0;
+  for (let i = 0; i < 60; i++) {
     const s = await page.evaluate(SETTLE);
     trace.push(s);
-    await sleep(100);
-    if (typeof s === "object" && i > 4 && !s.locked && !s.anim && !s.queue
-      && !s.share && !s.resume && !s.din && !s.guard && !s.ct && !s.ctQ) break;
+    await sleep(160); // 597/598 并发负载下等待窗口适配
+    const done = typeof s === "object" && i > 4 && !s.locked && !s.anim && !s.queue
+      && !s.share && !s.resume && !s.din && !s.guard && !s.ct && !s.ctQ;
+    clean = done ? clean + 1 : 0;
+    if (clean >= 2) break; // 连续两次干净才停，避开瞬时空窗误判
   }
   return trace;
 }

@@ -1,5 +1,5 @@
 window.GameUIInfo = (U) => {
-  // 13 个状态标记已拆到 ui-info-marks.js（互不依赖、不使用 U）。
+  // 14 个状态标记已拆到 ui-info-marks.js（互不依赖、不使用 U）。
   // 缺失时显式抛错而非 || {} 兜底：兜底会让头像标记静默不显示。
   const marks = window.GameUIInfoMarks;
   if (typeof marks !== "function") {
@@ -7,7 +7,7 @@ window.GameUIInfo = (U) => {
   }
   const {
     greenHatMark, foodMark, rageMark, tankShellMark, vulnerableMark,
-    missionMark, idolSuitMark, karunaSuitMark, domeSuitMark, jokerSuitMark, artinaSuitMark,
+    missionMark, idolSuitMark, karunaSuitMark, domeSuitMark, jokerSuitMark, magicEyeSuitMark, artinaSuitMark,
     deathWaveSuitMark, mariaNumberMark, mariaBlessingMark,
   } = marks();
   function findInfoUnit(state) {
@@ -135,5 +135,5 @@ window.GameUIInfo = (U) => {
     const stats = u?.id && window.RelicSystem ? RelicSystem.statsOf(state, u.id) : null;
     return infoPanel(u, state.infoTab, stats);
   }
-  return { greenHatMark, foodMark, rageMark, tankShellMark, vulnerableMark, missionMark, idolSuitMark, karunaSuitMark, domeSuitMark, jokerSuitMark, artinaSuitMark, deathWaveSuitMark, mariaNumberMark, mariaBlessingMark, findInfoUnit, infoPanel, infoPanelForState };
+  return { greenHatMark, foodMark, rageMark, tankShellMark, vulnerableMark, missionMark, idolSuitMark, karunaSuitMark, domeSuitMark, jokerSuitMark, magicEyeSuitMark, artinaSuitMark, deathWaveSuitMark, mariaNumberMark, mariaBlessingMark, findInfoUnit, infoPanel, infoPanelForState };
 };

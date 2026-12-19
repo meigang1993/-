@@ -43,7 +43,11 @@ window.EnemyDamageHooks = ({ hasSkill, machine, discardOne, status }) => {
     window.DemonCastleCardEffects?.whipAfterDamage?.(state, cardUser || actor, target, card, hpLoss, damage);
     // 591 魔后艾恩：暴虐标记 / 回归魔眼受击夺牌 / 魔后宝石命中记录。
     window.DemonCastleBossSkills?.afterDamage?.(state, actor, target, card, hpLoss, damage, cardUser);
-    window.DemonCastleBossSkills?.afterDamageTaken?.(state, actor, target, card, hpLoss);
+    // 600：回归魔眼按全库真实命中口径把护甲值伤害一并计入（594 宝石 /
+    // 581 拳斗杀 / 狂战标记 / 596 血刺同款）；此前只传 hpLoss，实体牌伤害
+    // 被护甲全额吸收时白吞一次「受到同花色实体牌伤害」的夺牌。
+    window.DemonCastleBossSkills?.afterDamageTaken?.(
+      state, actor, target, card, hpLoss, blockLoss);
     // 594 严格复查：【魔后宝石】「未使用实体牌对你造成伤害」按全库真实命中口径
     // 含护甲值伤害（581 的 hpLoss || blockLoss 同款），全额被护甲吸收时也要记命中，
     // 否则回合结束误判为「没造成伤害」白摸 1 张。

@@ -53,6 +53,10 @@ const UNCOMPRESSED_SOURCE_AUDIO = Object.freeze({
   // 逐字节接入，未压缩未转码，SHA256 与素材清单一致（112.45s / 2,320,114 B）。
   "assets/new-bgm/four-general-preshi.59804ca1.ogg":
     "59804ca1429343288dc9ea325f01edaffe709f73ddee3e86884a2514873c804a",
+  // 597 魔后艾恩领主专属曲：482/487 素材合集「魔后艾恩.ogg」逐字节接入，
+  // 未压缩未转码，SHA256 与素材台账一致（5,684,174 B）。
+  "assets/new-bgm/demon-queen-ein.01391996.ogg":
+    "013919967c00694d8d4857d538b4ae77624e29f21aa879141726097466ecba95",
 });
 
 function criticalAssets() {

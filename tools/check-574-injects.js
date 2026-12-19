@@ -19,11 +19,11 @@ const injects = {
   noPctText: f => { f.css = f.css.replace("#a3328c, #4a1246", "#d83f94, #7a1652"); },
   noNotice: f => { f.notice = f.notice.replace("【574 英雄级精英池与调教徽章】", "【574X】"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-574-hell-elite-pool.js",', '"check-574X.js",'); },
-  noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 848", "C.tests.length === 816"); },
+  noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 866", "C.tests.length === 816"); },
   noAgents: f => { f.agents = f.agents.replace("- **574 四大将普雷希英雄级怪物池", "- **574X 四大将普雷希英雄级怪物池"); },
   noDiary: f => { f.diary = f.diary.replace("## §574", "## §599"); },
   noEnglish: f => { f.english = f.english.replace("574 hell pool (canonical)", "574X"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-601/g, "20260915-538"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-618/g, "20260915-538"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

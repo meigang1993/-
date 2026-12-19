@@ -93,6 +93,8 @@
 .joker-suit-badge { position: absolute; left: 50%; top: 3px; z-index: 6; width: 26px; height: 26px; transform: translateX(-50%); display: grid; place-items: center; border-radius: 50%; border: 2px solid rgba(255,255,255,.86); font-size: 18px; font-weight: 1000; line-height: 1; pointer-events: none; }
 .joker-suit-badge.red { background: rgba(255,244,248,.97); color: #c8194f; box-shadow: 0 0 14px rgba(255,61,119,.82), 0 2px 6px rgba(0,0,0,.35); }
 .joker-suit-badge.black { background: rgba(24,18,31,.97); color: #f4eaff; border-color: rgba(255,218,145,.9); box-shadow: 0 0 14px rgba(129,82,178,.82), 0 2px 6px rgba(0,0,0,.48); }
+/* 599 回归魔眼：与鬼牌狂欢同款头像中央大花色圆牌，紫金光晕作技能区分 */
+.joker-suit-badge.magic-eye-suit-badge { border-color: rgba(255,226,150,.95); box-shadow: 0 0 14px rgba(150,120,255,.9), 0 0 0 2px rgba(120,90,220,.65), 0 2px 6px rgba(0,0,0,.4); }
 .active-portrait-shell .joker-suit-badge { top: 8px; width: 34px; height: 34px; font-size: 24px; }
 .tank-shell-badge { left: 3px; right: auto; top: -8px; bottom: auto; max-width: none; border-radius: 999px; background: rgba(255,206,138,.96); color: #4a2500; box-shadow: 0 0 12px rgba(255,150,60,.78), 0 2px 6px rgba(0,0,0,.3); }
 /* 大头像面板 overflow:hidden，负 top 会被裁剪，改到面板内顶部 */

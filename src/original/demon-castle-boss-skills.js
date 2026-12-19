@@ -96,10 +96,15 @@ window.DemonCastleBossSkills = (() => {
   // 受到与记录花色相同的实体牌伤害后，获得所有敌方角色各 1 张手牌。
   // 跨阵营交牌按 496 纪律：已有归属一律保留，都没有才标敌方原主；
   // 同一张牌 splice + push，绝不复制，入堆落点由 CardOwnership 统一判。
-  function afterDamageTaken(state, actor, target, card, hpLoss) {
+  function afterDamageTaken(state, actor, target, card, hpLoss, blockLoss = 0) {
     const owner = target;
     if (!owner?.magicEyeSuit || !has(owner, "回归魔眼") || stopped(owner)) return;
-    if (!entity(card) || !(hpLoss > 0) || card.suit !== owner.magicEyeSuit) return;
+    // 600 真实命中口径：护甲全额吸收（hpLoss=0 但 blockLoss>0）也算「受到实体牌
+    // 伤害」，与 594【魔后宝石】、581 拳斗杀 / 狂战标记、596 血刺一致；虚拟牌 /
+    // 技能载荷仍由 entity(card) 挡掉。直接调 API 的历史实机不传 blockLoss，
+    // 默认 0 时行为与旧版逐字等价。
+    if (!entity(card) || !(hpLoss > 0 || blockLoss > 0)
+        || card.suit !== owner.magicEyeSuit) return;
     const battle = state?.battle;
     const foes = (owner.side === "enemy" ? battle?.allies : battle?.enemies) || [];
     let n = 0;

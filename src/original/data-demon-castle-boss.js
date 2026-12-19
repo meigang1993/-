@@ -2,11 +2,15 @@
 // 领主按全库既有 type:"boss" 口径落地（管家手册讨伐目标 / 悬赏 hunt / 副本 boss 节点同源）。
 // 用户稿上限旧称按 312/568 长期口径统一写作「淫气」，玩家可见文案统一用淫气口径。
 // drawPerTurn / initialDraw 存加成值 N（引擎按 2+N / 4+N 结算），与 488/571 同口径。
-// 用户稿未给领主立绘素材：不编造美术归属，art 留空由 face 占位字渲染。
+// 597 补接线：482/487 素材合集包里本来就有「魔后艾恩.webp」与「魔后艾恩.ogg」，
+// 591 落地时误判为用户稿未给素材、art 留空且未登记专属曲，导致领主只有 face 占位字、
+// 领主战回落到魔王城普通战斗曲。现按 501/571 同款逐字节接入（按内容 SHA256 前 8 位命名），
+// art 与 bgm 同源数据表，battleTrack 的「boss 专属曲」分支自动生效。
 window.GameDataDemonCastleBoss = [
   { id: "demon_queen_ein", name: "魔后艾恩", type: "boss", role: "暴虐连击与魔眼夺牌",
     gender: "female", face: "艾", ai: "demon_queen_ein",
-    art: "",
+    art: "./assets/demon-castle-enemies/demon-queen-ein.3b5f358c.webp",
+    bgm: "./assets/new-bgm/demon-queen-ein.01391996.ogg",
     hp: 1200, attack: 64, magic: 75, speed: 74, bloodlust: 2, handLimit: 3,
     drawPerTurn: 2, initialDraw: 3,
     entrance: "你们能爬上来，说明四大将对付不了你们呀。余为了复仇需要混沌之力，乖乖的把罗卡尔交出来！",

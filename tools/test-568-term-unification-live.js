@@ -59,8 +59,8 @@ const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
       dirty.length === 0 && bundleFiles.length === 22, { n: bundleFiles.length, dirty });
     const product = ["src/original/data-demon-castle-enemies.js", "src/original/demon-castle-skills.js",
       "src/original/update-notice-recent.js", "publish/index.html"];
-    ck("A5 产品源码与入口零旧称、版本戳 20260915-601",
-      product.every(p => !read(p).includes(OLD)) && out.meta === "20260915-601", out.meta);
+    ck("A5 产品源码与入口零旧称、版本戳 20260915-618",
+      product.every(p => !read(p).includes(OLD)) && out.meta === "20260915-618", out.meta);
     const guardFiles = ["src/original/data-guard-kelly.js",
       "src/original/battle-character-card-storage.js", "src/original/battle-combat-defeat.js",
       "src/original/nanali-skills.js", "src/original/ui-battle-units.js",
@@ -69,7 +69,7 @@ const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
     const dirty2 = bundleFiles.filter(n => read(`publish/bundles/${n}`).includes(OLD2));
     const stale2 = guardFiles.filter(p => read(p).includes(OLD2));
     ck("A6 570 武将→角色：凯莉技能/存储牌注释/设定文档/公告/全部 bundle 用「角色牌」且零旧称",
-      out.skillClean && out.noticeClean && out.meta === "20260915-601"
+      out.skillClean && out.noticeClean && out.meta === "20260915-618"
       && guardFiles.every(p => !read(p).includes(OLD2))
       && read("src/original/data-guard-kelly.js").includes("你将角色牌翻面")
       && read("src/original/update-notice-recent.js").includes("从自己角色牌起线一致")
