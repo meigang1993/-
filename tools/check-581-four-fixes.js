@@ -41,9 +41,10 @@ const check = (name, ok) => {
   console.log(`${ok ? "✅" : "❌"} ${name}`);
 };
 const has = (s, x) => !!s && s.includes(x);
-check("A1 母乳生成牌走 gainCards 且逐张带 cards、不再推无人消费的 draw 事件",
+check("A1 母乳生成牌走一条 gainCards 事件整批带 cards、stagger:0 一次落位、不再推无人消费的 draw 事件",
   has(f.milk, 'state.battle.animQueue?.push({ type: "gainCards", uid: actor.uid,')
-  && has(f.milk, "count: 1, cards: [c]")
+  && has(f.milk, "count: gained.length, cards: gained, stagger: 0")
+  && (f.milk.match(/type: "gainCards"/g) || []).length === 1
   && !/state\.battle\.animQueue\?\.push\(\{ type: "draw"/.test(f.milk)
   && has(f.milk, "syncIncomingHand"));
 check("A2 女王威压数值链只写临时标记、不再在响应判定前播 line",
@@ -71,11 +72,11 @@ check("A6 非锁定技反击面板按钮收成 flex 紧凑宽度（不被 grid �
   has(f.overlays, ".counter-trigger-actions { grid-column: 1 / -1; display: flex;")
   && has(f.overlays, ".counter-trigger-actions button { flex: 0 0 auto; min-width: 96px; max-width: 180px; }"));
 check("A7 版本戳 581 / 公告内嵌【581】仍 150 行 / catalog 登记 3 项 / 475 计数 826",
-  has(f.html, "20260915-589") && has(f.notice, "【581 ")
+  has(f.html, "20260915-592") && has(f.notice, "【581 ")
   && f.notice.split("\n").length === 150
   && ["check-581-four-fixes.js", "check-581-injects.js", "test-581-four-fixes-live.js"]
     .every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 833")
+  && has(f.audit475, "C.tests.length === 839")
   && has(f.catalog, '"test-581-relic-grey-live.js"'));
 check("A8 实机覆盖四项修复与零 JS 错误断言",
   ["A1 点击饰品技能栏", "B1 【闪】抵消", "B2 真实命中", "C1 所有非锁定技", "D1 黑色【杀】"]

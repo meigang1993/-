@@ -26,8 +26,7 @@ const injects = {
   noEliteGroup: f => { f.dungeon = f.dungeon.replace(
     "four_general_preshi: window.GameDataDemonCastleEliteGroup,", "four_general_preshi: [\"four_general_preshi\"],"); },
   noPoolNormals: f => { f.dungeon = f.dungeon.replace(
-    "concat(window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || [])",
-    "concat(GameData.enemies?.machine_factory || [])"); },
+    "const own = GameData.enemies?.[run?.missionId];", "const own = [];"); },
   noKeepProgress: f => { f.lock = f.lock.replace("c.locked = true;", "c.locked = true; c.level = 0; c.exp = 0; c.stats = {};"); },
   noUnlockCond: f => { f.lock = f.lock.replace("if (!state?.flags?.[LOCK_FLAG]) return false;", ""); },
   noNotice: f => { f.notice = f.notice.replace("【573 魔王城正式开放】", "【573X】"); },

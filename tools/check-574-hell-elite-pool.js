@@ -53,13 +53,13 @@ check("A3 CSS 专属样式与既有标记区分（渐变 / 边框 / 光晕、不
   && has(f.css, "#a3328c, #4a1246") && has(f.css, "border: 1px solid #ff9ce0")
   && has(f.css, "rgba(255,110,210,.75)")
   && has(f.css, ".status-icon.sensitive-mark {"));
-check("A4 公告 150 行含【574】 / catalog 3 项 / 475 计数 833 / 四处记忆 / 版本戳 576",
+check("A4 公告 150 行含【574】 / catalog 3 项 / 475 计数 839 / 四处记忆 / 版本戳 576",
   f.notice.split("\n").length === 150 && has(f.notice, "【574 英雄级精英池与调教徽章】")
   && ['"check-574-hell-elite-pool.js"', '"check-574-injects.js"',
     '"test-574-hell-elite-pool-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 833")
+  && has(f.audit475, "C.tests.length === 839")
   && has(f.agents, "- **574 四大将普雷希英雄级怪物池") && has(f.diary, "## §574")
-  && has(f.english, "574 hell pool (canonical)") && has(f.html, "20260915-589"));
+  && has(f.english, "574 hell pool (canonical)") && has(f.html, "20260915-592"));
 
 // ---------- B VM 真实执行 ----------
 let badgeVm = null, badgeErr = "";
@@ -97,7 +97,10 @@ try {
     GameDataDemonCastleEliteGroup: GROUP },
     GameData: { difficulties: { hell: { enemyRelics: true,
       enemy: { elite: { hp: 300, power: 300, speed: 300 } } } },
-      enemies: { machine_factory: mf.map(id => ({ id, type: "boss" })) },
+      enemies: { machine_factory: mf.map(id => ({ id, type: "boss" })),
+        demon_castle: normals.map(id => ({ id, type: "normal", hp: 400, attack: 62, magic: 45, speed: 60 }))
+          .concat([{ id: "four_general_preshi", type: "elite", ref: "preshi",
+            hp: 820, attack: 51, magic: 65, speed: 64 }]) },
       scaleEnemyStats: (base, diff, type) => ({ ...base,
         hp: Math.ceil(base.hp * diff.enemy[type].hp / 100),
         attack: Math.round(base.attack * diff.enemy[type].power / 100),

@@ -18,7 +18,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       const W = window, m = (W.GameData.missions || []).find(x => x.id === "demon_castle");
       const G = W.DungeonEnemyGroups, run = { missionId: "demon_castle", difficultyId: "normal" };
       const elite = G.enemiesFor(run, "elite", W.state).map(e => ({ id: e.id, label: e.label }));
-      const bounty = G.eliteGroup((W.GameDataDemonCastleElite || []).concat(W.GameDataDemonCastleEnemies || [], W.GameData.enemies.machine_factory), W.GameData.difficulties.normal, "four_general_preshi", W.state).map(e => e.id);
+      const bounty = G.eliteGroup(W.GameData.enemies.demon_castle, W.GameData.difficulties.normal, "four_general_preshi", W.state).map(e => e.id);
       const from = G.fromIds(run, "elite", W.GameDataDemonCastleEliteGroup, W.state).map(e => e.id);
       return { meta: document.querySelector('meta[name="game-build"]')?.content || "",
         devLocked: m?.devLocked, devHint: m?.devHint, requiresFlag: m?.requiresFlag,
@@ -27,7 +27,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     });
     ck("A1 573 正式开放：无 devLocked/devHint、requiresFlag 与 18 层不动、进管家手册、版本戳 574",
       A.devLocked == null && A.devHint == null && A.requiresFlag === "demonCastleUnlocked"
-      && A.layers === 18 && A.manual && A.meta === "20260915-589", A);
+      && A.layers === 18 && A.manual && A.meta === "20260915-592", A);
     ck("A2 精英固定组合：四大将普雷希 + 魔后的精奴 ×2 + 魅魔护士，节点/赏金/fromIds 同源且 ABCD",
       A.group.join() === "four_general_preshi,demon_queen_thrall,demon_queen_thrall,succubus_nurse"
       && A.elite.map(e => e.id).join() === A.group.join()

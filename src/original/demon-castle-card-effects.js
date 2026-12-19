@@ -64,18 +64,21 @@ window.DemonCastleCardEffects = (() => {
     if (!window.RelicSystem?.hasEquipped?.(state, actor, "魅魔女王母乳")) return false;
     actor.usedQueenMilk = true;
     line(state, actor, "魅魔女王母乳");
+    // 581 真 BUG 修复：type:"draw" 不在 BattleEffectEventRunner 的事件表里，
+    // drain 时整段丢弃，落位钩子 syncIncomingHand 不会清 _pendingDraw，
+    // 两张牌进了手牌却被 visible() 永远过滤（表现为「发动了但没生成牌」）。
+    // 与武器库 / 影舞步同款走 gainCards；593 再收成**一条**事件带全部
+    // cards 且 stagger:0：整批同时起飞、一次清标记一次落位，不再两段连播。
+    const gained = [];
     for (let i = 0; i < 2; i++) {
       const c = { ...pleasureKill(), void: true, suit: "♥",
         _entitySourceCard: card._entitySourceCard || card };
       if (state.battle.animQueue) c._pendingDraw = true;
       actor.hand.push(c);
-      // 581 真 BUG 修复：type:"draw" 不在 BattleEffectEventRunner 的事件表里，
-      // drain 时整段丢弃，落位钩子 syncIncomingHand 不会清 _pendingDraw，
-      // 两张牌进了手牌却被 visible() 永远过滤（表现为「发动了但没生成牌」）。
-      // 与武器库 / 影舞步同款走 gainCards，逐张带 cards 落位清标记。
-      state.battle.animQueue?.push({ type: "gainCards", uid: actor.uid,
-        side: actor.side, count: 1, cards: [c] });
+      gained.push(c);
     }
+    state.battle.animQueue?.push({ type: "gainCards", uid: actor.uid,
+      side: actor.side, count: gained.length, cards: gained, stagger: 0 });
     log(state, `${actor.name} 发动魅魔女王母乳，生成2张虚无【淫杀】（不消耗淫气）。`);
     return true;
   }

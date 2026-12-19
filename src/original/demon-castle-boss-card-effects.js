@@ -19,15 +19,23 @@ window.DemonCastleBossCardEffects = (() => {
   }
 
   // 【整理箱】对自己使用，弃置所有手牌，然后摸等量的牌。
+  // 593：弃牌与摸牌动画各一次性——弃牌整批走 putMany 的 discardBatch
+  // （403 出牌区轨迹内建 stagger:0），摸牌整批走 draw 的 drawBatch；
+  // 旧实现逐张 put(skipAnim) 连弃牌轨迹都没有，只剩摸牌一段，观感割裂。
   function organizeBox(state, actor, card, ctx) {
     if (!card?.organizeBox) return false;
     const b = state.battle;
     const hand = (actor.hand || []).slice();
-    hand.forEach(c => {
-      const i = actor.hand.indexOf(c);
-      if (i >= 0) actor.hand.splice(i, 1);
-      put(b, actor, c);
-    });
+    actor.hand.length = 0;
+    // 虚无 / 伊迪斯拷贝牌按既有口径静默进消耗堆，不逐张播消耗动画；
+    // 其余牌一条 discardBatch 整批同时飞入出牌区，一次落位。
+    const silent = hand.filter(c => c?.void || c?.copiedByEdis);
+    const shown = hand.filter(c => !c?.void && !c?.copiedByEdis);
+    silent.forEach(c => put(b, actor, c));
+    if (shown.length) {
+      if (window.BattleCards?.putMany) window.BattleCards.putMany(b, actor, shown);
+      else shown.forEach(c => put(b, actor, c));
+    }
     window.BattleCards?.syncStatusCards?.(actor);
     line(state, actor, "整理箱");
     log(state, `${actor.name} 使用整理箱，弃置${hand.length}张手牌。`);

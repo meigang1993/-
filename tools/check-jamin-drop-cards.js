@@ -112,9 +112,9 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
     !!taunt && !!support
     && taunt.includes(sha8(fs.readFileSync(path.join(CARDS, taunt))))
     && support.includes(sha8(fs.readFileSync(path.join(CARDS, support)))));
-  // 312 新增【淫杀】【零头小利】2 张；337 再新增【拳斗杀】【大乱杀】2 张，共 68 张。
-  check("B", "B3 card-art 总数 68（309 两张 + 312 两张 + 337 两张 + 347 两张 + 大便状态牌 1 张）、skill-art 仍 0",
-    files.length === 68 && !fs.readdirSync(CARDS).some(f => f.startsWith("skill-art-")));
+  // 312 新增【淫杀】【零头小利】2 张；337 再新增【拳斗杀】【大乱杀】2 张，347 收尾共 68 张，592 追加魔王城 4 张共 72 张。
+  check("B", "B3 card-art 总数 72（309 两张 + 312 两张 + 337 两张 + 347 两张 + 大便状态牌 1 张 + 592 四张）、skill-art 仍 0",
+    files.length === 72 && !fs.readdirSync(CARDS).some(f => f.startsWith("skill-art-")));
   check("B", "B4 不再是【蓄力】回退图（两个 key 先于 fallback 生效）",
     !/card-art-charge\.bfb8fcb9\.webp/.test(
       art.slice(art.indexOf('"嘲讽"'), art.indexOf('"嘲讽"') + 120)));
@@ -164,7 +164,7 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
     && /"支援选牌失败", "supportHandoff", cardNode,/.test(bind)
     && /b\.supportCardIndex = b\.supportCardIndex === index \? null : index/.test(bind)
     && /card\.supportChoice\) return render\(\)/.test(sel)
-    && /supportHandoff \|\| state\.battle\?\.phase !== 4/.test(drag));
+    && /supportHandoff[\s\S]{0,90}phase !== 4/.test(drag));
   check("C", "C4 点队友直接交出（无确定按钮），与半魅魔血/新月之歌同构",
     /if \(await resolveSupportHandoff\(targetUid\) \|\| state\.battle\?\.supportHandoff\) return;/.test(sel)
     && /async function resolveSupportHandoff\(targetUid\)/.test(share)

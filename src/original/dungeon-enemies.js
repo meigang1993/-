@@ -48,13 +48,11 @@ window.DungeonEnemyGroups = (() => {
     };
     return fixedGroup(pool, diff, "elite", groups[id] || [id], state);
   }
-  // 481 骨架期临时指向魔国机械工厂池；488 起普通节点改用 4 只正式普通怪，
-  // 精英/BOSS 分支仍沿用临时池。493 自有分组只供测试选怪 / 模板 / 手册解析，
-  // 副本怪物链仍整体走机械工厂池，避免 fixedGroup 回退采样出错配普通怪。
+  // 592：481 骨架期的机械工厂临时池已移除。魔王城与其余副本统一走
+  // GameData.enemies[missionId] 自有分组（493 起登记：4 普通 + 精英 + 领主），
+  // 选怪、模板、手册、副本节点、讨伐与 fromIds 全部同源，不再混入外副本怪物。
   function poolFor(run) {
-    const key = run?.missionId, own = GameData.enemies?.[key];
-    // 591 正式领主上线：精英 / 领主 / 普通怪都要能被 fromIds（讨伐/赏金战）解析。
-    if (key === "demon_castle") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleBoss || [], window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);
+    const own = GameData.enemies?.[run?.missionId];
     if (Array.isArray(own) && own.length) return own;
     return [];
   }
@@ -130,10 +128,8 @@ window.DungeonEnemyGroups = (() => {
     for (let i = 0; i < count; i++) picked.push(pickRepeatable(normalPool, picked, state));
     return withLabels(picked.map(e => scaleEnemy(e, diff, type)));
   }
-  // 481 骨架期普通节点复用 rand/pickRepeatable/withLabels；591 起精英与 BOSS 用正式怪池。
+  // 481 骨架期普通节点复用 rand/pickRepeatable/withLabels；592 起三型节点全用自有池。
   function demonCastleEnemies(pool, diff, type, state) {
-    // 自有分组已是正式怪，不能再拿它做 fixedGroup 的回退池；legacy 仅兜底采样。
-    const legacy = GameData.enemies?.machine_factory || [];
     // 488 普通节点使用 4 只正式普通怪（按 ABCD 编号、1~4 只、可重复）。
     if (type === "normal") {
       const count = rand(1, 4, state), picked = [],
@@ -141,10 +137,10 @@ window.DungeonEnemyGroups = (() => {
       for (let i = 0; i < count; i++) picked.push(pickRepeatable(normalPool, picked, state));
       return withLabels(picked.map(e => scaleEnemy(e, diff, type)));
     }
-    // 591 正式领主：魔后艾恩单独登场，不再回退机械工厂临时池。
-    if (type === "boss") return fixedGroup((window.GameDataDemonCastleBoss || []).concat(window.GameDataDemonCastleElite || [], window.GameDataDemonCastleEnemies || [], legacy), diff, type, window.GameDataDemonCastleBossGroup, state);
-    // 571：正式精英怪四大将普雷希上线。
-    if (type === "elite") return fixedGroup((window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], legacy), diff, type, window.GameDataDemonCastleEliteGroup, state);
+    // 591 正式领主：魔后艾恩单独登场；592 起 fixedGroup 只在魔王城自有池内解析。
+    if (type === "boss") return fixedGroup(pool, diff, type, window.GameDataDemonCastleBossGroup, state);
+    // 571：正式精英怪四大将普雷希上线，组合内四只 id 均在自有池。
+    if (type === "elite") return fixedGroup(pool, diff, type, window.GameDataDemonCastleEliteGroup, state);
     return [];
   }
   function ruinsEnemies(pool, diff, type, state) {

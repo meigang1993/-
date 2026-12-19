@@ -65,13 +65,13 @@ check("A5 根因锚点：convertAs 带 convertedFrom、cardIdentity 只保 origi
   && has(f.ownership, "if (!card || card.originSide || !card.stolenFromUid) return sideOf(battle, card);")
   && has(f.setup, "function teamPile(deck, state)")
   && has(f.setup, "const allyPile = teamPile(sharedDeck, state), enemyPile = teamPile(sharedDeck, state);"));
-check("A6 catalog 833 / 475 计数 833 / 494 A6 同步 833 / 公告仍 150 行 / 版本戳 557",
+check("A6 catalog 839 / 475 计数 839 / 494 A6 同步 833 / 公告仍 150 行 / 版本戳 557",
   ["check-497-daily-bug-discipline.js", "check-497-injects.js", "test-497-side-effects-live.js"]
     .every(k => has(f.catalog, `"${k}"`))
-  && has(f.audit475, "C.tests.length === 833")
-  && has(f.g494, "C.tests.length === 833")
+  && has(f.audit475, "C.tests.length === 839")
+  && has(f.g494, "C.tests.length === 839")
   && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-589") && has(f.pkg, '"version": "26.0915.589"'));
+  && has(f.html, "20260915-592") && has(f.pkg, '"version": "26.0915.592"'));
 check("A8 498 再次复查锚点：pileOf 含 deck、AGENTS 498 条目与英文契约 498 canonical 同步",
   has(f.src, "[unit?.hand, unit?.discard, unit?.consumed, unit?.deck]")
   && has(f.src, "498：deck 也必须查")

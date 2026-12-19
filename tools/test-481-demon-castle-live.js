@@ -45,7 +45,7 @@ const ck = (n, ok, d) => {
       A.has && A.name === "魔国首都布兰迪克：魔王城" && A.devLocked == null
       && A.devHint == null && A.route?.layers === 18
       && A.route?.rest?.[0] === 17 && A.route?.boss?.[0] === 18
-      && A.requiresFlag === "demonCastleUnlocked" && A.meta === "20260915-589", A);
+      && A.requiresFlag === "demonCastleUnlocked" && A.meta === "20260915-592", A);
     ck("A2 参数：金币 230 / 经验 6 倍 / 全局 25 与 1.3 未动",
       A.gold?.goldMultiplier === 230 && A.exp === 6 && A.maxLevel === 25 && A.growthScale === 1.3);
 
@@ -94,10 +94,11 @@ const ck = (n, ok, d) => {
     ck("C1 573 正式开放后魔王城进管家手册、missions 仍为 6 个",
       C.hasDemonInManual && C.missionsCount === 6 && C.bountyHasGenerator, C);
 
-    // ---- D 临时怪物池真实执行 ----
+    // ---- D 592 临时池移除后三型节点真实执行 ----
     const D = await page.evaluate(`(() => {
       const W = window, G = W.DungeonEnemyGroups, st = W.state;
       const pool = (W.GameDataDemonCastleEnemies || []).map(e => e.id);
+      const own = (W.GameData.enemies.demon_castle || []).map(e => e.id);
       const tempPool = (W.GameData?.enemies?.machine_factory || []).map(e => e.id);
       const run = { missionId: "demon_castle", difficultyId: "normal" };
       let ok = true, detail = "", counts = [], labels = 0;
@@ -112,16 +113,18 @@ const ck = (n, ok, d) => {
         if (!ok) break;
       }
       const boss = G.enemiesFor(run, "boss", st), elite = G.enemiesFor(run, "elite", st);
-      const from = G.fromIds(run, "boss", ["pursuer_edis"], st);
-      const all = [...boss, ...from];
+      const from = G.fromIds(run, "boss", ["demon_queen_ein"], st);
+      const all = [...boss, ...elite, ...from];
       return { ok, detail, min: Math.min(...counts), max: Math.max(...counts), labels,
         boss: boss.map(e => e.id), elite: elite.map(e=>e.id), from: from.map(e=>e.id),
-        inPool: all.every(e => tempPool.includes(e.id)), fromLen: from.length };
+        inPool: all.every(e => own.includes(e.id)),
+        noTemp: all.every(e => !tempPool.includes(e.id)), fromLen: from.length };
     })()`);
     ck("D1 普通节点 1~4 只、ABCD 编号、全部来自 488 正式普通怪池",
       D.ok && D.min >= 1 && D.max <= 4 && D.labels > 0, D);
-    ck("D2 boss / fromIds 在临时池、573 精英固定组合 4 只、fromIds 非空",
-      D.inPool && D.fromLen === 1 && D.boss.length > 0
+    ck("D2 592 领主/精英固定组合与 fromIds 全在魔王城自有池、零机器工厂临时怪",
+      D.inPool && D.noTemp && D.fromLen === 1 && D.boss.join() === "demon_queen_ein"
+      && D.from.join() === "demon_queen_ein"
       && D.elite.join() === "four_general_preshi,demon_queen_thrall,demon_queen_thrall,succubus_nurse", D);
 
     // ---- E 解锁事件真实链 ----

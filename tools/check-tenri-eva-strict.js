@@ -184,11 +184,11 @@ check("A", "A5 掉落注册进 eliteCards / cardCodex / eliteUnlocks，饰品并
   && content.includes("G.eliteUnlocks.tenri_eva")
   && raw("src/original/data-future-relics.js").includes("GameDataTenriEvaContent?.relics"));
 const art = src("src/original/card-art.js");
-check("A", "A6 两张新卡图登记、card-art 68 张、立绘 lossless WebP 与未压缩 BGM SHA 正确",
+check("A", "A6 两张新卡图登记、card-art 72 张、立绘 lossless WebP 与未压缩 BGM SHA 正确",
   art.includes("card-art-fist-kill.bcb753f8.webp")
   && art.includes("card-art-rampage-kill.c3356f77.webp")
   && fs.readdirSync(path.join(ROOT, "publish/assets/generated/cards"))
-    .filter(f => f.startsWith("card-art-")).length === 68
+    .filter(f => f.startsWith("card-art-")).length === 72
   && sha("publish/assets/tenri-enemies/eva.ef135ba4.webp").startsWith("ef135ba4")
   && sha("publish/assets/new-bgm/eva.c7fe06c3.ogg").startsWith("c7fe06c3"));
 check("A", "A7 未压缩 BGM 白名单带 SHA256 硬校验（不压缩、不转码）",

@@ -77,14 +77,14 @@ check("A5 4 只普通怪无专属 BGM、3 首四大将角色曲未接入（台�
   !/bgm:/.test(f.enemies)
   && !newBgmDir.some(x => /凯西姆|盖伊|玛薇卡/.test(x))
   && newBgmDir.includes("demon-castle-battle.18cccf0b.ogg"));
-check("A6 四处同步 / 公告内嵌【501】仍 150 行 / catalog 登记 3 项 / 475 计数 833 / 版本戳 564",
+check("A6 四处同步 / 公告内嵌【501】仍 150 行 / catalog 登记 3 项 / 475 计数 839 / 版本戳 564",
   has(f.agents, "- **501 魔王城 BGM") && has(f.diary, "## §501")
   && has(f.english, "501 demon castle BGM and picker role (canonical)")
   && has(f.notice, "【501 魔王城 BGM 与选怪定位】") && f.notice.split("\n").length === 150
   && ['"check-501-demon-castle-bgm-role.js"', '"check-501-injects.js"',
     '"test-501-demon-castle-bgm-role-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 833")
-  && has(f.html, "20260915-589") && has(f.pkg, '"version": "26.0915.589"'));
+  && has(f.audit475, "C.tests.length === 839")
+  && has(f.html, "20260915-592") && has(f.pkg, '"version": "26.0915.592"'));
 
 // ---------- B VM 真实执行选曲链 ----------
 let box = null, boxErr = "";

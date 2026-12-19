@@ -64,14 +64,16 @@ check("A4 精英怪物池：四大将普雷希 + 魔后的精奴 ×2 + 魅魔护
   && has(f.elite, '"four_general_preshi", "demon_queen_thrall", "demon_queen_thrall", "succubus_nurse",')
   && has(f.dungeon, "diff, type, window.GameDataDemonCastleEliteGroup, state)")
   && has(f.dungeon, "four_general_preshi: window.GameDataDemonCastleEliteGroup,")
-  && has(f.dungeon, "concat(window.GameDataDemonCastleBoss || [], window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || [])"));
-check("A5 公告 150 行含【573】 / catalog 3 项 / 475 计数 833 / 四处记忆 / 版本戳 574",
+  && has(f.dungeon, "const own = GameData.enemies?.[run?.missionId];")
+  && has(f.dungeon, "fixedGroup(pool, diff, type, window.GameDataDemonCastleBossGroup, state)")
+  && !has(f.dungeon, "GameData.enemies?.machine_factory || []"));
+check("A5 公告 150 行含【573】 / catalog 3 项 / 475 计数 839 / 四处记忆 / 版本戳 574",
   f.notice.split("\n").length === 150 && has(f.notice, "【573 魔王城正式开放】")
   && ['"check-573-demon-castle-open.js"', '"check-573-injects.js"',
     '"test-573-demon-castle-open-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 833")
+  && has(f.audit475, "C.tests.length === 839")
   && has(f.agents, "- **573 魔王城正式开放") && has(f.diary, "## §573")
-  && has(f.english, "573 open (canonical)") && has(f.html, "20260915-589"));
+  && has(f.english, "573 open (canonical)") && has(f.html, "20260915-592"));
 
 // ---------- B VM 真实执行 ----------
 let lockVm = null, lockErr = "";
@@ -120,15 +122,16 @@ try {
     GameDataDemonCastleBoss: [{ id: "demon_queen_ein", type: "boss" }],
     GameDataDemonCastleBossGroup: ["demon_queen_ein"] },
     GameData: { difficulties: { normal: { enemyRelics: false } },
-      enemies: { machine_factory: mf.map((id, i) => ({ id, type: i ? "boss" : "normal" })) },
+      enemies: { machine_factory: mf.map((id, i) => ({ id, type: i ? "boss" : "normal" })),
+        demon_castle: normals.map(id => ({ id, type: "normal" }))
+          .concat([{ id: "four_general_preshi", type: "elite" }, { id: "demon_queen_ein", type: "boss" }]) },
       scaleEnemyStats: (base, diff, type) => ({ ...base, diff, type }) },
     GameRandom: { int: (a, b) => a + (ctx.seed++ % (b - a + 1)), sample: arr => arr[ctx.seed++ % arr.length] },
     seed: 0 };
   ctx.window.GameRandom = ctx.GameRandom; vm.createContext(ctx);
   vm.runInContext(f.dungeon, ctx); const G = ctx.window.DungeonEnemyGroups;
   const run = { missionId: "demon_castle", difficultyId: "normal" };
-  const pool = ctx.window.GameDataDemonCastleElite.concat(ctx.window.GameDataDemonCastleEnemies,
-    ctx.GameData.enemies.machine_factory);
+  const pool = ctx.GameData.enemies.demon_castle;
   const elite = G.enemiesFor(run, "elite", ctx.window.state);
   const bounty = G.eliteGroup(pool, ctx.GameData.difficulties.normal, "four_general_preshi", ctx.window.state);
   const from = G.fromIds(run, "elite", GROUP, ctx.window.state);

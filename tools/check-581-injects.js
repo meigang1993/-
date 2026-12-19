@@ -16,7 +16,7 @@ const expected = {
 };
 const injects = {
   noGainCards: f => { f.milk = f.milk.replace('type: "gainCards"', 'type: "draw"'); },
-  noPendingCards: f => { f.milk = f.milk.replace("count: 1, cards: [c]", "count: 1, cards: []"); },
+  noPendingCards: f => { f.milk = f.milk.replace("count: gained.length, cards: gained, stagger: 0", "count: 0, cards: [], stagger: 0"); },
   noDrawGone: f => { f.milk = f.milk.replace("syncIncomingHand", "无落位钩子"); },
   noOutMark: f => { f.preshi = f.preshi.replace("card._preshiDoubleOut = true;", 'line(state, actor, "女王威压造成伤害");'); },
   noInMark: f => { f.preshi = f.preshi.replace("card._preshiDoubleIn = true;", 'line(state, target, "女王威压受到伤害");'); },
@@ -33,7 +33,7 @@ const injects = {
   noFxDedupe: f => { f.darkPowerFx = f.darkPowerFx.replace('if (q && !q.some(e => e?.type === "darkAttackFx"', "if (q && true // "); },
   noButtonFlex: f => { f.overlays = f.overlays.replace(".counter-trigger-actions { grid-column: 1 / -1; display: flex;", ".counter-trigger-actions { display: grid;"); },
   noButtonWidth: f => { f.overlays = f.overlays.replace("min-width: 96px; max-width: 180px;", "min-width: 0;"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-589/g, "v-legacy"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-592/g, "v-legacy"); },
   noNotice: f => { f.notice = f.notice.replace("【581 ", "【581X "); },
   noCatalog: f => { f.catalog = f.catalog.replace('"test-581-four-fixes-live.js"', '"test-581-four-fixes-live-removed.js"'); },
   noAudit475: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === \d+/g, "C.tests.length === 799"); },

@@ -74,6 +74,12 @@ window.CardArt = (() => {
     "媚药": "./assets/generated/cards/card-art-aphrodisiac.a8cf0c91.webp",
     // 347 收尾：【大便】状态牌与其它 6 张状态牌同规格，补专属卡图（CSS 褐色边框 / 「便」图标保留）。
     "大便": "./assets/generated/cards/card-art-poop-status.f4dc0676.webp",
+    // 592：魔王城 4 张掉落牌专属卡图（暗黑厚涂、384×384、去水印后按内容 SHA256 命名）。
+    // 571 精英掉落【淫斗】【淫肉派对】与 591 领主掉落【速杀】【整理箱】此前只走类型兜底图。
+    "淫斗": "./assets/generated/cards/card-art-pleasure-duel.b282fece.webp",
+    "淫肉派对": "./assets/generated/cards/card-art-pleasure-party.afc971ac.webp",
+    "速杀": "./assets/generated/cards/card-art-speed-kill.8a405472.webp",
+    "整理箱": "./assets/generated/cards/card-art-organize-box.cd9e4514.webp",
   });
   const fallback = Object.freeze({
     slash: "杀（普攻）",

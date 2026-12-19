@@ -2823,3 +2823,15 @@ electron 26.0915.587, notice 150 lines, catalog 830. Package round does not push
 - Skills: ⭐ Lamia Tyranny (stackable "tyrant" marks; extra slash resolutions equal to mark count; hitting an unmarked foe clears prior marks), ⭐ Demon Sword System (extra group-slash resolutions equal to ♠ cards in hand), ⚔️ Return Demon Eye (once per play phase, judge and record suit; after taking same-suit entity-card damage, take one card from each enemy).
 - Drops: 速杀 (slash, 5000), 整理箱 (consume, 6000); accessories ⚔️ 魔后刺剑 (discard all consume cards for bloodlust cap and reset) and ⭐ 魔后宝石 (draw 1 at enemy end phase if no entity-card damage dealt to owner).
 - Bundled as six split source files to respect the 189-line cap; boss group, bounty hunt, butler manual boss targets, test-enemy picker and two status badges are all derived from the same data source.
+
+## 592 demon castle pool cleanup and four card artworks
+
+- The 481 skeleton-era temporary machine-factory enemy pool is removed: poolFor now reads only `GameData.enemies[missionId]`, and all three demon-castle node types resolve fixed groups (573 elite group, 591 boss group) within the six-entry self-owned group. Dungeon nodes, test picker, templates, butler manual, bounty hunts and fromIds share that single source; no machine-factory enemy can leak in.
+- All four demon-castle drop cards (571 pleasure duel / pleasure party, 591 speed kill / organize box) now have dedicated 384x384 dark-painterly card artworks, watermark-free and named by content SHA256 prefix, registered in `card-art.js`; card-art total 68 -> 72. Drops, market, codex and hunt rewards are unchanged.
+- Historical 481/488/493/573 guards, inject tables and live tests are synced to the no-temporary-pool wording; a new 592 guard with REVERT matrix and a real-browser live test are registered. Build stamp 20260915-591, catalog 836.
+
+## 593 once-only card animations
+
+- Organize Box discards are no longer silently removed one by one: non-void cards leave in one `discardBatch` (403 public-zone trail, stagger 0), then one equal-size `drawBatch` refills the hand; void / Edis-copy cards still go to the consumed pile silently. Two animations, each a single batch landing.
+- Queen Milk now emits one `gainCards` event carrying both void pleasure-kill cards (count 2, stagger 0 via the event-level override), instead of two staggered single-card events; pending-draw flags and the hand sync cover the whole batch.
+- 581 guard/live wording, a new 593 guard with REVERT matrix and a real-browser live test are registered. Build stamp 20260915-592, catalog 839.

@@ -12,9 +12,10 @@ const injects = {
   noArt: f => { f.arts['thrall.10eb604d.webp'] = ''; },
   noAssembly: f => { f.bundles.startup = f.bundles.startup.filter(x => x !== 'data-demon-castle-enemies.js'); },
   noHooks: f => { f.flow = f.flow.replace("DemonCastleSkills?.afterIntentSpend", "DemonCastleSkillsX?.afterIntentSpend"); },
-  noPool: f => { f.enemies = f.enemies.replace('window.GameDataDemonCastleEnemies || []', '[]'); },
+  noPool: f => { f.enemies = f.enemies.replace('const own = GameData.enemies?.[run?.missionId];',
+    'const own = GameData.enemies?.[run?.missionId];\n    if (run?.missionId === "demon_castle") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);'); },
   noBudgetDelete: f => { f.budget += '\nif (total > limits.publishAssetsTotal) { failures.push("x"); }\n'; },
-  noCounts: f => { f.g399 = f.g399.replace('dataFiles.length === 37 && skills.length === 195', 'dataFiles.length === 33 && skills.length === 187'); },
+  noCounts: f => { f.g399 = f.g399.replace('dataFiles.length === 40 && skills.length === 198', 'dataFiles.length === 33 && skills.length === 187'); },
   noNotice: f => { f.notice = f.notice.replace('【488 魔王城 4 只普通怪', '【488X 魔王城 4 只普通怪'); },
   noVm: f => { f.skills = f.skills.replace('function afterIntentSpend(state, actor, spent, intentMax) {', 'function afterIntentSpend(state, actor, spent) { return;'); },
 };

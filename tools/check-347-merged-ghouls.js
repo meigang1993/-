@@ -230,10 +230,10 @@ try {
     riff: b.slice(0, 4).toString(), webp: b.slice(8, 12).toString() };
   poopArtOk = short.length === 8 && sha(b).slice(0, 8) === short
     && b.slice(0, 4).toString() === "RIFF" && b.slice(8, 12).toString() === "WEBP"
-    && total === 68
+    && total === 72
     && art.includes('"大便": "./assets/generated/cards/' + path.basename(POOP_ART) + '"');
 } catch (e) { poopArtDetail = { err: String(e.message || e) }; }
-check("A14", "【大便】状态牌专属卡图 SHA 自洽（WEBP）、card-art 总数 68",
+check("A14", "【大便】状态牌专属卡图 SHA 自洽（WEBP）、card-art 总数 72",
   poopArtOk, poopArtDetail);
 
 // A15：348 素材清理——外层解压目录与 docs/reference 三份素材清单均已删除，

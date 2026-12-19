@@ -110,13 +110,15 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 581/582 四项修复与饰品置灰、586 冲突复查：共登记 4 项（live），计数 823→829、lives 677→681。
 // 588 女王调教作用域复查：登记 1 项（live），计数 829→830、lives 681→682。
 // 591 魔王城领主：登记 3 项（2 check + 1 live），计数 830→833、lives 682→683。
-check("C1 catalog.validate 通过 / 833 tests / standalone 恰为 10 个 scenes fixture / groups 648",
-  validateOK && C.tests.length === 833
-  && dangling.length === 0 && lives.length === 683
+// 592 临时池移除与四张卡图：登记 3 项（2 check + 1 live），计数 833→836、lives 683→684。
+// 593 一次性动画：登记 3 项（2 check + 1 live），计数 836→839、lives 684→685。
+check("C1 catalog.validate 通过 / 839 tests / standalone 恰为 10 个 scenes fixture / groups 648",
+  validateOK && C.tests.length === 839
+  && dangling.length === 0 && lives.length === 685
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
-  && lives.filter(f => !standaloneNames.includes(f)).length === 673,
+  && lives.filter(f => !standaloneNames.includes(f)).length === 675,
   { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
 check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
   undriven.length === 5

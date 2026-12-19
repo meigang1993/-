@@ -56,8 +56,9 @@ check("A1 mission：demon_castle / 18 层 / 17 篝火 / 18 BOSS / 573 正式开�
   && F.includes('lockedHint: "首次通关天日国鹰7研究所·冒险级后触发剧情开放"')
   && F.includes("...window.GameEconomy.missionRewards.demon_castle"));
 // ---------- A2 临时池 ----------
-check("A2 正式池：poolFor 精英+4 普通+机械工厂 / 573 精英固定组合 / 1~4 + ABCD / 493 自有分组只供选怪",
-  E.includes("function poolFor(run)") && E.includes('if (key === "demon_castle") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);')
+check("A2 592 临时池移除：poolFor 统一走自有分组 / 573 精英固定组合 / 1~4 + ABCD / 零机器工厂残留",
+  E.includes("function poolFor(run)") && E.includes('const own = GameData.enemies?.[run?.missionId];')
+  && !E.includes('GameData.enemies?.machine_factory || []')
   && E.includes('if (run.missionId === "demon_castle") return demonCastleEnemies(pool, diff, type, state);')
   && E.includes("function demonCastleEnemies(") && E.includes("rand(1, 4, state)")
   && E.includes("pickRepeatable(normalPool, picked, state)") && E.includes("withLabels(")
@@ -100,7 +101,7 @@ check("A5 devLocked 守卫 8 处零改动且生效 / 公告仍 150 行含【481�
     "bounty-task-generator.js", "butler-manual-progress.js"].every(f =>
     read(S + f).includes("devLocked"))
   && files.notice.split("\n").length === 150 && files.notice.includes("【481 魔王城副本骨架")
-  && files.html.includes("20260915-589"));
+  && files.html.includes("20260915-592"));
 // ---------- A6 文档同步 ----------
 check("A6 AGENTS / 开发日记 / 英文契约 / 骨架文档 481 / QA catalog / 479 设计稿尾注",
   files.agents.includes("- **481 魔王城副本骨架落地") && files.diary.includes("## §481 魔王城副本骨架落地")
@@ -122,11 +123,15 @@ function makeVm() {
     window: { state: { random: 1 }, RelicSystem: {},
       GameDataDemonCastleEnemies: NORMALS.map(id => ({ id, type: "normal" })),
       GameDataDemonCastleElite: [{ id: "four_general_preshi", type: "elite", ref: "preshi" }],
-      GameDataDemonCastleEliteGroup: ELITE_GROUP },
+      GameDataDemonCastleEliteGroup: ELITE_GROUP,
+      GameDataDemonCastleBoss: [{ id: "demon_queen_ein", type: "boss" }],
+      GameDataDemonCastleBossGroup: ["demon_queen_ein"] },
     GameData: {
       difficulties: { normal: { enemyRelics: false } },
       enemies: {
         machine_factory: ENEMIES.map((id, i) => ({ id, type: i < 3 ? "normal" : i < 7 ? "elite" : "boss" })),
+        demon_castle: [...NORMALS.map(id => ({ id, type: "normal" })),
+          { id: "four_general_preshi", type: "elite" }, { id: "demon_queen_ein", type: "boss" }],
       },
       scaleEnemyStats: (base, diff, type) => ({ ...base, diff, type }),
     },
@@ -157,12 +162,15 @@ try {
   if (vmOk) {
     const boss = G.enemiesFor({ missionId: "demon_castle", difficultyId: "normal" }, "boss", c.window.state);
     const elite = G.enemiesFor({ missionId: "demon_castle", difficultyId: "normal" }, "elite", c.window.state);
-    const from = G.fromIds({ missionId: "demon_castle", difficultyId: "normal" }, "boss", ["pursuer_edis"], c.window.state);
-    if ([...boss, ...from].some(e => !ENEMIES.includes(e.id)) || !from.length) { vmOk = false; vmDetail = "boss/fromIds 池外或空"; }
+    const from = G.fromIds({ missionId: "demon_castle", difficultyId: "normal" }, "boss", ["demon_queen_ein"], c.window.state);
+    const own = [...NORMALS, "four_general_preshi", "demon_queen_ein"];
+    if (boss.map(e => e.id).join() !== "demon_queen_ein" || from.map(e => e.id).join() !== "demon_queen_ein"
+      || [...boss, ...elite, ...from].some(e => !own.includes(e.id)) || ENEMIES.some(id => [...boss, ...from].some(e => e.id === id))
+      || E.includes('GameData.enemies?.machine_factory || []')) { vmOk = false; vmDetail = "领主/精英/自有池或临时池残留不符"; }
     if (elite.map(e => e.id).join() !== ELITE_GROUP.join()) { vmOk = false; vmDetail = "精英固定组合不符 " + elite.map(e => e.id); }
   }
 } catch (e) { vmOk = false; vmDetail = String(e.message).slice(0, 160); }
-check("B1 VM 真实执行 enemiesFor/fromIds：normal 1~4 只、ABCD 且全在 488 正式普通池，精英 573 固定组合、boss/fromIds 在临时池内",
+check("B1 VM 真实执行 enemiesFor/fromIds：normal 1~4 只 ABCD、精英 573 固定组合、领主与 fromIds 只在魔王城自有池",
   vmOk, vmDetail);
 check("B2 VM 补证：其它 4 个副本分支未受 poolFor 影响（源码逐字保留）",
   ["underwater_train", "orc_dungeon", "ruins_sand_city", "tenri_institute"].every(id =>

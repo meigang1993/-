@@ -29,12 +29,15 @@ const setup = (page, ally, equip) => page.evaluate(async ({ ally, equip }) => {
     await page.waitForTimeout(200);
     const A0 = await page.evaluate(() => {
       const st = window.state, me = st.battle.allies[0];
+      const g = st.battle.animQueue.filter(e => e.type === "gainCards");
       return { hand: me.hand.map(c => c.name), pending: me.hand.filter(c => c._pendingDraw).length,
-        ev: st.battle.animQueue.map(e => e.type), used: !!me.usedQueenMilk };
+        ev: st.battle.animQueue.map(e => e.type), used: !!me.usedQueenMilk,
+        gains: g.length, count: g[0]?.count, cards: g[0]?.cards?.length, stagger: g[0]?.stagger };
     });
-    ck("A1 点击饰品技能栏真实生成2张虚无【淫杀】且动画事件走 gainCards（不再是无人消费的 draw）",
+    ck("A1 点击饰品技能栏真实生成2张虚无【淫杀】且一条 gainCards 整批落位（593 一次性）",
       A0.hand.filter(n => n === "淫杀").length === 2 && A0.pending === 2
-      && A0.ev.filter(t => t === "gainCards").length === 2 && !A0.ev.includes("draw") && A0.used, A0);
+      && A0.gains === 1 && A0.count === 2 && A0.cards === 2 && A0.stagger === 0
+      && !A0.ev.includes("draw") && A0.used, A0);
     const A1 = await page.evaluate(async () => {
       const W = window, st = W.state;
       await W.BattleEffects?.drain?.(st, () => {});
