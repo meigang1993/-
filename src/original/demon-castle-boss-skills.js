@@ -50,14 +50,28 @@ window.DemonCastleBossSkills = (() => {
   function afterDamage(state, actor, target, card, hpLoss, damage, cardUser) {
     const source = cardUser || actor;
     if (!source || !isEin(source) || stopped(source) || !has(source, "拉米亚暴虐")) return;
+    // 594 严格复查：gatlingRepeats 的额外结算段与主段共用同一 card 对象，
+    // 每段都会走 EnemyDamageHooks.afterDamage。旧实现每段各叠 1 枚，
+    // 实测 0→1→3→7 指数增长，连击失控；描述是「使用的实体单体杀造成伤害后
+    // 施加 1 枚（可叠加）」，可叠加指多次出牌而非一次出牌的每段。
+    // 写在牌上的本次出牌去重标记随 clearPlayFlags 清理，洗牌重抽不残留。
     if (!singleKill(card) || card?._extraSlashResolution || !(hpLoss > 0)
-        || target?.hp <= 0 || target?.side === source.side) return;
+        || card?._tyrantApplied || target?.hp <= 0 || target?.side === source.side) return;
     const old = marks(target, source);
     if (!old) units(state).forEach(u => {
       if (u !== target && u.tyrantBy === source.uid) {
         delete u.tyrantBy; delete u.tyrantMarks;
       }
     });
+    card._tyrantApplied = true;
+    // 595 断续复查：受击/反击类弹窗（为我护驾等）打断时，剩余段由
+    // manualDodgeResume / demonInvasionResume 用「打断瞬间的 card 快照」逐段重放，
+    // 而第一段实际伤害走的是响应链里另一份 card 拷贝，_tyrantApplied 不会传到快照。
+    // 实测护驾跳过后 3→4→5→6→7 每段各叠 1 枚，594 的「一次出牌只叠 1 枚」被断续链破功。
+    // 故把本次出牌标记同步到战斗级锚点，由续跑构造处补进恢复段牌面；
+    // spendIntent 在每张牌结算前清掉，保证「可叠加」指多次出牌。
+    const battle = state?.battle;
+    if (battle) battle.einPlayFlags = { ...(battle.einPlayFlags || {}), _tyrantApplied: true };
     target.tyrantBy = source.uid;
     target.tyrantMarks = old + 1;
     line(state, source, "拉米亚暴虐", target);
@@ -70,7 +84,8 @@ window.DemonCastleBossSkills = (() => {
         || !has(actor, "回归魔眼") || actor.usedMagicEye) return false;
     const judge = window.BattleStatusCardTriggers?.drawJudge?.(
       state, actor, "回归魔眼", () => true);
-    if (!judge?.card) return false;
+    // 594 严格复查：判定牌没有花色时不能白耗一次限一次机会、写「记录花色 undefined」。
+    if (!judge?.card?.suit) return false;
     actor.usedMagicEye = true;
     actor.magicEyeSuit = judge.card.suit;
     line(state, actor, "回归魔眼");

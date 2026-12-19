@@ -41,11 +41,11 @@ const ck = (n, ok, d) => {
         maxLevel: W.CharacterProgression?.maxLevel, growthScale: W.CharacterProgression?.growthScale,
         meta: (document.querySelector('meta[name="game-build"]') || {}).content };
     })()`);
-    ck("A1 mission 在位：18 层 / 17 篝火 / 18 BOSS / 573 正式开放 / requiresFlag / 543 版本戳",
-      A.has && A.name === "魔国首都布兰迪克：魔王城" && A.devLocked == null
-      && A.devHint == null && A.route?.layers === 18
+    ck("A1 mission 在位：18 层 / 17 篝火 / 18 BOSS / 594 入口回锁 / requiresFlag / 595 版本戳",
+      A.has && A.name === "魔国首都布兰迪克：魔王城" && A.devLocked === true
+      && A.devHint === "未开发完成（怪物设计中）" && A.route?.layers === 18
       && A.route?.rest?.[0] === 17 && A.route?.boss?.[0] === 18
-      && A.requiresFlag === "demonCastleUnlocked" && A.meta === "20260915-592", A);
+      && A.requiresFlag === "demonCastleUnlocked" && A.meta === "20260915-601", A);
     ck("A2 参数：金币 230 / 经验 6 倍 / 全局 25 与 1.3 未动",
       A.gold?.goldMultiplier === 230 && A.exp === 6 && A.maxLevel === 25 && A.growthScale === 1.3);
 
@@ -56,7 +56,7 @@ const ck = (n, ok, d) => {
     const B = await page.evaluate(`(() => {
       const W = window, st = W.state;
       st.flags = st.flags || {};
-      st.flags.demonCastleUnlocked = true;  // 573 正式开放：剧情标记已写即可出征
+      st.flags.demonCastleUnlocked = true;  // 594 回锁：即使剧情标记已写也不开放出征
       W.render?.();
       const cards = [...document.querySelectorAll(".team-dungeon")]
         .filter(e => e.textContent.includes("魔王城"));
@@ -67,9 +67,9 @@ const ck = (n, ok, d) => {
         testEnemyDup: (() => { const ids = (W.GameData?.testEnemies||[]).map(e=>e.id);
           return ids.length - new Set(ids).size; })() };
     })()`);
-    ck("B1 573 正式开放：出征面板显示「确认出征」且按钮可用",
-      B.cards === 1 && !B.text.includes("未开发完成") && B.text.includes("确认出征")
-      && B.disabled === false, B);
+    ck("B1 594 入口回锁：出征面板显示「未开发完成」且按钮禁用",
+      B.cards === 1 && B.text.includes("未开发完成") && B.text.includes("未开发完成（怪物设计中）")
+      && B.disabled === true, B);
     // 493 口径演进：481 骨架期不新增 key 是因为只能指回机械工厂池、会重复 id；
     // 488 正式怪落地后 493 登记自有分组供测试战斗选怪，4 个 id 全库唯一。
     ck("B2 493 魔王城自有分组在末位、testEnemies 零重复 id",
@@ -91,8 +91,8 @@ const ck = (n, ok, d) => {
       return { manual: manual.map(m => m.id), hasDemonInManual: manual.some(m => m.id === "demon_castle"),
         bountyHasGenerator: !!gen, missionsCount: (W.GameData?.missions || []).length };
     })()`);
-    ck("C1 573 正式开放后魔王城进管家手册、missions 仍为 6 个",
-      C.hasDemonInManual && C.missionsCount === 6 && C.bountyHasGenerator, C);
+    ck("C1 594 回锁后魔王城不进管家手册、missions 仍为 6 个",
+      !C.hasDemonInManual && C.missionsCount === 6 && C.bountyHasGenerator, C);
 
     // ---- D 592 临时池移除后三型节点真实执行 ----
     const D = await page.evaluate(`(() => {
@@ -170,9 +170,9 @@ const ck = (n, ok, d) => {
         stillDevLocked: (window.GameData?.missions||[]).find(m=>m.id==="demon_castle")?.devLocked,
         lockFlag: !!st.flags?.preshiDemonCastleLock };
     })()`);
-    ck("E3 点结尾按钮走真实 ServerCore：写双 flag、清 pending、入口正式开放、未解锁角色不误锁",
+    ck("E3 点结尾按钮走真实 ServerCore：写双 flag、清 pending、入口仍不开放、普雷希不被锁定",
       E3.clicked && E3.seen && E3.unlocked && !E3.pending && E3.modal === null
-      && E3.stillDevLocked == null && E3.preshiLocked === E2.preshiBefore
+      && E3.stillDevLocked === true && E3.preshiLocked === E2.preshiBefore
       && !E3.lockFlag, E3);
     const E4 = await page.evaluate(`(() => {
       const W = window, V = W.DemonCastleUnlockEvents, st = W.state;

@@ -53,11 +53,15 @@ window.DemonCastleBossCardEffects = (() => {
     const b = state.battle;
     const consumables = (actor.hand || []).filter(c => c && c.type === "consume");
     if (!consumables.length) return false;
+    // 594 严格复查：与 593 整理箱同口径——「弃置所有消耗牌」必须走一条
+    // discardBatch（403 出牌区轨迹、stagger:0 整批同时起飞一次落位），
+    // 旧实现逐张 put(skipAnim) 静默入堆，玩家看不到任何弃牌动画。
     consumables.forEach(c => {
       const i = actor.hand.indexOf(c);
       if (i >= 0) actor.hand.splice(i, 1);
-      put(b, actor, c);
     });
+    if (window.BattleCards?.putMany) window.BattleCards.putMany(b, actor, consumables);
+    else consumables.forEach(c => put(b, actor, c));
     actor.usedQueenRapier = true;
     actor.intentMaxBonus = (actor.intentMaxBonus || 0) + consumables.length;
     const cap = Math.min(99, Math.max(1,

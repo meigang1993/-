@@ -62,14 +62,14 @@ check("A4 飞行 DOM 创建即离屏，等调用方设 left/top 后才进入视�
   has(f.dom, 'shell.style.left = "-9999px"')
   && has(f.dom, 'shell.style.top = "-9999px"')
   && has(f.dom, "566：创建到调用方设 left/top 之间"));
-check("A3 四处同步 / 公告内嵌【566】仍 150 行 / catalog 登记 3 项 / 475 计数 839 / 版本戳 565",
+check("A3 四处同步 / 公告内嵌【566】仍 150 行 / catalog 登记 3 项 / 475 计数 842 / 版本戳 565",
   has(f.agents, "- **566 全库飞牌锚点自愈**") && has(f.diary, "## §566")
   && has(f.english, "566 card flight anchor self-healing (canonical)")
   && has(f.notice, "【566 全库飞牌锚点自愈】") && f.notice.split("\n").length === 150
   && ['"check-566-card-anchor-stale.js"', '"check-566-injects.js"',
     '"test-566-card-anchor-stale-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 839")
-  && has(f.html, "20260915-592") && has(f.pkg, '"version": "26.0915.592"'));
+  && has(f.audit475, "C.tests.length === 848")
+  && has(f.html, "20260915-601") && has(f.pkg, '"version": "26.0915.601"'));
 
 // ---------- B VM 真实执行锚点自愈 ----------
 const mk = o => ({

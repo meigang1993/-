@@ -48,10 +48,10 @@ const check = (name, ok, detail) => {
 };
 const F = files.future, E = files.enemies, V = files.event;
 // ---------- A1 mission ----------
-check("A1 mission：demon_castle / 18 层 / 17 篝火 / 18 BOSS / 573 正式开放 / requiresFlag",
+check("A1 mission：demon_castle / 18 层 / 17 篝火 / 18 BOSS / 594 回锁 / requiresFlag",
   F.includes('id: "demon_castle"') && F.includes('name: "魔国首都布兰迪克：魔王城"')
-  && F.includes("layers: 18, rest: [17], boss: [18]") && !F.includes("devLocked: true,")
-  && !F.includes('devHint: "未开发完成（怪物设计中）"') && F.includes("573 正式开放")
+  && F.includes("layers: 18, rest: [17], boss: [18]") && F.includes("devLocked: true,")
+  && F.includes('devHint: "未开发完成（怪物设计中）"') && F.includes("573 正式开放") && F.includes("594")
   && F.includes('requiresFlag: "demonCastleUnlocked"')
   && F.includes('lockedHint: "首次通关天日国鹰7研究所·冒险级后触发剧情开放"')
   && F.includes("...window.GameEconomy.missionRewards.demon_castle"));
@@ -95,13 +95,13 @@ check("A4 事件：5 句合规台词 / ids+evidence / local-core 分支 / modal 
   && files.globals.includes('"DemonCastleUnlockEvents"')
   && files.manifest.includes("demon-castle-unlock-events.js"), lines);
 // ---------- A5 入口守卫与公告 ----------
-check("A5 devLocked 守卫 8 处零改动且生效 / 公告仍 150 行含【481】 / 版本戳 549",
+check("A5 devLocked 守卫 8 处零改动且生效 / 公告仍 150 行含【481】 / 版本戳 596",
   ["villa-team.js", "local-core-dungeon.js", "local-core-dungeon-settlement.js",
     "app-render-state.js", "hall-party-actions.js", "store-migration-runs.js",
     "bounty-task-generator.js", "butler-manual-progress.js"].every(f =>
     read(S + f).includes("devLocked"))
   && files.notice.split("\n").length === 150 && files.notice.includes("【481 魔王城副本骨架")
-  && files.html.includes("20260915-592"));
+  && files.html.includes("20260915-601"));
 // ---------- A6 文档同步 ----------
 check("A6 AGENTS / 开发日记 / 英文契约 / 骨架文档 481 / QA catalog / 479 设计稿尾注",
   files.agents.includes("- **481 魔王城副本骨架落地") && files.diary.includes("## §481 魔王城副本骨架落地")

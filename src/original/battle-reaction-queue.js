@@ -38,7 +38,8 @@ window.BattleReactionQueue = (() => {
         ? battle.opheliaGuardRedirectUid : target.uid,
       amount,
       source,
-      card: { ...card },
+      // 595：本次出牌去重标记随恢复态传递，弹窗解锁后的逐段重放不再重复叠标记。
+      card: { ...card, ...(battle.einPlayFlags || {}) },
       remainingHits: Math.max(0, remainingHits || 0),
     };
     if (groupCard) base.groupCard = groupCard;
@@ -54,7 +55,8 @@ window.BattleReactionQueue = (() => {
       if (left > 0) {
         const actions = [];
         for (let i = 0; i < left; i += 1) {
-          actions.push(damageAction(actor, target, amount, source, { ...card }));
+          actions.push(damageAction(actor, target, amount, source,
+            { ...card, ...(battle.einPlayFlags || {}) }));
         }
         enqueue({ battle }, actions);
       }

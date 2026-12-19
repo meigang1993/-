@@ -13,15 +13,20 @@ window.GameDataFutureDungeons = [
   ...(window.GameDataRuinsSandCity ? [window.GameDataRuinsSandCity.mission] : []),
   // 天日国鹰7研究所：条件展开，未加载该数据文件的工具链会自动略过，不影响既有副本断言。
   ...(window.GameDataTenriInstitute ? [window.GameDataTenriInstitute.mission] : []),
-  // 481 魔国首都布兰迪克：魔王城；573 正式开放（去掉 devLocked / devHint）。
+  // 481 魔国首都布兰迪克：魔王城；573 正式开放，594 因副本未完成再次回锁入口。
   // 18 层：第 1 层起点、第 17 层篝火固定在 BOSS 前、第 18 层 BOSS。
-  // 怪物池：普通节点 4 只正式普通怪、精英节点固定组合、BOSS 仍回退机械工厂临时池；
+  // 怪物池：592 起三型节点只从魔王城自有分组解析（4 普通 + 精英 + 领主）；
   // 493 自有分组供测试选怪 / 模板 / 手册解析，不新增 GameData.enemies key。
   {
     id: "demon_castle",
     name: "魔国首都布兰迪克：魔王城",
     kind: "dungeon",
     requiresFlag: "demonCastleUnlocked",
+    // 594：用户「新副本入口不开放，因为没有做完」。devLocked 是入口状态的
+    // 唯一真相源（villa-team / 悬赏 / 手册 / 结算 / 存档迁移共用守卫），
+    // 剧情标记 demonCastleUnlocked 仍照常写，但不开放出征。
+    devLocked: true,
+    devHint: "未开发完成（怪物设计中）",
     lockedHint: "首次通关天日国鹰7研究所·冒险级后触发剧情开放",
     reward: { gold: 0, ...window.GameEconomy.missionRewards.demon_castle },
     subtitle: "贝丝妲向魔后艾恩寄出挑战书，魔王军四大将普雷希、盖伊、凯西姆、玛薇卡迎战",

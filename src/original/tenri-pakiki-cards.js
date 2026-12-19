@@ -41,12 +41,17 @@ window.TenriPakikiCards = (() => {
       return true;
     }
     if (actor.side !== "ally") {
-      // AI 直接取价值最高的一张（与 tacticScore 同口径：杀牌 > 响应 > 其它）。
+      // 596：AI 改为「根据评分选牌」——用 BattleAIHelpers.gainValue 单一真相源
+      // 逐张打分、topBy 取最高分（杀牌叠加 slashScore 进攻价值、同名冗余降权）。
+      // 旧自写 rank（杀牌3 / 响应2 / 其它1）分不出威力差，也不看手里已有牌。
       // 此前这里直接调 resolvePakikiProfit，但 picker 只在玩家侧分支设置，
       // AI 分支永远读不到 → 返回 false、展示的 3 张牌凭空消失（真 BUG）。
+      const H = window.BattleAIHelpers;
       const rank = c => (window.CardUtils?.isKillCard?.(c) ? 3
         : c?.type === "response" ? 2 : 1);
-      const best = shown.slice().sort((a, b) => rank(b) - rank(a))[0];
+      const best = (H?.gainValue && H?.topBy
+        ? H.topBy(shown, c => H.gainValue(c, actor))
+        : shown.slice().sort((a, b) => rank(b) - rank(a))[0]) || shown[0];
       actor.hand ||= []; actor.discard ||= [];
       shown.forEach(card => {
         if (card === best) { card._pendingDraw = true; actor.hand.push(card); }

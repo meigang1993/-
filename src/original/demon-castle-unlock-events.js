@@ -1,7 +1,8 @@
 // 481 魔国首都布兰迪克：魔王城 · 解锁事件与触发链（骨架期）
 // 触发：首次通关天日国鹰7研究所·冒险级后回到大厅。
 // 复用 tenri-institute-unlock-events.js 的 pending → hallModal → ServerCore.unlockEvent 范式。
-// 573 正式开放：剧情完成写标记并暂时锁定普雷希；首次击败四大将普雷希自动重新解锁。
+// 594 入口回锁：剧情完成只写标记；devLocked 期间锁普雷希与自动重新解锁链休眠，
+// 573 开放期已被锁的老档由 syncOpenState 恢复。将来成对去掉 devLocked 即恢复 573 链。
 window.DemonCastleUnlockEvents = (() => {
   const EVENT_ID = "demon_castle";
   const FLAG = "demonCastleUnlocked";
@@ -32,7 +33,7 @@ window.DemonCastleUnlockEvents = (() => {
       title: TITLE,
       cast: window.AdvDialogue.cast(state, ["besta", "lokar"]),
       lines: LINES,
-      note: "事件结束后开放魔王城；普雷希暂时锁定，首次击败四大将普雷希后自动重新解锁。",
+      note: "事件结束后开放魔王城剧情；副本尚未做完，入口暂不开放，普雷希不会被锁定。",
       buttonAttribute: "data-demon-castle-unlock-complete",
       buttonText: "各自准备，等待出征",
     });
@@ -59,11 +60,12 @@ window.DemonCastleUnlockEvents = (() => {
     const ok = await window.ServerCore.call("unlockEvent", { id: EVENT_ID }, state);
     if (ok.stale) return false;
     if (!ok.ok) { state.log.unshift("剧情解锁失败，请重试。"); render(); persist(); return false; }
-    // 573 正式开放：普雷希暂时锁定（保留等级与强化），首次击败四大将普雷希自动重新解锁。
-    const locked = !!window.DemonCastlePreshiLock?.syncOpenState?.(window.state);
-    state.log.unshift(locked
-      ? "魔王城已开放；普雷希暂时锁定（等级与强化保留），首次击败四大将普雷希后自动重新解锁。"
-      : "魔王城已开放，出征魔国首都布兰迪克。");
+    // 594 入口回锁：syncOpenState 只在「恢复了 573 开放期的误锁老档」时返回真值，
+    // 回锁期间绝不新增锁定（否则玩家进不了副本、永远打不到四大将普雷希）。
+    const restored = !!window.DemonCastlePreshiLock?.syncOpenState?.(window.state);
+    state.log.unshift(restored
+      ? "魔王城剧情已完成，副本尚未做完，入口暂不开放；此前暂时锁定的普雷希已重新解锁（等级与强化保留）。"
+      : "魔王城剧情已完成，副本尚未做完，入口暂不开放，普雷希不会被锁定。");
     state.hallModal = null;
     const saved = await persist({ flush: true });
     render();

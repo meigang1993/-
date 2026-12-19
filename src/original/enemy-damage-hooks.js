@@ -37,14 +37,17 @@ window.EnemyDamageHooks = ({ hasSkill, machine, discardOne, status }) => {
     apply();
   }
 
-  function afterDamage(state, actor, target, card, hpLoss, damage, cardUser = actor, directDamage = null) {
+  function afterDamage(state, actor, target, card, hpLoss, damage, cardUser = actor, directDamage = null, blockLoss = 0) {
     // 571 女王调教 / 魅魔女王鞭：实体单体【杀】造成伤害后追加效果。
     window.DemonCastleEliteSkills?.afterTrainingDamage?.(state, actor, target, card, hpLoss, damage, cardUser);
     window.DemonCastleCardEffects?.whipAfterDamage?.(state, cardUser || actor, target, card, hpLoss, damage);
     // 591 魔后艾恩：暴虐标记 / 回归魔眼受击夺牌 / 魔后宝石命中记录。
     window.DemonCastleBossSkills?.afterDamage?.(state, actor, target, card, hpLoss, damage, cardUser);
     window.DemonCastleBossSkills?.afterDamageTaken?.(state, actor, target, card, hpLoss);
-    if (hpLoss) window.DemonCastleBossSkills?.recordHit?.(state, cardUser || actor, target, card);
+    // 594 严格复查：【魔后宝石】「未使用实体牌对你造成伤害」按全库真实命中口径
+    // 含护甲值伤害（581 的 hpLoss || blockLoss 同款），全额被护甲吸收时也要记命中，
+    // 否则回合结束误判为「没造成伤害」白摸 1 张。
+    if (hpLoss || blockLoss) window.DemonCastleBossSkills?.recordHit?.(state, cardUser || actor, target, card);
     // 精灵守护属受击触发（其他友方受伤后给护甲），按设计逐段结算。
     window.GuardKellySkills?.afterDamage?.(state, actor, target, card, hpLoss, cardUser);
     // 感电是「主动攻击造成伤害时」的追加电击；毒/燃烧等状态 DOT 段属于持续

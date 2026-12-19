@@ -37,9 +37,9 @@ const check = (name, ok, detail) => {
 const has = (s, x) => !!s && s.includes(x);
 
 // ---------- A 静态与装配 ----------
-check("A1 正式开放：去掉 devLocked / devHint、573 注释在位、requiresFlag 与 18 层不动",
-  !has(f.future, "devLocked: true,") && !has(f.future, 'devHint: "未开发完成（怪物设计中）"')
-  && has(f.future, "573 正式开放") && has(f.future, 'requiresFlag: "demonCastleUnlocked"')
+check("A1 594 入口回锁：devLocked / devHint 重新在位、573 注释在位、requiresFlag 与 18 层不动",
+  has(f.future, "devLocked: true,") && has(f.future, 'devHint: "未开发完成（怪物设计中）"')
+  && has(f.future, "573 正式开放") && has(f.future, "594") && has(f.future, 'requiresFlag: "demonCastleUnlocked"')
   && has(f.future, "layers: 18, rest: [17], boss: [18]"));
 check("A2 锁定/解锁单一真相源四处接线 + 迁移 + 全局 + bundle 装配",
   has(f.lock, "window.DemonCastlePreshiLock =")
@@ -67,13 +67,13 @@ check("A4 精英怪物池：四大将普雷希 + 魔后的精奴 ×2 + 魅魔护
   && has(f.dungeon, "const own = GameData.enemies?.[run?.missionId];")
   && has(f.dungeon, "fixedGroup(pool, diff, type, window.GameDataDemonCastleBossGroup, state)")
   && !has(f.dungeon, "GameData.enemies?.machine_factory || []"));
-check("A5 公告 150 行含【573】 / catalog 3 项 / 475 计数 839 / 四处记忆 / 版本戳 574",
+check("A5 公告 150 行含【573】 / catalog 3 项 / 475 计数 842 / 四处记忆 / 版本戳 596",
   f.notice.split("\n").length === 150 && has(f.notice, "【573 魔王城正式开放】")
   && ['"check-573-demon-castle-open.js"', '"check-573-injects.js"',
     '"test-573-demon-castle-open-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 839")
+  && has(f.audit475, "C.tests.length === 848")
   && has(f.agents, "- **573 魔王城正式开放") && has(f.diary, "## §573")
-  && has(f.english, "573 open (canonical)") && has(f.html, "20260915-592"));
+  && has(f.english, "573 open (canonical)") && has(f.html, "20260915-601"));
 
 // ---------- B VM 真实执行 ----------
 let lockVm = null, lockErr = "";

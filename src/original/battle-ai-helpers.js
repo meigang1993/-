@@ -17,6 +17,31 @@ window.BattleAIHelpers = (() => {
   const topBy = (items, score) => items.reduce((best, x) => { const s = score(x); return !best || s > best.s ? { x, s } : best; }, null)?.x;
   const keepValue = c => c?.name === "闪" ? 34 : c?.counterTactic ? 32 : c?.teamHealPct ? 28 : c?.heal || c?.healPct ? 24 : c?.ignoreResponse || c?.fixedRepeats || c?.berserkKill || c?.biteKill || c?.holy || c?.rageKill ? 20 : isKill(c) ? 14 : c?.drawTeam || c?.drawCards ? 10 : 6;
   const keyCount = u => (u.hand || []).filter(c => !c._pendingDraw && keepValue(c) >= 14).length;
+  // 596【零头小利】AI「3 选 1」按评分选牌的单一真相源。
+  // 旧分支自写 rank（杀牌3 / 响应2 / 其它1）粗到分不出同名杀牌的威力差，
+  // 也不会避开手里已经有一堆的同名牌。这里以全库保留价值 keepValue 为基准，
+  // 杀牌叠加「AI 主动输出基准 + 既有 slashScore 进攻价值」（与出牌决策同口径），
+  // 并按「已有同名 / 同关键值」做冗余降权；平手由 topBy 保持展示顺序。
+  // 基准 24 让 AI（敌方位）优先拿能主动输出的杀牌而非被动【闪】（keepValue 34），
+  // 与旧 rank「杀牌 > 响应」及 312 既有实机口径一致，威力差仍由 slashScore 拉开。
+  const AI_GAIN_ATTACK_BASE = 24;
+  const gainValue = (card, actor) => {
+    if (!card) return -1e9;
+    let value = keepValue(card);
+    if (isKill(card)) {
+      value += AI_GAIN_ATTACK_BASE;
+      try {
+        const planner = window.BattleAISlashPlanner;
+        const foes = window.state?.battle?.allies || [];
+        if (planner?.slashScore)
+          value += planner.slashScore(actor, card, targetByPolicy(foes, true));
+      } catch (_) { /* 夹具缺模块时退回 keepValue 基准，不影响选牌 */ }
+    }
+    const owned = (actor?.hand || []).filter(c => !c._pendingDraw);
+    const sameName = owned.filter(c => c.name === card.name).length;
+    const sameKey = owned.filter(c => keepValue(c) === keepValue(card)).length;
+    return value - sameName * 12 - Math.min(3, sameKey) * 2;
+  };
   const targetByPolicy = (units, focusOnly = false) => {
     const list = alive(units); if (!list.length) return null;
     const favored = topBy(list, u => (hpPct(u) < .3 ? 45 : 0) + (visible(u) === 0 ? 24 : 0) + keyCount(u) * 6 + stat(u, "attack") * 3 + stat(u, "magic") * 2 - u.hp);
@@ -37,5 +62,5 @@ window.BattleAIHelpers = (() => {
   const weakest = units => alive(units).reduce((best, u) => !best || u.hp < best.hp ? u : best, null);
   const hasRelic = (actor, name) => window.RelicSystem?.hasEquipped?.(window.state, actor, name);
   const heroic = actor => actor.side === "enemy" && !!actor.battleRelics?.length;
-  return { HEAL_THRESHOLD, TARGET_POLICY_FOCUS, alive, isKill, stat, hpPct, visible, handLimit, hasDodge, hasKill, singleKill, hearts, hasBasicKill, hasMagicKill, pick, targetByPolicy, healTarget, lowHandAllies, keepValue, keyCount, withHand, marked, topBy, weakest, hasRelic, heroic };
+  return { HEAL_THRESHOLD, TARGET_POLICY_FOCUS, alive, isKill, stat, hpPct, visible, handLimit, hasDodge, hasKill, singleKill, hearts, hasBasicKill, hasMagicKill, pick, targetByPolicy, healTarget, lowHandAllies, keepValue, gainValue, keyCount, withHand, marked, topBy, weakest, hasRelic, heroic };
 })();

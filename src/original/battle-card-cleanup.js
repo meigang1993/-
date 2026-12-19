@@ -44,6 +44,10 @@ window.BattleCardCleanup = (() => {
     // 战报与台词整段不写。clearPlayFlags 是每次出牌收尾的统一时机，
     // 在这里清既保证「同一次出牌多段结算只写一条」，又保证跨回合重新计数。
     "_tenriAssaultBonus", "_tenriRailgun", "_evaCounted", "_evaTearLogged",
+    // 594 严格复查：艾恩【拉米亚暴虐】/【魔天剑制】把本次出牌去重标记写在牌上，
+    // 漏登这里会随洗牌重抽回到手里，第二张杀命中 onSlashResolve 直接 return，
+    // 额外结算整段失效。与 400「写在牌上的 _ 标记必登记」纪律同口径。
+    "_einRepeatApplied", "_tyrantApplied",
     "_evaNoResponseLogged", "_evaMantisLogged"].forEach(key => delete card[key]);
   // 348【被合体的食尸鬼少女们】两个同族残留：
   //  · 群尸齐攻的 _ghoulSwarmDone 只是「本次出牌防递归」标记，不清会让同一张实体杀

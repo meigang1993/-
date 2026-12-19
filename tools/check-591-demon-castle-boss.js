@@ -124,12 +124,16 @@ check("B1 VM 暴虐标记叠加与转移：打新目标清原目标、标记数�
       hand: [], stats: {}, relics: [] };
     const a = { uid: "a0", side: "ally", hp: 100 }, b = { uid: "a1", side: "ally", hp: 100 };
     const st = { battle: { allies: [a, b], enemies: [ein] } };
-    const card = { name: "杀（普攻）", type: "slash" };
+    // 594 口径：「可叠加」指多次出牌，每次出牌用独立 card；同 card 多段不重复叠。
+    const mk = () => ({ name: "杀（普攻）", type: "slash" });
+    const card = mk();
     S.afterDamage(st, ein, a, card, 10, () => {}, ein);
     S.afterDamage(st, ein, a, card, 10, () => {}, ein);
+    const once = S.marks(a, ein) === 1;
+    S.afterDamage(st, ein, a, mk(), 10, () => {}, ein);
     const two = S.marks(a, ein) === 2;
-    S.afterDamage(st, ein, b, card, 10, () => {}, ein);
-    return two && S.marks(a, ein) === 0 && S.marks(b, ein) === 1;
+    S.afterDamage(st, ein, b, mk(), 10, () => {}, ein);
+    return once && two && S.marks(a, ein) === 0 && S.marks(b, ein) === 1;
   })(), V.err);
 check("B2 VM 额外结算：单体按暴虐数、群体按♠数、速杀伤害按速度且快则翻倍",
   !V.err && (() => {

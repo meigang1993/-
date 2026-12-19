@@ -1,4 +1,6 @@
 // 573 魔王城正式开放：普雷希暂时锁定 / 首次击败四大将普雷希自动重新解锁。
+// 594 入口回锁：副本未完成、devLocked 期间锁链休眠，剧情完成不再锁普雷希，
+// 573 开放期已被锁的老档在迁移 / 剧情完成时自动恢复（等级强化一字不动）。
 // 单一真相源：剧情完成（local-core-events）、老档迁移（StoreUnlockMigrations）、
 // 服务端结算（LocalCoreDungeonSettlement）、客户端结算（DungeonSettlementActions）共用。
 // 「保留之前等级、属性强化」：锁定只写 c.locked，绝不碰 level/exp/stats/enhance/hp；
@@ -11,8 +13,26 @@ window.DemonCastlePreshiLock = (() => {
   const character = state => (state?.chars || []).find(c => c.id === "preshi");
   const defeated = state => (state?.defeatedElites || []).includes(ELITE_ID);
   const TEXT = "首次击败四大将普雷希：普雷希重新解锁，之前等级与属性强化全部保留。";
+  // 594：入口状态以 mission.devLocked 为唯一真相源。工具链 VM 未装配 missions
+  // 时按「开放」维持既有链语义；真实运行态 startup 已聚合 GameData.missions。
+  function entryOpen() {
+    const list = window.GameData?.missions || window.GameDataFutureDungeons;
+    if (!Array.isArray(list)) return true;
+    const mission = list.find(m => m?.id === "demon_castle");
+    return !!mission && !mission.devLocked;
+  }
+  // 入口回锁期间：只认本副本锁定标记，恢复 573 开放期被暂时锁住的普雷希，
+  // 与 unlockAfterElite 同口径（清 locked、回满 hp、等级/exp/强化一字不动）。
+  function restoreWhileClosed(state) {
+    if (!state?.flags?.[LOCK_FLAG]) return false;
+    const c = character(state);
+    if (c?.locked) { c.locked = false; c.hp = c.stats?.maxHp || c.hp; }
+    delete state.flags[LOCK_FLAG];
+    return true;
+  }
   // 副本开放时暂时锁定：只锁已解锁过的普雷希；未获得角色不误锁、不误记锁定标记。
   function lockOnOpen(state) {
+    if (!entryOpen()) return false;
     const c = character(state);
     if (!c || c.locked || defeated(state)) return false;
     c.locked = true;
@@ -22,8 +42,10 @@ window.DemonCastlePreshiLock = (() => {
     if (Array.isArray(state.party)) state.party = state.party.filter(id => id !== "preshi");
     return true;
   }
-  // 老档迁移：481 骨架期已完成剧情的老档在正式开放时同样进入锁定期。
+  // 老档迁移：开放态下 481 骨架期已完成剧情的老档同样进入锁定期；
+  // 594 回锁态下改为恢复 573 开放期被锁的老档，绝不新增锁定。
   function syncOpenState(state) {
+    if (!entryOpen()) return restoreWhileClosed(state);
     if (!state?.flags?.[OPEN_FLAG] || state.flags[LOCK_FLAG] || defeated(state)) return false;
     return lockOnOpen(state);
   }
@@ -38,5 +60,6 @@ window.DemonCastlePreshiLock = (() => {
     if (notify) notify(TEXT); else state.log?.unshift?.(TEXT);
     return true;
   }
-  return { ELITE_ID, LOCK_FLAG, OPEN_FLAG, TEXT, lockOnOpen, syncOpenState, unlockAfterElite };
+  return { ELITE_ID, LOCK_FLAG, OPEN_FLAG, TEXT, entryOpen, restoreWhileClosed,
+    lockOnOpen, syncOpenState, unlockAfterElite };
 })();

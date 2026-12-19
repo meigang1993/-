@@ -80,6 +80,8 @@ window.BattleCombatAttackFlow = (api, values) => {
     state.battle.opheliaGuardRedirectUid = null;
     state.battle.opheliaGuardRepeats = 0;
     card.gatlingRepeats = card.gatlingRepeats || card.fixedRepeats || 1;
+    // 595：每张牌结算前清掉上一次出牌的艾恩链断续锚点（一次出牌只叠 1 枚标记）。
+    delete state.battle.einPlayFlags;
     state.battle.combo += card.gatlingRepeats;
     if (actor.ai === "abe_mike") {
       actor.entitySlashThisTurn = (actor.entitySlashThisTurn || 0) + 1;

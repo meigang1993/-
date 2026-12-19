@@ -146,12 +146,16 @@ window.GuestOpheliaGuard = (deps) => {
     // p.remainingHits 是旧值（常为 0），直接沿用会让追加攻击全部丢失。
     const repeats = Math.max(b.opheliaGuardRepeats || 0, p.card?.gatlingRepeats || 1);
     const remaining = Math.max(p.remainingHits || 0, repeats - 1);
+    // 595：恢复段用 {...pending.card} 重放，第一段实际落在响应链另一份拷贝上的
+    // 「本次出牌」去重标记不会自动带过来；把战斗级锚点补进恢复态牌面。
+    const playFlags = b.einPlayFlags || {};
     if (!settling && remaining > 0) b.manualDodgeResume = {
       ...p,
+      card: { ...p.card, ...playFlags },
       targetUid: validRedirect(b, b.opheliaGuardRedirectUid) || p.targetUid,
       remainingHits: remaining,
     };
-    if (!settling && groupCard?.targetUids?.length && groupCard.nextTargetIndex != null) b.demonInvasionResume = { ...p, card: groupCard, targetUids: groupCard.targetUids, nextTargetIndex: groupCard.nextTargetIndex };
+    if (!settling && groupCard?.targetUids?.length && groupCard.nextTargetIndex != null) b.demonInvasionResume = { ...p, card: { ...groupCard, ...playFlags }, targetUids: groupCard.targetUids, nextTargetIndex: groupCard.nextTargetIndex };
     delete b.opheliaGuardUid;
     // 一次性消费：转移目标与段数只在本次护驾挂起剩余段时有效，用完即清。
     b.opheliaGuardRedirectUid = null;

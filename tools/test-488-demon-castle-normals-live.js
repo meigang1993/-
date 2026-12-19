@@ -43,14 +43,14 @@ const ck = (n, ok, d) => {
         once: typeof W.SkillOncePerTurn?.fieldFor,
         meta: (document.querySelector('meta[name="game-build"]') || {}).content };
     })()`);
-    ck("A1 4 只正式普通怪数据表落地，属性/技能/立绘/台词/模块/543 版本戳齐备",
+    ck("A1 4 只正式普通怪数据表落地，属性/技能/立绘/台词/模块/595 版本戳齐备",
       A.n === 4 && A.names.join("/") === "魔后的精奴/精灵忍者/龙人剑士/魅魔护士"
       && A.stats[0].join("/") === "400/62/45/60/1/5/3/2"
       && A.stats[1].join("/") === "340/52/63/70/2/3/2/1"
       && A.stats[2].join("/") === "440/65/52/55/1/4/1/1"
       && A.stats[3].join("/") === "310/47/60/50/1/3/2/2"
       && A.skills.flat().join("/") === "精华喷射/替身术/剑心/打针"
-      && A.mod === "function" && A.once === "function" && A.meta === "20260915-592", A);
+      && A.mod === "function" && A.once === "function" && A.meta === "20260915-601", A);
     const ART = await page.evaluate(`(() => Promise.all((window.GameDataDemonCastleEnemies || [])
       .map(e => new Promise(res => { const im = new Image();
         im.onload = () => res([e.id, im.naturalWidth, im.naturalHeight]);

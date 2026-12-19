@@ -2835,3 +2835,26 @@ electron 26.0915.587, notice 150 lines, catalog 830. Package round does not push
 - Organize Box discards are no longer silently removed one by one: non-void cards leave in one `discardBatch` (403 public-zone trail, stagger 0), then one equal-size `drawBatch` refills the hand; void / Edis-copy cards still go to the consumed pile silently. Two animations, each a single batch landing.
 - Queen Milk now emits one `gainCards` event carrying both void pleasure-kill cards (count 2, stagger 0 via the event-level override), instead of two staggered single-card events; pending-draw flags and the hand sync cover the whole batch.
 - 581 guard/live wording, a new 593 guard with REVERT matrix and a real-browser live test are registered. Build stamp 20260915-592, catalog 839.
+
+## 594 demon castle entry relock and Ein audit (canonical)
+
+- The demon castle mission is locked again with `devLocked: true` / `devHint: "未开发完成（怪物设计中）"` because the dungeon is unfinished; the story flag still writes, and sortie / bounty / butler manual stay excluded by the eight existing guards. `DemonCastlePreshiLock.entryOpen()` reads mission.devLocked as the single source of truth: `lockOnOpen` sleeps while closed, `syncOpenState` restores characters locked during the 573 open window (level and enhancements untouched), and `unlockAfterElite` stays for a future reopen.
+- Three real bugs fixed in the 591 lord chain: `_einRepeatApplied` now clears in `BattleCardCleanup.clearPlayFlags` (reshuffle no longer disables the extra slash resolutions); Queen Rapier discards all consumables in one `discardBatch`; Queen Gem records a hit on `hpLoss || blockLoss`, so a fully absorbed block hit no longer grants a free draw.
+- Speed Kill, Tyrant mark transfer, Magic Eye steal, Sword Formation, the boss AI and all drop/shop chains were re-verified in a real browser with no other bugs. Build stamp 20260915-593, catalog 842.
+
+### 594 second audit (canonical)
+
+- Two more real bugs fixed in the 591 lord chain: Tyrant marks were applied once per `gatlingRepeats` segment (real `useCard` measured 0→1→3→7→15, runaway combos); `card._tyrantApplied` now de-duplicates per play and is cleared in `BattleCardCleanup.clearPlayFlags`, so one played slash adds exactly one mark and the 478 skill line fires once. Magic Eye no longer consumes its once-per-turn use when the judge card has no suit.
+- The Tyrant badge exists: `ui-battle-units-status.js` renders `status-icon tyrant-mark` as "暴虐N" with a full hover explanation, dark-red gradient in `publish/battle-units.css`, hidden while dead and restored on revive. Verified by 591 live A5 and 594 live C0. Build stamp 20260915-595.
+
+### 595 second audit (canonical)
+
+- Re-audited Lamia Tyranny and Heavenly Sword System against damage-taken / counterattack interruptions (continuation after a prompt suspends the extra `gatlingRepeats` hits). One real bug fixed: an Ophelia Guard prompt resolves the first hit through a different response-chain card copy, while the remaining hits replay a snapshot taken at interruption, so the 594 per-play de-duplication `_tyrantApplied` never reached them (live-browser marks grew 3→4→5→6→7).
+- A battle-level anchor `einPlayFlags` now carries the per-play flags into resumed cards at the reaction queue, share queue, dodge resume and Ophelia guard resume; `spendIntent` clears it before each play and `BattleTurnState` clears it on turn rotation. 8/8 live-browser continuation matrix recorded in `test-595-ein-continuation-live.js`. Build stamp follows the latest bundle build.
+
+### 596 canonical (second audit, profit scoring and heroic Ein)
+
+- Blood thorn is also a damage-taken class skill (judgement counter after entity/virtual card damage); added to the 595 continuation matrix, 4 segments and 3 segments respectively verified with per-segment judgements.
+- Small Profit AI pick now uses one scoring source `BattleAIHelpers.gainValue` (keepValue + AI attack base + slashScore + duplicate penalty) with `topBy`; legacy rank remains only as a missing-module fallback.
+- Heroic Ein live test (8/8): `battleRelics` mounting, `heroic` predicate, three skills evaluated against 300% real stats, both relic effects, and the four-step dedicated `aiMove` order.
+- 497 checklist extended with four new gates (vi–ix) so future skills cannot repeat these bug patterns; `check-497-daily-bug-discipline.js` A9 guards the anchors.

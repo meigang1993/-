@@ -101,9 +101,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       ein.hand = [{ name: "杀（普攻）", type: "slash", suit: "♠" },
         { name: "机枪扫杀", type: "slash", sweep: true, suit: "♥" }];
       ein.discard = ein.discard || []; ein.usedQueenRapier = false;
+      // 594 口径：「可叠加」指多次出牌，同一次出牌的额外结算段不重复叠标记。
       const slash = { name: "杀（普攻）", type: "slash", gatlingRepeats: 1 };
+      const slash2 = { name: "杀（普攻）", type: "slash", gatlingRepeats: 1 };
       K.afterDamage(st, ein, foe, slash, 20, () => {}, ein);
-      K.afterDamage(st, ein, foe, slash, 20, () => {}, ein);
+      K.afterDamage(st, ein, foe, slash, 20, () => {}, ein);  // 同段：应被去重
+      const once = K.marks(foe, ein);
+      K.afterDamage(st, ein, foe, slash2, 20, () => {}, ein);  // 下一次出牌：正常叠加
       const marks = K.marks(foe, ein);
       K.onSlashResolve(st, ein, foe, slash);
       const sweep = { name: "机枪扫杀", type: "slash", sweep: true, gatlingRepeats: 1 };
@@ -128,19 +132,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       const speedVal = E.speedKillAmount(st, { stats: { speed: 74 } }, slow, speedCard, 0,
         (u, k) => u.stats[k]);
       const ai = W.DemonCastleBossAI.aiMove(st, ein, [], [foe], ein.hand, () => true, {});
-      return { marks, extra: slash.gatlingRepeats, groupExtra: sweep.gatlingRepeats,
+      return { marks, once, extra: slash.gatlingRepeats, groupExtra: sweep.gatlingRepeats,
         eye, suit, badges, box: [boxed.discard.length, boxed.hand.length],
         rapier: [rapier.intentMaxBonus, rapier.intent], speedVal, ai: !!ai };
     });
     ck("A5 暴虐叠加/额外结算/魔天剑制/回归魔眼与徽章在真实浏览器生效",
-      C.marks === 2 && C.extra === 3 && C.groupExtra === 2 && C.eye
+      C.marks === 2 && C.once === 1 && C.extra === 3 && C.groupExtra === 2 && C.eye
       && !!C.suit && C.badges.some(x => /tyrant-mark/.test(x) && /暴虐2/.test(x))
       && C.badges.some(x => /magic-eye-suit/.test(x)), C);
     ck("A6 整理箱等量摸牌 / 魔后刺剑上限加成 / 速杀速度伤害翻倍 / 专属 AI 返回决策",
       C.box[0] === 2 && C.box[1] === 2 && C.rapier[0] === 2
       && C.rapier[1] === 4 && C.speedVal === 148 && C.ai, C);
-    ck("A7 贝丝妲在队 9 句特殊对话 / 版本戳 592 / 零 JS 错误",
-      A.dialog === 9 && A.meta === "20260915-592"
+    ck("A7 贝丝妲在队 9 句特殊对话 / 版本戳 596 / 零 JS 错误",
+      A.dialog === 9 && A.meta === "20260915-601"
       && errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e)).length === 0,
       { dialog: A.dialog, meta: A.meta, errors: errors.slice(0, 3) });
     console.log(`\n591 魔王城领主实机  ${R.length - R.filter(x => !x[1]).length} / ${R.length}`);

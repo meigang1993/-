@@ -56,7 +56,7 @@ window.BattleDamageTriggers = (api) => {
     // 需要直接发伤害的接口。
     if (!tsStopped(actor) && !tsStopped(target))
     window.EnemySkills?.afterDamage?.(
-      state, actor, target, card, hpLoss, damage, cardUser, directDamage);
+      state, actor, target, card, hpLoss, damage, cardUser, directDamage, blockLoss);
     if (!tsStopped(target))
     window.SakuraRisaSkills?.afterDamage?.(state, target, hpLoss, deps.draw);
     if (!tsStoppedManny(actor, target))

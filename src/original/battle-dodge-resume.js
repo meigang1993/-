@@ -1,13 +1,15 @@
 window.BattleDodgeResume = ({ hitWithoutDodge, finalizeDamage }) => {
   function queue(battle, pending) {
+    // 595：本次出牌去重标记补进恢复段牌面（跨响应链拷贝不丢，一次出牌只叠 1 枚）。
+    const playFlags = battle.einPlayFlags || {};
     const groupCard = pending.groupCard || pending.card;
     if (pending.remainingHits > 0) {
-      battle.manualDodgeResume = { ...pending };
+      battle.manualDodgeResume = { ...pending, card: { ...pending.card, ...playFlags } };
     } else if (groupCard?.targetUids?.length
       && groupCard.nextTargetIndex != null) {
       battle.demonInvasionResume = {
         ...pending,
-        card: groupCard,
+        card: { ...groupCard, ...playFlags },
         targetUids: groupCard.targetUids,
         nextTargetIndex: groupCard.nextTargetIndex,
       };
