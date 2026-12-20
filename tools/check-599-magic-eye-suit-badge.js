@@ -80,7 +80,7 @@ check("A5 版本戳与 electron 一致 / catalog 3 项 / 475 计数 857 / 四处
   })()
   && ["check-599-magic-eye-suit-badge.js", "check-599-injects.js",
     "test-599-magic-eye-suit-badge-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 866")
+  && has(f.audit475, "C.tests.length === 872")
   && has(f.agents, "599 回归魔眼头像花色徽章") && has(f.diary, "## §599")
   && has(f.english, "599 canonical")
   && has(f.data, "记录的花色显示在角色牌上")

@@ -66,10 +66,10 @@ check("A4 497 必检清单㈩补强：专属 AI move 必带 target、两技能�
   && has(f.notice, "㈩") && has(f.notice, "!move.target"));
 check("A5 公告内嵌【598】仍 150 行 / 版本戳 608 / catalog 3 项 / 475 计数 854 / 四处记忆",
   has(f.notice, "【598 ") && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-618") && has(f.pkg, '"version": "26.0915.618"')
+  && has(f.html, "20260915-625") && has(f.pkg, '"version": "26.0915.625"')
   && ["check-598-heroic-ein-real-battle.js", "check-598-injects.js",
     "test-598-heroic-ein-real-battle-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 866")
+  && has(f.audit475, "C.tests.length === 872")
   && has(f.agents, "598 英雄级艾恩真实战斗验收") && has(f.diary, "## §598")
   && has(f.english, "598 canonical"));
 

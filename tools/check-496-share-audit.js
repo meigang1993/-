@@ -61,6 +61,9 @@ const PUSH_REGISTRY = Object.freeze([
   "battle-card-tactics.js", "battle-character-card-storage.js", "battle-combat-responses.js",
   "battle-session.js", "battle-status-card-storage.js", "bondi-skills.js",
   "cadicis-responsibility.js", "catherine-absorb-skills.js", "catherine-skills.js",
+  // 591 魔王城领主【回归魔眼】夺牌（移动原牌、带 !stolenFromUid && !originSide 守卫与 stealCard 事件）
+  // 与【魅魔女王母乳】生成 2 张 void 虚无【淫杀】（设计内焚毁副本，不进牌库循环）两处写入点。
+  "demon-castle-boss-skills.js", "demon-castle-card-effects.js",
   "edis-skills.js", "gerda-skills.js", "guest-aileng-skills.js", "hitwell-skills.js",
   "hoshino-kaiichi-share-resolution.js", "miller-skills.js", "nonoka-new-moon-skills.js",
   "orc-drone-skills.js", "ruins-elite-prepare-skills.js", "ruins-helicopter-skills.js",
@@ -125,10 +128,10 @@ check("A5 catalog 842 / 475 计数 842 / 494 A6 同步 833 / 公告仍 150 行 /
   ["check-496-share-audit.js", "check-496-injects.js", "test-496-share-audit-live.js",
     "check-497-daily-bug-discipline.js", "check-497-injects.js", "test-497-side-effects-live.js"]
     .every(k => has(f.catalog, `"${k}"`))
-  && has(f.audit475, "C.tests.length === 866")
-  && has(f.g494, "C.tests.length === 866")
+  && has(f.audit475, "C.tests.length === 872")
+  && has(f.g494, "C.tests.length === 872")
   && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-618") && has(f.pkg, '"version": "26.0915.618"'));
+  && has(f.html, "20260915-625") && has(f.pkg, '"version": "26.0915.625"'));
 // ---------- B 497 后续新增技能必检清单 ----------
 check("B1 AGENTS 497 条目写明五关必检清单与三个 BUG 判据，护栏按动态扫描登记在 catalog battle 组",
   has(f.agents, "497 必检清单") && has(f.agents, "PUSH_REGISTRY")

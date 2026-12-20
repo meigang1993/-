@@ -1,4 +1,7 @@
 // 396 萌虎跑跑「只交给你任意一张牌」· 静态护栏 + REVERT 反向验证
+// 605 同步：萌虎跑跑按半魅魔血同款「一次攻击交一张」逐段触发，判据挂本次结算牌面
+// card._gerdaRunPaid（603 的出牌根牌 _entitySourceCard 修复属误判，已撤销）；
+// 496 起跨阵营归属守卫为 !stolenFromUid && !originSide；静态/压缩产物/REVERT 全部对齐当前口径。
 // 用法：node tools/check-396-gerda-run-any-card.js
 //   REVERT=noVisibleHand|noTransfer|noOwner|noHooks|noAnim|noPaid|noBundle|
 //          noNotice|noCatalog|noAgents|noDiary|noSettings|noTests|noDiscipline
@@ -33,8 +36,8 @@ const revert = {
     files.bundle = files.bundle.replace("t.hand.push(r),", "");
   },
   noOwner: () => {
-    files.gerda = files.gerda.replace("    if (!given.stolenFromUid) given.stolenFromUid = actor.uid;\n", "");
-    files.bundle = files.bundle.replace("r.stolenFromUid||(r.stolenFromUid=a.uid),", "");
+    files.gerda = files.gerda.replace("    if (!given.stolenFromUid && !given.originSide) given.stolenFromUid = actor.uid;\n", "");
+    files.bundle = files.bundle.replace("r.stolenFromUid||r.originSide||(r.stolenFromUid=a.uid),", "");
   },
   noHooks: () => {
     files.gerda = files.gerda.replace("    window.BattleCards?.syncStatusCards?.(target);\n", "");
@@ -58,7 +61,7 @@ const revert = {
       .replace('  "test-396-gerda-run-live.js",\n', "");
   },
   noAgents: () => { files.agents = files.agents.replace("- **396 萌虎跑跑口径", "- **已撤销"); },
-  noDiary: () => { files.diary = files.diary.replace("## 2026-12-06 · §396", "## 已撤销"); },
+  noDiary: () => { files.diary = files.diary.split("## 2026-12-06 · §396").join("## 已撤销"); },
   noSettings: () => { files.settings = files.settings.replace("(396 revision)", "(revoked)"); },
   noTests: () => {
     files.runtimeTests = files.runtimeTests.replace(
@@ -91,7 +94,7 @@ T("A02 取第一张可见手牌交给格尔达",
 T("A03 不再走弃置堆 / 公共出牌区",
   !g.includes('BattleCards?.put') && !g.includes('"discard"') && !g.includes("showDiscard"));
 T("A04 标明原主，跨阵营牌弃置回原主牌堆",
-  g.includes("if (!given.stolenFromUid) given.stolenFromUid = actor.uid;") && g.includes("given.stolenFromUid"));
+  g.includes("if (!given.stolenFromUid && !given.originSide) given.stolenFromUid = actor.uid;") && g.includes("given.stolenFromUid"));
 T("A05 待摸牌标记 + 获得手牌钩子 + 状态牌同步 + 失去手牌钩子",
   g.includes("if (battle?.animQueue) given._pendingDraw = true;")
   && g.includes("window.NoaCharmSkills?.onHandGained?.(state, target);")
@@ -100,8 +103,9 @@ T("A05 待摸牌标记 + 获得手牌钩子 + 状态牌同步 + 失去手牌钩�
 T("A06 一条 stealCard 跨阵营移牌动画，字段齐备",
   g.includes('type: "stealCard", fromUid: actor.uid, fromSide: actor.side,')
   && g.includes("toUid: target.uid, toSide: target.side, count: 1, cards: [given],"));
-T("A07 一张杀牌实例对同一格尔达最多付一次（缓存判据）",
-  g.includes("const paid = card._gerdaRunPaid ||= {};")
+T("A07 一个牌面实例对同一格尔达最多付一次（605：逐段口径，群体杀每段新牌面各自判一次）",
+  !g.includes("const root = card?._entitySourceCard || card;")
+  && g.includes("const paid = card._gerdaRunPaid ||= {};")
   && g.includes("if (Object.hasOwn(paid, target.uid)) return paid[target.uid];"));
 T("A08 来源无可见手牌 → 杀无效，日志改新口径",
   g.includes("没有可交给${target.name}的手牌") && g.includes("return false;")
@@ -115,11 +119,12 @@ T("A10 判定条件仍为格尔达 / 萌虎跑跑 / 杀牌 / 非自伤",
 // ---------- 压缩产物同源 ----------
 T("A11 battle-rules 压缩产物含新交牌链（任意手牌 / 原主 / 移牌 / 钩子）",
   b.includes("filter(e=>!e._pendingDraw))[0]")
-  && b.includes("r.stolenFromUid||(r.stolenFromUid=a.uid)")
-  && b.includes("t.hand.push(r)")
+  && b.includes("const n=i._gerdaRunPaid||={};")
+  && b.includes("r.stolenFromUid||r.originSide||(r.stolenFromUid=a.uid),")
+  && b.includes("t.hand.push(r),")
   && b.includes('type:"stealCard"')
-  && b.includes("window.BattleCards?.syncStatusCards?.(t)")
-  && b.includes("window.BattleCards?.afterHandLost?.(l,a)"));
+  && b.includes("window.BattleCards?.syncStatusCards?.(t),")
+  && b.includes("window.BattleCards?.afterHandLost?.(l,a),"));
 T("A12 压缩产物日志与计数同源，旧弃置响应牌文案 0 残留",
   b.includes("没有可交给") && b.includes("交给${t.name}了一张")
   && b.includes("_gerdaRunPaid")

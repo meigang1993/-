@@ -83,8 +83,8 @@ check("A6 四处同步 / 公告内嵌【501】仍 150 行 / catalog 登记 3 项
   && has(f.notice, "【501 魔王城 BGM 与选怪定位】") && f.notice.split("\n").length === 150
   && ['"check-501-demon-castle-bgm-role.js"', '"check-501-injects.js"',
     '"test-501-demon-castle-bgm-role-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 866")
-  && has(f.html, "20260915-618") && has(f.pkg, '"version": "26.0915.618"'));
+  && has(f.audit475, "C.tests.length === 872")
+  && has(f.html, "20260915-625") && has(f.pkg, '"version": "26.0915.625"'));
 
 // ---------- B VM 真实执行选曲链 ----------
 let box = null, boxErr = "";

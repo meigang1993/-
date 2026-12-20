@@ -95,14 +95,14 @@ check("A5 公告内嵌【602】仍 150 行、497 必检清单增补㈭、四处�
   && has(f.agents, "602 玩家反馈复查") && has(f.agents, "㈭")
   && has(f.g497, "㈭") && has(f.diary, "## §602")
   && has(f.english, "602 canonical"));
-check("A6 版本戳与 electron 一致 / catalog 3 项 / 475 计数 866",
+check("A6 版本戳与 electron 一致 / catalog 3 项 / 475 计数 872",
   (() => {
     const V = (f.html.match(/20260915-\d+/) || [])[0];
     return !!V && has(f.pkg, `"version": "26.0915.${V.split("-")[1]}"`);
   })()
   && ["check-602-player-report-recheck.js", "check-602-injects.js",
     "test-602-player-report-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 866"));
+  && has(f.audit475, "C.tests.length === 872"));
 
 // ── B VM 真实执行：修复版 vs 修复前（撤掉截断）在反馈长局下的差别 ──
 function vmRun() {

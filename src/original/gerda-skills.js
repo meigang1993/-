@@ -8,6 +8,11 @@ window.GerdaSkills = (() => {
   const isKill = card => window.CardUtils?.isKillCard?.(card) || card?.type === "slash" || /杀(?:（[^）]*）)?$/.test(card?.name || "");
   function allowKill(state, actor, target, card) {
     if (!alive(target) || target.ref !== "gerda" || !hasSkill(target, "萌虎跑跑") || !isKill(card) || actor?.uid === target.uid) return true;
+    // 605 口径修正：萌虎跑跑与【半魅魔血】同为「一次攻击交一张」的逐段触发，
+    // 不是 603 误判的「一次出牌只判一次」。判据挂本次结算的牌面：
+    // 群体杀每段是新拷贝（sweepDamage 的 sweepCard → targetCard → hitCard），
+    // 故【魔天剑制】3 段每段各交 1 张、各播 1 条移牌动画；单体杀多段共用
+    // 同一 card 对象，【拉米亚暴虐】4 段仍只交 1 张（既有表现，非 BUG）。
     const paid = card._gerdaRunPaid ||= {};
     if (Object.hasOwn(paid, target.uid)) return paid[target.uid];
     const given = visibleHand(actor)[0];

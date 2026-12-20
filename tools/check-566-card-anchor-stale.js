@@ -68,8 +68,8 @@ check("A3 四处同步 / 公告内嵌【566】仍 150 行 / catalog 登记 3 项
   && has(f.notice, "【566 全库飞牌锚点自愈】") && f.notice.split("\n").length === 150
   && ['"check-566-card-anchor-stale.js"', '"check-566-injects.js"',
     '"test-566-card-anchor-stale-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 866")
-  && has(f.html, "20260915-618") && has(f.pkg, '"version": "26.0915.618"'));
+  && has(f.audit475, "C.tests.length === 872")
+  && has(f.html, "20260915-625") && has(f.pkg, '"version": "26.0915.625"'));
 
 // ---------- B VM 真实执行锚点自愈 ----------
 const mk = o => ({

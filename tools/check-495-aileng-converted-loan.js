@@ -51,10 +51,10 @@ check("A3 catalog 842 / 475 计数 842 / 494 A6 同步 794 / 公告仍 150 行 /
   has(f.catalog, '"check-495-aileng-converted-loan.js"')
   && has(f.catalog, '"check-495-injects.js"')
   && has(f.catalog, '"check-496-share-audit.js"')
-  && has(f.audit475, "C.tests.length === 866")
-  && has(f.g494, "C.tests.length === 866")
+  && has(f.audit475, "C.tests.length === 872")
+  && has(f.g494, "C.tests.length === 872")
   && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-618") && has(f.pkg, '"version": "26.0915.618"'));
+  && has(f.html, "20260915-625") && has(f.pkg, '"version": "26.0915.625"'));
 
 // ---------- B VM 真实执行 ----------
 const ENTRIES = [

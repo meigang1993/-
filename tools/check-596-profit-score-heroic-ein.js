@@ -63,12 +63,12 @@ check("A4 本轮 BUG 模式并入 497 后续新增技能必检清单：四关增
     .every(k => has(f.agents, k))
   && has(f.g497, 'check("A9 596/600/601 必检清单增补')
   && has(f.notice, "必检清单增补"));
-check("A5 公告仍 150 行含【596】 / 版本戳 601 / electron 26.0915.618 / catalog 3 项 / 475 计数 848 / 四处记忆",
+check("A5 公告仍 150 行含【596】 / 版本戳 601 / electron 26.0915.625 / catalog 3 项 / 475 计数 848 / 四处记忆",
   has(f.notice, "【596 零头小利评分选牌与英雄级艾恩复查】") && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-618") && has(f.pkg, '"version": "26.0915.618"')
+  && has(f.html, "20260915-625") && has(f.pkg, '"version": "26.0915.625"')
   && ["check-596-profit-score-heroic-ein.js", "check-596-injects.js",
     "test-596-heroic-ein-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 866")
+  && has(f.audit475, "C.tests.length === 872")
   && has(f.agents, "596 零头小利评分选牌与英雄级艾恩复查") && has(f.diary, "## §596")
   && has(f.english, "596 canonical") && has(f.live596, "596 英雄级艾恩"));
 
