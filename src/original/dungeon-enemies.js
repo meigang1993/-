@@ -42,6 +42,7 @@ window.DungeonEnemyGroups = (() => {
       // 573 魔王城精英：赏金战与正常精英战保持同一固定组合。
       four_general_preshi: window.GameDataDemonCastleEliteGroup,
       demon_queen_ein: window.GameDataDemonCastleBossGroup,
+      breaker_besta: window.GameDataDemonCastleBestaGroup,
       attack_helicopter: ["merca_tank", "attack_helicopter"],
       armored_carrier: ["merca_tank", "armored_carrier", "noble_soldier", "noble_soldier"],
       hilde: ["hilde"],
@@ -137,8 +138,10 @@ window.DungeonEnemyGroups = (() => {
       for (let i = 0; i < count; i++) picked.push(pickRepeatable(normalPool, picked, state));
       return withLabels(picked.map(e => scaleEnemy(e, diff, type)));
     }
-    // 591 正式领主：魔后艾恩单独登场；592 起 fixedGroup 只在魔王城自有池内解析。
-    if (type === "boss") return fixedGroup(pool, diff, type, window.GameDataDemonCastleBossGroup, state);
+    // 591 正式领主：魔后艾恩单独登场；606 追加破灭者贝丝妲第二固定组合，
+    // 与 347 研究所两领主同款等概率随机；592 起 fixedGroup 只在自有池内解析。
+    if (type === "boss") return fixedGroup(pool, diff, type, sample([
+      window.GameDataDemonCastleBossGroup, window.GameDataDemonCastleBestaGroup], state), state);
     // 571：正式精英怪四大将普雷希上线，组合内四只 id 均在自有池。
     if (type === "elite") return fixedGroup(pool, diff, type, window.GameDataDemonCastleEliteGroup, state);
     return [];

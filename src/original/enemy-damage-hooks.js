@@ -43,6 +43,11 @@ window.EnemyDamageHooks = ({ hasSkill, machine, discardOne, status }) => {
     window.DemonCastleCardEffects?.whipAfterDamage?.(state, cardUser || actor, target, card, hpLoss, damage);
     // 591 魔后艾恩：暴虐标记 / 回归魔眼受击夺牌 / 魔后宝石命中记录。
     window.DemonCastleBossSkills?.afterDamage?.(state, actor, target, card, hpLoss, damage, cardUser);
+    // 606【暗杀】命中后施加诅咒标记。
+    // 606 复查：暗杀护甲全额吸收段也按全库真实命中口径计（594 宝石 / 600 魔眼同款），
+    // 否则「造成暗属性伤害并施加诅咒」会被护甲白吞、诅咒整段不生效。
+    window.DemonCastleBestaSkills?.afterDamage?.(
+      state, actor, target, card, hpLoss, damage, cardUser, null, blockLoss);
     // 600：回归魔眼按全库真实命中口径把护甲值伤害一并计入（594 宝石 /
     // 581 拳斗杀 / 狂战标记 / 596 血刺同款）；此前只传 hpLoss，实体牌伤害
     // 被护甲全额吸收时白吞一次「受到同花色实体牌伤害」的夺牌。

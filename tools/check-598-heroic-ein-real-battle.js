@@ -46,8 +46,8 @@ check("A1 专属 AI target 契约：带 card 的每条分支都带合法 target�
   && has(f.autoEnemy, "if (!move?.target || !move.card"));
 check("A2 choose 两处技能位统一屏蔽艾恩刺剑：einRapier 单一判据、专属决策仍抢在最前",
   has(f.choose, "const einRapier = skill => window.DemonCastleBossAI?.isEin?.(actor)")
-  && has(f.choose, "if (relicSkill && !einRapier(relicSkill)) return relicSkill;")
-  && has(f.choose, "if (normalSkill && !einRapier(normalSkill)) return normalSkill;")
+  && has(f.choose, "if (relicSkill && !einRapier(relicSkill) && !bestaRaid(relicSkill)) return relicSkill;")
+  && has(f.choose, "if (normalSkill && !einRapier(normalSkill) && !bestaRaid(normalSkill)) return normalSkill;")
   && has(f.choose, "const einMove = window.DemonCastleBossAI?.aiMove?.(")
   && f.choose.indexOf("const einMove") < f.choose.indexOf("const relicSkill")
   && f.choose.indexOf("const einRapier") < f.choose.indexOf("const normalSkill"));
@@ -66,10 +66,10 @@ check("A4 497 必检清单㈩补强：专属 AI move 必带 target、两技能�
   && has(f.notice, "㈩") && has(f.notice, "!move.target"));
 check("A5 公告内嵌【598】仍 150 行 / 版本戳 608 / catalog 3 项 / 475 计数 854 / 四处记忆",
   has(f.notice, "【598 ") && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-625") && has(f.pkg, '"version": "26.0915.625"')
+  && has(f.html, "20260915-631") && has(f.pkg, '"version": "26.0915.631"')
   && ["check-598-heroic-ein-real-battle.js", "check-598-injects.js",
     "test-598-heroic-ein-real-battle-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 872")
+  && has(f.audit475, "C.tests.length === 879")
   && has(f.agents, "598 英雄级艾恩真实战斗验收") && has(f.diary, "## §598")
   && has(f.english, "598 canonical"));
 

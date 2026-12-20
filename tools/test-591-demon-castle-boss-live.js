@@ -50,13 +50,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
           { uid: "e0", name: "魔后艾恩" }, { uid: "a0", name: "贝丝妲" }).length,
       };
     });
-    ck("A1 领主挂在分组与选怪末尾：6 只魔王城怪、50 张卡、role 与数值逐项一致",
-      A.last === "demon_queen_ein" && A.lastTest === "demon_queen_ein"
-      && A.groupLen === 6 && A.testEnemies === 50 && !!A.role
+    ck("A1 领主挂在分组与选怪末尾：606 后 7 只魔王城怪、51 张卡、role 与数值逐项一致",
+      A.last === "breaker_besta" && A.lastTest === "breaker_besta"
+      && A.groupLen === 7 && A.testEnemies === 51 && !!A.role
       && A.stats.join() === "1200,64,75,74,2,3,2,3"
       && A.skills.join() === "拉米亚暴虐,魔天剑制,回归魔眼", A);
     ck("A2 管家手册讨伐目标 / 悬赏掉落 / 领主节点与赏金战同源 / 两张牌两件饰品装配",
-      A.manualBoss.join() === "demon_queen_ein" && A.hunt
+      A.manualBoss.join() === "demon_queen_ein,breaker_besta" && A.hunt
       && A.unlocks.join() === "速杀,整理箱"
       && A.bossPool.join() === "demon_queen_ein" && A.bossGroup.join() === "demon_queen_ein"
       && A.relics.length === 2 && A.relics.includes("魔后刺剑")
@@ -74,9 +74,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         roles: cards.filter(c => own.some(e => e.name === c.querySelector("b")?.textContent))
           .map(c => c.querySelector(".role-line")?.textContent || null) };
     });
-    ck("A3 选怪列表 50 张、6 个 role-line 文本精确（领主追加最后）",
-      picker.n === 50 && picker.roles.join() ===
-        "弃牌补淫气,弃牌防伤,同色不可响应,弃杀治疗,调教标记与淫杀连击,暴虐连击与魔眼夺牌", picker);
+    ck("A3 选怪列表 51 张、7 个 role-line 文本精确（606 第二领主追加最后）",
+      picker.n === 51 && picker.roles.join() ===
+        "弃牌补淫气,弃牌防伤,同色不可响应,弃杀治疗,调教标记与淫杀连击,暴虐连击与魔眼夺牌,混沌手牌与暗属性追伤", picker);
     await page.locator('[data-test-enemy="0"]').click();
     await page.locator('[data-test-enemy="49"]').click();
     await page.locator("[data-test-ally]").first().click();
@@ -152,7 +152,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       C.box[0] === 2 && C.box[1] === 2 && C.rapier[0] === 2
       && C.rapier[1] === 4 && C.speedVal === 148 && C.ai, C);
     ck("A7 贝丝妲在队 9 句特殊对话 / 版本戳 596 / 零 JS 错误",
-      A.dialog === 9 && A.meta === "20260915-625"
+      A.dialog === 9 && A.meta === "20260915-631"
       && errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e)).length === 0,
       { dialog: A.dialog, meta: A.meta, errors: errors.slice(0, 3) });
     console.log(`\n591 魔王城领主实机  ${R.length - R.filter(x => !x[1]).length} / ${R.length}`);

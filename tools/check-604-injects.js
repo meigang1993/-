@@ -66,7 +66,7 @@ const injects = {
   noMemory604: f => { f.agents = f.agents.replace("604 暴虐 / 魔天剑制", "604X 复查"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-604-gerda-ein-continuation.js",',
     '"check-604X.js",'); },
-  noCounts872: f => { f.audit475 = f.audit475.replace("C.tests.length === 872",
+  noCounts872: f => { f.audit475 = f.audit475.replace("C.tests.length === 879",
     "C.tests.length === 001"); },
   noChecklist: f => { f.g497 = f.g497.split("㈯").join("ZZZ"); },
   noVersion: f => { f.pkg = f.pkg.replace(/"version": "26\.0915\.\d+"/, '"version": "26.0915.001"'); },

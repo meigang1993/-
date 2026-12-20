@@ -84,6 +84,8 @@ window.BattleShareFlow = deps => {
     if (!window.NoaCharmSkills?.enterPlayPhase?.(state, unit, draw, onStep)) return;
     window.SakuraRisaSkills?.playPhaseStart?.(state, unit); window.RuinsEnemySkills?.landmineRps?.playPhaseStart?.(state, unit);
     window.RomanSkills?.playPhaseStart?.(state, unit);
+    // 606【暗影奇袭】X = 出牌阶段开始时黑色牌数（400 四条旁路纪律）。
+    window.DemonCastleBestaSkills?.playPhaseStart?.(state, unit);
     record(state, `${unit.name} 可以出牌。`);
     if (onStep) onStep();
     if (unit.side === "ally") return;

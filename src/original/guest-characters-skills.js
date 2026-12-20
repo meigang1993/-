@@ -8,7 +8,7 @@ window.GuestCharacterSkills = (() => {
   const isStatusCard = card => !!window.BattleStatusCards?.isStatus?.(card);
   // 【大便】是唯一占用手牌上限的状态牌，其余状态牌一律不计入。
   const countsForLimit = (unit, card) => (!isStatusCard(card) || !!card?.poop)
-    && !(unit?.ref === "besta" && hasSkill(unit, "黑暗之力") && black(card));
+    && !(unit?.ref === "besta" && hasSkill(unit, "黑暗之力") && black(card)) && window.DemonCastleBestaSkills?.countsForLimit?.(unit, card) !== false;
   const visibleHandCount = unit => visible(unit).filter(card => countsForLimit(unit, card)).length;
   const stat = (unit, key) => (unit.stats?.[key] || 0) + (key === "attack" ? (unit.tempAttack || 0) : key === "magic" ? (unit.tempMagic || 0) : 0);
   const line = (state, unit, name, target) => window.BattleLines?.skill(state, unit, name, target);

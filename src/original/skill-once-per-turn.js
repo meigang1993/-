@@ -33,6 +33,8 @@ window.SkillOncePerTurn = (() => {
     ["demonCastleInjection", "usedInjection"],
     // 591 魔后艾恩：回归魔眼与魔后刺剑（出牌阶段限一次）。
     ["magicEye", "usedMagicEye"], ["queenRapier", "usedQueenRapier"],
+    // 606 破灭者贝丝妲【妈妈母乳】出牌阶段限一次。
+    ["motherMilk", "usedMotherMilk"],
   ];
   const SPECIAL = [
     // 【快乐梦境】/【淫技技师手套】的限一次标记存的是「发动时的 battle.turn」
@@ -51,6 +53,14 @@ window.SkillOncePerTurn = (() => {
     // 与 384 AI / 结算守卫同源。此前漏登，autoFlags 推导出 usedTargetless /
     // usedGhoulBreast 都对不上实际字段 → 用完次数仍可点、图标也不置灰。
     ["ghoulBreast", (actor, battle) => actor.ghoulBreastTurn === battle?.turn],
+    // 606【暗影奇袭】限 X 次（X 为出牌阶段开始时黑牌数）。严格复查后与
+    // DemonCastleBestaSkills.raidReady 单一真相源同源：次数用尽、无可见黑牌时
+    // 整张卡置灰，通用技能位不再抢回空卡（597 刺剑同族坑）。609：本技能不消耗
+    // 淫气，淫气耗尽不再是置灰理由。
+    // 模块未装配的 VM 夹具沿用旧次数判据，避免误拦历史护栏。
+    ["shadowRaid", actor => window.DemonCastleBestaSkills?.raidReady
+      ? !window.DemonCastleBestaSkills.raidReady(actor)
+      : (actor.shadowRaidUses || 0) >= (actor.shadowRaidLimit ?? 0)],
     ["speedAssault", (actor, battle) => (battle?.phase === 6
       ? actor.usedSpeedAssaultEnd : actor.usedSpeedAssaultPrepare)],
     ["berserkWill", actor => !window.AngelicaLukaSkills?.canUseBerserkWill?.(actor)],

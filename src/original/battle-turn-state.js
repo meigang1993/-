@@ -52,6 +52,10 @@ window.BattleTurnState = (() => {
     unit.usedSwordHeart = false; unit.usedInjection = false; unit.swordHeartColor = null;
     // 591 魔后艾恩：限一次标记与【魔后刺剑】本回合淫气上限加成随回合开始清零。
     unit.usedMagicEye = false; unit.usedQueenRapier = false;
+    // 606 贝丝妲：限一次 / 限 X 次 / 冰哈酒本回合态与诅咒到期同批清零。
+    unit.usedMotherMilk = false; unit.shadowRaidUses = 0; unit.shadowRaidLimit = 0;
+    unit.iceHaNoIntent = false;
+    window.DemonCastleBestaSkills?.expireCurse?.(unit, b);
     if (unit?.ref !== "roman") unit.intentMaxBonus = 0;
     unit.evaSlashThisTurn = 0; if (unit.shockHandCannonReady) unit.shockHandCannonExpiresThisTurn = true;
     unit.newMoonActive = false; unit.newMoonSuits = []; unit.mimicUid = null; unit.mimicName = null; unit.mannyBarrettSuit = null; unit.playedSlashThisTurn = false; unit.recklessPromptDone = false; unit.angelicaSlashCount = 0; unit.angelicaMightBonus = 0; unit.angelicaMightTurn = null; unit.usedUltimateBlade = false; unit.noaSlashCount = 0; unit.noaSlashTurn = null; delete unit.noaUltimateBladePending; delete unit.noaUltimateBladeTurn;

@@ -118,13 +118,18 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 594 入口回锁与艾恩链复查：登记 3 项（2 check + 1 live），计数 839→842、lives 685→686。
 // 595 艾恩链断续复查：登记 3 项（2 check + 1 live），计数 842→845、lives 686→687。
 // 596 评分选牌与英雄级艾恩复查：登记 3 项（2 check + 1 live），计数 845→848、lives 687→688。
-check("C1 catalog.validate 通过 / 872 tests / standalone 恰为 10 个 scenes fixture / 696 lives",
-  validateOK && C.tests.length === 872
-  && dangling.length === 0 && lives.length === 696
+// 606 破灭者贝丝妲第二领主：登记 3 项（2 check + 1 live），计数 872→875、lives 696→697。
+// 606 严格复查：登记 1 项实机（暗影奇袭空转修复回归），计数 875→876、lives 697→698。
+// 606 第二轮实际效果复查：登记 1 项实机，计数 876→877、lives 698→699。
+// 609 第三轮「暗影奇袭不消耗淫气」：登记 1 项实机，计数 877→878、lives 699→700。
+// 610 英雄级技能与饰品实机：登记 1 项实机，计数 878→879、lives 700→701。
+check("C1 catalog.validate 通过 / 879 tests / standalone 恰为 10 个 scenes fixture / 700 lives",
+  validateOK && C.tests.length === 879
+  && dangling.length === 0 && lives.length === 701
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
-  && lives.filter(f => !standaloneNames.includes(f)).length === 686,
+  && lives.filter(f => !standaloneNames.includes(f)).length === 691,
   { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
 check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
   undriven.length === 5

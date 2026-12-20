@@ -26,10 +26,10 @@ const injects = {
     "const einRapier = skill => window.DemonCastleBossAI?.isEin?.(actor)\n      && skill?.card?.queenRapier;",
     "const einRapier = () => false;"); },
   noRelicShield: f => { f.choose = f.choose.replace(
-    "if (relicSkill && !einRapier(relicSkill)) return relicSkill;",
+    "if (relicSkill && !einRapier(relicSkill) && !bestaRaid(relicSkill)) return relicSkill;",
     "if (relicSkill) return relicSkill;"); },
   noNormalSkillShield: f => { f.choose = f.choose.replace(
-    "if (normalSkill && !einRapier(normalSkill)) return normalSkill;",
+    "if (normalSkill && !einRapier(normalSkill) && !bestaRaid(normalSkill)) return normalSkill;",
     "if (normalSkill) return normalSkill;"); },
   noEinMoveFirst: f => { f.choose = f.choose.replace(
     "const einMove = window.DemonCastleBossAI?.aiMove?.(", "const einMoveX = window.DemonCastleBossAI?.aiMove?.("); },
@@ -37,7 +37,7 @@ const injects = {
     "W.BattleAutoEnemy(", "W.BattleAutoEnemyX("); },
   noChecklist: f => { f.agents = f.agents.split("move.target").join("move.Xtarget"); },
   noNotice598: f => { f.notice = f.notice.replace("【598 ", "【598X "); },
-  noVersion: f => { f.html = f.html.replace(/20260915-625/g, "20260915-589"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-631/g, "20260915-589"); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-598-heroic-ein-real-battle.js",', '"check-598X.js",'); },
   noMemory: f => { f.agents = f.agents.replace(

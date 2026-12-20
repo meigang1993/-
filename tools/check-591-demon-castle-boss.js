@@ -67,7 +67,8 @@ check("A4 三技能 AI 逻辑 / 英雄级魔后刺剑 / 限一次登记与回合
   && has(f.once, '["queenRapier", "usedQueenRapier"]')
   && has(f.turnstate, "unit.usedMagicEye = false") && has(f.endphase, "clearRapierBonus"));
 check("A5 六挂点接线：gatlingRepeats / 速杀伤害 / 魔眼 / 暴虐 / 宝石 / 徽章",
-  has(f.values, "onSlashResolve") && has(f.values, "speedKillAmount")
+  has(f.values, "DemonCastleBossSkills?.onSlashResolve")
+  && has(f.values, "DemonCastleBossCardEffects?.speedKillAmount")
   && has(f.combat, "card.organizeBox || card.queenRapier || card.magicEye")
   && has(f.hooks, "DemonCastleBossSkills?.afterDamage?") && has(f.hooks, "afterDamageTaken")
   && has(f.endphase, "DemonCastleBossSkills?.endTurn")
@@ -91,7 +92,7 @@ check("A7 掉落与讨伐链：速杀 5000 / 整理箱 6000 / eliteUnlocks / ene
   && has(f.world, "window.GameDataDemonCastleBoss || []")
   && has(f.boss, "GameDataDemonCastleBossGroup =")
   && has(f.dungeon, "demon_queen_ein: window.GameDataDemonCastleBossGroup")
-  && has(f.dungeon, "GameDataDemonCastleBossGroup, state)"));
+  && has(f.dungeon, "window.GameDataDemonCastleBestaGroup], state)"));
 check("A8 catalog 登记 3 项、四处记忆同步、实机覆盖领主链路",
   ["check-591-demon-castle-boss.js", "check-591-injects.js",
    "test-591-demon-castle-boss-live.js"].every(x => has(f.catalog, `"${x}"`))

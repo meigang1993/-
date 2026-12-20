@@ -85,6 +85,8 @@ window.BattleCombatAttackValues = api => {
   function applyAttackRelics(state, actor, target, card) {
     // 591 魔后艾恩【拉米亚暴虐】/【魔天剑制】：统一攻击流程内追加结算次数。
     window.DemonCastleBossSkills?.onSlashResolve?.(state, actor, target, card);
+    // 606【妈妈镰刀】：使用杀指定敌方目标时摸一张黑色牌。
+    window.DemonCastleBestaSkills?.onSlashResolve?.(state, actor, target, card);
     if (isSingleSlash(card)
       && actor.ref === "manny" && actor.mannyWeapon === "ak47") {
       window.BattleLines?.skill(state, actor, "刺刀AK47");

@@ -60,6 +60,8 @@ window.BattleManualContinuation = deps => {
     if (!window.NoaCharmSkills?.enterPlayPhase?.(state, unit, undefined, onStep)) return false;
     window.SakuraRisaSkills?.playPhaseStart?.(state, unit); window.RuinsEnemySkills?.landmineRps?.playPhaseStart?.(state, unit);
     window.RomanSkills?.playPhaseStart?.(state, unit);
+    // 606【暗影奇袭】X = 出牌阶段开始时黑色牌数（400 四条旁路纪律）。
+    window.DemonCastleBestaSkills?.playPhaseStart?.(state, unit);
     record(state, `${unit.name} 可以出牌。`);
     onStep?.();
     return true;

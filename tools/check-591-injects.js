@@ -37,7 +37,7 @@ const injects = {
   noWorld: f => { f.world = f.world.replace("window.GameDataDemonCastleBoss || []", "window.GameDataDemonCastleBossX || []"); },
   noBossGroup: f => { f.dungeon = f.dungeon.replace("demon_queen_ein: window.GameDataDemonCastleBossGroup", "demon_queen_einX: window.GameDataDemonCastleBossGroup"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-591-demon-castle-boss.js"', '"check-591-demon-castle-bossX.js"'); },
-  noMemory: f => { f.agents = f.agents.replace("591 魔王城领主", "591X 魔王城领主"); },
+  noMemory: f => { f.agents = f.agents.split("591 魔王城领主").join("591X 魔王城领主"); },
   noVmMark: f => { f.skills = f.skills.replace("target.tyrantMarks = old + 1;", "target.tyrantMarks = 1;"); },
   noVmRepeat: f => { f.skills = f.skills.replace("card.gatlingRepeats = (card.gatlingRepeats || 1) + x;", "card.gatlingRepeats = 1;"); },
   noVmSpeed: f => { f.effects = f.effects.replace("const value = doubled ? base * 2 : base;", "const value = base;"); },

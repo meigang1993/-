@@ -43,7 +43,7 @@ check("A1 临时池零残留：poolFor 统一取自有分组、无 machine_facto
   && has(f.dungeon, "if (Array.isArray(own) && own.length) return own;")
   && !has(f.dungeon, TEMP) && !has(f.dungeon, "const legacy =")
   && !has(f.dungeon, 'if (key === "demon_castle") return')
-  && has(f.dungeon, "fixedGroup(pool, diff, type, window.GameDataDemonCastleBossGroup, state)")
+  && has(f.dungeon, "window.GameDataDemonCastleBestaGroup], state)")
   && has(f.dungeon, "fixedGroup(pool, diff, type, window.GameDataDemonCastleEliteGroup, state)")
   && !has(f.dungeonBundle, "GameData.enemies?.machine_factory||[]")
   && !has(f.dungeonBundle, "GameData.enemies?.machine_factory || []"));
@@ -55,11 +55,11 @@ check("A6 592 三项登记 catalog、bundle 内领主固定组合在、实机覆
 check("A2 自有分组同源：demon_castle 分组 = 4 普通 + 精英 + 领主，选怪与模板仍同源",
   has(f.world, "demon_castle: window.GameDataDemonCastleEnemies.concat(window.GameDataDemonCastleElite || [], window.GameDataDemonCastleBoss || [])")
   && has(f.world, "Object.values(window.GameDataWorld.enemies)"));
-check("A3 四张专属卡图注册、384×384 lossless 口径、文件名 SHA8 自洽、card-art 总数 72",
+check("A3 四张专属卡图注册、384×384 lossless 口径、文件名 SHA8 自洽、card-art 总数 74",
   (() => {
     const files = fs.readdirSync(path.join(ROOT, "publish/assets/generated/cards"))
       .filter(x => /^card-art-.*\.webp$/.test(x));
-    if (files.length !== 72) return false;
+    if (files.length !== 74) return false;
     return Object.entries(ARTS).every(([name, file]) => {
       if (!has(f.art, `"${name}": "./assets/generated/cards/${file}"`)) return false;
       const p = path.join(ROOT, CARDS, file);
@@ -74,9 +74,9 @@ check("A4 四张牌仍按 571/591 四处同源装配，掉落与商店不受卡�
   && has(f.cards571, "C.eliteUnlocks.four_general_preshi")
   && has(f.cards591, "C.eliteUnlocks.demon_queen_ein")
   && ["速杀", "整理箱"].every(x => has(f.cards591, x)));
-check("A5 公告内嵌【592】仍 150 行、版本戳 596 / electron 26.0915.625 / catalog 3 项 / 四处记忆",
+check("A5 公告内嵌【592】仍 150 行、版本戳 596 / electron 26.0915.631 / catalog 3 项 / 四处记忆",
   has(f.notice, "【592 魔王城临时池与四张卡图】") && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-625") && has(f.pkg, '"version": "26.0915.625"')
+  && has(f.html, "20260915-631") && has(f.pkg, '"version": "26.0915.631"')
   && ["check-592-demon-castle-pool-and-card-art.js", "check-592-injects.js",
     "test-592-demon-castle-pool-and-card-art-live.js"].every(x => has(f.catalog, `"${x}"`))
   && has(f.agents, "592 魔王城临时池") && has(f.diary, "## §592")

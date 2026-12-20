@@ -10,6 +10,9 @@ window.BattleCombatSkillHooks = (() => {
       state, actor, target, card, api)) return true;
     if (window.TenriGhoulSkills?.handleSkillCard?.(
       state, actor, target, card, api)) return true;
+    // 606 暗影奇袭 / 妈妈母乳 / 冰哈酒。
+    if (window.DemonCastleBestaSkills?.handleSkillCard?.(
+      state, actor, target, card, api)) return true;
     return !!window.BattleCombatEvaHooks?.handleSkillCard?.(
       state, actor, target, card, api);
   }

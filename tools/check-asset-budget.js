@@ -57,6 +57,10 @@ const UNCOMPRESSED_SOURCE_AUDIO = Object.freeze({
   // 未压缩未转码，SHA256 与素材台账一致（5,684,174 B）。
   "assets/new-bgm/demon-queen-ein.01391996.ogg":
     "013919967c00694d8d4857d538b4ae77624e29f21aa879141726097466ecba95",
+  // 606 破灭者贝丝妲领主专属曲：482/487 素材合集「破灭者贝丝妲.ogg」逐字节接入，
+  // 未压缩未转码，SHA256 与素材台账一致（4,214,444 B）。
+  "assets/new-bgm/breaker-besta.b79ed5e5.ogg":
+    "b79ed5e50d1e57fbd1912d12510c02ae3a122ef2f8439f30b737d1291cf66988",
 });
 
 function criticalAssets() {

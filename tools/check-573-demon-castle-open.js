@@ -71,9 +71,9 @@ check("A5 公告 150 行含【573】 / catalog 3 项 / 475 计数 842 / 四处�
   f.notice.split("\n").length === 150 && has(f.notice, "【573 魔王城正式开放】")
   && ['"check-573-demon-castle-open.js"', '"check-573-injects.js"',
     '"test-573-demon-castle-open-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 872")
+  && has(f.audit475, "C.tests.length === 879")
   && has(f.agents, "- **573 魔王城正式开放") && has(f.diary, "## §573")
-  && has(f.english, "573 open (canonical)") && has(f.html, "20260915-625"));
+  && has(f.english, "573 open (canonical)") && has(f.html, "20260915-631"));
 
 // ---------- B VM 真实执行 ----------
 let lockVm = null, lockErr = "";

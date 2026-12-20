@@ -39,6 +39,7 @@
     "data-demon-castle-enemies.js",
     "data-demon-castle-elite.js",
     "data-demon-castle-boss.js",
+    "data-demon-castle-besta.js",
     "demon-castle-preshi-lock.js",
     "data-future-orc-enemies.js",
     "data-bakar-enemy.js",
@@ -52,6 +53,7 @@
     "data-world.js",
     "data-demon-castle-cards.js",
     "data-demon-castle-boss-cards.js",
+    "data-demon-castle-besta-cards.js",
     "data.js",
     "assets.js",
     "data-skins.js",
@@ -145,6 +147,7 @@
     "data-relics.js",
     "data-demon-castle-relics.js",
     "data-demon-castle-boss-relics.js",
+    "data-demon-castle-besta-relics.js",
     "relic-bindings.js",
     "relics.js",
     "relic-ui-picker.js",
@@ -463,7 +466,10 @@
     "demon-castle-boss-skills.js",
     "demon-castle-boss-ai.js",
     "demon-castle-card-effects.js",
-    "demon-castle-boss-card-effects.js"
+    "demon-castle-boss-card-effects.js",
+    "demon-castle-besta-skills.js",
+    "demon-castle-besta-card-effects.js",
+    "demon-castle-besta-ai.js"
   ],
   "battle-flow": [
     "battle-counter-triggers.js",

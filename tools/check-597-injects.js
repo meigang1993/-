@@ -22,13 +22,15 @@ const injects = {
     '!c._pendingDraw && c.type === "consume"', 'c.type === "consume"'); },
   noPlayabilityGuard: f => { f.playability = f.playability.replace(
     "window.DemonCastleBossCardEffects.consumablesOf(actor).length", "1"); },
+  // 606 新增【妈妈母乳】后 activeRelicOf 末段延长，注入目标同步到新串。
   noRelicEquipGuard: f => { f.playability = f.playability.replace(
-    'card?.queenRapier ? "魔后刺剑" : null', "null"); },
+    'card?.queenRapier ? "魔后刺剑" : card?.motherMilk ? "妈妈母乳" : null',
+    'card?.motherMilk ? "妈妈母乳" : null'); },
   noEinMoveFirst: f => { f.choose = f.choose.replace(
     "const einMove = window.DemonCastleBossAI?.aiMove?.(", "const einMoveX = null && window.DemonCastleBossAI?.aiMove?.("); },
   // 598：choose 的屏蔽收成 einRapier 单一判据，注入同步到新写法。
   noRelicSkillShield: f => { f.choose = f.choose.replace(
-    "if (relicSkill && !einRapier(relicSkill)) return relicSkill;",
+    "if (relicSkill && !einRapier(relicSkill) && !bestaRaid(relicSkill)) return relicSkill;",
     "if (relicSkill) return relicSkill;"); },
   noIsEinExport: f => { f.bossAI = f.bossAI.replace(
     "return { aiMove, rapierMove, isEin };", "return { aiMove, rapierMove };"); },
@@ -37,11 +39,11 @@ const injects = {
   noLive597: f => { f.live597 = f.live597.replace(
     "A8 通用 AI 已接入", "A8X 通用 AI 已接入"); },
   noNotice597: f => { f.notice = f.notice.replace("【597 ", "【597X "); },
-  noVersion: f => { f.html = f.html.replace(/20260915-625/g, "20260915-589"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-631/g, "20260915-589"); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-597-ein-art-bgm-and-rapier-ai.js",', '"check-597X.js",'); },
-  noMemory: f => { f.agents = f.agents.replace(
-    "597 艾恩立绘/BGM 与刺剑空转修复", "597X 修复"); },
+  noMemory: f => { f.agents = f.agents.split(
+    "597 艾恩立绘/BGM 与刺剑空转修复").join("597X 修复"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

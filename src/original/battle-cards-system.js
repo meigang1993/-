@@ -12,7 +12,11 @@ window.BattleCards = window.BattleCards || (() => {
     unit.statuses = (unit.statuses || []).filter(s => s !== "眩晕");
     if (hasStun) unit.statuses.push("眩晕");
   }
-  function afterHandLost(_battle, unit) { syncStatusCards(unit); }
+  function afterHandLost(_battle, unit) {
+    syncStatusCards(unit);
+    // 606 混沌之力反噬 / 深渊之手追伤（跨 bundle 惰性转发，加载期零副作用）。
+    window.DemonCastleBestaSkills?.afterHandLost?.(_battle, unit);
+  }
   function countsForHand(unit, card) {
     return !!card && !card._pendingDraw
       && (window.GuestCharacterSkills?.countsForLimit?.(unit, card) ?? true);

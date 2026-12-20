@@ -27,7 +27,9 @@ window.BattleCardPlayability = deps => {
     || window.WithererSkills?.noIntentCost?.(actor, card)
     // 记忆泡泡：从泡泡手牌区直接使用的牌不消耗淫气。
     || window.AbeKarunaBubbleSkills?.isIntentFree?.(card)
-    || window.NoaCharmSkills?.noIntentCost?.(actor, card));
+    || window.NoaCharmSkills?.noIntentCost?.(actor, card)
+    // 606【冰哈酒】：本回合使用【杀】牌不再消耗淫气。
+    || card?.type === "slash" && !!actor?.iceHaNoIntent);
   const canComboAttack = (battle, actor, card) => !card?.comboAttack || !!(battle
     && sameSideUnits(battle, actor).some(unit => unit.uid !== actor?.uid && unit.hp > 0)
     && opposingUnits(battle, actor).some(unit => unit.hp > 0));
@@ -58,7 +60,7 @@ window.BattleCardPlayability = deps => {
         : card?.evaMasterwork ? "魔王名器"
           : card?.armyOrder ? "军令状" : card?.queenMilk ? "魅魔女王母乳"
             : card?.ghoulBreast ? "尸女乳房"
-              : card?.queenRapier ? "魔后刺剑" : null;
+              : card?.queenRapier ? "魔后刺剑" : card?.motherMilk ? "妈妈母乳" : null;
   function activeRelicUnavailable(actor, card, battle) {
     const relic = activeRelicOf(card);
     if (!relic) return false;

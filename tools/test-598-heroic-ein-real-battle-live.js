@@ -16,11 +16,12 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
   const errors = HELP.collectErrors(page);
   try {
     await HELP.startRegressionBattle(page);
-    // 真实英雄级装配：走 DungeonEnemyGroups.enemiesFor(hell, boss) 与 BattleSetup.create
+    // 真实英雄级装配：走 DungeonEnemyGroups.fromIds(hell, boss, 艾恩) 与 BattleSetup.create
     const A = await page.evaluate(async () => {
       const W = window, st = W.state;
-      const boss = W.DungeonEnemyGroups.enemiesFor(
-        { missionId: "demon_castle", difficultyId: "hell" }, "boss", st);
+      // 606 双领主后 boss 节点等概率抽样会让艾恩专项实机抖动，改用同源 fromIds 锁定艾恩。
+      const boss = W.DungeonEnemyGroups.fromIds(
+        { missionId: "demon_castle", difficultyId: "hell" }, "boss", ["demon_queen_ein"], st);
       (st.testEquipment ||= {}).preshi = [];
       await W.BattleSetup().create(st, "demon_castle", () => {},
         { test: true, enemies: boss, allyIds: ["preshi", "lokar", "manny"] });

@@ -233,7 +233,7 @@ try {
     && total === 72
     && art.includes('"大便": "./assets/generated/cards/' + path.basename(POOP_ART) + '"');
 } catch (e) { poopArtDetail = { err: String(e.message || e) }; }
-check("A14", "【大便】状态牌专属卡图 SHA 自洽（WEBP）、card-art 总数 72",
+check("A14", "【大便】状态牌专属卡图 SHA 自洽（WEBP）、card-art 总数 74",
   poopArtOk, poopArtDetail);
 
 // A15：348 素材清理——外层解压目录与 docs/reference 三份素材清单均已删除，

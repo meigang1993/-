@@ -89,13 +89,23 @@ window.BattleAI = (() => {
     const einMove = window.DemonCastleBossAI?.aiMove?.(
       aiState, actor, team, foes, rawHand, canPlay, context);
     if (einMove) return einMove;
+    // 606 破灭者贝丝妲：暗影奇袭优先，同样抢在通用饰品技能之前。
+    const bestaMove = window.DemonCastleBestaAI?.aiMove?.(
+      aiState, actor, team, foes, rawHand, canPlay, context);
+    if (bestaMove) return bestaMove;
     // 598：艾恩的刺剑全权归专属 AI（aiLogic「英雄级：没有淫气后发动」），
     // 通用饰品技能位与通用技能位都不得抢回；597 只屏蔽了前者，
     // normalSkill 仍会在淫气未耗尽时以 60 分返回刺剑（真实 autoEnemy 实机抓到）。
     const einRapier = skill => window.DemonCastleBossAI?.isEin?.(actor)
       && skill?.card?.queenRapier;
+    // 606 严格复查（598 同款纪律）：贝丝妲的【暗影奇袭】全权归专属 AI，
+    // 通用饰品技能位与通用技能位都不得抢回；次数用尽 / 无合法目标时抢回会结算
+    // 失败又不消耗限一次，把 autoEnemy 拖成 48 次空转。发动条件由 raidReady
+    // 单一真相源把关（609：本技能不消耗淫气，淫气耗尽不影响发动）。
+    const bestaRaid = skill => window.DemonCastleBestaSkills?.isBesta?.(actor)
+      && skill?.card?.shadowRaid;
     const relicSkill = skillMove(actor, team, foes, canPlay, true);
-    if (relicSkill && !einRapier(relicSkill)) return relicSkill;
+    if (relicSkill && !einRapier(relicSkill) && !bestaRaid(relicSkill)) return relicSkill;
     const characterMoves = [
       // 571 四大将普雷希：女王调教标记后蓄力 + 单体【杀】持续追击。
       () => window.DemonCastleEliteSkills?.aiMove?.(window.state, actor, team, foes, rawHand, canPlay, context),
@@ -140,7 +150,7 @@ window.BattleAI = (() => {
     const trainMove = window.UnderwaterTrainSkills?.slimeMove?.(actor);
     if (trainMove) return trainMove;
     const normalSkill = skillMove(actor, team, foes, canPlay);
-    if (normalSkill && !einRapier(normalSkill)) return normalSkill;
+    if (normalSkill && !einRapier(normalSkill) && !bestaRaid(normalSkill)) return normalSkill;
     const fallbackTactic = window.BattleAITactics.tacticMove(
       context, actor, team, foes, hand, ensureSlash, 1);
     if (fallbackTactic) return fallbackTactic;

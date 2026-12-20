@@ -125,6 +125,7 @@ window.BattleEffectCardMotion = U => {
       // 必须早于 onArrive——onArrive 里的 syncIncomingHand 用 hand.includes(card)
       // 统计手牌数，改写牌面若在其之后会让计数漏加。
       window.RuinsRelicEffects?.afterCardsLanded?.(event);
+      window.DemonCastleBestaSkills?.afterCardsLanded?.(event); // 606 混沌之力反噬重判
     }
     options.onArrive?.();
     if (moving || clearPending) renderStep();

@@ -80,6 +80,9 @@ window.CardArt = (() => {
     "淫肉派对": "./assets/generated/cards/card-art-pleasure-party.afc971ac.webp",
     "速杀": "./assets/generated/cards/card-art-speed-kill.8a405472.webp",
     "整理箱": "./assets/generated/cards/card-art-organize-box.cd9e4514.webp",
+    // 606：破灭者贝丝妲两张新牌专属卡图（暗黑厚涂、384×384、去水印后按内容 SHA256 命名）。
+    "暗杀": "./assets/generated/cards/card-art-dark-assassination.221b7ab3.webp",
+    "冰哈酒": "./assets/generated/cards/card-art-ice-ha-liquor.b41f4623.webp",
   });
   const fallback = Object.freeze({
     slash: "杀（普攻）",

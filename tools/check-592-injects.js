@@ -15,7 +15,7 @@ const injects = {
     OWN + '\n    if (run?.missionId === "demon_castle") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleBoss || [], window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);'); },
   noOwnPool: f => { f.dungeon = f.dungeon.replace(OWN, "const own = [];"); },
   noBossGroup: f => { f.dungeon = f.dungeon.replace(
-    "fixedGroup(pool, diff, type, window.GameDataDemonCastleBossGroup, state)",
+    "window.GameDataDemonCastleBestaGroup], state)",
     "fixedGroup(pool, diff, type, [], state)"); },
   noEliteGroup: f => { f.dungeon = f.dungeon.replace(
     "fixedGroup(pool, diff, type, window.GameDataDemonCastleEliteGroup, state)",
@@ -33,7 +33,7 @@ const injects = {
     "demon_castle: window.GameDataDemonCastleEnemies"); },
   noCardChain: f => { f.cards591 = f.cards591.replace("C.eliteUnlocks.demon_queen_ein", "C.eliteUnlocks.ein_disabled"); },
   noNotice592: f => { f.notice = f.notice.replace("【592 魔王城临时池与四张卡图】", "【592X】"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-625/g, "20260915-588"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-631/g, "20260915-588"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-592-demon-castle-pool-and-card-art.js",', '"check-592X.js",'); },
   noMemory: f => { f.agents = f.agents.replace("592 魔王城临时池", "592X 临时池"); },
   noLive: f => { f.live = f.live.split("CardArt.url").join("CardArtX.url")

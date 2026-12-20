@@ -15,8 +15,9 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     await HELP.startRegressionBattle(page);
     const A = await page.evaluate(async () => {
       const W = window, st = W.state;
-      const boss = W.DungeonEnemyGroups.enemiesFor(
-        { missionId: "demon_castle", difficultyId: "hell" }, "boss", st);
+      // 606 双领主后 boss 节点等概率抽样会让艾恩专项实机抖动，改用同源 fromIds 锁定艾恩。
+      const boss = W.DungeonEnemyGroups.fromIds(
+        { missionId: "demon_castle", difficultyId: "hell" }, "boss", ["demon_queen_ein"], st);
       (st.testEquipment ||= {}).preshi = [];
       await W.BattleSetup().create(st, "demon_castle", () => {},
         { test: true, enemies: boss, allyIds: ["preshi", "lokar", "manny"] });

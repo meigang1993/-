@@ -68,10 +68,10 @@ check("A5 根因锚点：convertAs 带 convertedFrom、cardIdentity 只保 origi
 check("A6 catalog 842 / 475 计数 842 / 494 A6 同步 833 / 公告仍 150 行 / 版本戳 557",
   ["check-497-daily-bug-discipline.js", "check-497-injects.js", "test-497-side-effects-live.js"]
     .every(k => has(f.catalog, `"${k}"`))
-  && has(f.audit475, "C.tests.length === 872")
-  && has(f.g494, "C.tests.length === 872")
+  && has(f.audit475, "C.tests.length === 879")
+  && has(f.g494, "C.tests.length === 879")
   && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-625") && has(f.pkg, '"version": "26.0915.625"'));
+  && has(f.html, "20260915-631") && has(f.pkg, '"version": "26.0915.631"'));
 check("A9 596/600/601 必检清单增补锚点：497 清单增补（㈥~㈭）写入 AGENTS 且在公告内嵌",
   ["㈥", "㈦", "㈧", "㈨", "㈩", "㈫", "㈬", "㈭", "㈮", "㈯", "㈰", "whenIdle", "einPlayFlags", "gainValue", "尸鬼术血刺", "300%", "autoEnemy", "blockLoss", "battleLogCap"]
     .every(k => has(f.agents, k))
