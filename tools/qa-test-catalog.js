@@ -687,6 +687,7 @@ const groups = Object.freeze({
     "test-606-second-audit-live.js",
     "test-606-no-intent-audit-live.js",
     "test-606-heroic-besta-live.js",
+    "test-611-fifth-audit-live.js",
     "check-581-four-fixes.js",
     "check-581-injects.js",
     "test-581-four-fixes-live.js",

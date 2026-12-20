@@ -28,6 +28,7 @@ const expected = {
   noNoticeIntentFree: ["A6"], noThirdLive: ["A7"],
   noBacklashOwner: ["A6"], noAbyssPerVictim: ["A6"], noMilkTimeStop: ["A6"],
   noIceTimeStop: ["A6"], noHeroicLive: ["A7"],
+  noCurseBadge: ["A6"], noDodgeSkipHook: ["A6"], noFifthLive: ["A7"],
 };
 const injects = {
   noBossData: f => { f.boss = f.boss.replace('id: "breaker_besta"', 'id: "breaker_besta_x"'); },
@@ -56,7 +57,9 @@ const injects = {
     "dataFiles.length === 43 && skills.length === 201", "dataFiles.length === 40 && skills.length === 198"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-606-besta-lord.js",', '"check-606X.js",'); },
   noNotice: f => { f.notice = f.notice.replace("【606 破灭者贝丝妲】", "【606X】"); },
-  noAgents: f => { f.agents = f.agents.replace("606 破灭者贝丝妲", "606X"); },
+  // 611：610 推送回执等历史条目也含「606 破灭者贝丝妲」，单处替换不再能打红
+  // A8，改为全量替换，保持「记忆漏写即精准打红」的反向覆盖力。
+  noAgents: f => { f.agents = f.agents.split("606 破灭者贝丝妲").join("606X"); },
   noDiary: f => { f.diary = f.diary.replace("## §606", "## 已撤销"); },
   noEnglish: f => { f.english = f.english.replace("606 canonical", "606X canonical"); },
   // 606 严格复查：删掉任一防空转纪律即精准打红。
@@ -109,6 +112,13 @@ const injects = {
     "if (S.stopped(actor)) return false;", "// no ice time-stop guard"); },
   noHeroicLive: f => { f.catalog = f.catalog.replace(
     '"test-606-heroic-besta-live.js",', '"test-606-heroic-besta-liveX.js",'); },
+  // 611：两处真 BUG 修复任一回退、或第五轮实机漏登，均精准打红。
+  noCurseBadge: f => { f.uiStatus = f.uiStatus.replace(
+    'status-icon curse-mark', 'status-icon NO-CURSE-MARK'); },
+  noDodgeSkipHook: f => { f.effects = f.effects.replace(
+    '{ showDiscard: true, skipAfterHandLost: true }', '{ showDiscard: true }'); },
+  noFifthLive: f => { f.catalog = f.catalog.replace(
+    '"test-611-fifth-audit-live.js",', '"test-611-fifth-audit-liveX.js",'); },
 };
 module.exports = injects;
 module.exports.expected = expected;

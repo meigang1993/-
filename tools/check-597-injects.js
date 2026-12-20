@@ -39,7 +39,7 @@ const injects = {
   noLive597: f => { f.live597 = f.live597.replace(
     "A8 通用 AI 已接入", "A8X 通用 AI 已接入"); },
   noNotice597: f => { f.notice = f.notice.replace("【597 ", "【597X "); },
-  noVersion: f => { f.html = f.html.replace(/20260915-631/g, "20260915-589"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-633/g, "20260915-589"); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-597-ein-art-bgm-and-rapier-ai.js",', '"check-597X.js",'); },
   noMemory: f => { f.agents = f.agents.split(

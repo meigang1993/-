@@ -55,6 +55,11 @@ window.GameUIBattleUnitStatus = (U) => {
     const tyrant = unitData.tyrantBy && unitData.tyrantMarks && unitData.hp > 0
       ? `<span class="status-icon tyrant-mark" title="暴虐标记×${U.esc(unitData.tyrantMarks)}：被魔后艾恩【拉米亚暴虐】标记；其使用实体单体【杀】牌指定你为目标时额外结算等同标记数的次数">暴虐${U.esc(unitData.tyrantMarks)}</span>`
       : "";
+    // 611：【暗杀】的「诅咒」是 _curseDebuff 运行时字段、不进 statuses 数组，
+    // 与 574【调教】同族：没有徽章玩家根本看不到谁攻魔减半、何时到期。
+    const curse = unitData._curseDebuff && unitData.hp > 0
+      ? `<span class="status-icon curse-mark" title="诅咒：被破灭者贝丝妲【暗杀】施加，持续一轮回合；拥有此标记的角色攻击力和魔力减少50%">诅</span>`
+      : "";
     // 判定已生效的状态不再重复显示"持牌"图标（持牌图标与生效标记会并排出现两次）
     const lockedNames = [];
     if (unitData.skipPlayPhase && unitData.skipPlayReason === "麻痹") lockedNames.push("麻痹");
@@ -74,7 +79,7 @@ window.GameUIBattleUnitStatus = (U) => {
     const freeze = unitData.frozenSlash
       ? `<span class="status-icon freeze-locked" title="冰冻：本回合无法使用【杀】牌">冻</span>` : "";
     // 323：离子导弹不再在头像旁挂蓄力徽章，统一走技能栏点击发动。
-    return `<div class="status-icons">${burning}${lock}${training}${tyrant}${statuses}${paralysis}${stun}${seal}${freeze}</div>`;
+    return `<div class="status-icons">${burning}${lock}${training}${tyrant}${curse}${statuses}${paralysis}${stun}${seal}${freeze}</div>`;
   }
   return { statusIcons };
 };

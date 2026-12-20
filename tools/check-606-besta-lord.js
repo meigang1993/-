@@ -41,6 +41,8 @@ const f = {
   notice: read(S + "update-notice-recent.js"),
   agents: read(".ohmyagent/AGENTS.md"), diary: read("docs/开发日记.md"),
   english: read("docs/original/game-settings.md"),
+  uiStatus: read(S + "ui-battle-units-status.js"),
+  unitCss: read("publish/battle-units.css"),
 };
 const INJECTS = require("./check-606-injects.js");
 if (REVERT) { if (!INJECTS[REVERT]) throw new Error("未知 REVERT=" + REVERT); INJECTS[REVERT](f); }
@@ -145,17 +147,26 @@ check("A6 主链挂点齐备：AI / 技能卡 / 手牌上限 / 失去手牌 / �
   && has(f.skills, "if (done.uids[key]) return;")
   && has(f.effects, "if (S.stopped(actor) || actor.usedMotherMilk")
   && has(f.effects, "if (S.stopped(actor)) return false;")
+  // 611 第五轮：两处真 BUG 修复锚点（诅咒徽章可见面 / 响应打出闪不触发深渊之手）。
+  && has(f.uiStatus, 'status-icon curse-mark')
+  && has(f.uiStatus, '攻击力和魔力减少50%')
+  && has(f.uiStatus, '${burning}${lock}${training}${tyrant}${curse}${statuses}')
+  && has(f.unitCss, '.status-icon.curse-mark')
+  && has(f.effects, '{ showDiscard: true, skipAfterHandLost: true }')
+  && has(f.effects, '611 第五轮复查：打出【闪】是响应打出')
   && has(f.lines, 'breaker_besta: { intro:'));
-check("A7 399 全库标签计数同步 43 / 201，catalog 879 / lives 701 / 475 计数同步",
+check("A7 399 全库标签计数同步 43 / 201，catalog 880 / lives 702 / 475 计数同步",
   has(f.style399, "dataFiles.length === 43 && skills.length === 201")
-  && has(f.audit475, "879 tests") && has(f.audit475, "C.tests.length === 879")
-  && has(f.audit475, "lives.length === 701")
+  && has(f.audit475, "880 tests") && has(f.audit475, "C.tests.length === 880")
+  && has(f.audit475, "lives.length === 702")
   && ["check-606-besta-lord.js", "check-606-injects.js", "test-606-besta-lord-live.js",
     "test-606-strict-audit-live.js", "test-606-second-audit-live.js",
-    "test-606-no-intent-audit-live.js", "test-606-heroic-besta-live.js"]
+    "test-606-no-intent-audit-live.js", "test-606-heroic-besta-live.js",
+    "test-611-fifth-audit-live.js"]
     .every(x => has(f.catalog, `"${x}"`)));
 check("A8 公告内嵌【606】仍 150 行、三处记忆同步 606 长期口径",
-  has(f.notice, "【606 破灭者贝丝妲】") && f.notice.split("\n").length === 150
+  has(f.notice, "【606 破灭者贝丝妲】") && has(f.notice, "【611 第五轮复查】")
+  && f.notice.split("\n").length === 150
   && has(f.agents, "606 破灭者贝丝妲") && has(f.diary, "§606")
   && has(f.english, "606 canonical"));
 

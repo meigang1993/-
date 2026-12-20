@@ -152,7 +152,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       C.box[0] === 2 && C.box[1] === 2 && C.rapier[0] === 2
       && C.rapier[1] === 4 && C.speedVal === 148 && C.ai, C);
     ck("A7 贝丝妲在队 9 句特殊对话 / 版本戳 596 / 零 JS 错误",
-      A.dialog === 9 && A.meta === "20260915-631"
+      A.dialog === 9 && A.meta === "20260915-633"
       && errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e)).length === 0,
       { dialog: A.dialog, meta: A.meta, errors: errors.slice(0, 3) });
     console.log(`\n591 魔王城领主实机  ${R.length - R.filter(x => !x[1]).length} / ${R.length}`);

@@ -123,13 +123,14 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 606 第二轮实际效果复查：登记 1 项实机，计数 876→877、lives 698→699。
 // 609 第三轮「暗影奇袭不消耗淫气」：登记 1 项实机，计数 877→878、lives 699→700。
 // 610 英雄级技能与饰品实机：登记 1 项实机，计数 878→879、lives 700→701。
-check("C1 catalog.validate 通过 / 879 tests / standalone 恰为 10 个 scenes fixture / 700 lives",
-  validateOK && C.tests.length === 879
-  && dangling.length === 0 && lives.length === 701
+// 611 第五轮复查实机：登记 1 项实机，计数 879→880、lives 701→702。
+check("C1 catalog.validate 通过 / 880 tests / standalone 恰为 10 个 scenes fixture / 700 lives",
+  validateOK && C.tests.length === 880
+  && dangling.length === 0 && lives.length === 702
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
-  && lives.filter(f => !standaloneNames.includes(f)).length === 691,
+  && lives.filter(f => !standaloneNames.includes(f)).length === 692,
   { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
 check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
   undriven.length === 5

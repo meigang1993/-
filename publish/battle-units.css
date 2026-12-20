@@ -134,3 +134,5 @@
 /* 591 魔后艾恩：暴虐标记层数 / 回归魔眼记录花色（与调教徽章同款独立渐变） */
 .status-icon.tyrant-mark { width: auto; min-width: 20px; padding: 0 4px; border-radius: 6px; background: linear-gradient(150deg, #b3242b, #3d0a14); color: #ffe4e6; border: 1px solid #ff8f98; font-weight: 900; box-shadow: 0 0 10px rgba(255,70,90,.7); }
 .status-icon.magic-eye-suit { width: auto; min-width: 20px; padding: 0 4px; border-radius: 6px; background: linear-gradient(150deg, #3b2b8c, #10104a); color: #e9e5ff; border: 1px solid #a99cff; font-weight: 900; box-shadow: 0 0 10px rgba(130,110,255,.7); }
+/* 611【暗杀】诅咒标记：暗紫黑蚀光，与梦紫 / 暴虐红 / 魔眼蓝紫一眼区分 */
+.status-icon.curse-mark { width: auto; min-width: 20px; padding: 0 4px; border-radius: 6px; background: linear-gradient(150deg, #46205e, #120a1c); color: #f0dcff; border: 1px solid #b57ae0; font-weight: 900; box-shadow: 0 0 10px rgba(150,70,220,.75); }
