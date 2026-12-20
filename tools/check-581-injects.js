@@ -51,7 +51,7 @@ Object.assign(module.exports, {
   noArmyOrderSkip: f => { f.once = f.once.replace('"armyOrder",', '"armyOrderRemoved",'); },
   noBoolSkip: f => { f.once = f.once.replace('"targetless", "noIntentCost", "virtual",', '"targetlessRemoved", "noIntentCost", "virtual",'); },
   noGhoulEquip: f => { f.playability = f.playability.replace('card?.ghoulBreast ? "尸女乳房"', 'card?.ghoulBreast ? "尸女乳房X"'); },
-  noGreyLive: f => { f.greyLive = f.greyLive.replace("G1 全库主动饰品恰好 11 件", "G1 占位"); },
+  noGreyLive: f => { f.greyLive = f.greyLive.replace("G1 全库主动饰品恰好 12 件", "G1 占位"); },
   noDarkPowerModule: f => { f.manifest = f.manifest.replace('"guest-dark-power-fx.js",', ""); },
 });
 

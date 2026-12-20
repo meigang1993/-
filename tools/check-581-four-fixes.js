@@ -86,12 +86,12 @@ check("A10 四处记忆同步：AGENTS / 开发日记 §581 / 英文契约 / 公
   && has(f.diary, "## §581 四项修复 + §582 主动饰品置灰全库复查")
   && has(f.english, "581 four fixes and 582 active-relic grey-out audit (canonical)")
   && has(f.notice, "【581 四项修复】") && has(f.notice, "【582 主动饰品置灰全库复查】"));
-check("A9 主动饰品置灰：UI 传 disabled / 尸女乳房回合号登记 / 军令状不误判限一次 / 尸女乳房装备判据 / 10 件矩阵实机",
+check("A9 主动饰品置灰：UI 传 disabled / 尸女乳房回合号登记 / 军令状不误判限一次 / 尸女乳房装备判据 / 12 件矩阵实机",
   has(f.handView, "skill.type === \"active\" && !state.usable")
   && has(f.once, '["ghoulBreast", (actor, battle) => actor.ghoulBreastTurn === battle?.turn]')
   && has(f.once, '"armyOrder",') && has(f.once, '"targetless", "noIntentCost", "virtual",')
   && has(f.playability, 'card?.ghoulBreast ? "尸女乳房"')
-  && has(f.greyLive, "G1 全库主动饰品恰好 11 件") && has(f.greyLive, "G4 真实【尸女乳房】发动"));
+  && has(f.greyLive, "G1 全库主动饰品恰好 12 件") && has(f.greyLive, "G4 真实【尸女乳房】发动"));
 check("A11 589 长期纪律：主动技次数用尽置灰已写入三处记忆（防后续新增技能漏补）",
   has(f.agents, "589 长期纪律：主动技没有次数（次数用尽）必须置灰")
   && has(f.diary, "## §589 主动技次数用尽置灰纪律")

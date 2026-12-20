@@ -3,7 +3,7 @@ const expected = {
   no492Title: ["A1"], noSingleZip: ["A2"], noHistory: ["A3"], noStep4: ["A4"],
   noThreeZips: ["B1"], noAsarMatch: ["B4"],
   noAgents: ["C1"], noDiary: ["C1"], noEnglish: ["C1"],
-  noCatalog: ["C2"], noGuard480: ["C3"],
+  noCatalog: ["C2"], noGuard480: ["C3"], no613Split: ["A5"],
 };
 const injects = {
   no492Title: f => { f.discipline = f.discipline.replace(
@@ -25,6 +25,8 @@ const injects = {
     '"check-492-desktop-zip.js",', '"check-492-desktop-zipX.js",'); },
   noGuard480: f => { f.guard480 = f.guard480.replace(
     "492 口径夹具同步", "480 口径夹具"); },
+  no613Split: f => { f.discipline = f.discipline.replace(
+    "自 613 起，完整项目 ZIP 分 3 个压缩包", "自 613 起，完整项目 ZIP 分 2 个压缩包"); },
 };
 module.exports = injects;
 module.exports.expected = expected;
