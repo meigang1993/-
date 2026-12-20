@@ -67,7 +67,7 @@ check("A6 同步链：catalog 3 项 / 475 计数 842 / 四处记忆 / 版本戳 
   && has(f.audit475, "C.tests.length === 880")
   && has(f.agents, "- **576 虚无属性回合结束消耗") && has(f.diary, "## §576")
   && has(f.english, "576 void cards end-of-turn consumption (canonical)")
-  && has(f.html, "20260915-633"));
+  && has(f.html, "20260915-635"));
 
 // ---------- B VM 真实执行 ----------
 let vmOut = null, vmErr = "";

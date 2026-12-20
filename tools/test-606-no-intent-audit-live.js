@@ -135,9 +135,9 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     ck("T4 省下的淫气正常用于实体杀：技能后仍 1、出杀后扣到 0 且真实造成伤害",
       A.T4.intentAfterRaid === 1 && A.T4.intentAfterSlash === 0
       && A.T4.slashDamage === true && A.T4.spends.length === 1, A.T4);
-    ck("T5 真实链装配与版本戳 20260915-633",
+    ck("T5 真实链装配与版本戳 20260915-635",
       Object.values(A.T5.chain).every(x => x === "function")
-      && A.T5.meta === "20260915-633", A.T5);
+      && A.T5.meta === "20260915-635", A.T5);
     ck("E1 全程零相关 JS 错误",
       errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e)).length === 0,
       errors.slice(0, 5));

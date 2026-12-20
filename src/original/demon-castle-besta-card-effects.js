@@ -16,12 +16,12 @@ if (!window.DemonCastleBestaSkills)
       window.CardUtils.canRespondTo({ singleKill: true }, c));
     if (!card) return false;
     target.hand.splice(target.hand.indexOf(card), 1);
-    // 611 第五轮复查：打出【闪】是响应打出，不是贝丝妲「令其失去手牌」。
-    // 此前 put 默认触发 afterHandLost → 深渊之手，目标仅有 1 张闪时
-    // 抵消成功反而吃 231 暗伤（技能无效却造成伤害），与 581/594 同款
-    // 响应打出牌一律 skipAfterHandLost，状态牌同步由通用链照常处理。
+    // 612 用户口径校正：打出手中仅有的一张【闪】也算「失去最后手牌」，
+    // 【深渊之手】按真实手牌数判定触发是设计内效果，不是 BUG。611 第五轮
+    // 曾按「响应打出牌不算令其失去手牌」误加 skipAfterHandLost，现撤销；
+    // 响应打出牌与主动弃牌共用 afterHandLost 单一挂点，零例外分支。
     window.BattleCards?.put?.(state.battle, target, card, "discard",
-      { showDiscard: true, skipAfterHandLost: true });
+      { showDiscard: true });
     log(state, `${target.name} 打出${card.suit || ""}${card.name}，抵消${actor.name}的暗影奇袭。`);
     return true;
   }

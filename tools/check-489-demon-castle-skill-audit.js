@@ -94,10 +94,10 @@ check("A7 公告首期内嵌【489】仍 150 行、四处同步、catalog 3 项�
   && ['"check-489-demon-castle-skill-audit.js"', '"check-489-injects.js"',
     '"test-489-demon-castle-skill-audit-live.js"'].every(k => has(f.catalog, k))
   && has(f.audit475, "C.tests.length === 880")
-  && has(f.html, "20260915-633")
+  && has(f.html, "20260915-635")
   && has(f.guard488, "489")
-  && has(f.guard481, "20260915-633")
-  && has(f.guard486, "20260915-633"));
+  && has(f.guard481, "20260915-635")
+  && has(f.guard486, "20260915-635"));
 
 // ---------- B VM 真实执行：修复后的技能模块 + 回合状态 ----------
 let vmOk = true, vmDetail = "";

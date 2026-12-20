@@ -147,13 +147,15 @@ check("A6 主链挂点齐备：AI / 技能卡 / 手牌上限 / 失去手牌 / �
   && has(f.skills, "if (done.uids[key]) return;")
   && has(f.effects, "if (S.stopped(actor) || actor.usedMotherMilk")
   && has(f.effects, "if (S.stopped(actor)) return false;")
-  // 611 第五轮：两处真 BUG 修复锚点（诅咒徽章可见面 / 响应打出闪不触发深渊之手）。
+  // 611 第五轮真 BUG：诅咒徽章可见面；612 撤销同轮「闪抵消误判修复」，
+  // 按用户口径打出最后一张【闪】也算失去最后手牌，响应打出牌照常走 afterHandLost。
   && has(f.uiStatus, 'status-icon curse-mark')
   && has(f.uiStatus, '攻击力和魔力减少50%')
   && has(f.uiStatus, '${burning}${lock}${training}${tyrant}${curse}${statuses}')
   && has(f.unitCss, '.status-icon.curse-mark')
-  && has(f.effects, '{ showDiscard: true, skipAfterHandLost: true }')
-  && has(f.effects, '611 第五轮复查：打出【闪】是响应打出')
+  && has(f.effects, '{ showDiscard: true }')
+  && !has(f.effects, '{ showDiscard: true, skipAfterHandLost: true }')
+  && has(f.effects, '612 用户口径校正：打出手中仅有的一张【闪】也算')
   && has(f.lines, 'breaker_besta: { intro:'));
 check("A7 399 全库标签计数同步 43 / 201，catalog 880 / lives 702 / 475 计数同步",
   has(f.style399, "dataFiles.length === 43 && skills.length === 201")
@@ -166,6 +168,7 @@ check("A7 399 全库标签计数同步 43 / 201，catalog 880 / lives 702 / 475 
     .every(x => has(f.catalog, `"${x}"`)));
 check("A8 公告内嵌【606】仍 150 行、三处记忆同步 606 长期口径",
   has(f.notice, "【606 破灭者贝丝妲】") && has(f.notice, "【611 第五轮复查】")
+  && has(f.notice, "【612 闪抵消口径校正】")
   && f.notice.split("\n").length === 150
   && has(f.agents, "606 破灭者贝丝妲") && has(f.diary, "§606")
   && has(f.english, "606 canonical"));

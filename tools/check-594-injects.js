@@ -37,7 +37,7 @@ const injects = {
   noTriggerArg: f => { f.triggers = f.triggers.replace("cardUser, directDamage, blockLoss)",
     "cardUser, directDamage)"); },
   noNotice594: f => { f.notice = f.notice.replace("【594 魔王城入口回锁与领主链严格复查】", "【594X】"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-633/g, "20260915-589"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-635/g, "20260915-589"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-594-demon-castle-relock-and-ein-audit.js",',
     '"check-594X.js",'); },
   noMemory: f => { f.agents = f.agents.replace("594 入口回锁与艾恩链严格复查", "594X 入口回锁"); },

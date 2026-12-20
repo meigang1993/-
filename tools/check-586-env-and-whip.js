@@ -49,7 +49,7 @@ check("A6 四处记忆同步（AGENTS / 开发日记 §586 / 英文契约）",
   has(f.agents, "586 依赖接线 / 女王鞭冲突 / 零头小利复查")
   && has(f.diary, "## §586 依赖接线 / 女王鞭冲突 / 零头小利复查")
   && has(f.english, "586 dependency wiring and relic conflict audit (canonical)"));
-check("A7 版本戳 20260915-633", has(f.html, "20260915-633"));
+check("A7 版本戳 20260915-635", has(f.html, "20260915-635"));
 check("A8 两项实机覆盖关键流程与冲突矩阵",
   has(f.profitLive, "waitForSelector(\"[data-pakiki-profit]\"")
   && has(f.profitLive, "P4 选中的") && has(f.profitLive, "P7 AI 分支")

@@ -23,7 +23,7 @@ const injects = {
   noAgents: f => { f.agents = f.agents.replace("- **574 四大将普雷希英雄级怪物池", "- **574X 四大将普雷希英雄级怪物池"); },
   noDiary: f => { f.diary = f.diary.replace("## §574", "## §599"); },
   noEnglish: f => { f.english = f.english.replace("574 hell pool (canonical)", "574X"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-633/g, "20260915-538"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-635/g, "20260915-538"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

@@ -4,9 +4,11 @@
 // 本轮又查出并修掉 2 处真 BUG（前三轮 20/20、11/11、6/6 与 610 英雄级 10/10 均未覆盖）：
 //   ①【暗杀】诅咒只有 _curseDebuff 运行时字段、不进 statuses，头像旁无任何徽章
 //     （574【调教】同族）；现补独立「诅」胶囊 + 完整悬停说明 + 专属暗紫蚀光 CSS。
-//   ② 目标仅有 1 张【闪】时打出闪抵消暗影奇袭，put 默认触发 afterHandLost →
-//     深渊之手误追 231 暗伤（技能已无效却造成伤害）；响应打出牌一律
-//     skipAfterHandLost，与 581/594 同口径。
+//   ② 【612 撤销】原判「目标仅有 1 张闪抵消 → 深渊之手误追伤」为误判：
+//     用户口径「打出手中只有一张闪，也算是失去最后手牌」，触发合理；
+//     611 的 skipAfterHandLost 修复已撤销，响应打出牌照常走 afterHandLost。
+// 612 用户口径校正：打出手中仅有的一张【闪】也算失去最后手牌，深渊之手
+// 触发是设计内效果；611 同轮的 skipAfterHandLost「修复」已撤销，C1 反转留证。
 // 并回归：暗影奇袭弃光目标 → 深渊之手联动、逐条幂等、暗属性飘字、时停守卫、
 // 混沌之力归属守卫与落位反噬、妈妈镰刀/妈妈母乳/冰哈酒、诅咒差值恢复。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || "/data/workspace/.pw-browsers";
@@ -62,15 +64,17 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       const abyss = () => logs().filter(x => /深渊之手触发/.test(x)).length;
       const o = {};
 
-      // ── C1 闪抵消误触发深渊之手修复（目标仅 1 张闪）──
+      // ── C1 612 口径：目标仅 1 张【闪】抵消即失去最后手牌 → 深渊之手触发 ──
       reset([K("黑杀A", "♠")], 1, [DODGE()]);
       W.BattleSystem.useCard(st, en, b.allies[0], raidCard());
       o.C1_singleDodge = { allyHand: b.allies[0].hand.length,
         hp: 90000 - b.allies[0].hp, abyss: abyss(),
         dodge: logs().filter(x => /抵消.*暗影奇袭/.test(x)),
         discard: logs().filter(x => /弃置.*张牌/.test(x)),
-        abyssKey: b.bestaAbyssDone || null, uses: en.shadowRaidUses };
-      // 有闪 + 2 张普通牌：抵消后不弃牌、不追伤
+        abyssKey: b.bestaAbyssDone || null, uses: en.shadowRaidUses,
+        floats: b.animQueue.filter(e => e.type === "float" && e.damageTypes)
+          .flatMap(e => e.damageTypes) };
+      // 有闪 + 2 张普通牌：抵消后仍有手牌，不触发深渊之手
       reset([K("黑杀A", "♠")], 1, [DODGE(), T("牌1"), T("牌2")]);
       W.BattleSystem.useCard(st, en, b.allies[0], raidCard());
       o.C1_mixed = { allyHand: b.allies[0].hand.length,
@@ -180,11 +184,14 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     });
 
     const C = A;
-    ck("C1 闪抵消误触发修复：目标仅 1 张【闪】抵消后零追伤零伤害，有闪+2牌同样干净",
-      C.C1_singleDodge.allyHand === 0 && C.C1_singleDodge.hp === 0
-      && C.C1_singleDodge.abyss === 0 && C.C1_singleDodge.dodge.length === 1
+    ck("C1 612 口径：目标仅 1 张【闪】抵消即失去最后手牌，深渊之手 231 暗伤；有闪+2牌不触发",
+      C.C1_singleDodge.allyHand === 0 && C.C1_singleDodge.hp === 231
+      && C.C1_singleDodge.abyss === 1 && C.C1_singleDodge.dodge.length === 1
       && C.C1_singleDodge.discard.length === 0
-      && C.C1_singleDodge.abyssKey === null && C.C1_singleDodge.uses === 1
+      && C.C1_singleDodge.floats.includes("dark")
+      && C.C1_singleDodge.abyssKey?.turn === 0
+      && Object.keys(C.C1_singleDodge.abyssKey?.uids || {}).join() === "0:a0"
+      && C.C1_singleDodge.uses === 1
       && C.C1_mixed.allyHand === 2 && C.C1_mixed.hp === 0
       && C.C1_mixed.abyss === 0 && C.C1_mixed.dodge.length === 1,
       { single: C.C1_singleDodge, mixed: C.C1_mixed });
@@ -220,11 +227,11 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && C.C5.assassin.floats.includes("dark")
       && C.C5.expired.attack === 40 && C.C5.expired.magic === 20
       && C.C5.expired.debuff === false, C.C5);
-    ck("C6 英雄级装配与版本戳 20260915-633",
+    ck("C6 英雄级装配与版本戳 20260915-635",
       C.C6.heroic === true && C.C6.hp === 3900
       && C.C6.attack === 180 && C.C6.magic === 231
       && C.C6.relics.join() === "妈妈镰刀,妈妈母乳"
-      && C.C6.meta === "20260915-633", C.C6);
+      && C.C6.meta === "20260915-635", C.C6);
     ck("E1 全程零相关 JS 错误",
       errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e)).length === 0,
       errors.slice(0, 5));

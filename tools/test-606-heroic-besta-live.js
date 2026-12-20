@@ -250,7 +250,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     });
 
     const H = A;
-    ck("H1 英雄级装配：3900/180/231/210、双饰品、专属 BGM/立绘、真实链与版本戳 20260915-633",
+    ck("H1 英雄级装配：3900/180/231/210、双饰品、专属 BGM/立绘、真实链与版本戳 20260915-635",
       H.H1.heroic === true && H.H1.hp === 3900
       && H.H1.stats.attack === 180 && H.H1.stats.magic === 231 && H.H1.stats.speed === 210
       && H.H1.relics.join() === "妈妈镰刀,妈妈母乳"
@@ -259,7 +259,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && H.H1.bgm === "./assets/new-bgm/breaker-besta.b79ed5e5.ogg"
       && H.H1.art === "./assets/demon-castle-enemies/breaker-besta.52e6f816.webp"
       && Object.values(H.H1.chain).every(x => x === "function")
-      && H.H1.meta === "20260915-633", H.H1);
+      && H.H1.meta === "20260915-635", H.H1);
     ck("H2 英雄级真实自动出牌：X=2 暗影奇袭连发不扣淫气 → 妈妈母乳 → 2 张虚无暗杀 → 实体杀，零空转",
       H.H2.plays.filter(p => p.card === "暗影奇袭").length === 2
       && H.H2.plays.some(p => p.card === "妈妈母乳")

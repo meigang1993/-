@@ -28,7 +28,7 @@ const expected = {
   noNoticeIntentFree: ["A6"], noThirdLive: ["A7"],
   noBacklashOwner: ["A6"], noAbyssPerVictim: ["A6"], noMilkTimeStop: ["A6"],
   noIceTimeStop: ["A6"], noHeroicLive: ["A7"],
-  noCurseBadge: ["A6"], noDodgeSkipHook: ["A6"], noFifthLive: ["A7"],
+  noCurseBadge: ["A6"], revertDodgeSkipHook: ["A6"], noFifthLive: ["A7"],
 };
 const injects = {
   noBossData: f => { f.boss = f.boss.replace('id: "breaker_besta"', 'id: "breaker_besta_x"'); },
@@ -115,8 +115,10 @@ const injects = {
   // 611：两处真 BUG 修复任一回退、或第五轮实机漏登，均精准打红。
   noCurseBadge: f => { f.uiStatus = f.uiStatus.replace(
     'status-icon curse-mark', 'status-icon NO-CURSE-MARK'); },
-  noDodgeSkipHook: f => { f.effects = f.effects.replace(
-    '{ showDiscard: true, skipAfterHandLost: true }', '{ showDiscard: true }'); },
+  // 612：撤销误判修复后用「挂回 611 的 skipAfterHandLost」做反向留证，
+  // 误判口径一旦回潮即 A6 精准打红。
+  revertDodgeSkipHook: f => { f.effects = f.effects.replace(
+    '{ showDiscard: true }', '{ showDiscard: true, skipAfterHandLost: true }'); },
   noFifthLive: f => { f.catalog = f.catalog.replace(
     '"test-611-fifth-audit-live.js",', '"test-611-fifth-audit-liveX.js",'); },
 };
