@@ -15,6 +15,8 @@ window.GameBGM = (() => {
   // 但战斗曲已经选中；记录它让加载界面继续播战斗曲，不被 update() 按
   // 「非 battle 视图 → villa」切回大厅 BGM（罗曼+普雷希开局觉醒 / 素材预加载
   // 越慢，开场放大厅曲的窗口越明显）。
+  // 615 时机调整：「继续播战斗曲」改为「只预置曲目、不发声」——加载界面与
+  // 精英/BOSS/特殊对话期间保持静音，对话放行后由 update() 统一淡入。
   let primedBattle = "";
   // 时停等效果可临时挂起 BGM：按 reason 计数，最后一个解除时恢复。
   const suspends = new Set();
@@ -88,6 +90,10 @@ window.GameBGM = (() => {
       if (audio.src) { audio.removeAttribute("src"); audio.load(); }
       return;
     }
+    // 615：加载界面 / 战前对话期间即使改音量设置也不得发声。
+    if (heldForIntro(lastState)) {
+      audio.volume = 0; if (!audio.paused) audio.pause(); return;
+    }
     audio.volume = targetVolume;
     playCurrent();
   }
@@ -97,8 +103,16 @@ window.GameBGM = (() => {
     if (!src) return;
     primedBattle = key;
     current = key; pending = ""; ++fadeId;
-    if (audio.src && audio.src.endsWith(src.replace(/^\.\//, ""))) { audio.volume = 0; playCurrent(); return; }
-    loadSrc(src); audio.currentTime = 0; audio.volume = 0; playCurrent();
+    // 615：只预置曲目与静音、不在加载界面起播；对话放行后 update() 统一淡入。
+    if (audio.src && audio.src.endsWith(src.replace(/^\.\//, ""))) {
+      audio.volume = 0; if (!audio.paused) audio.pause(); return;
+    }
+    loadSrc(src); audio.currentTime = 0; audio.volume = 0;
+    if (!audio.paused) audio.pause();
+  }
+  // 615：加载界面（battleLoading）与战前对话放行前（introSfxPending）统一静音挂起。
+  function heldForIntro(state) {
+    return state?.view === "battleLoading" || !!state?.battle?.introSfxPending;
   }
   function update(state) {
     lastState = state || lastState;
@@ -112,9 +126,11 @@ window.GameBGM = (() => {
       pending = key;
       return;
     }
-    if (state?.battle?.introSfxPending) {
+    if (heldForIntro(state)) {
       if (key !== current) { current = key; pending = ""; loadSrc(src); audio.currentTime = 0; }
-      audio.volume = 0; playCurrent(); return;
+      audio.volume = 0;
+      if (!audio.paused) audio.pause();
+      return;
     }
     if (key === current) { pending = ""; audio.volume = targetVolume; if (audio.paused) playCurrent(); return; }
     if (key === pending) return;
@@ -150,5 +166,5 @@ window.GameBGM = (() => {
   }
   document.addEventListener("pointerdown", unlock, { once: true });
   document.addEventListener("click", unlock, { once: true });
-  return { update, setVolume, unlock, playCurrent, primeBattle, battleTrack, suspend, resume };
+  return { update, setVolume, unlock, playCurrent, primeBattle, battleTrack, suspend, resume, heldForIntro };
 })();

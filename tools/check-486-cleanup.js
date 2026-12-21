@@ -91,7 +91,7 @@ check("D1 485 双并行与 hook 契约未动（check-all 7 项 / 10 token / 不�
       "grep -nP", "game-save-guard.last"].every(k => files.hook.includes(k))
   && !files.hook.includes("checkStat"));
 check("D2 纯工具/记忆轮次：公告仍 150 行、版本戳 596（488 升版）、publish 不含 486 字样",
-  files.notice.split("\n").length === 150 && /20260915-635/.test(files.html)
+  files.notice.split("\n").length === 150 && /20260915-645/.test(files.html)
   && !/486/.test(files.html));
 const total = pass + red.length;
 console.log(`\n486 漏网清理与测试优化护栏  ${pass} / ${total}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));

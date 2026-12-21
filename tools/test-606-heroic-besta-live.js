@@ -250,7 +250,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     });
 
     const H = A;
-    ck("H1 英雄级装配：3900/180/231/210、双饰品、专属 BGM/立绘、真实链与版本戳 20260915-635",
+    ck("H1 英雄级装配：3900/180/231/210、双饰品、专属 BGM/立绘、真实链与版本戳 20260915-645",
       H.H1.heroic === true && H.H1.hp === 3900
       && H.H1.stats.attack === 180 && H.H1.stats.magic === 231 && H.H1.stats.speed === 210
       && H.H1.relics.join() === "妈妈镰刀,妈妈母乳"
@@ -259,7 +259,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && H.H1.bgm === "./assets/new-bgm/breaker-besta.b79ed5e5.ogg"
       && H.H1.art === "./assets/demon-castle-enemies/breaker-besta.52e6f816.webp"
       && Object.values(H.H1.chain).every(x => x === "function")
-      && H.H1.meta === "20260915-635", H.H1);
+      && H.H1.meta === "20260915-645", H.H1);
     ck("H2 英雄级真实自动出牌：X=2 暗影奇袭连发不扣淫气 → 妈妈母乳 → 2 张虚无暗杀 → 实体杀，零空转",
       H.H2.plays.filter(p => p.card === "暗影奇袭").length === 2
       && H.H2.plays.some(p => p.card === "妈妈母乳")
@@ -267,11 +267,13 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && H.H2.plays.some(p => p.card === "实体杀")
       && H.H2.plays.slice(0, 2).every(p => p.intentBefore === 1 && p.intentAfter === 1)
       && H.H2.finalIntent === 0 && H.H2.uses === 2 && H.H2.limit === 2
-      && H.H2.milk === true && H.H2.curses[0] === true
-      && H.H2.hps[0] < 90000 && H.H2.deck.join() === "红"
+      && H.H2.milk === true && H.H2.curses.some(Boolean)
+      && H.H2.hps.some(h => h < 90000) && H.H2.deck.join() === "红"
       && H.H2.steps < 48 && !H.H2.locked
       && H.H2.floats.some(f => f.includes("dark")),
       { plays: H.H2.plays, intent: H.H2.finalIntent, uses: H.H2.uses,
+        limit: H.H2.limit, milk: H.H2.milk, curses: H.H2.curses, hps: H.H2.hps,
+        allyHand: H.H2.allyHand, locked: H.H2.locked,
         deck: H.H2.deck, steps: H.H2.steps, floats: H.H2.floats.slice(0, 6) });
     ck("H3 混沌之力：6 张全豁免；非贝丝妲单位 14/15 张零误弃零错战报；本人落位反噬、时停不反噬",
       H.H3.exempt.count === 0 && H.H3.exempt.per.every(x => x === false)

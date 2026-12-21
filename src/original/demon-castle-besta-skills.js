@@ -136,6 +136,8 @@ window.DemonCastleBestaSkills = (() => {
     if (!isBesta(unit)) return;
     unit.shadowRaidLimit = visible(unit).filter(black).length;
     unit.shadowRaidUses = 0;
+    // 616：专属 AI 的「偷牌/摸牌铺垫」每回合重置，封顶 2 张。
+    if (state?.battle) state.battle.bestaRaidSetup = { turn: state.battle.turn, count: 0 };
   }
   // 606 严格复查：发动条件单一真相源，由结算 / 专属 AI / 限一次置灰守卫共用。
   // 与 597【魔后刺剑】空转同族：通用技能位曾以 60 分抢回【暗影奇袭】，次数用尽后

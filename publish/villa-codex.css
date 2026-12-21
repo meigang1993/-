@@ -49,8 +49,10 @@
 .codex-title small { grid-column: 1 / -1; color: #ffd88d; text-align: center; letter-spacing: 1px; }
 .codex-body { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 12px; }
 .codex-jump { display: grid; align-content: start; gap: 8px; padding: 10px; border-radius: 18px; background: rgba(0,0,0,.16); border: 1px solid rgba(255,215,166,.18); }
-.codex-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); gap: 12px; padding: 4px 4px 18px; }
-.codex-char { position: relative; display: grid; gap: 6px; justify-items: center; min-height: 250px; padding: 12px; border-radius: 18px; background: linear-gradient(160deg, rgba(255,255,255,.1), rgba(255,92,171,.07)); border: 1px solid rgba(255,215,166,.22); text-align: center; }
+.codex-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); grid-auto-rows: max-content; align-items: start; gap: 12px; padding: 4px 4px 18px; }
+/* 614：长解锁条件描述此前溢出固定 250px 卡片、被下一行角色立绘盖住。 */
+.codex-char .unlock-line { position: relative; z-index: 2; max-width: 100%; overflow-wrap: anywhere; line-height: 1.4; }
+.codex-char { position: relative; display: grid; gap: 6px; justify-items: center; min-height: 250px; height: max-content; padding: 12px; border-radius: 18px; background: linear-gradient(160deg, rgba(255,255,255,.1), rgba(255,92,171,.07)); border: 1px solid rgba(255,215,166,.22); text-align: center; }
 .codex-char b { color: #ffe4f3; font-size: 17px; }
 .codex-char p { margin: 0; font-size: 12px; color: #d9c6e4; }
 .codex-portrait { width: 118px; height: 150px; display: grid; place-items: center; padding: 0; overflow: hidden; border-radius: 22px; border: 1px solid rgba(255,215,166,.35); background: radial-gradient(circle, rgba(255,92,171,.22), rgba(69,17,84,.86)); box-shadow: inset 0 0 24px rgba(255,105,180,.1); }

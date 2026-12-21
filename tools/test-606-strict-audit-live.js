@@ -159,8 +159,8 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
         // B3 妈妈母乳 → 2 张虚无暗杀 → 出杀
         reset([K("杀（普攻）", "♠", { noIntentCost: false })], 0);
         out.milk = await runAuto();
-        // B4 冰哈酒（专属 AI ③）→ 本回合杀牌免淫气
-        reset([ICE(), K("杀（普攻）", "♠", { noIntentCost: false })], 1);
+        // B4 冰哈酒（618 后通用评分链）→ 淫气 0 时 86 分先手、本回合杀牌免淫气
+        reset([ICE(), K("杀（普攻）", "♠", { noIntentCost: false })], 0);
         out.ice = await runAuto();
         // B5 暗杀实体牌 → 魔力值暗属性伤害 + 诅咒标记
         reset([ASSASSIN("♥", { noIntentCost: false })], 1,
@@ -233,8 +233,9 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
         logs: B.ice.logs.filter(x => /冰哈酒|淫气/.test(x)).slice(0, 6) });
     ck("B5 暗杀真实效果：等同魔力值伤害 + 诅咒令攻/魔减半",
       B.assassin.plays.some(p => p.card === "暗杀")
-      && B.assassin.curses[0] === true && B.assassin.attackStats[0] === 20
-      && B.assassin.magicStats[0] === 10
+      && B.assassin.curses.some(Boolean)
+      && B.assassin.attackStats.some(v => v === 20)
+      && B.assassin.magicStats.some(v => v === 10)
       && B.assassin.hps.some(h => h < 90000),
       { plays: B.assassin.plays, hps: B.assassin.hps, curses: B.assassin.curses,
         attackStats: B.assassin.attackStats, logs: B.assassin.logs.filter(x => /暗杀|诅咒/.test(x)).slice(0, 6) });

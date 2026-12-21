@@ -57,11 +57,13 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
 
       // T1 文本 / 卡面 / 公告同源
       const skillText = (en.skills || []).find(x => x.name === "暗影奇袭")?.text || "";
-      const notice = (W.UpdateNoticeRecent || []).flatMap(g => g.items || [])
-        .find(t => t.includes("【606 破灭者贝丝妲】")) || "";
+      const notices = (W.UpdateNoticeRecent || []).flatMap(g => g.items || []);
+      const notice = notices.find(t => t.includes("【606 破灭者贝丝妲】")) || "";
+      const noticeAll = notices.join("\n");
+      // 614 描述瘦身：玩家可见文案不写「不消耗淫气」，实现口径由 614 公告条目记录。
       o.T1 = { text: skillText, noIntentCost: raidCard().noIntentCost,
         noticeNoCost: !notice.includes("并消耗1点淫气后弃置"),
-        noticeFree: notice.includes("（不消耗淫气）"),
+        noticeFree: noticeAll.includes("609/612 的不消耗淫气与闪抵消口径一字未动"),
         bundleFree: typeof S.raidReady === "function" };
 
       // T2 淫气 0：仍可发动，且 intent 不变 / 零扣费钩子
@@ -111,8 +113,8 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       return o;
     });
 
-    ck("T1 数据表 / 卡面 / 公告同源：描述「不消耗淫气」、无「需要消耗1点淫气」、零旧称",
-      A.T1.text.includes("不消耗淫气，可以使用闪抵消")
+    ck("T1 614 口径：描述不写「不消耗淫气 / 可以使用闪抵消」，机制仍 noIntentCost、公告记实现口径",
+      !A.T1.text.includes("不消耗淫气") && !A.T1.text.includes("可以使用闪抵消")
       && !A.T1.text.includes("需要消耗1点淫气")
       && A.T1.noIntentCost === true && A.T1.noticeNoCost === true
       && A.T1.noticeFree === true && A.T1.bundleFree === true, A.T1);
@@ -135,9 +137,9 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     ck("T4 省下的淫气正常用于实体杀：技能后仍 1、出杀后扣到 0 且真实造成伤害",
       A.T4.intentAfterRaid === 1 && A.T4.intentAfterSlash === 0
       && A.T4.slashDamage === true && A.T4.spends.length === 1, A.T4);
-    ck("T5 真实链装配与版本戳 20260915-635",
+    ck("T5 真实链装配与版本戳 20260915-645",
       Object.values(A.T5.chain).every(x => x === "function")
-      && A.T5.meta === "20260915-635", A.T5);
+      && A.T5.meta === "20260915-645", A.T5);
     ck("E1 全程零相关 JS 错误",
       errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e)).length === 0,
       errors.slice(0, 5));

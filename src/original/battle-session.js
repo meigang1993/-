@@ -133,19 +133,23 @@ window.BattleSession = ({
     const introWait = window.BattleLines?.intro(state) || 0;
     if (introWait) state.battle.locked = true;
     onStep?.();
-    window.BattleFX?.playBattleStart?.(() => {
+    // 615 BGM 时机：精英/BOSS 对话与战前特殊对话（introWait）结束后才放行 BGM；
+    // 无对话的普通战斗仍在开场 SFX 回调处放行，400 加载态纪律一字不改。
+    const releaseBgm = () => {
       if (!current() || !state.battle) return;
       state.battle.introSfxPending = false;
       window.GameBGM?.unlock?.();
       window.GameBGM?.update(state);
       window.GameBGM?.playCurrent?.();
-    });
+    };
+    window.BattleFX?.playBattleStart?.(() => { if (!introWait) releaseBgm(); });
     await waitEffects();
     if (!current()) return;
     if (introWait) {
       await (typeof introWait.then === "function" ? introWait : wait(introWait));
     }
     if (!current() || !state.battle) return;
+    if (introWait) releaseBgm();
     state.battle.locked = false;
     enemies
       .filter(enemy => enemy.ai === "mechanical_bull_king" && enemy.defenseSystem > 0)

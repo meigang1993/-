@@ -19,6 +19,7 @@ window.BattleAI = (() => {
     } = skillPlan;
     const context = {
       alive,
+      canPlay,
       hpPct,
       visible,
       handLimit,
@@ -89,7 +90,8 @@ window.BattleAI = (() => {
     const einMove = window.DemonCastleBossAI?.aiMove?.(
       aiState, actor, team, foes, rawHand, canPlay, context);
     if (einMove) return einMove;
-    // 606 破灭者贝丝妲：暗影奇袭优先，同样抢在通用饰品技能之前。
+    // 606 破灭者贝丝妲：616 起「资源铺垫 → 暗影奇袭 → 妈妈母乳」三段前置，
+    // 抢在通用饰品技能之前；其余牌（含次数用尽后）一律交回通用 AI 评分链。
     const bestaMove = window.DemonCastleBestaAI?.aiMove?.(
       aiState, actor, team, foes, rawHand, canPlay, context);
     if (bestaMove) return bestaMove;
@@ -98,7 +100,7 @@ window.BattleAI = (() => {
     // normalSkill 仍会在淫气未耗尽时以 60 分返回刺剑（真实 autoEnemy 实机抓到）。
     const einRapier = skill => window.DemonCastleBossAI?.isEin?.(actor)
       && skill?.card?.queenRapier;
-    // 606 严格复查（598 同款纪律）：贝丝妲的【暗影奇袭】全权归专属 AI，
+    // 606 严格复查（598 同款纪律，616 仍有效）：贝丝妲的【暗影奇袭】全权归专属 AI，
     // 通用饰品技能位与通用技能位都不得抢回；次数用尽 / 无合法目标时抢回会结算
     // 失败又不消耗限一次，把 autoEnemy 拖成 48 次空转。发动条件由 raidReady
     // 单一真相源把关（609：本技能不消耗淫气，淫气耗尽不影响发动）。

@@ -64,10 +64,10 @@ check("A5 饰品描述 / 母乳生成 / 离手进消耗堆口径 / 公告内嵌�
 check("A6 同步链：catalog 3 项 / 475 计数 842 / 四处记忆 / 版本戳 579",
   ['"check-576-void-end-turn.js"', '"check-576-injects.js"',
     '"test-576-void-end-turn-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 880")
+  && has(f.audit475, "C.tests.length === 889")
   && has(f.agents, "- **576 虚无属性回合结束消耗") && has(f.diary, "## §576")
   && has(f.english, "576 void cards end-of-turn consumption (canonical)")
-  && has(f.html, "20260915-635"));
+  && has(f.html, "20260915-645"));
 
 // ---------- B VM 真实执行 ----------
 let vmOut = null, vmErr = "";

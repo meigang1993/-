@@ -63,6 +63,25 @@ window.BattleAITactics = (() => {
     if (card.bloodletting) { const intentCap = Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0))), needsIntent = (actor.intent || 0) < intentCap && ((actor.intent || 0) <= 0 || actor.playedSlashThisTurn); return actor.hp > Math.max(1, Math.floor(actor.maxHp * .25)) && needsIntent ? 72 : 0; }
     if (card.armSelf) return (actor.block || 0) < stat(actor, "attack") ? 70 : 24;
     if (card.warHorn) { const intentCap = Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0))), spent = Math.max(0, intentCap - (actor.intent || 0)), size = alive(team).length; return spent > 0 ? 78 + spent * 6 + size * 6 : size >= 2 ? 46 : 0; }
+    // 614 魔王城掉落牌补 AI 评分（571/591/606 落地时漏在覆盖审计之外）：
+    // 淫斗按拼杀目标、淫肉派对按存活敌方数、整理箱按当前手牌、冰哈酒按
+    // 淫气耗尽且手里有需扣淫气的杀牌，四张牌都跨过主流程 70 门槛。
+    if (card.pleasureDuel) return duelTarget(ctx, actor, foes) ? 82 : 24;
+    if (card.pleasureParty) return aliveFoes.length >= 2 ? 96 : aliveFoes.length ? 76 : 0;
+    if (card.organizeBox) return visible(actor) >= 2 ? 74 : 24;
+    // 618：冰哈酒评分与 canPlay 单一真相源对齐。此前只读 actor.hand 的
+    // type==="slash" && !noIntentCost，不看免淫气判据 / 冰哈酒态 / 其它置灰，
+    // 无收益还给 24 分，会在 fallbackTactic（minScore=1）里抢在 ensureSlash
+    // 之前白喝。现只认「现在打不出、给 1 点淫气就打得出」的杀牌（正是冰哈酒
+    // 能解锁的牌）：淫气 0、态未开、非冰冻杀守卫，86 分跨主流程 70 门槛；
+    // 其余一律 0 分整步放弃，杜绝免淫气杀牌 / 淫气充足 / 空手时的白喝。
+    if (card.iceHaLiquor) {
+      if ((actor.intent || 0) > 0 || actor.iceHaNoIntent || actor.frozenSlash
+        || !ctx.canPlay) return 0;
+      const unlockable = (actor.hand || []).some(c => c && c.type === "slash"
+        && !ctx.canPlay(actor, c) && ctx.canPlay({ ...actor, intent: 1 }, c));
+      return unlockable ? 86 : 0;
+    }
     if (card.hybridAttack) return hybridDamageScore(ctx, actor, card, aliveFoes);
     return 0;
   }
@@ -107,6 +126,8 @@ window.BattleAITactics = (() => {
     // aliveFoes 只在 taunt 分支局部声明，这里必须走 ctx.alive(foes)，
     // 否则 targetByPolicy 落空时直接 ReferenceError（护栏字符串断言查不出的真 BUG）。
     if (card.pakikiGlove) return ctx.targetByPolicy(foes) || ctx.alive(foes).slice(0, 1)[0] || actor;
+    if (card.pleasureDuel) return duelTarget(ctx, actor, foes) || ctx.targetByPolicy(foes) || actor;
+    if (card.pleasureParty || card.organizeBox || card.iceHaLiquor) return actor;
     if (card.allyTarget && card.excludeSelf) return ctx.otherAlly(actor, team) || actor;
     if (card.heal || card.healPct || card.teamHealPct || card.drawTeam || card.drawCards || card.charge || card.bloodletting || card.armSelf || card.warHorn || card.demonInvasion) return (card.heal || card.healPct) ? (ctx.healTarget(team) || actor) : actor;
     if (card.statusKey) return statusTarget(ctx.alive(foes), card);

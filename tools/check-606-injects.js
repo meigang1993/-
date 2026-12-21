@@ -88,7 +88,7 @@ const injects = {
     '"test-606-second-audit-live.js",', '"test-606-second-audit-liveX.js",'); },
   // 609：任一「消耗 1 点淫气」残留或新实机漏登即精准打红。
   noIntentFreeText: f => { f.boss = f.boss.replace(
-    "不消耗淫气，可以使用闪抵消。", "需要消耗1点淫气，可以使用闪抵消。"); },
+    "noIntentCost: true", "noIntentCost: false"); },
   noRaidIntentSpend: f => { f.effects = f.effects.replace(
     "// 609 用户稿校正：本技能不消耗淫气；既不扣 intent 也不触发消耗淫气钩子",
     "actor.intent = Math.max(0, (actor.intent || 0) - 1); // 回退扣费"); },
@@ -96,8 +96,7 @@ const injects = {
     "return (actor.shadowRaidUses || 0) < limit && visible(actor).some(black);",
     "return (actor.shadowRaidUses || 0) < limit && (actor.intent || 0) > 0 && visible(actor).some(black);"); },
   noNoticeIntentFree: f => { f.notice = f.notice.replace(
-    "弃置一张黑色牌后弃置有手牌的敌方目标两张牌、可以使用闪抵消（不消耗淫气）",
-    "弃置一张黑色牌并消耗1点淫气后弃置有手牌的敌方目标两张牌、可以使用闪抵消"); },
+    "609/612 的不消耗淫气与闪抵消口径一字未动", "609/612 的技能仍消耗淫气"); },
   noThirdLive: f => { f.catalog = f.catalog.replace(
     '"test-606-no-intent-audit-live.js",', '"test-606-no-intent-audit-liveX.js",'); },
   // 610：三处真 BUG 修复任一回退，或英雄级实机漏登，均精准打红。

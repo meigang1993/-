@@ -48,7 +48,10 @@ window.BattleAISlashPlanner = (() => {
       + (card.biteKill ? (hpPct(actor) < .35 ? 18 : hpPct(actor) < .8 ? 8 : 3) : 0)
       + (card.holy ? (target?.holyScar ? 12 : hpPct(target || {}) > .6 ? 7 : 4) : 0)
       + (card.rageKill && hpPct(actor) < 1 ? ((actor.intent || 0) <= 0 ? 24 : 8) : 0)
-      + (card.fixedRepeats ? 3 : 0);
+      + (card.fixedRepeats ? 3 : 0)
+      // 614 魔王城两张新杀牌：按速度值的速杀、带诅咒与暗属性特效的暗杀。
+      + (card.speedKill && stat(actor, "speed") > stat(actor, statKey) ? 12 : 0)
+      + (card.darkAssassination ? 10 + (target?.curseDebuff ? 0 : 6) : 0);
     return suitBonus + armorBonus + dodgeBonus + relicBonus
       + traitBonus + damage;
   }

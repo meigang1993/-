@@ -4,7 +4,9 @@
 // minScore=70（battle-ai.js 主流程真正会选的门槛）。两者都必须至少命中
 // 一个场景，否则就是「AI 不会用」：要么评分恒 0，要么补了分支却永远卡在
 // fallback 之后。slash 走杀牌规划、response 走自动响应链，单列静态校验。
-// REVERT=<组> 5 组精准打红。
+// 614：魔王城 571/591/606 六张掉落牌此前没进审计（只加载 54 张旧牌），
+// 评分链路也漏补分支；现把三个数据源纳入 VM 装配并加 B3/C3/D3 断言。
+// REVERT=<组> 6 组精准打红。
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -36,10 +38,15 @@ const REPL = {
     ["      return armed || holder || null;", "      return armed || ctx.targetByPolicy(foes) || actor;"],
   ]],
   targetFallback: ["battle-ai-tactics.js", "      return armed || holder || null;", "      return armed || ctx.targetByPolicy(foes) || actor;"],
+  noNewCardBranches: ["battle-ai-tactics.js", [
+    ["if (card.pleasureDuel) return duelTarget", "if (false) return duelTarget"],
+    ["if (card.pleasureParty) return aliveFoes.length >= 2", "if (false) return aliveFoes.length >= 2"],
+  ]],
 };
 const EXPECT = {
   taunt: ["C"], support: ["C"], supportLow: ["D"],
   tauntHand: ["E"], targetFallback: ["E"],
+  noNewCardBranches: ["B", "C", "D"],
 };
 const results = [];
 const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
@@ -48,7 +55,9 @@ const sandbox = { console, window: {} };
 sandbox.window.window = sandbox.window;
 const ctx = vm.createContext(sandbox);
 vm.runInContext("window.GameData = { enemies: {} }; var GameEconomy = { shop: { defaultCardPrice: 1000 } }; window.GameEconomy = GameEconomy;", ctx);
-["data-cards.js", "data-ruins-content.js", "data-tenri-jamin-content.js", "battle-ai-tactics.js"]
+["data-cards.js", "data-ruins-content.js", "data-tenri-jamin-content.js",
+  "data-demon-castle-cards.js", "data-demon-castle-boss-cards.js",
+  "data-demon-castle-besta-cards.js", "battle-ai-tactics.js"]
   .forEach(f => vm.runInContext(D(f), ctx, { filename: f }));
 vm.runInContext(`
   window.CardUtils = {
@@ -123,6 +132,10 @@ const audit = vm.runInContext(`(() => {
       hasBasicKill: u => (u?.hand || []).some(c => c && c.type === "slash"),
       hasMagicKill: () => false, singleKill: c => !!c && c.type === "slash" && !c.sweep,
       ensureSlash: () => slash,
+      // 618：冰哈酒评分与 canPlay 单一真相源对齐，VM 装配同源 stub——
+      // 淫气 0 的实体杀牌不可打出、给 1 点淫气即可打出（冰哈酒要解锁的牌）。
+      canPlay: (a, c) => !!c && !(c.type === "slash" && !c.noIntentCost
+        && (a.intent || 0) <= 0),
     };
   }
   const run = (card, sc, minScore) => {
@@ -156,14 +169,19 @@ const responses = audit.rows.filter(r => r.type === "response");
 const slashes = audit.rows.filter(r => r.type === "slash");
 
 // ---------- A 数据源覆盖 ----------
-check("A", "A1 全库卡牌枚举完整（54 张，含基础/精英/废墟/杰明）",
-  audit.rows.length === 54 && active.length === 26
-  && slashes.length === 21 && responses.length === 7,
+check("A", "A1 全库卡牌枚举完整（60 张，含基础/精英/废墟/杰明/魔王城 6 张）",
+  audit.rows.length === 60 && active.length === 30
+  && slashes.length === 23 && responses.length === 7,
   `total=${audit.rows.length} active=${active.length} slash=${slashes.length} response=${responses.length}`);
 check("A", "A2 场景矩阵 8 组，含「敌人全部空手」反向场景 S7",
   audit.sceneIds.length === 8 && audit.sceneIds.includes("S7"), audit.sceneIds.join("/"));
 check("A", "A3 杰明两张掉落牌都在 cardCodex 里且是主动牌",
   ["嘲讽", "支援"].every(n => active.some(r => r.name === n)));
+check("A", "A4 614 魔王城六张掉落牌全部纳入审计（4 主动 + 2 杀牌）",
+  ["淫斗", "淫肉派对", "速杀", "整理箱", "暗杀", "冰哈酒"]
+    .every(n => audit.rows.some(r => r.name === n))
+  && ["淫斗", "淫肉派对", "整理箱", "冰哈酒"].every(n => active.some(r => r.name === n))
+  && ["速杀", "暗杀"].every(n => slashes.some(r => r.name === n)));
 
 // ---------- B 评分分支静态存在 ----------
 {
@@ -174,6 +192,9 @@ check("A", "A3 杰明两张掉落牌都在 cardCodex 里且是主动牌",
     && !r.effects.some(k => referenced.has(k)));
   check("B", "B1 每张主动牌至少有一个效果字段被 AI 评分链引用",
     orphan.length === 0, orphan.map(r => r.name + ":" + r.effects.join(",")).join(" | "));
+  check("B", "B3 614 魔王城 4 张主动牌效果字段都进入 AI 评分链",
+    ["pleasureDuel", "pleasureParty", "organizeBox", "iceHaLiquor"]
+      .every(k => referenced.has(k)), [...referenced].filter(k => k[0] === "_").join(","));
   check("B", "B2 嘲讽与支援各有 tacticScore / tacticTarget / tacticMove 三处分支",
     /if \(card\.taunt\) \{/.test(src) && /if \(card\.support\) \{/.test(src)
     && /card\._supportCard = weak/.test(src) && (src.match(/if \(card\.taunt\) \{/g) || []).length === 2
@@ -184,6 +205,9 @@ check("A", "A3 杰明两张掉落牌都在 cardCodex 里且是主动牌",
 {
   check("C", "C1 没有任何主动牌评分恒 0（AI 完全不会用）",
     never.length === 0, never.map(r => r.name).join("/"));
+  check("C", "C3 614 魔王城 4 张主动牌都不评分恒 0、可被 tacticMove 选中",
+    ["淫斗", "淫肉派对", "整理箱", "冰哈酒"].every(n => (active.find(r => r.name === n)?.hit1.length || 0) > 0),
+    ["淫斗", "淫肉派对", "整理箱", "冰哈酒"].map(n => n + "=" + (active.find(r => r.name === n)?.hit1.join("/") || "0")).join(" "));
   check("C", "C2 嘲讽与支援都能被 tacticMove 选中",
     ["嘲讽", "支援"].every(n => active.find(r => r.name === n)?.hit1.length > 0),
     ["嘲讽", "支援"].map(n => n + "=" + (active.find(r => r.name === n)?.hit1.join("/") || "0")).join(" "));
@@ -193,6 +217,9 @@ check("A", "A3 杰明两张掉落牌都在 cardCodex 里且是主动牌",
 {
   check("D", "D1 没有任何主动牌只卡在 70 门槛之下（补了分支却不会主动用）",
     lowOnly.length === 0, lowOnly.map(r => `${r.name}(${r.hit1.join("/")})`).join(" | "));
+  check("D", "D3 614 魔王城 4 张主动牌都跨过主流程 70 门槛（补了分支就会用）",
+    ["淫斗", "淫肉派对", "整理箱", "冰哈酒"].every(n => (active.find(r => r.name === n)?.hit70.length || 0) > 0),
+    ["淫斗", "淫肉派对", "整理箱", "冰哈酒"].map(n => n + "=" + (active.find(r => r.name === n)?.hit70.join("/") || "0")).join(" "));
   check("D", "D2 支援评分基础 72 踩过主流程门槛",
     active.find(r => r.name === "支援")?.hit70.length > 0,
     "支援 hit70=" + (active.find(r => r.name === "支援")?.hit70.join("/") || "0"));
@@ -223,8 +250,8 @@ check("A", "A3 杰明两张掉落牌都在 cardCodex 里且是主动牌",
   check("F", "F1 7 张响应牌效果字段都在自动响应链里有引用",
     responses.length === 7 && miss.length === 0,
     miss.map(r => r.name + ":" + r.effects.join(",")).join(" | "));
-  check("F", "F2 21 张杀牌统一走 slash 规划（type=slash 即入候选）",
-    slashes.length === 21 && slashes.every(r => r.type === "slash"));
+  check("F", "F2 23 张杀牌统一走 slash 规划（type=slash 即入候选，含速杀/暗杀）",
+    slashes.length === 23 && slashes.every(r => r.type === "slash"));
 }
 
 const failed = results.filter(r => !r.ok);
