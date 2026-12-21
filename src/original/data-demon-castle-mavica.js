@@ -2,7 +2,7 @@
 // 与 571 同口径：精英挂 window.GameDataDemonCastleElite 数组末尾（data-world
 // 的 concat 自动展平进魔王城自有分组，既有选怪 index 不漂移）。
 // drawPerTurn / initialDraw 存加成值 N（引擎按 2+N / 4+N 结算）。
-// 用户稿「杀意上限」按 312/568 长期口径统一写作「淫气上限」(bloodlust)。
+// 资源上限按 312/568 长期口径统一写作「淫气上限」(bloodlust)。
 // 🔵 触发技按 399 描述契约补「非锁定技，」前缀；⭐ 锁定技带前缀；
 // UI/特效补充（黑色血条）按 614 纪律不写进技能描述。
 // 立绘与 BGM 取自 482/487 素材合集，按内容 SHA256 前 8 位命名接入 publish/assets/。
