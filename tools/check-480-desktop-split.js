@@ -45,15 +45,15 @@ const pieces = files.filter(f => /\.app\.asar\.\d{3}$/.test(f));
 const sizes = Object.fromEntries(files.map(f => [f, fs.statSync(path.join(D, f)).size]));
 // ---------- A 交付物形态 ----------
 // 492 口径夹具同步：480 的「2 ZIP + 2 分片」由用户反馈「360 压缩打不开」演进为
-// 「3 个独立 ZIP（完整项目 part1/part2 + 桌面版 ZIP）」。B 组纪律锚点与 6 组 REVERT 不动。
-check("A1 deliveries 恰好 3 文件 = 3 个独立 ZIP；无 .00N 分片 / .z01 / 裸 asar",
-  files.length === 3 && zips.length === 3 && pieces.length === 0
+// 「4 个独立 ZIP（完整项目 part1/2/3 + 桌面版 ZIP，613 口径 618 落地）」。B 组纪律锚点与 6 组 REVERT 不动。
+check("A1 deliveries 恰好 4 文件 = 4 个独立 ZIP；无 .00N 分片 / .z01 / 裸 asar",
+  files.length === 4 && zips.length === 4 && pieces.length === 0
   && !files.some(f => f.endsWith(".z01") || f.endsWith(".asar"))
   && zips.filter(f => /桌面版/.test(f)).length === 1, files);
 // 565 用户「桌面版不再限制包大小，记住」：取代 564 的 49 MiB 临时放行，
-// 桌面版单 ZIP 不设任何体积上限（仅校验文件非空）；完整项目两件仍三口径全过。
+// 桌面版单 ZIP 不设任何体积上限（仅校验文件非空）；完整项目三件仍三口径全过。
 // B 组纪律锚点与 6 组 REVERT 一字未动。
-check("A2 完整项目两件三口径全过、桌面版不再限制包大小（565 起）",
+check("A2 完整项目三件三口径全过、桌面版不再限制包大小（565 起）",
   Object.entries(sizes).every(([f, v]) => /桌面版/.test(f)
     ? v > 0
     : (v <= 49_000_000 && v < 50_000_000 && v <= 49 * 1024 * 1024)), sizes);
@@ -67,11 +67,11 @@ try {
   zipOk = rows.every(([, bad, n]) => bad === null && n > 0);
   zipDetail = out.trim();
 } catch (e) { zipOk = false; zipDetail = String(e.message).slice(0, 120); }
-check("A3 三个 ZIP 各自独立可解压（真实 ZipFile.testzip 通过）",
+check("A3 四个 ZIP 各自独立可解压（真实 ZipFile.testzip 通过）",
   zipOk && DIS.includes("单独就能解压"), zipDetail);
-// 612：桌面版 ZIP 解压出的 app.asar 与 602 asar 原件逐字节一致（按实测同步）。
+// 618：桌面版 ZIP 解压出的 app.asar 与 618 asar 原件逐字节一致（按实测同步）。
 // 538 / 549 的分片与 SHA 留档在 PACKAGING_DISCIPLINE.md 的 480 历史章节。
-const bak = "/data/workspace/deliveries_backup/612-split/app.asar";
+const bak = "/data/workspace/deliveries_backup/618-split/app.asar";
 const orig = fs.readFileSync(bak);
 const dz = zips.find(f => /桌面版/.test(f));
 let asarFromZip = Buffer.alloc(0);
@@ -82,15 +82,15 @@ if (dz) {
       path.join(D, dz)], { maxBuffer: 80 * 1024 * 1024 }));
   } catch (e) { /* 留到断言里报红 */ }
 }
-check("A4 桌面版 ZIP 解压 app.asar 等于 612 asar 原件且 SHA256 一致",
+check("A4 桌面版 ZIP 解压 app.asar 等于 618 asar 原件且 SHA256 一致",
   !!dz && asarFromZip.equals(orig)
-  && sha(asarFromZip) === "9b5dd3cd2d6e88d9cb93c984c33d27df5a1f909f9bd990ba2d2209dd190f9665",
+  && sha(asarFromZip) === "c58bae5e1a7a218489bdd8ef5fe8d7f26967077904b22faf8892aa6f95230e99",
   { zip: dz, joined: asarFromZip.length, orig: orig.length, sha: sha(asarFromZip) });
 // 576 清理垃圾后的最小备份口径：549-slices / 538 历史备份已移除，
 // 只保留上一版三件 ZIP 与当前版 asar 原件；480 切片例外撤销的历史留档不动。
-check("A5 576 清理后最小备份：旧 602 三件在 deliveries_backup/602/、612 asar 原件在 612-split",
-  fs.readdirSync("/data/workspace/deliveries_backup/602").length === 3
-  && fs.existsSync("/data/workspace/deliveries_backup/612-split/app.asar")
+check("A5 576 清理后最小备份：旧 612 三件在 deliveries_backup/612/、618 asar 原件在 618-split",
+  fs.readdirSync("/data/workspace/deliveries_backup/612").length === 3
+  && fs.existsSync("/data/workspace/deliveries_backup/618-split/app.asar")
   && !fs.existsSync("/data/workspace/deliveries_backup/549-slices"));
 // ---------- B 长期口径已记住 ----------
 check("B1 纪律核心三句：只有 ZIP 能 2 个压缩包 / 桌面版不是压缩包 / 按 50M 字节切片",

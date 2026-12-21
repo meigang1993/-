@@ -55,7 +55,9 @@ const src = f => {
     const pairs = Array.isArray(r[1]) ? r[1] : [[r[1], r[2]]];
     for (const [old, next] of pairs) {
       if (!s.includes(old)) throw new Error(`REVERT=${REVERT} 目标未命中：${old.slice(0, 80)}`);
-      s = s.replace(old, next);
+      // 618 出包轮夹具同步：记忆回执可能在 AGENTS/日记里二次提及锚点，
+    // 注入必须全局替换才能真实模拟「该轮结论完全缺失」，否则 A7 假绿。
+    s = s.split(old).join(next);
     }
   }
   return s;
@@ -67,7 +69,7 @@ const file = f => {
     const pairs = Array.isArray(r[1]) ? r[1] : [[r[1], r[2]]];
     for (const [old, next] of pairs) {
       if (!s.includes(old)) throw new Error(`REVERT=${REVERT} 目标未命中：${old.slice(0, 80)}`);
-      s = s.replace(old, next);
+      s = s.split(old).join(next);
     }
   }
   return s;
