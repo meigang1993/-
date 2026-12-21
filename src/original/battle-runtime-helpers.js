@@ -13,7 +13,11 @@ window.BattleRuntimeHelpers = () => {
   }
   const initialDrawCount = unit => Math.max(0, 4 + (unit.stats.initialDraw || 0));
   const turnDrawCount = unit => Math.max(0, 2 + (unit.stats.drawPerTurn || 0));
+  // 622：与 621 同口径分离。visibleHand=计入上限数（弃牌/溢出），
+  // realHand=真实可见手牌数（自动出牌守卫等「有没有牌」判据）。
+  // 混沌之力 / 黑暗之力让前者恒 0，autoEnemy 若读它会把 AI 选出的普通牌全 break 掉。
   const visibleHand = unit => window.GuestCharacterSkills?.visibleHandCount?.(unit) ?? unit.hand.filter(card => !card._pendingDraw).length;
+  const realHand = unit => window.GuestCharacterSkills?.realHandCount?.(unit) ?? unit.hand.filter(card => !card._pendingDraw).length;
   const handLimit = unit => window.NoaSideEffectSkills?.handLimit?.(unit) ?? Math.max(0, unit.stats.handLimit || 0);
   const countsForLimit = (unit, card) => window.GuestCharacterSkills?.countsForLimit?.(unit, card) ?? true;
   const canDiscardCard = (unit, card) => !!(card && !card._pendingDraw && countsForLimit(unit, card) && window.UnderwaterTrainSkills?.canDiscard?.(unit, card));
@@ -103,6 +107,6 @@ window.BattleRuntimeHelpers = () => {
   return {
     active, allUnits, canDiscardAny, canDiscardCard, discardNeed, handLimit,
     hidePlayed, initialDrawCount, intentMax, isKillCard, nextRoundUnit, order,
-    revealPending, revealPlayed, shiftAnim, tempAttack, turnDrawCount, visibleHand,
+    revealPending, revealPlayed, shiftAnim, tempAttack, turnDrawCount, visibleHand, realHand,
   };
 };

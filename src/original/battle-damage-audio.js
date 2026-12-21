@@ -96,6 +96,7 @@ window.BattleDamageAudio = (() => {
       else if (type === "holy") { [0, .055, .11].forEach((delay, i) => tone(760 + i * 310, .42, "sine", .05, delay, 520 + i * 190)); }
       else if (type === "dark") { tone(92, .42, "sine", .11, 0, 54); tone(138, .34, "triangle", .045, .04, 72); }
       else if (type === "ice") { noise(.14, .09, 4200); [0, .045, .09].forEach((delay, i) => tone(1540 - i * 210, .1, "triangle", .045, delay, 620)); }
+      else if (type === "wind") { noise(.26, .1, 2600); [0, .06, .12].forEach((delay, i) => tone(880 + i * 190, .3, "sine", .05, delay, 1480 + i * 220)); }
       else if (type === "magic") { [0, .055, .12].forEach((delay, i) => tone(920 + i * 280, .48, "sine", .055, delay, 610 + i * 120)); tone(1760, .18, "triangle", .035, .08, 980); }
     } catch (_) {}
   }

@@ -102,11 +102,12 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
     ["card.pleasureDuel", "card.pleasureParty", "card.organizeBox", "card.iceHaLiquor"]
       .every(k => tactics.includes(k))
     && ["card.speedKill", "card.darkAssassination"].every(k => slashPlan.includes(k)));
-  check("A", "A7 AI 覆盖审计已装载 3 个魔王城数据源并锁 60 张 / 30 主动 / 23 杀",
+  check("A", "A7 AI 覆盖审计已装载 4 个魔王城数据源并锁 62 张 / 31 主动 / 24 杀",
     ["data-demon-castle-cards.js", "data-demon-castle-boss-cards.js",
-      "data-demon-castle-besta-cards.js"].every(f => coverage.includes(f))
-    && /audit\.rows\.length === 60 && active\.length === 30/.test(coverage)
-    && /slashes\.length === 23/.test(coverage));
+      "data-demon-castle-besta-cards.js", "data-demon-castle-mavica-cards.js"]
+      .every(f => coverage.includes(f))
+    && /audit\.rows\.length === 62 && active\.length === 31/.test(coverage)
+    && /slashes\.length === 24/.test(coverage));
 }
 
 // ---------- B VM 真实执行：X 次数矩阵 ----------
@@ -205,9 +206,9 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
   const catalog = file("tools/qa-test-catalog.js");
   const audit = file("tools/check-475-memory-test-audit.js");
   const injects = file("tools/check-606-injects.js");
-  check("D", "D1 614 专项实机登记 catalog，475 C1 计数同步 889 / 707",
+  check("D", "D1 614 专项实机登记 catalog，475 C1 计数同步 898 / 710",
     catalog.includes('"test-614-besta-ai-chain-live.js"')
-    && /C\.tests\.length === 889/.test(audit) && /lives\.length === 707/.test(audit));
+    && /C\.tests\.length === 898/.test(audit) && /lives\.length === 710/.test(audit));
   check("D", "D2 614 描述瘦身：数据表 text / 实机 / 注入表同源，公开描述无旧文案",
     (() => {
       const boss = src("data-demon-castle-besta.js");

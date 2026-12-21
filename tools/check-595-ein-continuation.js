@@ -64,7 +64,7 @@ check("A4 公告仍 150 行含【595】 / 版本戳 598 / electron 26.0915.645 /
   && has(f.html, "20260915-645") && has(f.pkg, '"version": "26.0915.645"')
   && ["check-595-ein-continuation.js", "check-595-injects.js",
     "test-595-ein-continuation-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 889")
+  && has(f.audit475, "C.tests.length === 898")
   && has(f.agents, "595 艾恩链断续复查") && has(f.diary, "## §595")
   && has(f.english, "595 second audit") && has(f.live, "595 艾恩链断续复查实机"));
 

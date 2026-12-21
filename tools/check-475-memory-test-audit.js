@@ -125,9 +125,9 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 610 英雄级技能与饰品实机：登记 1 项实机，计数 878→879、lives 700→701。
 // 611 第五轮复查实机：登记 1 项实机，计数 879→880、lives 701→702。
 // 614 贝丝妲 AI / 奇袭次数 / 图鉴排版专项实机：登记 1 项，计数 880→883、lives 702→704。
-check("C1 catalog.validate 通过 / 889 tests / standalone 恰为 10 个 scenes fixture / 707 lives",
-  validateOK && C.tests.length === 889
-  && dangling.length === 0 && lives.length === 707
+check("C1 catalog.validate 通过 / 898 tests / standalone 恰为 10 个 scenes fixture / 710 lives",
+  validateOK && C.tests.length === 898
+  && dangling.length === 0 && lives.length === 710
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()

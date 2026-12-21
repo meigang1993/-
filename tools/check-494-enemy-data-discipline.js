@@ -95,7 +95,7 @@ check("A6 493 护栏与注入表在位、494 两项登记 catalog、475 计数 8
   has(f.guard493, "493 测试战斗选怪护栏") && fs.existsSync(path.join(ROOT, "tools/check-493-injects.js"))
   && has(f.catalog, '"check-494-enemy-data-discipline.js"')
   && has(f.catalog, '"check-494-injects.js"')
-  && has(f.audit475, "C.tests.length === 889")
+  && has(f.audit475, "C.tests.length === 898")
   && has(f.g468, "first.length === 16"));
 
 // ---------- A7 版本戳与公告 ----------

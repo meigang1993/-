@@ -23,7 +23,13 @@ window.UICommonCardCombat = ({ statValue }) => {
     const defense = defenseValue > 0
       ? `<strong class="defense-count" title="防御系统：${defenseValue}">防${defenseValue}</strong>`
       : "";
-    return `<div class="combat-bar" title="生命值：${hp}/${max} 护甲值：${block}${hasDefense ? ` 防御系统：${defenseValue || 0}` : ""}"><span class="bar-hp" style="height:${hpPct}%"></span><span class="bar-defense" style="top:0;height:${defensePct}%"></span><span class="bar-armor" style="top:0;height:${armorPct}%"></span><b>${hp}</b><em>${block || ""}</em>${defense}</div>`;
+    // 620 【削命毒花】：被减少的生命最大值以黑色血条显示在生命条上方
+    // （参考护甲值蓝条）；该 UI 补充按 614 纪律不写进技能描述。
+    const lost = Math.max(0, Math.round(num(unit.maxHpLost)));
+    const lostPct = lost > 0 ? Math.max(4, Math.min(100, (lost / max) * 100)) : 0;
+    const lostBar = lost > 0
+      ? `<span class="bar-mavica-lost" style="top:0;height:${lostPct}%"></span>` : "";
+    return `<div class="combat-bar" title="生命值：${hp}/${max} 护甲值：${block}${lost ? ` 已被削减生命最大值：${lost}` : ""}${hasDefense ? ` 防御系统：${defenseValue || 0}` : ""}"><span class="bar-hp" style="height:${hpPct}%"></span>${lostBar}<span class="bar-defense" style="top:0;height:${defensePct}%"></span><span class="bar-armor" style="top:0;height:${armorPct}%"></span><b>${hp}</b><em>${block || ""}</em>${defense}</div>`;
   }
 
   function previewDamage(actor, card) {

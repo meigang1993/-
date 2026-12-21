@@ -62,7 +62,8 @@ window.BattleTurnStart = ({
       record(state, `${unit.name} 跳过判定阶段和摸牌阶段。`);
       return;
     }
-    if (!repeated) resolveJudgement(unit, state);
+    // 620 飞叶快刀：敌方回合开始时判定（同回合重入不重复发动）。
+    if (!repeated) { window.DemonCastleMavicaSkills?.onEnemyTurnStart?.(state, unit); resolveJudgement(unit, state); }
     battle.phase = 3;
     if (unit.skipDrawPhase) record(state, `${unit.name} 因封魔跳过摸牌阶段。`);
     else if (!repeated) draw(unit, turnDrawCount(unit), battle);

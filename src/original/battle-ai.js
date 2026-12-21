@@ -95,6 +95,10 @@ window.BattleAI = (() => {
     const bestaMove = window.DemonCastleBestaAI?.aiMove?.(
       aiState, actor, team, foes, rawHand, canPlay, context);
     if (bestaMove) return bestaMove;
+    // 620 四大将玛薇卡：阿娜温女王母乳 / 花妖秘药两段前置，其余交回通用链。
+    const mavicaMove = window.DemonCastleMavicaAI?.aiMove?.(
+      aiState, actor, team, foes, rawHand, canPlay, context);
+    if (mavicaMove) return mavicaMove;
     // 598：艾恩的刺剑全权归专属 AI（aiLogic「英雄级：没有淫气后发动」），
     // 通用饰品技能位与通用技能位都不得抢回；597 只屏蔽了前者，
     // normalSkill 仍会在淫气未耗尽时以 60 分返回刺剑（真实 autoEnemy 实机抓到）。
@@ -106,8 +110,11 @@ window.BattleAI = (() => {
     // 单一真相源把关（609：本技能不消耗淫气，淫气耗尽不影响发动）。
     const bestaRaid = skill => window.DemonCastleBestaSkills?.isBesta?.(actor)
       && skill?.card?.shadowRaid;
+    const mavicaMilk = skill => window.DemonCastleMavicaSkills?.isMavica?.(actor)
+      && skill?.card?.alwenQueenMilk;
     const relicSkill = skillMove(actor, team, foes, canPlay, true);
-    if (relicSkill && !einRapier(relicSkill) && !bestaRaid(relicSkill)) return relicSkill;
+    if (relicSkill && !einRapier(relicSkill) && !bestaRaid(relicSkill)
+      && !mavicaMilk(relicSkill)) return relicSkill;
     const characterMoves = [
       // 571 四大将普雷希：女王调教标记后蓄力 + 单体【杀】持续追击。
       () => window.DemonCastleEliteSkills?.aiMove?.(window.state, actor, team, foes, rawHand, canPlay, context),

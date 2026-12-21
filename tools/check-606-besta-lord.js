@@ -158,10 +158,10 @@ check("A6 主链挂点齐备：AI / 技能卡 / 手牌上限 / 失去手牌 / �
   && !has(f.effects, '{ showDiscard: true, skipAfterHandLost: true }')
   && has(f.effects, '612 用户口径校正：打出手中仅有的一张【闪】也算')
   && has(f.lines, 'breaker_besta: { intro:'));
-check("A7 399 全库标签计数同步 43 / 201，catalog 889 / lives 707 / 475 计数同步",
-  has(f.style399, "dataFiles.length === 43 && skills.length === 201")
-  && has(f.audit475, "889 tests") && has(f.audit475, "C.tests.length === 889")
-  && has(f.audit475, "lives.length === 707")
+check("A7 399 全库标签计数同步 44 / 204，catalog 898 / lives 710 / 475 计数同步",
+  has(f.style399, "dataFiles.length === 44 && skills.length === 204")
+  && has(f.audit475, "898 tests") && has(f.audit475, "C.tests.length === 898")
+  && has(f.audit475, "lives.length === 710")
   && ["check-606-besta-lord.js", "check-606-injects.js", "test-606-besta-lord-live.js",
     "test-606-strict-audit-live.js", "test-606-second-audit-live.js",
     "test-606-no-intent-audit-live.js", "test-606-heroic-besta-live.js",

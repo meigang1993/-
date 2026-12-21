@@ -27,7 +27,7 @@ const REPL = {
     "          ctx, actor, mates, foesAlive, resources, () => null, 1);",
     "          ctx, actor, mates, foesAlive, resources, () => null, 999);"],
   noCatalog: ["tools/qa-test-catalog.js", '"test-616-besta-ai-resource-first-live.js",', '"test-616X-live.js",'],
-  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 889", "C.tests.length === 881"],
+  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 898", "C.tests.length === 881"],
   noAgents: [".ohmyagent/AGENTS.md", "616 破灭者贝丝妲 AI", "616X 破灭者贝丝妲 AI"],
   noDiary: ["docs/开发日记.md", "## §616", "## §599"],
   noEnglish: ["docs/original/game-settings.md", "616 canon", "616X canon"],
@@ -96,15 +96,15 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
   check("A", "A5 choose 挂点与 606 bestaRaid 屏蔽仍在，614 评分/杀牌规划一字未动",
     /const bestaMove = window\.DemonCastleBestaAI\?\.aiMove\?\.\(/.test(choose)
     && /if \(bestaMove\) return bestaMove;/.test(choose)
-    && /if \(relicSkill && !einRapier\(relicSkill\) && !bestaRaid\(relicSkill\)\) return relicSkill;/.test(choose)
+    && /if \(relicSkill[\s\S]{0,180}!mavicaMilk\(relicSkill\)\) return relicSkill;/.test(choose)
     && /if \(normalSkill && !einRapier\(normalSkill\) && !bestaRaid\(normalSkill\)\) return normalSkill;/.test(choose)
     && ["card.pleasureDuel", "card.pleasureParty", "card.organizeBox", "card.iceHaLiquor"]
       .every(k => tactics.includes(k))
     && ["card.speedKill", "card.darkAssassination"].every(k => slash.includes(k)));
-  check("A", "A6 616 护栏/实机登记 catalog，475 计数同步 889 / 707",
+  check("A", "A6 616 护栏/实机登记 catalog，475 计数同步 898 / 710",
     catalog.includes('"check-616-besta-ai-resource-first.js"')
     && catalog.includes('"test-616-besta-ai-resource-first-live.js"')
-    && /C\.tests\.length === 889/.test(audit) && /lives\.length === 707/.test(audit));
+    && /C\.tests\.length === 898/.test(audit) && /lives\.length === 710/.test(audit));
   check("A", "A7 公告内嵌【616】仍 150 行、三处记忆同步 616 长期纪律",
     notice.includes("【616 破灭者贝丝妲 AI") && notice.split("\n").length === 150
     && agents.includes("616 破灭者贝丝妲 AI") && diary.includes("## §616")

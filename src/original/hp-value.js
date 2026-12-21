@@ -12,7 +12,10 @@ window.BattleHpValue = (() => {
   const healCap = (unit, amount) =>
     Math.max(0, clean(Math.min(maxHp(unit) - hp(unit), clean(amount))));
   const applyHeal = (unit, healed) => {
-    unit.hp = clean(Math.min(maxHp(unit), hp(unit) + clean(healed)));
+    const before = hp(unit);
+    unit.hp = clean(Math.min(maxHp(unit), before + clean(healed)));
+    // 620 【植物共体】：任一其他角色恢复生命值时，玛薇卡同步恢复等量。
+    window.DemonCastleMavicaSkills?.afterAnyHeal?.(unit, clean(unit.hp - before));
     return unit.hp;
   };
   const applyDamage = (unit, loss) => {

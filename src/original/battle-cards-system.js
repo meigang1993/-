@@ -80,6 +80,8 @@ window.BattleCards = window.BattleCards || (() => {
   }
   function put(b, holder, card, pile = "discard", opts = {}) {
     if (pile === "discard" && (card?.void || card?.copiedByEdis)) pile = "consumed";
+    // 620 【花妖王座】：使用的消耗牌改弃入弃牌堆并摸 1 张（虚无牌不受影响）。
+    pile = window.DemonCastleMavicaSkills?.redirectUsedConsumable?.(b, holder, card, pile) ?? pile;
     // 首次结算即把 uid 归属固化成不可变阵营；原主离场时仍按阵营共享堆归还，
     // 不会回落 holder 造成「我方永久占有敌方牌 / 敌方永久失去」。
     window.CardOwnership?.fix?.(b, card);

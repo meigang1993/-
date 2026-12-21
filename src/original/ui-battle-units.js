@@ -110,7 +110,7 @@ window.GameUIBattleUnits = (U, I) => {
       + (battle.activeUid === unitData.uid && battle.phase > 0 && battle.phase < 6 ? 1 : 0);
     const action = `<span class="action-count" title="本场行动数">${count}</span>`;
     const speech = unitSpeech(unitData, battle);
-    return `<div class="unit-frame"><div class="unit-main ${unitData.side === "ally" ? "ally-main" : "enemy-main"}">${speech}${U.artBox(unitData, "unit-art", unitData.avatar || unitData.art, unitData.face)}${badgeStack(unitData)}${I.jokerSuitMark(unitData)}${I.magicEyeSuitMark(unitData)}${conquerMark(unitData)}${action}${unitData.label ? `<span class="duplicate-label">${U.esc(unitData.label)}</span>` : ""}${gender ? `<span class="gender-mark">${gender}</span>` : ""}${relics}${storedCardBadge(unitData)}${marks}${intent}<span class="hand-count unit-hand"><i></i>${U.handCount(unitData)}/${U.handLimit(unitData)}<i></i></span>${battle.thinkingUid === unitData.uid ? `<span class="thinking-label">思考中</span>` : ""}</div>${U.combatBar(unitData)}</div><div class="unit-name"><b>${U.esc(unitData.name)}</b></div>`;
+    return `<div class="unit-frame"><div class="unit-main ${unitData.side === "ally" ? "ally-main" : "enemy-main"}">${speech}${U.artBox(unitData, "unit-art", unitData.avatar || unitData.art, unitData.face)}${badgeStack(unitData)}${I.jokerSuitMark(unitData)}${I.magicEyeSuitMark(unitData)}${conquerMark(unitData)}${action}${unitData.label ? `<span class="duplicate-label">${U.esc(unitData.label)}</span>` : ""}${gender ? `<span class="gender-mark">${gender}</span>` : ""}${relics}${storedCardBadge(unitData)}${marks}${intent}<span class="hand-count unit-hand"><i></i>${U.realHandCount(unitData)}/${U.handLimit(unitData)}<i></i></span>${battle.thinkingUid === unitData.uid ? `<span class="thinking-label">思考中</span>` : ""}</div>${U.combatBar(unitData)}</div><div class="unit-name"><b>${U.esc(unitData.name)}</b></div>`;
   }
 
   if (!window.GameUIBattleUnitStatus) throw new Error("[ui-battle-units-status] 模块未装配：ui-battle-units-status.js 必须先于 ui-battle-units.js 加载");
@@ -147,7 +147,7 @@ window.GameUIBattleUnits = (U, I) => {
     const mimic = shown.mimicName
       ? `<div class="target-mark mimic-name" title="模仿之音记录：${U.esc(shown.mimicName)}">仿：${U.esc(shown.mimicName)}</div>`
       : "";
-    return `<aside class="active-info">${skills.length ? `<div class="skill-list active-skills">${skills.join("")}</div>` : ""}<div class="active-portrait-shell" data-active-info="${U.esc(shown.uid)}" role="button" tabindex="0" aria-label="查看${U.esc(shown.name)}角色详情">${U.artBox(shown, "portrait large", shown.art, shown.face || shown.name[0])}${badgeStack(shown)}${I.jokerSuitMark(shown)}${I.magicEyeSuitMark(shown)}${conquerMark(shown)}${mimic}${storedCardBadge(shown)}<span class="hand-count unit-hand"><i></i>${U.handCount(shown)}/${U.handLimit(shown)}<i></i></span></div>${U.combatBar(shown)}</aside>`;
+    return `<aside class="active-info">${skills.length ? `<div class="skill-list active-skills">${skills.join("")}</div>` : ""}<div class="active-portrait-shell" data-active-info="${U.esc(shown.uid)}" role="button" tabindex="0" aria-label="查看${U.esc(shown.name)}角色详情">${U.artBox(shown, "portrait large", shown.art, shown.face || shown.name[0])}${badgeStack(shown)}${I.jokerSuitMark(shown)}${I.magicEyeSuitMark(shown)}${conquerMark(shown)}${mimic}${storedCardBadge(shown)}<span class="hand-count unit-hand"><i></i>${U.realHandCount(shown)}/${U.handLimit(shown)}<i></i></span></div>${U.combatBar(shown)}</aside>`;
   }
 
   return { unit, activeInfo };

@@ -82,7 +82,7 @@ check("A4 公告 150 行含【594】 / 版本戳 596 / electron 26.0915.645 / ca
   && has(f.html, "20260915-645") && has(f.pkg, '"version": "26.0915.645"')
   && ["check-594-demon-castle-relock-and-ein-audit.js", "check-594-injects.js",
     "test-594-demon-castle-relock-and-ein-audit-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 889")
+  && has(f.audit475, "C.tests.length === 898")
   && has(f.agents, "594 入口回锁与艾恩链严格复查") && has(f.diary, "## §594")
   && has(f.english, "594 demon castle entry relock and Ein audit") && has(f.live, "discardBatch"));
 

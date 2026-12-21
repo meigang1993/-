@@ -14,7 +14,7 @@ const publish = path.join(root, "publish");
 const failures = [];
 const owners = new Map();
 const reads = new Map();
-const allowedShared = new Set(["GameDataFutureEnemies", "GameDataDemonCastleBoss"]); // 606 双领主数据表同源追加
+const allowedShared = new Set(["GameDataFutureEnemies", "GameDataDemonCastleBoss", "GameDataDemonCastleElite"]); // 606 双领主 / 620 双精英数据表同源追加
 const browserGlobals = new Set(["AudioContext", "Event"]);
 
 function windowProperty(node) {

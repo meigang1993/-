@@ -19,6 +19,11 @@ window.BattleCombatAttackFlow = (api, values) => {
       card._tempIgnoreResponse = true;
       card.ignoreResponse = true;
     }
+    // 620 【风杀】：指定目标时速度大于目标则不可响应（【闪】抵消口径在响应链内）。
+    if (!card.ignoreResponse && window.DemonCastleMavicaSkills?.blocksResponse?.(actor, target, card)) {
+      card._tempIgnoreResponse = true;
+      card.ignoreResponse = true;
+    }
     let base = values.cardPower(card);
     // 复合伤害战术牌（【枪林弹雨】）没有基础伤害字段，伤害全部来自攻击力+魔力加成，
     // 不能只靠 base>0 判断「这张牌会打伤害」，否则删掉基础值后整段结算不会执行。

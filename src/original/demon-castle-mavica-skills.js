@@ -1,0 +1,119 @@
+// 620 四大将玛薇卡：削命毒花 / 飞叶快刀 / 植物共体 / 花妖王座 / 风杀不可响应
+// 挂点（与 606 同款「框架只加一行可选链转发」）：
+//   battle-damage-hit.js  → convertSlashDamage（单体杀伤害改为削生命最大值）
+//   battle-turn-start.js  → onEnemyTurnStart（敌方回合开始时发动飞叶快刀）
+//   hp-value.js           → afterAnyHeal（任一其他角色恢复生命值时同步恢复）
+//   battle-cards-system.js→ redirectUsedConsumable（消耗牌改弃入弃牌堆 + 摸 1 张）
+//   battle-combat-responses.js / battle-damage-attributes.js → 风杀速度不可响应
+// 专用结算（阿娜温女王母乳 / 花妖秘药）在 demon-castle-mavica-card-effects.js，
+// 由 BattleCombatSkillHooks.handleSkillCard 单一转发（347「包装既有 API」口径）。
+// UI 补充（黑色血条显示被削上限）不写进技能描述，按 614 长期纪律只落实现层。
+window.DemonCastleMavicaSkills = (() => {
+  const log = (s, t) => window.BattleLog.add(s, t);
+  const line = (s, u, n, t) => window.BattleLines?.skill?.(s, u, n, t);
+  const has = (u, n) => !!u?.skills?.some(k => k.name === n);
+  const stopped = u => !!window.MieryulaTimeStop?.isSkillDisabled?.(u);
+  const visible = u => (u?.hand || []).filter(c => c && !c._pendingDraw);
+  const units = b => (b?.allies || []).concat(b?.enemies || []);
+  const isMavica = u => u?.ai === "four_general_mavica"
+    || u?.id === "four_general_mavica" || has(u, "削命毒花");
+  const stateOf = b => window.state?.battle === b ? window.state : { battle: b };
+  const equipped = (state, u, name) => !!window.RelicSystem?.hasEquipped?.(state, u, name);
+  const H = () => window.BattleHpValue;
+
+  // ⭐【削命毒花】：使用单体【杀】造成伤害时，把该次伤害改为减少目标生命最大值。
+  // 生命最大值到 0 时目标死亡；被削减的上限本场战斗无法恢复（maxHpBase 留存原值，
+  // 任何治疗/复活都只按已削减的 maxHp 计算，绝不回写 base）。
+  function convertSlashDamage(state, actor, target, card, hpLoss) {
+    if (!(hpLoss > 0) || !isMavica(actor) || stopped(actor)
+      || !has(actor, "削命毒花") || !target || target.side === actor.side) return false;
+    if (!window.CardUtils?.isSingleKill?.(card)) return false;
+    const h = H();
+    const before = h.maxHp(target);
+    const after = Math.max(0, h.clean(before - hpLoss));
+    if (before === after) return false;
+    target.maxHpBase ??= before;
+    target.maxHpLost = h.clean((target.maxHpLost || 0) + (before - after));
+    target.maxHp = after;
+    if (target.stats) target.stats.maxHp = after;
+    target.hp = h.clean(Math.min(h.hp(target), after));
+    if (target.visualHp != null) target.visualHp = h.clean(Math.min(target.visualHp, after));
+    line(state, actor, "削命毒花", target);
+    log(state, `${actor.name} 的削命毒花把${hpLoss}点伤害改为削减${target.name}的生命最大值（${before}→${after}，累计削减${target.maxHpLost}）。`);
+    if (after <= 0) {
+      target.hp = 0;
+      log(state, `${target.name} 的生命最大值降至0，立即死亡。`);
+    }
+    return true;
+  }
+
+  // 🔵【飞叶快刀】：敌方一名角色回合开始时，弃 1 张牌；该角色须弃同名牌，
+  // 否则对其造成等同魔力的风属性伤害。按每个存活玛薇卡、每个敌方回合各判一次。
+  function onEnemyTurnStart(state, unit) {
+    const b = state.battle;
+    if (!b || !unit || b.locked) return;
+    for (const m of units(b)) {
+      if (m.hp <= 0 || m.side === unit.side || !isMavica(m) || stopped(m)
+        || !has(m, "飞叶快刀")) continue;
+      const cost = visible(m)[0];
+      if (!cost) continue;
+      m.hand.splice(m.hand.indexOf(cost), 1);
+      window.BattleCards?.put?.(b, m, cost, "discard", { showDiscard: true });
+      line(state, m, "飞叶快刀", unit);
+      log(state, `${m.name} 发动飞叶快刀，弃置${cost.suit || ""}${cost.name}。`);
+      const same = visible(unit).find(c => c.name === cost.name);
+      if (same) {
+        unit.hand.splice(unit.hand.indexOf(same), 1);
+        window.BattleCards?.put?.(b, unit, same, "discard", { showDiscard: true });
+        log(state, `${unit.name} 弃置同名${same.suit || ""}${same.name}，抵消飞叶快刀。`);
+      } else {
+        const amount = (m.stats?.magic || 0) + (m.tempMagic || 0);
+        log(state, `${unit.name} 没有同名牌，飞叶快刀造成${amount}点风属性伤害。`);
+        window.BattleSystem?.damage?.(state, unit, amount, "飞叶快刀", m,
+          { name: "飞叶快刀", type: "skill", _skill: true, wind: true,
+            magicDamage: true, ignoreResponse: true, noIntentCost: true });
+      }
+    }
+  }
+
+  // ⭐【植物共体】：每当一名其他角色恢复生命值时，玛薇卡也恢复等量。
+  // 挂在 BattleHpValue.applyHeal 的统一出口，直接写 hp 不再走 applyHeal，避免递归。
+  function afterAnyHeal(unit, healed) {
+    const b = window.state?.battle, h = H();
+    if (!b || !(healed > 0)) return;
+    for (const m of units(b)) {
+      if (m === unit || m.hp <= 0 || !isMavica(m) || stopped(m)
+        || !has(m, "植物共体")) continue;
+      const before = h.hp(m);
+      m.hp = h.clean(Math.min(h.maxHp(m), before + h.clean(healed)));
+      const real = h.clean(m.hp - before);
+      if (real <= 0) continue;
+      line(window.state, m, "植物共体");
+      log(window.state, `${m.name} 的植物共体触发，随${unit?.name || "队友"}恢复${real}点生命。`);
+    }
+  }
+
+  // ⭐【花妖王座】：使用的消耗牌不进消耗区、改弃入弃牌堆，且摸 1 张牌。
+  // 虚无牌/伊迪斯拷贝仍按既有口径进消耗区（虚无定义优先，不属「使用消耗牌」）。
+  function redirectUsedConsumable(b, holder, card, pile) {
+    if (pile !== "consumed" || !holder || card?.void || card?.copiedByEdis) return pile;
+    const state = stateOf(b);
+    if (!isMavica(holder) || stopped(holder)
+      || !equipped(state, holder, "花妖王座")) return pile;
+    line(state, holder, "花妖王座");
+    log(state, `${holder.name} 的花妖王座触发，消耗牌改弃入弃牌堆并摸1张牌。`);
+    window.BattleSystem?.draw?.(holder, 1, b);
+    return "discard";
+  }
+
+  // 【风杀】：指定目标时若速度大于目标，此【杀】不可响应（可被【闪】抵消口径不变）。
+  function blocksResponse(actor, target, card) {
+    if (!card?.speedGreaterNoResponse || !actor || !target) return false;
+    const cur = u => (u?.stats?.speed || 0) + (u?.tempSpeed || 0);
+    return cur(actor) > cur(target);
+  }
+
+  return { log, line, has, stopped, visible, units, isMavica, stateOf, equipped,
+    convertSlashDamage, onEnemyTurnStart, afterAnyHeal,
+    redirectUsedConsumable, blocksResponse };
+})();

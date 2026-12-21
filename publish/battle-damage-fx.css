@@ -64,3 +64,10 @@
 @media (prefers-reduced-motion: reduce) {
   .damage-attribute-fx > i, .float-num.critical::after, .unit-art.damage-tint-poison::after, .unit-art.damage-tint-dark::after { animation-duration: var(--battle-ms-500, .5s) !important; }
 }
+
+/* 620 风属性攻击特效（风杀 / 飞叶快刀）：青绿风刃 + 飞叶。 */
+.damage-attribute-wind::before { content: ""; position: absolute; inset: 8%; z-index: 0; border-radius: 14px; background: rgba(120,255,214,.22); box-shadow: inset 0 0 20px rgba(90,240,190,.6); animation: damageTint var(--battle-ms-300, .3s) ease-out both; }
+.damage-wind-blade { left: 4%; top: calc(38% + var(--spread-y)); width: 92%; height: 14%; border-radius: 50%; background: linear-gradient(90deg, transparent, rgba(160,255,225,.95) 35%, rgba(64,214,170,.8) 70%, transparent); transform: rotate(var(--arc-angle)); filter: drop-shadow(0 0 8px #6bffd0); animation: damageWindBlade var(--battle-ms-480, .48s) ease-out both; }
+.damage-wind-leaf { left: calc(var(--x) + var(--spread-x)); top: calc(var(--y) + var(--spread-y)); width: var(--size); height: var(--size); border-radius: 0 80% 0 80%; background: linear-gradient(135deg, #baffdf, #35b98a); transform: rotate(var(--angle)); filter: drop-shadow(0 0 5px #7dffcd); animation: damageWindLeaf var(--battle-ms-550, .55s) ease-out both; }
+@keyframes damageWindBlade { 0% { opacity: 0; transform: translateX(-40%) rotate(var(--arc-angle)) scaleX(.3); } 35% { opacity: 1; } 100% { opacity: 0; transform: translateX(45%) rotate(var(--arc-angle)) scaleX(1.2); } }
+@keyframes damageWindLeaf { 0% { opacity: 0; transform: translate(-30px, 20px) rotate(0) scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(48px, -46px) rotate(420deg) scale(1); } }

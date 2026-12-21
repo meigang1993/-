@@ -4,12 +4,12 @@ window.GuestCharacterSkills = (() => {
   const black = card => card?.suit === "♠" || card?.suit === "♣";
   const isSlash = card => card?.type === "slash" || /杀(?:（[^）]*）)?$/.test(card?.name || "");
   const hasSkill = (unit, name) => (unit?.skills || []).some(skill => skill.name === name);
-  // 状态牌统一不记入手牌上限：所有读取 countsForLimit 的地方（手牌数、弃牌判定、UI 提示）都会排除它。
+  // 状态牌统一不记入手牌上限（【大便】除外）：countsForLimit 读取处（计入上限数 / 弃牌判定 / 提示）都排除它。
   const isStatusCard = card => !!window.BattleStatusCards?.isStatus?.(card);
-  // 【大便】是唯一占用手牌上限的状态牌，其余状态牌一律不计入。
   const countsForLimit = (unit, card) => (!isStatusCard(card) || !!card?.poop)
     && !(unit?.ref === "besta" && hasSkill(unit, "黑暗之力") && black(card)) && window.DemonCastleBestaSkills?.countsForLimit?.(unit, card) !== false;
   const visibleHandCount = unit => visible(unit).filter(card => countsForLimit(unit, card)).length;
+  const realHandCount = unit => visible(unit).length; // 621 两口径分离：visibleHandCount=计入上限数（弃牌/溢出/动画层），realHandCount=真实可见数（UI 显示 / 通用 AI 判据）；混沌之力让前者恒 0，AI 与头像若读它会以为没牌不出牌、显示 0/N。
   const stat = (unit, key) => (unit.stats?.[key] || 0) + (key === "attack" ? (unit.tempAttack || 0) : key === "magic" ? (unit.tempMagic || 0) : 0);
   const line = (state, unit, name, target) => window.BattleLines?.skill(state, unit, name, target);
   const guard = window.GuestOpheliaGuard({ alive, visible, isSlash, line,
@@ -183,6 +183,6 @@ window.GuestCharacterSkills = (() => {
     afterCardPlayed, afterCardResolved,
     afterDamage, afterDodge, resolveEndSpin,
     resolveBattleDrill: window.GuestAilengSkills.resolveBattleDrill,
-    visibleHandCount, countsForLimit,
+    visibleHandCount, realHandCount, countsForLimit,
   };
 })();

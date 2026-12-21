@@ -35,8 +35,12 @@ window.UICommon = (() => {
     + ((character.shock || 0) > 0
       ? `<div class="stat"><span>感电</span><b>${character.shock}层</b></div>` : "");
   const handLimit = unit => window.NoaSideEffectSkills?.handLimit?.(unit) ?? (unit.stats?.handLimit || 5);
+  // 621：头像手牌数显示真实可见张数（含不计入上限的牌）；handCount 仍为
+  // 计入上限口径，专供弃牌阶段 needDiscard / 提示，不被显示改动带偏。
   const handCount = unit => unit.visualHandCount
     ?? window.GuestCharacterSkills?.visibleHandCount?.(unit)
+    ?? (unit.hand || []).filter(card => !card._pendingDraw).length;
+  const realHandCount = unit => window.GuestCharacterSkills?.realHandCount?.(unit)
     ?? (unit.hand || []).filter(card => !card._pendingDraw).length;
   const statTitle = unit => GameData.statDefs.map(([key, name]) => {
     const delta = statTemp(unit, key) + relicBonus(unit, key);
@@ -67,7 +71,7 @@ window.UICommon = (() => {
 
   return {
     statHtml, statValue, formatStat, face: art.face, artBox: art.artBox,
-    handLimit, handCount, statTitle,
+    handLimit, handCount, realHandCount, statTitle,
     ...skills, card, trailCard, combatBar, suitClass, esc, ...relics,
   };
 })();

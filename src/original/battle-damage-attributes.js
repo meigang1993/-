@@ -1,5 +1,5 @@
 window.BattleDamageAttributes = (() => {
-  const order = ["physical", "poison", "thunder", "fire", "holy", "dark", "ice", "pleasure"];
+  const order = ["physical", "poison", "thunder", "fire", "holy", "dark", "ice", "pleasure", "wind"];
   const attackNames = { physical: "物理攻击", magic: "魔法攻击" };
   const names = {
     physical: "物理",
@@ -10,6 +10,7 @@ window.BattleDamageAttributes = (() => {
     dark: "暗",
     ice: "冰",
     pleasure: "快乐",
+    wind: "风",
   };
   const isSlash = card => card?.type === "slash" || /杀(?:（[^）]*）)?$/.test(card?.name || "");
   const hasSkill = (actor, name) => (actor?.skills || []).some(skill => skill.name === name);
@@ -23,6 +24,7 @@ window.BattleDamageAttributes = (() => {
       && (card?._queenTailConverted
         || window.CardUtils?.isPhysicalSingleKill?.(actor, card))) return "magic";
     if (actor?.ai === "mona_eagle_captain" && card.holy && isSlash(card)) return "magic";
+    if (card.wind && (isSlash(card) || card.magicDamage)) return "magic";
     return "physical";
   }
   const isMagic = (...args) => attackType(...args) === "magic";
@@ -42,6 +44,8 @@ window.BattleDamageAttributes = (() => {
     if (card.ice || /(?:冰杀|冰晶|寒冰)/.test(label)) found.add("ice");
     // 快乐属性（帕琦琦）：载荷显式 damageTypes 优先，牌名兜底覆盖转换牌/虚拟牌。
     if (card.pleasure || /(?:淫杀|快乐梦境|梦穴突袭|快乐)/.test(label)) found.add("pleasure");
+    // 620 四大将玛薇卡：风杀 / 飞叶快刀（字段标记 + 牌名兜底，与毒/雷/圣/冰同口径）。
+    if (card.wind || /(?:风杀|飞叶快刀|阿娜温女王)/.test(label)) found.add("wind");
     if (!found.size) found.add("physical");
     return order.filter(type => found.has(type));
   }

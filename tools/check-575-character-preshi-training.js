@@ -49,7 +49,7 @@ check("A3 公告 150 行含【575】 / catalog 3 项 / 475 计数 842 / 四处�
   f.notice.split("\n").length === 150 && has(f.notice, "【575 角色普雷希新技能】")
   && ['"check-575-character-preshi-training.js"', '"check-575-injects.js"',
     '"test-575-character-preshi-training-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 889")
+  && has(f.audit475, "C.tests.length === 898")
   && has(f.agents, "- **575 角色普雷希新技能") && has(f.diary, "## §575")
   && has(f.english, "575 character preshi training (canonical)")
   && has(f.html, "20260915-645"));

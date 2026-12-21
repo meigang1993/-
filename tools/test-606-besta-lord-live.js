@@ -98,7 +98,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && A.artUrl["暗杀"].includes("card-art-dark-assassination.221b7ab3.webp")
       && A.artUrl["冰哈酒"].includes("card-art-ice-ha-liquor.b41f4623.webp"), A.artUrl);
     ck("A4 管家手册讨伐目标 / 自由敌池 / 讨伐掉落同源纳入贝丝妲",
-      A.poolHasBesta && A.poolSize === 7 && A.manualNames.includes("破灭者贝丝妲")
+      A.poolHasBesta && A.poolSize === 8 && A.manualNames.includes("破灭者贝丝妲")
       && A.hasHuntDrop === true && A.unlocks.join() === "暗杀,冰哈酒"
       && A.codex.length === 2, { poolSize: A.poolSize, manualNames: A.manualNames, unlocks: A.unlocks });
     ck("A5 两张掉落牌 / 两件饰品与英雄级掉落饰品挂载就位",

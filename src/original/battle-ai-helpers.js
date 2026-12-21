@@ -5,7 +5,8 @@ window.BattleAIHelpers = (() => {
   const isKill = c => window.CardUtils.isKillCard(c);
   const stat = (u, k) => (u.stats?.[k] || 0) + (k === "attack" ? (u.tempAttack || 0) : k === "magic" ? (u.tempMagic || 0) : 0);
   const hpPct = (u) => u.hp / Math.max(1, u.maxHp || u.stats?.maxHp || 1);
-  const visible = (u) => window.GuestCharacterSkills?.visibleHandCount?.(u) ?? (u.hand || []).filter(c => !c._pendingDraw).length;
+  // 621：AI 判断「有没有牌 / 有几张牌」必须用真实手牌数；上限豁免牌同样是手牌。
+  const visible = (u) => window.GuestCharacterSkills?.realHandCount?.(u) ?? (u.hand || []).filter(c => !c._pendingDraw).length;
   const handLimit = (u) => window.NoaSideEffectSkills?.handLimit?.(u) ?? (u.stats?.handLimit || 5);
   const hasDodge = (u) => (u?.hand || []).some(c => c.name === "闪" && !c._pendingDraw);
   const hasKill = (u) => (u?.hand || []).some(c => isKill(c) && !c._pendingDraw);

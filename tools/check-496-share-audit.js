@@ -128,8 +128,8 @@ check("A5 catalog 842 / 475 计数 842 / 494 A6 同步 833 / 公告仍 150 行 /
   ["check-496-share-audit.js", "check-496-injects.js", "test-496-share-audit-live.js",
     "check-497-daily-bug-discipline.js", "check-497-injects.js", "test-497-side-effects-live.js"]
     .every(k => has(f.catalog, `"${k}"`))
-  && has(f.audit475, "C.tests.length === 889")
-  && has(f.g494, "C.tests.length === 889")
+  && has(f.audit475, "C.tests.length === 898")
+  && has(f.g494, "C.tests.length === 898")
   && f.notice.split("\n").length === 150
   && has(f.html, "20260915-645") && has(f.pkg, '"version": "26.0915.645"'));
 // ---------- B 497 后续新增技能必检清单 ----------

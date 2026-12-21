@@ -61,6 +61,10 @@ const UNCOMPRESSED_SOURCE_AUDIO = Object.freeze({
   // 未压缩未转码，SHA256 与素材台账一致（4,214,444 B）。
   "assets/new-bgm/breaker-besta.b79ed5e5.ogg":
     "b79ed5e50d1e57fbd1912d12510c02ae3a122ef2f8439f30b737d1291cf66988",
+  // 620 四大将玛薇卡精英专属曲：482/487 素材合集「四大将玛薇卡.ogg」逐字节接入，
+  // 未压缩未转码，SHA256 与素材台账一致（4,434,000 B）。
+  "assets/new-bgm/four-general-mavica.c2dec02f.ogg":
+    "c2dec02f275ade8f5809cd72234943b457ca7feb1b6f876671696c7e37324f2a",
 });
 
 function criticalAssets() {

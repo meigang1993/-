@@ -67,7 +67,7 @@ const KEEP = ["345-three-audits-live", "drop-enemy-ids", "jamin-skills-relics-st
   "resistance-audit", "wendy-tutor-pool"].map(s => "check-" + s + ".js");
 check("C1 不删清单：5 个无驱动护栏文件仍在、catalog validate 通过",
   KEEP.every(f => fs.existsSync(path.join(ROOT, "tools", f)))
-  && C.tests.length === 889 && C.standalone.length === 10
+  && C.tests.length === 898 && C.standalone.length === 10
   && (() => { try { C.validate(ROOT); return true; } catch { return false; } })());
 const total = pass + red.length;
 console.log(`\n485 过期清理与并行门禁护栏  ${pass} / ${total}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));

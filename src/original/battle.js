@@ -20,7 +20,7 @@ window.BattleSystem = (() => {
   const {
     active, allUnits, canDiscardAny, canDiscardCard, discardNeed, handLimit,
     hidePlayed, initialDrawCount, intentMax, isKillCard, nextRoundUnit, order,
-    revealPending, revealPlayed, shiftAnim, tempAttack, turnDrawCount, visibleHand,
+    revealPending, revealPlayed, shiftAnim, tempAttack, turnDrawCount, visibleHand, realHand,
   } = runtime;
   const clearBattleLog = state =>
     window.BattleLog?.clear?.(state) || (state.battleLog = []);
@@ -73,6 +73,7 @@ window.BattleSystem = (() => {
     tempAttack,
     turnDrawCount,
     visibleHand,
+    realHand,
     combat,
     draw: session.draw,
     finishBattle: session.finishBattle,

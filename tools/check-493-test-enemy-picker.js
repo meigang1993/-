@@ -159,8 +159,8 @@ check("A8 版本戳 20260915-645 / electron 26.0915.645",
 check("A9 QA catalog 登记 493 三项、475 计数 842、492 C2 同步 833",
   has(f.catalog, '"check-493-test-enemy-picker.js"')
   && has(f.catalog, '"check-493-injects.js"')
-  && has(f.audit475, "C.tests.length === 889")
-  && has(f.g492, "C.tests.length === 889"));
+  && has(f.audit475, "C.tests.length === 898")
+  && has(f.g492, "C.tests.length === 898"));
 
 // ---------- A10 四处记忆与实机登记 ----------
 check("A10 AGENTS 493 / 开发日记 §493 / 英文契约 493 canonical / 493 实机已登记",

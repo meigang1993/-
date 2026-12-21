@@ -168,12 +168,12 @@ window.CardUtils = (() => {
       return card?.scale === "magic" ? "magic"
         : card?.scale === "attack" || slash ? "attack" : "magic";
     }
-    // 459/460 虚拟牌按原牌口径：无 scale 时沿用实体默认分支；三张虚拟 magic 战术牌伤害走专属路径，不依赖本返回值。
+    if (card?.scale === "speed") return "speed";
     if (card?.virtual) return virtualStatKey(card);
     // 【克罗研究记录】_repeat 复制牌按原牌牌面取键，避免 _skill 落到 null 清零加成；
     // hybridAttack 复合牌已在 attackAmount 最前按攻+魔结算，不依赖本返回值。
     if (card?._skill && !card?._repeat) return null;
-    return card?.scale === "magic" ? "magic" : card?.scale === "attack" || slash ? "attack" : "magic";
+    return card?.scale === "speed" ? "speed" : card?.scale === "magic" ? "magic" : card?.scale === "attack" || slash ? "attack" : "magic";
   }
   return {
     cardTypes, cloneEntity, fromEntity, convertAs, copyPlayable, clean, revertConverted,

@@ -68,7 +68,7 @@ check("A5 公告仍 150 行含【596】 / 版本戳 601 / electron 26.0915.645 /
   && has(f.html, "20260915-645") && has(f.pkg, '"version": "26.0915.645"')
   && ["check-596-profit-score-heroic-ein.js", "check-596-injects.js",
     "test-596-heroic-ein-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 889")
+  && has(f.audit475, "C.tests.length === 898")
   && has(f.agents, "596 零头小利评分选牌与英雄级艾恩复查") && has(f.diary, "## §596")
   && has(f.english, "596 canonical") && has(f.live596, "596 英雄级艾恩"));
 

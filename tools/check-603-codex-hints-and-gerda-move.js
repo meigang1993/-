@@ -110,7 +110,7 @@ check("A7 公告内嵌【603】仍 150 行、版本戳与 electron 一致 / cata
   && has(f.english, "603 canonical")
   && ["check-603-codex-hints-and-gerda-move.js", "check-603-injects.js",
     "test-603-codex-hints-and-gerda-move-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 889")
+  && has(f.audit475, "C.tests.length === 898")
   && (() => {
     const V = (f.html.match(/20260915-\d+/) || [])[0];
     return !!V && has(f.pkg, `"version": "26.0915.${V.split("-")[1]}"`);

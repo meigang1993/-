@@ -41,7 +41,7 @@ check("A4 同步链：catalog 842 / 两项实机登记 / 475 计数 842",
   has(f.catalog, '"test-586-profit-picker-live.js"')
   && has(f.catalog, '"test-586-queen-whip-conflict-live.js"')
   && require("./qa-test-catalog").tests.length === 842
-  && has(f.audit475, "C.tests.length === 889"));
+  && has(f.audit475, "C.tests.length === 898"));
 check("A5 公告 150 行且内嵌【586】",
   has(f.notice, "【586 依赖接线 / 女王鞭冲突 / 零头小利复查】")
   && f.notice.split("\n").length === 150);

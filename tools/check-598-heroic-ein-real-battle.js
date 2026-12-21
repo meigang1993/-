@@ -69,7 +69,7 @@ check("A5 公告内嵌【598】仍 150 行 / 版本戳 608 / catalog 3 项 / 475
   && has(f.html, "20260915-645") && has(f.pkg, '"version": "26.0915.645"')
   && ["check-598-heroic-ein-real-battle.js", "check-598-injects.js",
     "test-598-heroic-ein-real-battle-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 889")
+  && has(f.audit475, "C.tests.length === 898")
   && has(f.agents, "598 英雄级艾恩真实战斗验收") && has(f.diary, "## §598")
   && has(f.english, "598 canonical"));
 

@@ -82,6 +82,9 @@ window.BattleAITactics = (() => {
         && !ctx.canPlay(actor, c) && ctx.canPlay({ ...actor, intent: 1 }, c));
       return unlockable ? 86 : 0;
     }
+    // 620 【花妖秘药】：仅当我方有已死亡的其他角色时才有价值，避免白用。
+    if (card.flowerElixir)
+      return (team || []).some(u => u && u.hp <= 0 && u.uid !== actor.uid) ? 88 : 0;
     if (card.hybridAttack) return hybridDamageScore(ctx, actor, card, aliveFoes);
     return 0;
   }
@@ -128,6 +131,8 @@ window.BattleAITactics = (() => {
     if (card.pakikiGlove) return ctx.targetByPolicy(foes) || ctx.alive(foes).slice(0, 1)[0] || actor;
     if (card.pleasureDuel) return duelTarget(ctx, actor, foes) || ctx.targetByPolicy(foes) || actor;
     if (card.pleasureParty || card.organizeBox || card.iceHaLiquor) return actor;
+    if (card.flowerElixir)
+      return (team || []).find(u => u && u.hp <= 0 && u.uid !== actor.uid) || null;
     if (card.allyTarget && card.excludeSelf) return ctx.otherAlly(actor, team) || actor;
     if (card.heal || card.healPct || card.teamHealPct || card.drawTeam || card.drawCards || card.charge || card.bloodletting || card.armSelf || card.warHorn || card.demonInvasion) return (card.heal || card.healPct) ? (ctx.healTarget(team) || actor) : actor;
     if (card.statusKey) return statusTarget(ctx.alive(foes), card);

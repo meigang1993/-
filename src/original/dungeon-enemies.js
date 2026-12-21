@@ -41,6 +41,8 @@ window.DungeonEnemyGroups = (() => {
       // hilde 若不写会落到 groups[id] || [id] 回退（结果同 [id]），此处显式声明以免歧义。
       // 573 魔王城精英：赏金战与正常精英战保持同一固定组合。
       four_general_preshi: window.GameDataDemonCastleEliteGroup,
+      // 620 第二精英：赏金战与正常精英战保持同一固定组合（注意怪物位置）。
+      four_general_mavica: window.GameDataDemonCastleMavicaGroup,
       demon_queen_ein: window.GameDataDemonCastleBossGroup,
       breaker_besta: window.GameDataDemonCastleBestaGroup,
       attack_helicopter: ["merca_tank", "attack_helicopter"],
@@ -142,8 +144,10 @@ window.DungeonEnemyGroups = (() => {
     // 与 347 研究所两领主同款等概率随机；592 起 fixedGroup 只在自有池内解析。
     if (type === "boss") return fixedGroup(pool, diff, type, sample([
       window.GameDataDemonCastleBossGroup, window.GameDataDemonCastleBestaGroup], state), state);
-    // 571：正式精英怪四大将普雷希上线，组合内四只 id 均在自有池。
-    if (type === "elite") return fixedGroup(pool, diff, type, window.GameDataDemonCastleEliteGroup, state);
+    // 571 普雷希 / 620 玛薇卡两组正式精英等概率随机，组合内 id 均在自有池。
+    if (type === "elite") return fixedGroup(pool, diff, type, sample([
+      window.GameDataDemonCastleEliteGroup,
+      window.GameDataDemonCastleMavicaGroup], state), state);
     return [];
   }
   function ruinsEnemies(pool, diff, type, state) {

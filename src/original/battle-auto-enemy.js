@@ -1,14 +1,10 @@
-window.BattleAutoEnemy = ({
-  combat,
-  record,
-  wait,
-  waitEffects,
-  isCurrentState,
-  reactionPending,
-  visibleHand,
-  isKillCard,
-  nextAnim,
-}) => {
+window.BattleAutoEnemy = (deps) => {
+  const { combat, record, wait, waitEffects, isCurrentState, reactionPending,
+    isKillCard, nextAnim } = deps;
+  // 622：守卫按真实可见手牌数（含豁免牌）。缺 deps 时按真实数兜底，
+  // 绝不回落到 visibleHand（计入上限数，豁免态恒 0 会吞掉 AI 选出的普通牌）。
+  const realHand = deps.realHand
+    ?? (u => (u.hand || []).filter(card => !card._pendingDraw).length);
   const ENEMY_AUTO_PLAY_LIMIT = 48;
   const enemyPlayGap = 450;
   const enemyIdleGap = 400;
@@ -26,7 +22,7 @@ window.BattleAutoEnemy = ({
       }
       const move = window.BattleAI?.choose(state.battle, actor, combat.canPlay);
       if (!move?.target || !move.card
-        || (!move.card._skill && visibleHand(actor) === 0)) break;
+        || (!move.card._skill && realHand(actor) === 0)) break;
       if (played) await wait(enemyPlayGap);
       if (!current() || !state.battle || state.battle.locked
         || reactionPending(state.battle) || actor.hp <= 0) return;

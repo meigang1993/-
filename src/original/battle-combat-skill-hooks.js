@@ -13,6 +13,9 @@ window.BattleCombatSkillHooks = (() => {
     // 606 暗影奇袭 / 妈妈母乳 / 冰哈酒。
     if (window.DemonCastleBestaSkills?.handleSkillCard?.(
       state, actor, target, card, api)) return true;
+    // 620 阿娜温女王母乳 / 花妖秘药。
+    if (window.DemonCastleMavicaSkills?.handleSkillCard?.(
+      state, actor, target, card, api)) return true;
     return !!window.BattleCombatEvaHooks?.handleSkillCard?.(
       state, actor, target, card, api);
   }

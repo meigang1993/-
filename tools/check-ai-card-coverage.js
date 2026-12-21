@@ -57,7 +57,8 @@ const ctx = vm.createContext(sandbox);
 vm.runInContext("window.GameData = { enemies: {} }; var GameEconomy = { shop: { defaultCardPrice: 1000 } }; window.GameEconomy = GameEconomy;", ctx);
 ["data-cards.js", "data-ruins-content.js", "data-tenri-jamin-content.js",
   "data-demon-castle-cards.js", "data-demon-castle-boss-cards.js",
-  "data-demon-castle-besta-cards.js", "battle-ai-tactics.js"]
+  "data-demon-castle-besta-cards.js", "data-demon-castle-mavica-cards.js",
+  "battle-ai-tactics.js"]
   .forEach(f => vm.runInContext(D(f), ctx, { filename: f }));
 vm.runInContext(`
   window.CardUtils = {
@@ -109,6 +110,11 @@ const audit = vm.runInContext(`(() => {
     team: [mk("e0", "enemy", 70, 100, [slash]), mk("e1", "enemy", 30, 100, []), mk("e2", "enemy", 100, 100, [])],
     foes: [mk("a0", "ally", 100, 100, [slash, slash]), mk("a1", "ally", 60, 100, [{ name: "闪", type: "response" }]),
            mk("a2", "ally", 100, 100, [slash])] });
+  // 620【花妖秘药】：我方有已阵亡的其他角色才可复活，新增专属反向场景。
+  scenes.push({ id: "S9", actor: mk("e0", "enemy", 80, 100, [slash]),
+    team: [mk("e0", "enemy", 80, 100, [slash]), mk("e1", "enemy", 0, 100, [])],
+    foes: [mk("a0", "ally", 100, 100, [slash]),
+           mk("a1", "ally", 100, 100, [{ name: "闪", type: "response" }])] });
   function buildCtx(sc) {
     const { actor, team, foes } = sc;
     const alive = us => (us || []).filter(u => u && u.hp > 0);
@@ -169,12 +175,13 @@ const responses = audit.rows.filter(r => r.type === "response");
 const slashes = audit.rows.filter(r => r.type === "slash");
 
 // ---------- A 数据源覆盖 ----------
-check("A", "A1 全库卡牌枚举完整（60 张，含基础/精英/废墟/杰明/魔王城 6 张）",
-  audit.rows.length === 60 && active.length === 30
-  && slashes.length === 23 && responses.length === 7,
+check("A", "A1 全库卡牌枚举完整（62 张，含基础/精英/废墟/杰明/魔王城 8 张）",
+  audit.rows.length === 62 && active.length === 31
+  && slashes.length === 24 && responses.length === 7,
   `total=${audit.rows.length} active=${active.length} slash=${slashes.length} response=${responses.length}`);
-check("A", "A2 场景矩阵 8 组，含「敌人全部空手」反向场景 S7",
-  audit.sceneIds.length === 8 && audit.sceneIds.includes("S7"), audit.sceneIds.join("/"));
+check("A", "A2 场景矩阵 9 组，含「敌人全部空手」反向场景 S7 与「已阵亡队友」S9",
+  audit.sceneIds.length === 9 && audit.sceneIds.includes("S7")
+  && audit.sceneIds.includes("S9"), audit.sceneIds.join("/"));
 check("A", "A3 杰明两张掉落牌都在 cardCodex 里且是主动牌",
   ["嘲讽", "支援"].every(n => active.some(r => r.name === n)));
 check("A", "A4 614 魔王城六张掉落牌全部纳入审计（4 主动 + 2 杀牌）",
@@ -182,6 +189,12 @@ check("A", "A4 614 魔王城六张掉落牌全部纳入审计（4 主动 + 2 杀
     .every(n => audit.rows.some(r => r.name === n))
   && ["淫斗", "淫肉派对", "整理箱", "冰哈酒"].every(n => active.some(r => r.name === n))
   && ["速杀", "暗杀"].every(n => slashes.some(r => r.name === n)));
+
+check("A", "A5 620 玛薇卡两张掉落牌纳入审计且花妖秘药只在有阵亡队友时评分",
+  ["风杀", "花妖秘药"].every(n => audit.rows.some(r => r.name === n))
+  && slashes.some(r => r.name === "风杀")
+  && (active.find(r => r.name === "花妖秘药")?.hit1.join("/") || "") === "S9"
+  && (active.find(r => r.name === "花妖秘药")?.hit70.join("/") || "") === "S9");
 
 // ---------- B 评分分支静态存在 ----------
 {
@@ -250,8 +263,8 @@ check("A", "A4 614 魔王城六张掉落牌全部纳入审计（4 主动 + 2 杀
   check("F", "F1 7 张响应牌效果字段都在自动响应链里有引用",
     responses.length === 7 && miss.length === 0,
     miss.map(r => r.name + ":" + r.effects.join(",")).join(" | "));
-  check("F", "F2 23 张杀牌统一走 slash 规划（type=slash 即入候选，含速杀/暗杀）",
-    slashes.length === 23 && slashes.every(r => r.type === "slash"));
+  check("F", "F2 24 张杀牌统一走 slash 规划（type=slash 即入候选，含速杀/暗杀/风杀）",
+    slashes.length === 24 && slashes.every(r => r.type === "slash"));
 }
 
 const failed = results.filter(r => !r.ok);

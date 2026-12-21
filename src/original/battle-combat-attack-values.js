@@ -13,7 +13,8 @@ window.BattleCombatAttackValues = api => {
     // 放在最前也保证【克罗研究记录】的 _repeat 复制牌与原牌同口径，不再出现数值漂移。
     const bonus = card.hybridAttack && card.type === "tactic" ? attack + magic
       : statKey === "magic" ? magic
-        : statKey === "attack" ? attack
+        : statKey === "speed" ? statOf(actor, "speed")
+          : statKey === "attack" ? attack
           : card.virtual ? attack
             // 【克罗研究记录】的额外结算复制牌带 _skill（用于跳过"从手牌移出"、
             // 并阻止再次触发额外结算），但它结算的仍是原牌的效果，伤害加成必须照算。
