@@ -72,7 +72,11 @@ window.BattleCombatTargeting = (deps, hooks) => {
     clearSelection(b); b.selectedSkillCard = card; return true;
   }
   function chooseTarget(state, targetUid) {
-    const b = state.battle, actor = deps.active(b), units = b?.allies.concat(b.enemies) || [], target = units.find(u => u.uid === targetUid && u.hp > 0), source = b?.selectedSkillCard || actor?.hand[b?.selectedCardIndex], card = effectiveCard(actor, source);
+    const b = state.battle, actor = deps.active(b), units = b?.allies.concat(b.enemies) || [], source = b?.selectedSkillCard || actor?.hand[b?.selectedCardIndex], card = effectiveCard(actor, source);
+    // 623【花妖秘药】：目标是「已死亡的我方其他角色」，不能套用 hp>0 的
+    // 通用目标判据（否则玩家侧永远选不中死者、牌白拿在手里）。
+    const target = units.find(u => u.uid === targetUid
+      && (u.hp > 0 || !!card?.flowerElixir));
     if (!b || b.locked || !actor || actor.side !== "ally" || !source || !canUseSkillNow(b, actor, card) || (b.selectedCardIndex == null && !b.selectedSkillCard) || !target || (card.targetless && !card.allyTarget && !card.extract && !card.mimicVoice && !card.speedAssault && !card.idolKiss && !card.crazyShooting) || !canPlay(actor, source, b)) return false;
     if (card.comboAttack) { if (!b.comboPartnerUid) { if (target.side !== actor.side || target.uid === actor.uid) return false; b.comboPartnerUid = targetUid; b.pendingTargetUid = null; return true; } if (target.side === actor.side) return false; b.pendingTargetUid = targetUid; return true; }
     if (card.borrowSlash) { if (!b.comboPartnerUid) { if (target.side !== actor.side || target.uid === actor.uid || !hasVisibleHand(target)) return false; b.comboPartnerUid = targetUid; b.pendingTargetUid = null; return true; } if (target.side === actor.side) return false; b.pendingTargetUid = targetUid; return true; }
@@ -119,7 +123,7 @@ window.BattleCombatTargeting = (deps, hooks) => {
     // 玩家既出不了牌也结束不了回合。
     if (b?.noaCharmDiscard) return false;
     const actor = deps.active(b), source = b.selectedSkillCard || actor?.hand[b.selectedCardIndex], card = effectiveCard(actor, source);
-    if (b.selectedCardIndex == null && !b.selectedSkillCard) return false; if (needsSingleHand(b.selectedSkillCard) && b.selectedCardIndex == null) return false; if ((card?.elranaBag || card?.ailengBet) && !(card._bagIndexes || b.selectedBagIndexes || []).length) return false; if (card?.armyOrder && !window.BakarSkills?.validArmyOrder?.(actor, card._bagIndexes || b.selectedBagIndexes)) return false; if (card?.allyTarget && !card.supportChoice && !card.bertisWhip && !card.aceContribution && onlySelfAlive(b, actor)) b.pendingTargetUid = actor.uid; if (card?.comboAttack && (!b.pendingTargetUid || !comboPartner(b, actor))) return false; if (card?.borrowSlash && !hasVisibleHand(comboPartner(b, actor))) return false; if (card?.magicBullet && !hasMagicBulletCard(opposingUnits(b, actor).find(unit => unit.uid === b.pendingTargetUid))) return false; if (card?.soulChain && (b.pendingTargetUids || []).length < soulChainNeed(b, actor)) return false; if ((!card?.targetless || card?.allyTarget) && !b.pendingTargetUid) return false;
+    if (b.selectedCardIndex == null && !b.selectedSkillCard) return false; if (needsSingleHand(b.selectedSkillCard) && b.selectedCardIndex == null) return false; if ((card?.elranaBag || card?.ailengBet) && !(card._bagIndexes || b.selectedBagIndexes || []).length) return false; if (card?.armyOrder && !window.BakarSkills?.validArmyOrder?.(actor, card._bagIndexes || b.selectedBagIndexes)) return false; if (card?.allyTarget && !card.flowerElixir && !card.supportChoice && !card.bertisWhip && !card.aceContribution && onlySelfAlive(b, actor)) b.pendingTargetUid = actor.uid; if (card?.comboAttack && (!b.pendingTargetUid || !comboPartner(b, actor))) return false; if (card?.borrowSlash && !hasVisibleHand(comboPartner(b, actor))) return false; if (card?.magicBullet && !hasMagicBulletCard(opposingUnits(b, actor).find(unit => unit.uid === b.pendingTargetUid))) return false; if (card?.soulChain && (b.pendingTargetUids || []).length < soulChainNeed(b, actor)) return false; if ((!card?.targetless || card?.allyTarget) && !b.pendingTargetUid) return false;
     const targetArg = (card?.soulChain || b.mantisExtraPickable)
       ? (b.pendingTargetUids || [b.pendingTargetUid]).filter(Boolean) : b.pendingTargetUid;
     const partnerUid = b.comboPartnerUid;

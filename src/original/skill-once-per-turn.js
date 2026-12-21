@@ -35,6 +35,8 @@ window.SkillOncePerTurn = (() => {
     ["magicEye", "usedMagicEye"], ["queenRapier", "usedQueenRapier"],
     // 606 破灭者贝丝妲【妈妈母乳】出牌阶段限一次。
     ["motherMilk", "usedMotherMilk"],
+    // 620/623【阿娜温女王母乳】：出牌阶段限一次，随 resetBeginTurn 清零。
+    ["alwenQueenMilk", "usedAlwenQueenMilk"],
   ];
   const SPECIAL = [
     // 【快乐梦境】/【淫技技师手套】的限一次标记存的是「发动时的 battle.turn」

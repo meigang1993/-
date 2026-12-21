@@ -19,7 +19,7 @@ window.DemonCastleMavicaAI = (() => {
     if (!actor.usedAlwenQueenMilk && equipped(s, actor, "阿娜温女王母乳")) {
       const team = actor.side === "enemy" ? s.battle?.enemies : s.battle?.allies;
       const hurt = (team || []).some(u => u && u.hp > 0 && u.hp < (u.maxHp || u.stats?.maxHp || 0));
-      const hasPair = hand.some((a, i) => hand.slice(i + 1).some(b => S().sameSuit(a, b)));
+      const hasPair = !!S().milkPair(actor);
       if (hurt && hasPair) return { card: { name: "阿娜温女王母乳", type: "tactic",
         _skill: true, alwenQueenMilk: true, targetless: true,
         noIntentCost: true, icon: "⚔️" }, target: actor };

@@ -227,11 +227,11 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && C.C5.assassin.floats.includes("dark")
       && C.C5.expired.attack === 40 && C.C5.expired.magic === 20
       && C.C5.expired.debuff === false, C.C5);
-    ck("C6 英雄级装配与版本戳 20260915-645",
+    ck("C6 英雄级装配与版本戳 20260915-659",
       C.C6.heroic === true && C.C6.hp === 3900
       && C.C6.attack === 180 && C.C6.magic === 231
       && C.C6.relics.join() === "妈妈镰刀,妈妈母乳"
-      && C.C6.meta === "20260915-645", C.C6);
+      && C.C6.meta === "20260915-659", C.C6);
     ck("E1 全程零相关 JS 错误",
       errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e)).length === 0,
       errors.slice(0, 5));

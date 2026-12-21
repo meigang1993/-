@@ -55,6 +55,9 @@ window.BattleTurnState = (() => {
     // 606 贝丝妲：限一次 / 限 X 次 / 冰哈酒本回合态与诅咒到期同批清零。
     unit.usedMotherMilk = false; unit.shadowRaidUses = 0; unit.shadowRaidLimit = 0;
     unit.iceHaNoIntent = false;
+    // 623【阿娜温女王母乳】：出牌阶段限一次标记随回合开始清零（489 同款）。
+    // 620 漏登本表，发动一次后整场战斗都置灰、AI 也不再返回，等同整场限一次。
+    unit.usedAlwenQueenMilk = false;
     window.DemonCastleBestaSkills?.expireCurse?.(unit, b);
     if (unit?.ref !== "roman") unit.intentMaxBonus = 0;
     unit.evaSlashThisTurn = 0; if (unit.shockHandCannonReady) unit.shockHandCannonExpiresThisTurn = true;

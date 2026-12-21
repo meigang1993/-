@@ -97,8 +97,8 @@ check("A7 公告首期内嵌【490】仍 150 行、四处同步、catalog 3 项�
   && has(f.catalog, '"check-490-demon-castle-recheck.js"')
   && has(f.catalog, '"check-490-injects.js"')
   && has(f.catalog, '"test-490-demon-castle-recheck-live.js"')
-  && has(f.audit475, "C.tests.length === 898")
-  && has(f.html, "20260915-645"));
+  && has(f.audit475, "C.tests.length === 910")
+  && has(f.html, "20260915-659"));
 
 // ---------- B VM 真实执行 ----------
 let vmOk = true, vmDetail = "";

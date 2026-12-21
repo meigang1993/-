@@ -20,9 +20,14 @@ window.BattleCombatAttackFlow = (api, values) => {
       card.ignoreResponse = true;
     }
     // 620 【风杀】：指定目标时速度大于目标则不可响应（【闪】抵消口径在响应链内）。
+    // 625：旧写法直接置 ignoreResponse，而 battle-damage-resolution 的响应候选
+    // 被 ignoreResponse 整段清空，连卡面承诺的「可以被【闪】抵消」一起封掉，
+    // 目标手里有闪也白挨伤害（620 实机只验了函数与 CSS，没验真实抵消链）。
+    // 现改置 speedNoResponse 临时标记：响应链按 BattleDamage.responseRule 把候选
+    // 收窄到【闪】，其它响应牌仍不可响应，战报与 clearPlayFlags 清理同源。
     if (!card.ignoreResponse && window.DemonCastleMavicaSkills?.blocksResponse?.(actor, target, card)) {
-      card._tempIgnoreResponse = true;
-      card.ignoreResponse = true;
+      card._tempSpeedNoResponse = true;
+      card.speedNoResponse = true;
     }
     let base = values.cardPower(card);
     // 复合伤害战术牌（【枪林弹雨】）没有基础伤害字段，伤害全部来自攻击力+魔力加成，

@@ -14,7 +14,7 @@ const injects = {
   noCardsCountsForHand: f => { f.cardsSystem = f.cardsSystem.split("function countsForHand(unit, card)").join("function countsForHandX(unit, card)"); },
   noNotice: f => { f.notice = f.notice.split("【622 黑暗之力同类复查 / 英雄级贝丝妲出牌】").join("【622X 黑暗之力同类复查 / 英雄级贝丝妲出牌】"); },
   noCatalog: f => { f.catalog = f.catalog.split('"check-622-dark-power-exempt.js"').join('"check-622-dark-power-exempt-x.js"'); },
-  noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 898").join("C.tests.length === 897"); },
+  noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 910").join("C.tests.length === 897"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

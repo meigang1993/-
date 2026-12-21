@@ -60,7 +60,8 @@ window.BattleCardPlayability = deps => {
         : card?.evaMasterwork ? "魔王名器"
           : card?.armyOrder ? "军令状" : card?.queenMilk ? "魅魔女王母乳"
             : card?.ghoulBreast ? "尸女乳房"
-              : card?.queenRapier ? "魔后刺剑" : card?.motherMilk ? "妈妈母乳" : null;
+              : card?.queenRapier ? "魔后刺剑" : card?.motherMilk ? "妈妈母乳"
+            : card?.alwenQueenMilk ? "阿娜温女王母乳" : null;
   function activeRelicUnavailable(actor, card, battle) {
     const relic = activeRelicOf(card);
     if (!relic) return false;
@@ -117,6 +118,16 @@ window.BattleCardPlayability = deps => {
     // 模块缺失时不置灰，避免 VM 夹具误拦（同 IvandiCommon 口径）。
     if (card.queenRapier && window.DemonCastleBossCardEffects?.consumablesOf
       && !window.DemonCastleBossCardEffects.consumablesOf(actor).length) return true;
+    // 623【阿娜温女王母乳】：没有 2 张同花色可见牌时整张技能卡置灰，
+    // 否则通用技能位返回发动不了的卡、结算失败又不消耗限一次（606 严格复查纪律）。
+    // 与结算 / 专属 AI / 置灰共用 DemonCastleMavicaSkills.milkPair 单一真相源；
+    // 模块缺失时不置灰，避免 VM 夹具误拦（同 consumablesOf 口径）。
+    if (card.alwenQueenMilk && window.DemonCastleMavicaSkills?.milkPair
+      && !window.DemonCastleMavicaSkills.milkPair(actor)) return true;
+    // 623【花妖秘药】：没有已死亡的其他同阵营角色时整张牌置灰（309 嘲讽同款），
+    // 避免选了牌却点谁都没反应、牌还被移出手牌进消耗区。
+    if (card.flowerElixir && !sameSideUnits(battle, actor)
+      .some(unit => unit.uid !== actor?.uid && unit.hp <= 0)) return true;
     if (card.arsenal && !sameSideUnits(battle, actor).some(unit => unit.uid !== actor.uid && unit.hp > 0)) return true;
     if (card.bertisTakeFood && !(battle.allies || []).some(unit => unit.ref === "bertis" && unit.hp > 0 && (unit.food || 0) > 0)) return true;
     if (card.comboAttack && !canComboAttack(battle, actor, card)) return true;

@@ -50,7 +50,7 @@ const ck = (n, ok, d) => {
       && A.stats[2].join("/") === "440/65/52/55/1/4/1/1"
       && A.stats[3].join("/") === "310/47/60/50/1/3/2/2"
       && A.skills.flat().join("/") === "精华喷射/替身术/剑心/打针"
-      && A.mod === "function" && A.once === "function" && A.meta === "20260915-645", A);
+      && A.mod === "function" && A.once === "function" && A.meta === "20260915-659", A);
     const ART = await page.evaluate(`(() => Promise.all((window.GameDataDemonCastleEnemies || [])
       .map(e => new Promise(res => { const im = new Image();
         im.onload = () => res([e.id, im.naturalWidth, im.naturalHeight]);

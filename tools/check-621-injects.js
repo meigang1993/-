@@ -15,7 +15,7 @@ const injects = {
   noTacticsVisible: f => { f.tactics = f.tactics.split("if (card.organizeBox) return visible(actor) >= 2 ? 74 : 24;").join("if (card.organizeBox) return 74;"); },
   noNotice: f => { f.notice = f.notice.split("【621 手牌上限豁免牌识别】").join("【621X 手牌上限豁免牌识别】"); },
   noCatalog: f => { f.catalog = f.catalog.split('"check-621-hand-limit-exempt.js"').join('"check-621-hand-limit-exempt-x.js"'); },
-  noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 898").join("C.tests.length === 893"); },
+  noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 910").join("C.tests.length === 893"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

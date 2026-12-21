@@ -20,17 +20,33 @@ window.DemonCastleMavicaSkills = (() => {
   const stateOf = b => window.state?.battle === b ? window.state : { battle: b };
   const equipped = (state, u, name) => !!window.RelicSystem?.hasEquipped?.(state, u, name);
   const H = () => window.BattleHpValue;
+  const h_clean = v => Math.max(0, Number(v) || 0);
+
+  // 623【阿娜温女王母乳】发动条件单一真相源：第一对同花色可见手牌。
+  // 结算 / 专属 AI / canPlay 置灰三处共用，杜绝「返回发动不了的卡」空转。
+  function milkPair(actor) {
+    const hand = visible(actor);
+    for (let i = 0; i < hand.length; i++)
+      for (let j = i + 1; j < hand.length; j++)
+        if (hand[i]?.suit && hand[i].suit === hand[j]?.suit)
+          return [hand[i], hand[j]];
+    return null;
+  }
 
   // ⭐【削命毒花】：使用单体【杀】造成伤害时，把该次伤害改为减少目标生命最大值。
   // 生命最大值到 0 时目标死亡；被削减的上限本场战斗无法恢复（maxHpBase 留存原值，
   // 任何治疗/复活都只按已削减的 maxHp 计算，绝不回写 base）。
-  function convertSlashDamage(state, actor, target, card, hpLoss) {
-    if (!(hpLoss > 0) || !isMavica(actor) || stopped(actor)
+  // 623：护甲值伤害同样算「造成的伤害」（581/594/600 真实命中口径）。
+  // 此前只按 hpLoss，护甲全额吸收时 hpLoss=0 → 削命毒花整段不发动，
+  // 战报仍写「造成0伤害（护甲抵消X）」，白打一次单体杀。
+  function convertSlashDamage(state, actor, target, card, hpLoss, blocked = 0) {
+    const loss = h_clean(hpLoss) + h_clean(blocked);
+    if (!(loss > 0) || !isMavica(actor) || stopped(actor)
       || !has(actor, "削命毒花") || !target || target.side === actor.side) return false;
     if (!window.CardUtils?.isSingleKill?.(card)) return false;
     const h = H();
     const before = h.maxHp(target);
-    const after = Math.max(0, h.clean(before - hpLoss));
+    const after = Math.max(0, h.clean(before - loss));
     if (before === after) return false;
     target.maxHpBase ??= before;
     target.maxHpLost = h.clean((target.maxHpLost || 0) + (before - after));
@@ -39,7 +55,7 @@ window.DemonCastleMavicaSkills = (() => {
     target.hp = h.clean(Math.min(h.hp(target), after));
     if (target.visualHp != null) target.visualHp = h.clean(Math.min(target.visualHp, after));
     line(state, actor, "削命毒花", target);
-    log(state, `${actor.name} 的削命毒花把${hpLoss}点伤害改为削减${target.name}的生命最大值（${before}→${after}，累计削减${target.maxHpLost}）。`);
+    log(state, `${actor.name} 的削命毒花把${loss}点伤害改为削减${target.name}的生命最大值（${before}→${after}，累计削减${target.maxHpLost}）。`);
     if (after <= 0) {
       target.hp = 0;
       log(state, `${target.name} 的生命最大值降至0，立即死亡。`);
@@ -109,11 +125,14 @@ window.DemonCastleMavicaSkills = (() => {
   // 【风杀】：指定目标时若速度大于目标，此【杀】不可响应（可被【闪】抵消口径不变）。
   function blocksResponse(actor, target, card) {
     if (!card?.speedGreaterNoResponse || !actor || !target) return false;
-    const cur = u => (u?.stats?.speed || 0) + (u?.tempSpeed || 0);
+    // 625：旧口径自加 tempSpeed（全库零写入的幽灵字段），与风杀伤害
+    // statOf(actor,"speed") / BattleHpValue.currentStat 漂移；现统一走全库真相源。
+    const cur = u => window.BattleHpValue?.currentStat?.(u, "speed")
+      ?? Math.max(0, Number(u?.stats?.speed) || 0);
     return cur(actor) > cur(target);
   }
 
   return { log, line, has, stopped, visible, units, isMavica, stateOf, equipped,
     convertSlashDamage, onEnemyTurnStart, afterAnyHeal,
-    redirectUsedConsumable, blocksResponse };
+    redirectUsedConsumable, blocksResponse, milkPair };
 })();

@@ -94,7 +94,7 @@ check("A6 版本戳与 electron 一致 / catalog 3 项 / 475 计数 863 / 四处
   })()
   && ["check-601-magic-eye-flight-and-battlelog.js", "check-601-injects.js",
     "test-601-magic-eye-flight-and-battlelog-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 898")
+  && has(f.audit475, "C.tests.length === 910")
   && has(f.agents, "601 回归魔眼移牌动画与牌局记录上限复查") && has(f.diary, "## §601")
   && has(f.english, "601 canonical"));
 

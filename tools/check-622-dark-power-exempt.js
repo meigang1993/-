@@ -120,7 +120,7 @@ check("A5 公告内嵌【622】仍 150 行、三处记忆同步、catalog/475 �
   && has(f.english, "622 canon")
   && has(f.catalog, '"check-622-dark-power-exempt.js"')
   && has(f.catalog, '"test-622-dark-power-exempt-live.js"')
-  && has(f.audit475, "C.tests.length === 898"));
+  && has(f.audit475, "C.tests.length === 910"));
 
 console.log(`\n622 黑暗之力同类复查 / 英雄级出牌护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

@@ -28,12 +28,12 @@ const injects = {
   noNotice: f => { f.notice = f.notice.replace("【576 虚无回合结束消耗】", "【576X】"); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-576-void-end-turn.js",', '"check-576X.js",'); },
-  noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 898", "C.tests.length === 820"); },
+  noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 910", "C.tests.length === 820"); },
   noAgents: f => { f.agents = f.agents.replace("- **576 虚无属性回合结束消耗", "- **576X 虚无属性回合结束消耗"); },
   noDiary: f => { f.diary = f.diary.replace("## §576", "## §599"); },
   noEnglish: f => { f.english = f.english.replace(
     "576 void cards end-of-turn consumption (canonical)", "576X"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-645/g, "20260915-539"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-659/g, "20260915-539"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

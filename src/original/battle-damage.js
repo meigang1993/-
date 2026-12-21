@@ -1,6 +1,10 @@
 window.BattleDamage = (deps, ctx) => {
   const needsResponse = card => deps.isKillCard(card) || card?.responseKind;
-  const responseRule = card => card?.evaRampage ? { slashAndDodge: true }
+  // 625【风杀】：速度大于目标时「不可响应」仍需保留卡面的「可以被【闪】抵消」。
+  // singleKill:false 让 CardUtils.canRespondTo 排除弹反等其它响应牌，只留【闪】；
+  // 与伤害结算 statOf(actor,"speed") 同一真相源，绝不回退 ignoreResponse 全封。
+  const responseRule = card => card?.speedNoResponse ? { singleKill: false }
+    : card?.evaRampage ? { slashAndDodge: true }
     : card?.responseKind === "slash"
     ? "slash"
     : {

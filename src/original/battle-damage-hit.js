@@ -68,7 +68,7 @@ window.BattleDamageHit = ({
     target.block -= blocked;
     // 620 【削命毒花】：单体杀造成的伤害改为削减生命最大值；不转换时照旧扣血。
     if (!window.DemonCastleMavicaSkills?.convertSlashDamage?.(
-      state, effectiveActor, target, card, hpLoss))
+      state, effectiveActor, target, card, hpLoss, blocked))
       window.BattleHpValue.applyDamage(target, hpLoss);
     window.SakuraRisaSkills?.preventDeath?.(state, target);
     window.FloraCarlosSkills?.recordSpeedAssaultHit?.(

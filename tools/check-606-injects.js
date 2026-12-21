@@ -54,7 +54,7 @@ const injects = {
   noIntro: f => { f.intro = f.intro.replace(
     "window.DemonCastleBestaSkills.lokarIntro(bestaBoss, lokar)", "[]"); },
   no399: f => { f.style399 = f.style399.replace(
-    "dataFiles.length === 44 && skills.length === 204", "dataFiles.length === 40 && skills.length === 198"); },
+    "dataFiles.length === 46 && skills.length === 204", "dataFiles.length === 40 && skills.length === 198"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-606-besta-lord.js",', '"check-606X.js",'); },
   noNotice: f => { f.notice = f.notice.replace("【606 破灭者贝丝妲】", "【606X】"); },
   // 611：610 推送回执等历史条目也含「606 破灭者贝丝妲」，单处替换不再能打红

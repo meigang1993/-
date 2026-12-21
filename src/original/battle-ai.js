@@ -159,7 +159,11 @@ window.BattleAI = (() => {
     const trainMove = window.UnderwaterTrainSkills?.slimeMove?.(actor);
     if (trainMove) return trainMove;
     const normalSkill = skillMove(actor, team, foes, canPlay);
-    if (normalSkill && !einRapier(normalSkill) && !bestaRaid(normalSkill)) return normalSkill;
+    // 623：阿娜温女王母乳全权归专属 AI（有 2 张同花色 + 不满血队友才发）。
+    // 620 只屏蔽 relicSkill，normalSkill 仍会在无同花色对时以 60 分抢回空卡、
+    // 结算 return false 又不消耗限一次 → autoEnemy 实测 48 次空转（597/606 同族）。
+    if (normalSkill && !einRapier(normalSkill) && !bestaRaid(normalSkill)
+      && !mavicaMilk(normalSkill)) return normalSkill;
     const fallbackTactic = window.BattleAITactics.tacticMove(
       context, actor, team, foes, hand, ensureSlash, 1);
     if (fallbackTactic) return fallbackTactic;

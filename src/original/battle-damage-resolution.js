@@ -94,7 +94,7 @@ window.BattleDamageResolution = ({
       state, effectiveActor || actor, target, effectiveCard);
     queueAttackAnim(state, actor, target, effectiveCard);
     if (deps.isKillCard(effectiveCard)
-      && (effectiveCard?.ignoreResponse || preshiNoResponse || timeStopNoResponse || evaNoResponse || romanNoResponse)) {
+      && (effectiveCard?.ignoreResponse || effectiveCard?.speedNoResponse || preshiNoResponse || timeStopNoResponse || evaNoResponse || romanNoResponse)) {
       window.BattleLog.add(state,
         `${target.name} 无法使用响应牌响应本次杀。`);
     }

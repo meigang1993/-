@@ -14,11 +14,8 @@ if (!window.DemonCastleMavicaSkills)
   function alwenQueenMilk(state, actor) {
     if (stopped(actor) || actor.usedAlwenQueenMilk
       || !equipped(state, actor, "阿娜温女王母乳")) return false;
-    const hand = visible(actor);
-    let pair = null;
-    for (let i = 0; i < hand.length && !pair; i++)
-      for (let j = i + 1; j < hand.length; j++)
-        if (sameSuit(hand[i], hand[j])) { pair = [hand[i], hand[j]]; break; }
+    // 623：与专属 AI / canPlay 置灰共用 S.milkPair 单一真相源。
+    const pair = S.milkPair(actor);
     if (!pair) return false;
     pair.forEach(c => actor.hand.splice(actor.hand.indexOf(c), 1));
     window.BattleCards?.putMany?.(state.battle, actor, pair, "discard", { showDiscard: true });
@@ -57,8 +54,11 @@ if (!window.DemonCastleMavicaSkills)
     line(state, actor, "花妖秘药", target);
     log(state, `${actor.name} 对${target.name}使用花妖秘药，复活并恢复30%生命（${target.hp}）。`);
     window.BattleSystem?.pushFloat?.(b, target.uid, "heal", target.hp);
-    const limit = window.BattleRuntimeHelpers?.handLimit?.(b, target)
-      ?? target.handLimit ?? 4;
+    // 623：BattleRuntimeHelpers 是工厂函数、handLimit 只收 unit 一个参数；
+    // 旧写法 ?.handLimit?.(b, target) 恒 undefined，回退成硬编码 4，
+    // 手牌上限 6 的队友复活只补 4 张。现走全库统一 handLimit 真相源。
+    const limit = window.BattleRuntimeHelpers?.().handLimit?.(target)
+      ?? Math.max(0, target?.stats?.handLimit || 0);
     const need = Math.max(0, limit - visible(target).length);
     if (need) window.BattleSystem?.draw?.(target, need, b);
     log(state, `${target.name} 补齐至手牌上限，摸${need}张牌。`);

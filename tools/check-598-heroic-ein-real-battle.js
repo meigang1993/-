@@ -46,8 +46,12 @@ check("A1 专属 AI target 契约：带 card 的每条分支都带合法 target�
   && has(f.autoEnemy, "if (!move?.target || !move.card"));
 check("A2 choose 两处技能位统一屏蔽艾恩刺剑：einRapier 单一判据、专属决策仍抢在最前",
   has(f.choose, "const einRapier = skill => window.DemonCastleBossAI?.isEin?.(actor)")
-  && has(f.choose, "if (relicSkill && !einRapier(relicSkill) && !bestaRaid(relicSkill)) return relicSkill;")
-  && has(f.choose, "if (normalSkill && !einRapier(normalSkill) && !bestaRaid(normalSkill)) return normalSkill;")
+  // 623：母乳全权归玛薇卡专属 AI 后，两处技能位多一层 mavicaMilk 屏蔽；
+  // 598 的 einRapier / bestaRaid 判据原样保留，历史护栏随当前源码同步。
+  && has(f.choose, "if (relicSkill && !einRapier(relicSkill) && !bestaRaid(relicSkill)")
+  && has(f.choose, "&& !mavicaMilk(relicSkill)) return relicSkill;")
+  && has(f.choose, "if (normalSkill && !einRapier(normalSkill) && !bestaRaid(normalSkill)")
+  && has(f.choose, "&& !mavicaMilk(normalSkill)) return normalSkill;")
   && has(f.choose, "const einMove = window.DemonCastleBossAI?.aiMove?.(")
   && f.choose.indexOf("const einMove") < f.choose.indexOf("const relicSkill")
   && f.choose.indexOf("const einRapier") < f.choose.indexOf("const normalSkill"));
@@ -66,10 +70,10 @@ check("A4 497 必检清单㈩补强：专属 AI move 必带 target、两技能�
   && has(f.notice, "㈩") && has(f.notice, "!move.target"));
 check("A5 公告内嵌【598】仍 150 行 / 版本戳 608 / catalog 3 项 / 475 计数 854 / 四处记忆",
   has(f.notice, "【598 ") && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-645") && has(f.pkg, '"version": "26.0915.645"')
+  && has(f.html, "20260915-659") && has(f.pkg, '"version": "26.0915.659"')
   && ["check-598-heroic-ein-real-battle.js", "check-598-injects.js",
     "test-598-heroic-ein-real-battle-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 898")
+  && has(f.audit475, "C.tests.length === 910")
   && has(f.agents, "598 英雄级艾恩真实战斗验收") && has(f.diary, "## §598")
   && has(f.english, "598 canonical"));
 

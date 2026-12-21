@@ -122,7 +122,13 @@ window.BattleDamageFX = (() => {
     schedule(showNext, 0);
   }
   function impact(evt) {
-    const type = isMagicAttack(evt) ? "magic" : typesOf(evt)[0];
+    // 624【风属性专属音效】：620 的 attackType 把 wind 牌判成 magic 攻击，
+    // 旧口径 isMagicAttack 直接走 BattleAudio.magicHit，导致
+    // BattleDamageAudio.sound("wind") 的青绿风刃专属音效成为死代码
+    //（620 记忆/公告承诺的「专属音效」实际从未在真实伤害链播出）。
+    // 现按 damageTypes 优先：风属性伤害一律播 wind 音效，其余口径一字不动。
+    const windHit = (evt?.damageTypes || []).includes("wind");
+    const type = windHit ? "wind" : isMagicAttack(evt) ? "magic" : typesOf(evt)[0];
     if (type === "physical") window.BattleAudio?.floatSfx?.("damage");
     else if (type === "magic" && window.BattleAudio?.magicHit) window.BattleAudio.magicHit();
     else window.BattleDamageAudio?.sound?.(type);
