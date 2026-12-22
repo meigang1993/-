@@ -142,7 +142,7 @@ check("A6 623 公告仅保留最新条目 / 三处记忆同步 / catalog 913 / l
     "test-623-mavica-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
   && has(f.audit475, "C.tests.length === 931")
   && has(f.audit475, "lives.length === 721")
-  && has(f.html, "20260915-685") && has(f.pkg, '"version": "26.0915.685"'));
+  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"'));
 check("A7 623 实机覆盖六处修复、卡图与英雄级贝丝妲真实出牌链",
   ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"].every(x => has(f.live, `ck("${x}`))
   && has(f.live, 'fromIds(') && has(f.live, '"breaker_besta"')

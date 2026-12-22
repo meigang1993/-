@@ -82,10 +82,15 @@ window.BattleCards = window.BattleCards || (() => {
     if (pile === "discard" && (card?.void || card?.copiedByEdis)) pile = "consumed";
     // 620 【花妖王座】：使用的消耗牌改弃入弃牌堆并摸 1 张（虚无牌不受影响）。
     pile = window.DemonCastleMavicaSkills?.redirectUsedConsumable?.(b, holder, card, pile) ?? pile;
+    // 入堆以还原后的副本落地（转换牌），归属判据必须同一份对象：
+    // 634 实测此前 fix/destination/战报都按改写态 card 判、入堆却另建
+    // revertConvertedCopy 副本，敌方来源牌落我方堆而副本仍带 originSide:"enemy"。
+    // 现只生成一次 landed，固化、落点、入堆副本三者完全同源。
+    const landed = window.CardOwnership?.landed?.(card) ?? card;
     // 首次结算即把 uid 归属固化成不可变阵营；原主离场时仍按阵营共享堆归还，
     // 不会回落 holder 造成「我方永久占有敌方牌 / 敌方永久失去」。
-    window.CardOwnership?.fix?.(b, card);
-    const owner = card?.stolenFromUid && b?.allies.concat(b.enemies).find(u => u.uid === card.stolenFromUid), dest = window.CardOwnership?.destination?.(b, holder, card) || owner || holder, zone = dest?.pileStats || dest;
+    window.CardOwnership?.fix?.(b, landed);
+    const owner = landed?.stolenFromUid && b?.allies.concat(b.enemies).find(u => u.uid === landed.stolenFromUid), dest = window.CardOwnership?.destination?.(b, holder, landed) || owner || holder, zone = dest?.pileStats || dest;
     if (!zone || !card) return;
     const trailId = opts.showDiscard || opts.forcedDiscard
       || pile === "consumed" && card._playedFlightDone ? moveId(card) : "";
@@ -105,7 +110,7 @@ window.BattleCards = window.BattleCards || (() => {
     // 入堆存还原后的副本，原对象保持转换态：
     // 弃牌堆/消耗区得到原牌（洗牌后牌库不会被凭空换成刺杀），
     // 而出牌区在动画阶段引用的是原对象，玩家看到的仍是打出的【刺杀】。
-    (zone[pile] ||= []).push(window.CardUtils?.revertConvertedCopy?.(card) ?? card);
+    (zone[pile] ||= []).push(landed);
     if (!opts.skipAfterHandLost) afterHandLost(b, holder);
   }
   function putMany(b, holder, cards, pile = "discard", opts = {}) {

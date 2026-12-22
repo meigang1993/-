@@ -106,17 +106,17 @@ check("A4 三技能 / 两卡 / 两饰品实现口径：单一真相源、四花�
   && has(f.ai, "return { aiMove, canPlay };"));
 
 check("A5 同步与验收：公告 1 期 1 条 / catalog 931 / 475 计数 / 版本戳 679 / 三处记忆 / 实机 24 项",
-  has(f.recent, "【633 四大将凯西姆")
+  has(f.recent, "【635 卡牌归属续查")
   && has(f.recent, "【628 四项复查 / 公告清理】")
   && has(f.recent, "只保留本条最新内容")
   && ["check-633-kasim.js", "check-633-injects.js", "test-633-kasim-live.js",
     "test-633-heroic-kasim-pool-live.js"]
     .every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 932")
-  && has(f.audit475, "lives.length === 722")
-  && has(f.audit475, "lives.filter(f => !standaloneNames.includes(f)).length === 712")
-  && has(f.html, "20260915-685") && has(f.pkg, '"version": "26.0915.685"')
-  && has(f.codeload, "公告 1 期 1 条 633 最新内容")
+  && has(f.audit475, "C.tests.length === 938")
+  && has(f.audit475, "lives.length === 724")
+  && has(f.audit475, "lives.filter(f => !standaloneNames.includes(f)).length === 714")
+  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
+  && has(f.codeload, "公告 1 期 1 条 635 最新内容")
   && has(f.agents, "633 凯西姆") && has(f.diary, "## §633")
   && has(f.english, "633 canon")
   && ["A1", "A2", "B1", "B2", "C1", "D1", "E1", "E2", "E3", "E4",

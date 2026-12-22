@@ -127,13 +127,15 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 614 贝丝妲 AI / 奇袭次数 / 图鉴排版专项实机：登记 1 项，计数 880→883、lives 702→704。
 // 633 四大将凯西姆复查：登记 3 项（2 check + 1 live），计数 928→931、lives 720→721。
 // 633 凯西姆英雄级怪物池实机：登记 1 项，计数 931→932、lives 721→722。
-check("C1 catalog.validate 通过 / 932 tests / standalone 恰为 10 个 scenes fixture / 722 lives",
-  validateOK && C.tests.length === 932
-  && dangling.length === 0 && lives.length === 722
+// 634 卡牌归属复查：登记 3 项（2 check + 1 live），计数 932→935、lives 722→723。
+// 635 卡牌归属续查：登记 3 项（2 check + 1 live），计数 935→938、lives 723→724。
+check("C1 catalog.validate 通过 / 938 tests / standalone 恰为 10 个 scenes fixture / 724 lives",
+  validateOK && C.tests.length === 938
+  && dangling.length === 0 && lives.length === 724
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
-  && lives.filter(f => !standaloneNames.includes(f)).length === 712,
+  && lives.filter(f => !standaloneNames.includes(f)).length === 714,
   { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
 check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
   undriven.length === 5

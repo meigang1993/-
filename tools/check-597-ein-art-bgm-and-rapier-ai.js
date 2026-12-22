@@ -61,7 +61,7 @@ check("A4 实机覆盖用户四问：立绘加载 / 选曲回落 / 无消耗牌�
     .every(k => has(f.live597, k)));
 check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行 / 版本戳 602 / catalog 3 项 / 475 计数 851 / 四处记忆",
   has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-685") && has(f.pkg, '"version": "26.0915.685"')
+  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
   && ["check-597-ein-art-bgm-and-rapier-ai.js", "check-597-injects.js",
     "test-597-ein-art-bgm-and-rapier-ai-live.js"].every(x => has(f.catalog, `"${x}"`))
   && has(f.audit475, "C.tests.length === 931")

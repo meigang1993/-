@@ -157,7 +157,7 @@ const CHAIN = `(async () => {
       O.C8.used === false && !O.C8.plays.some(x => x.card === "阿娜温女王母乳")
       && O.C8.steps > 0 && O.C8.locked === false, O.C8);
     ck("E1 真实链全程零 JS 错误 / 版本戳 668 / 英雄级装配双饰品",
-      errors.length === 0 && boot.build === "20260915-685"
+      errors.length === 0 && boot.build === "20260915-691"
       && boot.ids.join() === "four_general_mavica,elf_ninja"
       && boot.relics.includes("阿娜温女王母乳"), { errors: errors.slice(0, 3), build: boot.build, relics: boot.relics });
     console.log(`\n630 调整玛薇卡AI真实浏览器实机 ${R.filter(x => x[1]).length} / ${R.length}`);

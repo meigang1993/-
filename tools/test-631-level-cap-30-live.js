@@ -30,7 +30,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     ck("C1 真实启动：maxLevel 30 / growthScale 1.4 / 30 项经验末项 15980 / 手册 MAX_LEVEL 30 / 版本戳 669",
       boot.cap === 30 && boot.scale === 1.4 && boot.n === 30 && boot.last === 15980
-      && boot.manual === 30 && boot.build === "20260915-685", boot);
+      && boot.manual === 30 && boot.build === "20260915-691", boot);
 
     const C2 = await page.evaluate(() => {
       const P = window.CharacterProgression;
@@ -78,12 +78,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       return { sections: (html.match(/class="update-notice-section"/g) || []).length,
         recent: window.UpdateNoticeRecent.length, archive: window.UpdateNoticeArchive.length,
         rules: window.UpdateNoticeRules.length, items: window.UpdateNoticeRecent[0].items.length,
-        hasLatest: html.includes("【633"),
+        hasLatest: html.includes("只保留本条最新内容"),
         has628: html.includes("【628 四项复查 / 公告清理】"),
         hasOld: html.includes("2026年12月11日"),
         badge: window.UpdateNotice.latest() };
     });
-    ck("C6 真实公告面板：1 期 1 条当前最新条目 / 承接 628 说明 / 归档空 / 徽标 12-22",
+    ck("C6 真实公告面板：1 期 1 条当前最新条目（轮次无关锚点）/ 承接 628 说明 / 归档空 / 徽标 12-22",
       C6.recent === 1 && C6.items === 1 && C6.archive === 0
       && C6.sections === 1 + C6.rules && C6.rules > 0 && C6.hasLatest && C6.has628
       && !C6.hasOld && C6.badge === "2026.12.22", C6);
@@ -105,7 +105,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     const bad = errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e));
     ck("E1 真实链零 JS 错误 / 版本戳 669 / 11 组 bundle current",
-      bad.length === 0 && boot.build === "20260915-685", { errors: bad.slice(0, 4) });
+      bad.length === 0 && boot.build === "20260915-691", { errors: bad.slice(0, 4) });
 
     console.log(`\n631 等级上限30级真实浏览器实机 ${R.filter(x => x[1]).length} / ${R.length}`);
     await br.close();

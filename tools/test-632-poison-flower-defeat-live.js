@@ -121,7 +121,7 @@ const CHAIN = `(async () => {
 
     const bad = errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e));
     ck("E1 真实链零 JS 错误 / 版本戳 670",
-      bad.length === 0 && boot.build === "20260915-685", { errors: bad.slice(0, 4), build: boot.build, cap: boot.cap });
+      bad.length === 0 && boot.build === "20260915-691", { errors: bad.slice(0, 4), build: boot.build, cap: boot.cap });
 
     console.log(`\n632 削命毒花击败与上限持久化真实浏览器实机 ${R.filter(x => x[1]).length} / ${R.length}`);
     await br.close();

@@ -103,7 +103,7 @@ check("A5 公告首期内嵌【628 四项复查 / 公告清理】仍 150 行、�
   && has(f.catalog, '"check-491-injects.js"')
   && has(f.catalog, '"test-491-demon-castle-recheck-live.js"')
   && has(f.audit475, "C.tests.length === 931")
-  && has(f.html, "20260915-685"));
+  && has(f.html, "20260915-691"));
 
 // ---------- B VM 真实执行 ----------
 let vmOk = true, vmDetail = "";

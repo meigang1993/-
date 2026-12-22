@@ -37,7 +37,7 @@ const injects = {
     .split('"check-632-poison-flower-defeat.js",').join('"check-632X.js",'); },
   noAudit: f => { f.audit475 = f.audit475
     .split("C.tests.length === 931").join("C.tests.length === 895"); },
-  noVersion: f => { f.html = f.html.split("20260915-685").join("20260915-589"); },
+  noVersion: f => { f.html = f.html.split("20260915-691").join("20260915-589"); },
   noAgents: f => { f.agents = f.agents.split("632 削命毒花").join("632X 毒花"); },
   noDiary: f => { f.diary = f.diary.split("## §632").join("## 632X"); },
   noEnglish: f => { f.english = f.english.split("632 canon").join("632X canon"); },

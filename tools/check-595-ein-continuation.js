@@ -59,9 +59,9 @@ check("A3 断续链本体未另起炉灶：hitTarget 动态读 gatlingRepeats / 
   && has(f.specials, "const group = { card: sweepCard, targetUids, nextTargetIndex: ti + 1 }")
   && has(f.hitResume, "const hitCard = { ...pending.card };")
   && has(f.hitResume, "function resumeDemonInvasion"));
-check("A4 公告仍 150 行含【628 四项复查 / 公告清理】 / 版本戳 598 / electron 26.0915.685 / catalog 3 项 / 475 计数 845 / 四处记忆",
+check("A4 公告仍 150 行含【628 四项复查 / 公告清理】 / 版本戳 598 / electron 26.0915.691 / catalog 3 项 / 475 计数 845 / 四处记忆",
   has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-685") && has(f.pkg, '"version": "26.0915.685"')
+  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
   && ["check-595-ein-continuation.js", "check-595-injects.js",
     "test-595-ein-continuation-live.js"].every(x => has(f.catalog, `"${x}"`))
   && has(f.audit475, "C.tests.length === 931")

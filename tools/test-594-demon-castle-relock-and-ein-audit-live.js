@@ -28,7 +28,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       A.devLocked === true && A.devHint === "未开发完成（怪物设计中）"
       && A.requiresFlag === "demonCastleUnlocked" && A.layers === 18 && A.rest === 17
       && A.boss === 18 && A.entryOpen === false && !A.manual && A.api
-      && A.meta === "20260915-685", A);
+      && A.meta === "20260915-691", A);
     // 出征面板真实点击：独立大厅页（回归战斗态下 team 模态不可达，属夹具口径）
     const hall = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
     try {

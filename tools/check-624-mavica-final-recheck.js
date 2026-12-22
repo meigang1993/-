@@ -86,7 +86,7 @@ check("A5 624 公告仅保留最新条目 / 三处记忆同步 / catalog 913 / l
     "test-624-mavica-final-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
   && has(f.audit475, "C.tests.length === 931")
   && has(f.audit475, "lives.length === 721")
-  && has(f.html, "20260915-685") && has(f.pkg, '"version": "26.0915.685"'));
+  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"'));
 check("A6 624 实机覆盖风音效真实链、玩家出牌链、花妖王座、群体杀、母乳叠加与零 JS 错误",
   ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10"]
     .every(x => has(f.live, `ck("${x}`))

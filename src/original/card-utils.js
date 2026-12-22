@@ -21,7 +21,7 @@ window.CardUtils = (() => {
   }
   function cloneEntity(name, extra = {}) { return clean(entity(name), { name, ...extra }); }
   function fromEntity(name, extra = {}) { return cloneEntity(name, { virtual: true, ...extra }); }
-  function convertAs(name, costCard, extra = {}) { return cloneEntity(name, { suit: costCard?.suit, convertedFrom: costCard?.name, ...extra }); }
+  function convertAs(name, costCard, extra = {}) { return cloneEntity(name, { suit: costCard?.suit, convertedFrom: costCard?.name, ...(window.CardOwnership?.inheritOwnership?.(costCard) || {}), ...extra }); } // 634 续轮：产物归属继承由 CardOwnership.inheritOwnership 单一真相源提供。
   // 转换牌离开手牌区后还原为原牌。
   // 只有「获得即转换、长期留在手牌」的转化需要它：冰心双刺剑在原牌上就地改写，
   // 原牌字段被清空，若离手时不还原，弃牌堆里留下的就是转换产物（【刺杀】），

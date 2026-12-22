@@ -5,12 +5,15 @@ window.BattleCombatTrail = ({ allUnits }) => {
     window.UICommon?.activeSkillName?.(actor, card) || "";
 
   function trailDestination(card, actor, battle) {
-    const owner = card?.stolenFromUid
-      && allUnits(battle).find(unit => unit.uid === card.stolenFromUid);
+    // 634：转换牌入堆的是还原副本，归属判据与 BattleCards.put 同源，
+    // 否则「打出【刺杀】显示我方、实际归还敌方堆」的阵营分叉。
+    const landed = window.CardOwnership?.landed?.(card) ?? card;
+    const owner = landed?.stolenFromUid
+      && allUnits(battle).find(unit => unit.uid === landed.stolenFromUid);
     return {
       pile: card?.type === "consume" || card?.copiedByEdis || card?.void
         ? "consumed" : "discard",
-      side: window.CardOwnership?.trailSide?.(battle, card, actor)
+      side: window.CardOwnership?.trailSide?.(battle, landed, actor)
         || owner?.side || actor?.side || "ally",
     };
   }
