@@ -37,8 +37,8 @@ const injects = {
   noCatalog: f => { f.catalog = f.catalog
     .split('"check-626-heroic-mavica.js",').join('"check-626X.js",'); },
   noAudit: f => { f.audit475 = f.audit475
-    .split("C.tests.length === 928").join("C.tests.length === 895"); },
-  noVersion: f => { f.html = f.html.split("20260915-670").join("20260915-589"); },
+    .split("C.tests.length === 931").join("C.tests.length === 895"); },
+  noVersion: f => { f.html = f.html.split("20260915-684").join("20260915-589"); },
   noAgents: f => { f.agents = f.agents.split("626 测试玛薇卡英雄级").join("626X 测试玛薇卡英雄级"); },
   noDiary: f => { f.diary = f.diary.split("## §626").join("## 626X"); },
   noEnglish: f => { f.english = f.english.split("626 canon").join("626X canon"); },

@@ -43,8 +43,8 @@ const injects = {
   noCatalog: f => { f.catalog = f.catalog
     .split('"check-629-mavica-recheck.js",').join('"check-629X.js",'); },
   noAudit: f => { f.audit475 = f.audit475
-    .split("C.tests.length === 928").join("C.tests.length === 895"); },
-  noVersion: f => { f.html = f.html.split("20260915-670").join("20260915-589"); },
+    .split("C.tests.length === 931").join("C.tests.length === 895"); },
+  noVersion: f => { f.html = f.html.split("20260915-684").join("20260915-589"); },
   noAgents: f => { f.agents = f.agents.split("629 再次复查玛薇卡").join("629X 复查"); },
   noDiary: f => { f.diary = f.diary.split("## §629").join("## 629X"); },
   noEnglish: f => { f.english = f.english.split("629 canon").join("629X canon"); },

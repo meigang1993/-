@@ -144,10 +144,10 @@ window.DungeonEnemyGroups = (() => {
     // 与 347 研究所两领主同款等概率随机；592 起 fixedGroup 只在自有池内解析。
     if (type === "boss") return fixedGroup(pool, diff, type, sample([
       window.GameDataDemonCastleBossGroup, window.GameDataDemonCastleBestaGroup], state), state);
-    // 571 普雷希 / 620 玛薇卡两组正式精英等概率随机，组合内 id 均在自有池。
+    // 571 普雷希 / 620 玛薇卡 / 633 凯西姆三组正式精英等概率随机，组合内 id 均在自有池。
     if (type === "elite") return fixedGroup(pool, diff, type, sample([
-      window.GameDataDemonCastleEliteGroup,
-      window.GameDataDemonCastleMavicaGroup], state), state);
+      window.GameDataDemonCastleEliteGroup, window.GameDataDemonCastleMavicaGroup,
+      window.GameDataDemonCastleKasimGroup], state), state);
     return [];
   }
   function ruinsEnemies(pool, diff, type, state) {

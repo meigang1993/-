@@ -102,7 +102,7 @@ check("A6 版本戳与 electron 一致 / catalog 3 项 / 475 计数 872",
   })()
   && ["check-602-player-report-recheck.js", "check-602-injects.js",
     "test-602-player-report-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 928"));
+  && has(f.audit475, "C.tests.length === 931"));
 
 // ── B VM 真实执行：修复版 vs 修复前（撤掉截断）在反馈长局下的差别 ──
 function vmRun() {

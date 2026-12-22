@@ -27,7 +27,7 @@ const REPL = {
     "          ctx, actor, mates, foesAlive, resources, () => null, 1);",
     "          ctx, actor, mates, foesAlive, resources, () => null, 999);"],
   noCatalog: ["tools/qa-test-catalog.js", '"test-616-besta-ai-resource-first-live.js",', '"test-616X-live.js",'],
-  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 928", "C.tests.length === 881"],
+  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 931", "C.tests.length === 881"],
   noAgents: [".ohmyagent/AGENTS.md", "616 破灭者贝丝妲 AI", "616X 破灭者贝丝妲 AI"],
   noDiary: ["docs/开发日记.md", "## §616", "## §599"],
   noEnglish: ["docs/original/game-settings.md", "616 canon", "616X canon"],

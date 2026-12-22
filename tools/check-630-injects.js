@@ -32,8 +32,8 @@ const injects = {
   noCatalog: f => { f.catalog = f.catalog
     .split('"check-630-mavica-ai-milk.js",').join('"check-630X.js",'); },
   noAudit: f => { f.audit475 = f.audit475
-    .split("C.tests.length === 928").join("C.tests.length === 895"); },
-  noVersion: f => { f.html = f.html.split("20260915-670").join("20260915-589"); },
+    .split("C.tests.length === 931").join("C.tests.length === 895"); },
+  noVersion: f => { f.html = f.html.split("20260915-684").join("20260915-589"); },
   noAgents: f => { f.agents = f.agents.split("630 调整玛薇卡AI").join("630X 调整玛薇卡AI"); },
   noDiary: f => { f.diary = f.diary.split("## §630").join("## 630X"); },
   noEnglish: f => { f.english = f.english.split("630 canon").join("630X canon"); },

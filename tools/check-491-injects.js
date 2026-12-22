@@ -15,7 +15,7 @@ const injects = {
   noStopShape: f => { f.skills = f.skills.replace(
     "        return { card: null, target: null };", "        return { card: null };"); },
   noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
-  noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 928", "C.tests.length === 778"); },
+  noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 931", "C.tests.length === 778"); },
   noVm: f => { f.skills = f.skills.replace(
     "  function useInjection(state, actor, target, api) {\n    if (actor.usedInjection || stopped(actor)) return true;",
     "  function useInjection(state, actor, target, api) {\n    return true;"); },

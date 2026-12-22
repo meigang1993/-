@@ -14,7 +14,7 @@ const injects = {
   noCardsCountsForHand: f => { f.cardsSystem = f.cardsSystem.split("function countsForHand(unit, card)").join("function countsForHandX(unit, card)"); },
   noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noCatalog: f => { f.catalog = f.catalog.split('"check-622-dark-power-exempt.js"').join('"check-622-dark-power-exempt-x.js"'); },
-  noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 928").join("C.tests.length === 897"); },
+  noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 931").join("C.tests.length === 897"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

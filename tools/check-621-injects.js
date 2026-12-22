@@ -15,7 +15,7 @@ const injects = {
   noTacticsVisible: f => { f.tactics = f.tactics.split("if (card.organizeBox) return visible(actor) >= 2 ? 74 : 24;").join("if (card.organizeBox) return 74;"); },
   noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noCatalog: f => { f.catalog = f.catalog.split('"check-621-hand-limit-exempt.js"').join('"check-621-hand-limit-exempt-x.js"'); },
-  noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 928").join("C.tests.length === 893"); },
+  noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 931").join("C.tests.length === 893"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

@@ -58,6 +58,8 @@ window.BattleTurnState = (() => {
     // 623【阿娜温女王母乳】：出牌阶段限一次标记随回合开始清零（489 同款）。
     // 620 漏登本表，发动一次后整场战斗都置灰、AI 也不再返回，等同整场限一次。
     unit.usedAlwenQueenMilk = false;
+    // 633 凯西姆两张主动技能卡：限一次标记随回合开始清零（489/623 同款）。
+    unit.usedWaterPrison = false; unit.usedSeaGodFork = false;
     window.DemonCastleBestaSkills?.expireCurse?.(unit, b);
     if (unit?.ref !== "roman") unit.intentMaxBonus = 0;
     unit.evaSlashThisTurn = 0; if (unit.shockHandCannonReady) unit.shockHandCannonExpiresThisTurn = true;

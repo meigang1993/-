@@ -30,7 +30,7 @@ const REPL = {
   noReleaseBgm: ["battle-session.js", "    const releaseBgm = () => {",
     "    const unusedReleaseBgm = () => {"],
   noCatalog: ["tools/qa-test-catalog.js", '"test-615-bgm-after-intro-live.js",', '"test-615X-live.js",'],
-  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 928", "C.tests.length === 881"],
+  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 931", "C.tests.length === 881"],
   noAgents: [".ohmyagent/AGENTS.md", "615 进战斗 BGM 时机", "614X 进战斗 BGM 时机"],
   noDiary: ["docs/开发日记.md", "## §615", "## §599"],
   noEnglish: ["docs/original/game-settings.md", "615 canon", "615X canon"],

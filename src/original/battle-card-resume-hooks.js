@@ -32,6 +32,10 @@ window.BattleCardResumeHooks = (api, stateApi) => {
         { ...deps, damage, pushFloat: api.pushFloat }),
     (state, actor, target, card) =>
       window.RuinsRelicEffects?.afterCardPlayed?.(state, actor, target, card, deps.draw),
+    // 633 【海神波动】实体牌计数 /【人鱼女王母乳】补牌。
+    (state, actor, target, card) =>
+      window.DemonCastleKasimSkills?.afterCardPlayed?.(
+        state, actor, target, card, { ...deps, damage }),
       (state, actor, target, card) =>
         window.CatherineSkills?.afterCardPlayed?.(state, actor, card),
       (state, actor, target, card) =>

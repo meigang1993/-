@@ -99,9 +99,9 @@ check("A4 625 公告仅保留最新条目 / 三处记忆同步 / catalog 913 / l
   && has(f.english, "625 canon")
   && ["check-625-mavica-recheck.js", "check-625-injects.js",
     "test-625-mavica-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 928")
-  && has(f.audit475, "lives.length === 720")
-  && has(f.html, "20260915-670") && has(f.pkg, '"version": "26.0915.670"'));
+  && has(f.audit475, "C.tests.length === 931")
+  && has(f.audit475, "lives.length === 721")
+  && has(f.html, "20260915-684") && has(f.pkg, '"version": "26.0915.684"'));
 check("A5 625 实机覆盖闪抵消修复/旧口径反证/响应收窄/清理/时停六项/置灰/载荷/音效/回归与零 JS 错误",
   ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11"]
     .every(x => has(f.live, `ck("${x}`))

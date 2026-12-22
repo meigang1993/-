@@ -18,7 +18,7 @@ const injects = {
   noAgents586: f => { f.agents = f.agents.replace("586 依赖接线 / 女王鞭冲突 / 零头小利复查", "586X"); },
   noDiary586: f => { f.diary = f.diary.replace("## §586 依赖接线 / 女王鞭冲突 / 零头小利复查", "## §586X"); },
   noEnglish586: f => { f.english = f.english.replace("586 dependency wiring and relic conflict audit (canonical)", "586X"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-670/g, "v-legacy"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-684/g, "v-legacy"); },
   noProfitLive: f => { f.profitLive = f.profitLive.replace('waitForSelector("[data-pakiki-profit]"', 'waitForTimeout(1'); },
   noWhipLive: f => { f.whipLive = f.whipLive.replace("全库饰品逐件组合覆盖", "占位"); },
 };

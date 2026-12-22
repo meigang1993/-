@@ -31,7 +31,7 @@ const injects = {
     "(event.cards || []).forEach(card => { delete card._pendingDraw; });", ""); },
   noGainHook: f => { f.transfers = f.transfers.split("onArrive: () => syncIncomingHand(event)").join(""); },
   noNotice593: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-670/g, "20260915-589"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-684/g, "20260915-589"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-593-once-animation.js",', '"check-593X.js",'); },
   noMemory: f => { f.agents = f.agents.replace("593 一次性", "593X 一次性"); },
   noLive: f => { f.live = f.live.split("gainCards").join("gain-card-z"); },

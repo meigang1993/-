@@ -108,6 +108,12 @@ window.BattleDamageTriggers = (api) => {
       { damage, directDamage, draw: deps.draw });
     // 450 ↑【尸鬼进化】：任何角色阵亡后逐次成长（按归属方时停守卫在模块内）。
     window.MuzanSkills?.afterAnyDeath?.(state);
+    // 633 ⭐【人鱼悲歌】：我方一名角色受到实体牌伤害后按判定花色四选一。
+    // 效果归属方是凯西姆（模块内逐条 !stopped(u) 判），外层不按受击方判时停：
+    // 时停标记可被逐个消耗 / 被【人鱼圣水】清除，「凯西姆已解除、同阵营受击方
+    // 仍带时停」时按 target 判会误挡合法判定（458 文武双全同款纪律）。
+    window.DemonCastleKasimSkills?.afterDamage?.(state, actor, target, card,
+      hpLoss, blockLoss, { damage, directDamage, draw: deps.draw });
     // 458 ⭐【文武双全】/ ⚔️【文武决斗】：两个钩子都按「效果归属方」判时停，
     // 由模块内用 _ivandiOwnerUid 还原 owner 后调 c.stopped（450 尸鬼进化同范式）。
     // 外层不能按 cardUser || actor 判：决斗拼杀里 cardUser 可能是敌方，按它判会

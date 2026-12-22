@@ -120,7 +120,7 @@ check("A7 资源预算 50M 测试断言已删除（4 处历史护栏同步、三
   && has(f.g400, "488 按用户指令删除 50M 总预算断言"));
 check("A8 夹具计数同步（399 40/198、481 实机 543、486 / 457 预算口径）",
   has(f.g399, "dataFiles.length === 40 && skills.length === 198")
-  && has(f.g481, 'files.html.includes("20260915-670")')
+  && has(f.g481, 'files.html.includes("20260915-684")')
   && has(f.g481, "4 只正式普通怪")
   && has(f.g457, "< 43 * MiB"));
 check("A9 公告首期内嵌【628 四项复查 / 公告清理】且仍 150 行、四处同步与 catalog 登记",
@@ -128,7 +128,7 @@ check("A9 公告首期内嵌【628 四项复查 / 公告清理】且仍 150 行�
   && has(f.agents, "488 魔王城 4 只普通怪") && has(f.diary, "§488")
   && has(f.english, "488 demon castle")
   && has(f.catalog, '"check-488-demon-castle-normals.js"')
-  && has(f.html, "20260915-670"));
+  && has(f.html, "20260915-684"));
 
 // ---------- B VM 真实执行技能模块 ----------
 let vmOk = true, vmDetail = "";

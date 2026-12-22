@@ -49,10 +49,10 @@ check("A3 公告 150 行含【628 四项复查 / 公告清理】 / catalog 3 项
   f.notice.split("\n").length === 6 && has(f.notice, "【628 四项复查 / 公告清理】")
   && ['"check-575-character-preshi-training.js"', '"check-575-injects.js"',
     '"test-575-character-preshi-training-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 928")
+  && has(f.audit475, "C.tests.length === 931")
   && has(f.agents, "- **575 角色普雷希新技能") && has(f.diary, "## §575")
   && has(f.english, "575 character preshi training (canonical)")
-  && has(f.html, "20260915-670"));
+  && has(f.html, "20260915-684"));
 check("A4 574 实机 A5 与 399 计数同步到 3 技能 / 40 数据源 198 技能本体",
   has(f.live574, 'E.charSkills.join() === "女王威压,女王榨取,女王调教" && E.charInState === 3')
   && has(f.audit399, "dataFiles.length === 40 && skills.length === 198"));

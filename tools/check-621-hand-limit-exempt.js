@@ -95,7 +95,7 @@ check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行、三处�
   && has(f.english, "621 canon")
   && has(f.catalog, '"check-621-hand-limit-exempt.js"')
   && has(f.catalog, '"test-621-hand-limit-exempt-live.js"')
-  && has(f.audit475, "C.tests.length === 928"));
+  && has(f.audit475, "C.tests.length === 931"));
 
 console.log(`\n621 手牌上限豁免牌识别护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

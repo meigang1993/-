@@ -51,8 +51,8 @@ const injects = {
   noCatalog: f => { f.catalog = f.catalog
     .split('"check-631-level-cap-30.js",').join('"check-631X.js",'); },
   noAudit: f => { f.audit475 = f.audit475
-    .split("C.tests.length === 928").join("C.tests.length === 895"); },
-  noVersion: f => { f.html = f.html.split("20260915-670").join("20260915-589"); },
+    .split("C.tests.length === 931").join("C.tests.length === 895"); },
+  noVersion: f => { f.html = f.html.split("20260915-684").join("20260915-589"); },
   noAgents: f => { f.agents = f.agents.split("631 等级上限 30 级").join("631X 等级上限"); },
   noDiary: f => { f.diary = f.diary.split("## §631").join("## 631X"); },
   noEnglish: f => { f.english = f.english.split("631 canon").join("631X canon"); },

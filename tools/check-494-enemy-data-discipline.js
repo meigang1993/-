@@ -95,12 +95,12 @@ check("A6 493 护栏与注入表在位、494 两项登记 catalog、475 计数 9
   has(f.guard493, "493 测试战斗选怪护栏") && fs.existsSync(path.join(ROOT, "tools/check-493-injects.js"))
   && has(f.catalog, '"check-494-enemy-data-discipline.js"')
   && has(f.catalog, '"check-494-injects.js"')
-  && has(f.audit475, "C.tests.length === 928")
+  && has(f.audit475, "C.tests.length === 931")
   && has(f.g468, "first.length === 1"));
 
 // ---------- A7 版本戳与公告 ----------
-check("A7 版本戳 20260915-670 / electron 26.0915.670 / 公告仍 150 行含【628 四项复查 / 公告清理】",
-  has(f.html, "20260915-670") && has(f.pkg, '"version": "26.0915.670"')
+check("A7 版本戳 20260915-684 / electron 26.0915.684 / 公告仍 150 行含【628 四项复查 / 公告清理】",
+  has(f.html, "20260915-684") && has(f.pkg, '"version": "26.0915.684"')
   && f.notice.split("\n").length === 6 && has(f.notice, "【628 四项复查 / 公告清理】"));
 
 console.log(`\n494 怪物数据源纪律护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));

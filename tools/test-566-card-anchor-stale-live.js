@@ -188,8 +188,8 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       !out.revert.staleConnected && out.revert.old.x === 0 && out.revert.old.y === 0
       && Math.abs(out.revert.healed.x - out.G.enemy.x) < 5
       && Math.abs(out.revert.healed.y - out.G.enemy.y) < 5, out.revert);
-    ck("E1 版本戳 20260915-670、真实 publish 零 JS 错误",
-      out.versions.meta === "20260915-670", out.versions);
+    ck("E1 版本戳 20260915-684、真实 publish 零 JS 错误",
+      out.versions.meta === "20260915-684", out.versions);
   } catch (e) {
     ck("FATAL 实机执行", false, e.message + " " + (e.stack || "").slice(0, 400));
   }

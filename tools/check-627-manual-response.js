@@ -92,9 +92,9 @@ check("A4 627 公告仅保留最新条目 / 三处记忆同步 / catalog 913 / l
   && has(f.english, "627 canon")
   && ["check-627-manual-response.js", "check-627-injects.js",
     "test-627-manual-response-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 928")
-  && has(f.audit475, "lives.length === 720")
-  && has(f.html, "20260915-670") && has(f.pkg, '"version": "26.0915.670"'));
+  && has(f.audit475, "C.tests.length === 931")
+  && has(f.audit475, "lives.length === 721")
+  && has(f.html, "20260915-684") && has(f.pkg, '"version": "26.0915.684"'));
 check("A5 VM 真实模块：BattleResponseRule × CardUtils.canRespondTo 候选矩阵（风杀只放行闪 / 弹反与杀牌被排除）",
   (() => { try {
     const ctx = { console, window: { window: null } };

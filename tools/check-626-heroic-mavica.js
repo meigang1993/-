@@ -106,9 +106,9 @@ check("A4 626 公告仅保留最新条目 / 三处记忆同步 / catalog 913 / l
   && has(f.english, "626 canon")
   && ["check-626-heroic-mavica.js", "check-626-injects.js",
     "test-626-heroic-mavica-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 928")
-  && has(f.audit475, "lives.length === 720")
-  && has(f.html, "20260915-670") && has(f.pkg, '"version": "26.0915.670"'));
+  && has(f.audit475, "C.tests.length === 931")
+  && has(f.audit475, "lives.length === 721")
+  && has(f.html, "20260915-684") && has(f.pkg, '"version": "26.0915.684"'));
 check("A5 626 实机 12 项覆盖英雄级装配/母乳/秘药/零空转/风杀/王座/飞叶快刀/植物共体/时停/零 JS 错误",
   ["A0", "A1", "A2", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "E1"]
     .every(x => has(f.live, `ck("${x}`))

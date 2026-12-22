@@ -74,9 +74,9 @@ check("A4 四张牌仍按 571/591 四处同源装配，掉落与商店不受卡�
   && has(f.cards571, "C.eliteUnlocks.four_general_preshi")
   && has(f.cards591, "C.eliteUnlocks.demon_queen_ein")
   && ["速杀", "整理箱"].every(x => has(f.cards591, x)));
-check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行、版本戳 596 / electron 26.0915.670 / catalog 3 项 / 四处记忆",
+check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行、版本戳 596 / electron 26.0915.684 / catalog 3 项 / 四处记忆",
   has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-670") && has(f.pkg, '"version": "26.0915.670"')
+  && has(f.html, "20260915-684") && has(f.pkg, '"version": "26.0915.684"')
   && ["check-592-demon-castle-pool-and-card-art.js", "check-592-injects.js",
     "test-592-demon-castle-pool-and-card-art-live.js"].every(x => has(f.catalog, `"${x}"`))
   && has(f.agents, "592 魔王城临时池") && has(f.diary, "## §592")

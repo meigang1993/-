@@ -101,7 +101,7 @@ check("A5 devLocked 守卫 8 处零改动且生效 / 公告仍 150 行含【628 
     "bounty-task-generator.js", "butler-manual-progress.js"].every(f =>
     read(S + f).includes("devLocked"))
   && files.notice.split("\n").length === 6 && files.notice.includes("【628 四项复查 / 公告清理】")
-  && files.html.includes("20260915-670"));
+  && files.html.includes("20260915-684"));
 // ---------- A6 文档同步 ----------
 check("A6 AGENTS / 开发日记 / 英文契约 / 骨架文档 481 / QA catalog / 479 设计稿尾注",
   files.agents.includes("- **481 魔王城副本骨架落地") && files.diary.includes("## §481 魔王城副本骨架落地")

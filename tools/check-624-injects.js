@@ -21,8 +21,8 @@ const injects = {
   no616Fixture: f => { f.g616 = f.g616.split('&& !mavicaMilk(relicSkill)) return relicSkill;"').join(') return relicSkill;"'); },
   noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noCatalog: f => { f.catalog = f.catalog.split('"check-624-mavica-final-recheck.js",').join('"check-624X.js",'); },
-  noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 928").join("C.tests.length === 895"); },
-  noVersion: f => { f.html = f.html.split("20260915-670").join("20260915-589"); },
+  noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 931").join("C.tests.length === 895"); },
+  noVersion: f => { f.html = f.html.split("20260915-684").join("20260915-589"); },
   noLive: f => { f.live = f.live.split('ck("C2').join('ckX("C2'); },
   no623Guard: f => { f.catalog = f.catalog.split('"check-623-mavica-recheck.js",').join('"check-623X.js",'); },
 };
