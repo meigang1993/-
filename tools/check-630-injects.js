@@ -28,12 +28,12 @@ const injects = {
     .join('"弃两张同花色牌为全队恢复，有不满血队友时优先发动。"'); },
   noChainComment: f => { f.battleAI = f.battleAI
     .split("630：母乳全权归专属 AI").join("母乳全权归专属 AI"); },
-  noNotice: f => { f.recent = f.recent.split("【630 调整玛薇卡AI").join("【630X 调整玛薇卡AI"); },
+  noNotice: f => { f.recent = f.recent.split("【632 削命毒花").join("【632X 毒花"); },
   noCatalog: f => { f.catalog = f.catalog
     .split('"check-630-mavica-ai-milk.js",').join('"check-630X.js",'); },
   noAudit: f => { f.audit475 = f.audit475
-    .split("C.tests.length === 922").join("C.tests.length === 895"); },
-  noVersion: f => { f.html = f.html.split("20260915-668").join("20260915-589"); },
+    .split("C.tests.length === 928").join("C.tests.length === 895"); },
+  noVersion: f => { f.html = f.html.split("20260915-670").join("20260915-589"); },
   noAgents: f => { f.agents = f.agents.split("630 调整玛薇卡AI").join("630X 调整玛薇卡AI"); },
   noDiary: f => { f.diary = f.diary.split("## §630").join("## 630X"); },
   noEnglish: f => { f.english = f.english.split("630 canon").join("630X canon"); },

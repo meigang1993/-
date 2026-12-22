@@ -86,7 +86,7 @@ check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行、版本�
   && has(f.english, "604 canonical")
   && ["check-604-gerda-ein-continuation.js", "check-604-injects.js",
     "test-604-gerda-ein-continuation-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 922")
+  && has(f.audit475, "C.tests.length === 928")
   && (() => {
     const V = (f.html.match(/20260915-\d+/) || [])[0];
     return !!V && has(f.pkg, `"version": "26.0915.${V.split("-")[1]}"`);

@@ -27,7 +27,7 @@ const REPL = {
     "          ctx, actor, mates, foesAlive, resources, () => null, 1);",
     "          ctx, actor, mates, foesAlive, resources, () => null, 999);"],
   noCatalog: ["tools/qa-test-catalog.js", '"test-616-besta-ai-resource-first-live.js",', '"test-616X-live.js",'],
-  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 922", "C.tests.length === 881"],
+  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 928", "C.tests.length === 881"],
   noAgents: [".ohmyagent/AGENTS.md", "616 破灭者贝丝妲 AI", "616X 破灭者贝丝妲 AI"],
   noDiary: ["docs/开发日记.md", "## §616", "## §599"],
   noEnglish: ["docs/original/game-settings.md", "616 canon", "616X canon"],
@@ -104,7 +104,7 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
   check("A", "A6 616 护栏/实机登记 catalog，475 计数同步 910 / 714",
     catalog.includes('"check-616-besta-ai-resource-first.js"')
     && catalog.includes('"test-616-besta-ai-resource-first-live.js"')
-    && /C\.tests\.length === 916/.test(audit) && /lives\.length === 716/.test(audit));
+    && /C\.tests\.length === 928/.test(audit) && /lives\.length === 720/.test(audit));
   check("A", "A7 公告内嵌【628 四项复查 / 公告清理】仍 150 行、三处记忆同步 616 长期纪律",
     notice.includes("【628 四项复查 / 公告清理】") && notice.split("\n").length === 6
     && agents.includes("616 破灭者贝丝妲 AI") && diary.includes("## §616")

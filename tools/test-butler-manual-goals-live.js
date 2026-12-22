@@ -95,7 +95,7 @@ const texts = (page, sel) => page.locator(sel).allTextContents();
   const allElite = Object.values(data.groups).flatMap(g => g.elite);
   T("精英共 14 名且与清单一致", allElite.length === 14 && same(allElite, ELITES), allElite);
   T("魅魔共 38 名且与清单一致", data.heroes.length === 38 && same(data.heroes, HEROES), data.heroes.length);
-  T("满级线为 25 级", data.maxLevel === 25, data.maxLevel);
+  T("满级线为 30 级（631 口径）", data.maxLevel === 30, data.maxLevel);
   T(`管家名为「${BUTLER_NAME}」`, data.butlerName === BUTLER_NAME, data.butlerName);
 
   // ============ 二、手册界面与清单一致 ============
@@ -132,7 +132,7 @@ const texts = (page, sel) => page.locator(sel).allTextContents();
   const heroNames = (await texts(page, ".butler-hero b")).map(s => s.trim());
   T("魅魔目标列出 38 名", same(heroNames, HEROES), heroNames.length);
   const lv = await page.locator(".butler-hero small").first().textContent();
-  T("等级显示为 X/25", /\/\s*25$/.test((lv || "").trim()), { lv });
+  T("等级显示为 X/30", /\/\s*30$/.test((lv || "").trim()), { lv });
 
   // 探索目标
   await tab(page, "explore");

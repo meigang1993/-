@@ -1,4 +1,4 @@
-// 581 续：全库 12 件主动饰品「次数用尽后技能栏置灰」专项实机（591 魔后刺剑 / 606 妈妈母乳纳入）
+// 581 续：全库 13 件主动饰品（620 阿娜温女王母乳纳入）「次数用尽后技能栏置灰」专项实机（591 魔后刺剑 / 606 妈妈母乳纳入）
 // 真实 publish 浏览器 + 真实 UICommonSkillModel.skillState / BattleSystem.canPlay / render DOM
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || "/data/workspace/.pw-browsers";
 const path = require("path");
@@ -20,6 +20,7 @@ const FIX = {
   "魅魔女王母乳": {},
   "魔后刺剑": { intent: 0, cards: [{ n: "消耗牌", type: "consume" }] },
   "妈妈母乳": {},
+  "阿娜温女王母乳": { cards: [{ n: "♥A", suit: "♥" }, { n: "♥B", suit: "♥" }] },
 };
 // 各饰品实际写入的「已发动」标记：字段名 + 取值口径（布尔 / 回合号）
 const USED_FIELD = {
@@ -35,6 +36,7 @@ const USED_FIELD = {
   "魅魔女王母乳": ["usedQueenMilk", "bool"],
   "魔后刺剑": ["usedQueenRapier", "bool"],
   "妈妈母乳": ["usedMotherMilk", "bool"],
+  "阿娜温女王母乳": ["usedAlwenQueenMilk", "bool"],
 };
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -79,8 +81,8 @@ const USED_FIELD = {
       }
       return { names, rows };
     }, { FIX, USED_FIELD });
-    ck("G1 全库主动饰品恰好 12 件、逐件都在矩阵里",
-      matrix.names.length === 12 && Object.keys(FIX).length === 12
+    ck("G1 全库主动饰品恰好 13 件、逐件都在矩阵里",
+      matrix.names.length === 13 && Object.keys(FIX).length === 13
       && matrix.names.every(n => FIX[n] && USED_FIELD[n]), matrix.names);
     for (const r of matrix.rows) {
       // 军令状描述无「限一次」，不参与次数用尽判据，但仍须验证置灰 UI 口径生效

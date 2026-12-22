@@ -45,9 +45,9 @@ const ck = (n, ok, d) => {
       A.has && A.name === "魔国首都布兰迪克：魔王城" && A.devLocked === true
       && A.devHint === "未开发完成（怪物设计中）" && A.route?.layers === 18
       && A.route?.rest?.[0] === 17 && A.route?.boss?.[0] === 18
-      && A.requiresFlag === "demonCastleUnlocked" && A.meta === "20260915-668", A);
-    ck("A2 参数：金币 230 / 经验 6 倍 / 全局 25 与 1.3 未动",
-      A.gold?.goldMultiplier === 230 && A.exp === 6 && A.maxLevel === 25 && A.growthScale === 1.3);
+      && A.requiresFlag === "demonCastleUnlocked" && A.meta === "20260915-670", A);
+    ck("A2 参数：金币 230 / 经验 6 倍 / 631 落地全局 30 与 1.4",
+      A.gold?.goldMultiplier === 230 && A.exp === 6 && A.maxLevel === 30 && A.growthScale === 1.4);
 
     // ---- B 入口锁定 ----
     // 出征面板是「准备启程」模态，先真实点开（villa.js 的 team 视图）。
@@ -123,9 +123,11 @@ const ck = (n, ok, d) => {
     ck("D1 普通节点 1~4 只、ABCD 编号、全部来自 488 正式普通怪池",
       D.ok && D.min >= 1 && D.max <= 4 && D.labels > 0, D);
     ck("D2 592 领主/精英固定组合与 fromIds 全在魔王城自有池、零机器工厂临时怪",
-      D.inPool && D.noTemp && D.fromLen === 1 && D.boss.join() === "demon_queen_ein"
+      D.inPool && D.noTemp && D.fromLen === 1
+      && ["demon_queen_ein", "breaker_besta"].includes(D.boss.join())
       && D.from.join() === "demon_queen_ein"
-      && D.elite.join() === "four_general_preshi,demon_queen_thrall,demon_queen_thrall,succubus_nurse", D);
+      && ["four_general_preshi,demon_queen_thrall,demon_queen_thrall,succubus_nurse",
+        "elf_ninja,four_general_mavica,elf_ninja"].includes(D.elite.join()), D);
 
     // ---- E 解锁事件真实链 ----
     const E1 = await page.evaluate(`(() => {

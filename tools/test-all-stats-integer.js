@@ -1,4 +1,4 @@
-// 全部属性取整严格检查：34 名可玩角色 + 全部 36 名怪物，覆盖基值、25 级成长表、
+// 全部属性取整严格检查：34 名可玩角色 + 全部 36 名怪物，覆盖基值、30 级成长表（631 口径）、
 // 0~20 级插值结果、角色强化加成、四副本五难度缩放与升级/重算路径。
 // REVERT 为源码级反向验证：把改动撤回后必须精准报红，确认断言不是空转。
 const fs = require("fs");
@@ -143,7 +143,7 @@ T("B5 成长仍落在原档位网格（整数化允许 0.15 tier 偏差）",
     return KEYS.some(k => Math.abs(g[k] / grid[k] - Math.round(g[k] / grid[k])) >= 0.15);
   }).map(([id]) => id));
 
-// ---------- C. 0~25 级插值（等级上限 25 / 成长 ×1.3） ----------
+// ---------- C. 0~30 级插值（等级上限 30 / 成长 ×1.4，631 口径） ----------
 const levelBad = [], monoBad = [], zeroBad = [], twentyBad = [];
 for (const c of chars) {
   let prev = null;
@@ -159,16 +159,16 @@ for (const c of chars) {
   const g = P.profile(c.id);
   if (KEYS.some(k => capped[k] !== Math.round(c.stats[k] + g[k] * P.growthScale))) twentyBad.push(c.id);
 }
-T("C1 34×26×4 全部等级属性均为有限非负整数", levelBad.length === 0, levelBad.slice(0, 6));
+T("C1 34×31×4 全部等级属性均为有限非负整数", levelBad.length === 0, levelBad.slice(0, 6));
 T("C2 属性随等级单调不减", monoBad.length === 0, monoBad.slice(0, 6));
 T("C3 0 级属性等于角色基值", zeroBad.length === 0, zeroBad);
-T("C4 满级属性 = 基值 + 成长表×1.3（四舍五入）", twentyBad.length === 0, twentyBad);
-T("C5 罗卡尔 0/25 级生命 124/488",
+T("C4 满级属性 = 基值 + 成长表×1.4（四舍五入，631 口径）", twentyBad.length === 0, twentyBad);
+T("C5 罗卡尔 0/30 级生命 124/516（631 口径）",
   P.statsAt(chars[0], 0).maxHp === 124 && P.statsAt(chars[0], P.maxLevel).maxHp === Math.round(124 + P.growth.lokar.maxHp * P.growthScale));
 // 罗曼 / 无零不在本夹具的数据源里，单独按数据表基值验算插值。
 const romanTpl = { id: "roman", stats: { maxHp: 75, attack: 5, magic: 1, speed: 4 } };
 const romanFull = P.statsAt(romanTpl, P.maxLevel);
-T("C6 罗曼 25 级插值全整数且 = 基值 + 专属成长×1.3",
+T("C6 罗曼满级插值全整数且 = 基值 + 专属成长×1.4",
   KEYS.every(k => Number.isInteger(romanFull[k])
     && romanFull[k] === Math.round(romanTpl.stats[k] + P.growth.roman[k] * P.growthScale)),
   romanFull);

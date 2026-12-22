@@ -1,4 +1,4 @@
-// 管家手册接入检查：25 级满级线跟随成长模块 + 338 起 5 个正式副本全部纳入
+// 管家手册接入检查：满级线跟随成长模块（631 起 30 级）+ 338 起 5 个正式副本全部纳入
 //（研究所入口已开放；devLocked 过滤守卫保留，作为未来占位副本的反向护栏）。
 // REVERT=<组> 时撤掉对应源码守卫并重载，要求该组精准打红、无关段保持绿。
 const fs = require("fs");
@@ -58,21 +58,21 @@ const results = [];
 const check = (group, name, ok) => results.push({ group, name, ok: !!ok });
 const has = (name, text) => source(name).includes(text);
 
-// ---------- A. 满级线接入 25 级 ----------
+// ---------- A. 满级线接入 30 级（631 口径） ----------
 const heroState = level => ({
   butlerFeats: [], flags: {},
   chars: [{ id: "lokar", level, locked: false }],
 });
-check("A", "成长模块等级上限 25", PROG.maxLevel === 25 && PROG.growthScale === 1.3);
-check("A", "手册 MAX_LEVEL 跟随成长模块", P.MAX_LEVEL === PROG.maxLevel && P.MAX_LEVEL === 25);
-check("A", "25 级判满级", P.heroList(heroState(25))[0].maxed === true);
-check("A", "24 级不判满级", P.heroList(heroState(24))[0].maxed === false);
+check("A", "成长模块等级上限 30 / 成长 1.4", PROG.maxLevel === 30 && PROG.growthScale === 1.4);
+check("A", "手册 MAX_LEVEL 跟随成长模块", P.MAX_LEVEL === PROG.maxLevel && P.MAX_LEVEL === 30);
+check("A", "30 级判满级", P.heroList(heroState(30))[0].maxed === true);
+check("A", "29 级不判满级", P.heroList(heroState(29))[0].maxed === false);
 check("A", "20 级不再误判满级（旧 BUG）", P.heroList(heroState(20))[0].maxed === false);
 const saved = PROG.maxLevel;
-PROG.maxLevel = 30;
-const dynamic = P.MAX_LEVEL === 30 && P.heroList(heroState(30))[0].maxed === true;
+PROG.maxLevel = 31;
+const dynamic = P.MAX_LEVEL === 31 && P.heroList(heroState(31))[0].maxed === true;
 PROG.maxLevel = saved;
-check("A", "MAX_LEVEL 为动态 getter 而非写死常量", dynamic && P.MAX_LEVEL === 25);
+check("A", "MAX_LEVEL 为动态 getter 而非写死常量", dynamic && P.MAX_LEVEL === 30);
 check("A", "UI 等级文案读 P.MAX_LEVEL", raw("butler-manual.js").includes("${P.MAX_LEVEL}"));
 
 // ---------- B. 338 起 5 个正式副本全部纳入手册 ----------

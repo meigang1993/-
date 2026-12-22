@@ -31,7 +31,7 @@ const REPL = {
     "      canPlay: (a, c) => !!c && !(c.type === \"slash\" && !c.noIntentCost\n        && (a.intent || 0) <= 0),",
     "      canPlay: () => false,"],
   noCatalog: ["tools/qa-test-catalog.js", '"test-618-ai-intent-free-live.js",', '"test-618X-live.js",'],
-  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 922", "C.tests.length === 881"],
+  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 928", "C.tests.length === 881"],
   no617Sync: ["tools/check-617-ice-ha-liquor.js", "/unlockable \\? 86 : 0/.test(tactics)", "/false/.test(tactics)"],
   no614Sync: ["tools/check-614-besta-ai-and-raid-count.js",
     '["      return unlockable ? 86 : 0;", "      return 0;"],', '["/*noop*/", "/*noop*/"],'],
@@ -111,7 +111,7 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
   check("A", "A6 618 护栏/实机登记 catalog，475 计数同步 910 / 714",
     catalog.includes('"check-618-ai-intent-free.js"')
     && catalog.includes('"test-618-ai-intent-free-live.js"')
-    && /C\.tests\.length === 916/.test(audit) && /lives\.length === 716/.test(audit));
+    && /C\.tests\.length === 928/.test(audit) && /lives\.length === 720/.test(audit));
   check("A", "A7 公告内嵌【628 四项复查 / 公告清理】仍 150 行、三处记忆同步 618 修复结论",
     notice.includes("【628 四项复查 / 公告清理】") && notice.split("\n").length === 6
     && agents.includes("618 通用 AI 免淫气识别") && diary.includes("## §618")

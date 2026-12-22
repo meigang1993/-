@@ -9,7 +9,7 @@ const expected = {
   noButtonFlex: ["A6"], noButtonWidth: ["A6"],
   noVersion: ["A7"], noNotice: ["A7", "A10"], noCatalog: ["A7"], noAudit475: ["A7"],
   noLive: ["A8"],
-  noAgents581: ["A10"], noDiary581: ["A10"], noEnglish581: ["A10"], noNotice582: ["A10"],
+  noAgents581: ["A10"], noDiary581: ["A10"], noEnglish581: ["A10"], noNotice582: ["A7", "A10"],
   noDarkPowerModule: ["A5"],
   noGreyDisabled: ["A9"], noGhoulBreastReg: ["A9"], noArmyOrderSkip: ["A9"],
   noBoolSkip: ["A9"], noGhoulEquip: ["A9"], noGreyLive: ["A9"],
@@ -33,7 +33,7 @@ const injects = {
   noFxDedupe: f => { f.darkPowerFx = f.darkPowerFx.replace('if (q && !q.some(e => e?.type === "darkAttackFx"', "if (q && true // "); },
   noButtonFlex: f => { f.overlays = f.overlays.replace(".counter-trigger-actions { grid-column: 1 / -1; display: flex;", ".counter-trigger-actions { display: grid;"); },
   noButtonWidth: f => { f.overlays = f.overlays.replace("min-width: 96px; max-width: 180px;", "min-width: 0;"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-668/g, "v-legacy"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-670/g, "v-legacy"); },
   noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"test-581-four-fixes-live.js"', '"test-581-four-fixes-live-removed.js"'); },
   noAudit475: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === \d+/g, "C.tests.length === 799"); },
@@ -51,7 +51,7 @@ Object.assign(module.exports, {
   noArmyOrderSkip: f => { f.once = f.once.replace('"armyOrder",', '"armyOrderRemoved",'); },
   noBoolSkip: f => { f.once = f.once.replace('"targetless", "noIntentCost", "virtual",', '"targetlessRemoved", "noIntentCost", "virtual",'); },
   noGhoulEquip: f => { f.playability = f.playability.replace('card?.ghoulBreast ? "尸女乳房"', 'card?.ghoulBreast ? "尸女乳房X"'); },
-  noGreyLive: f => { f.greyLive = f.greyLive.replace("G1 全库主动饰品恰好 12 件", "G1 占位"); },
+  noGreyLive: f => { f.greyLive = f.greyLive.replace("G1 全库主动饰品恰好 13 件", "G1 占位"); },
   noDarkPowerModule: f => { f.manifest = f.manifest.replace('"guest-dark-power-fx.js",', ""); },
 });
 

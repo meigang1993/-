@@ -1,5 +1,5 @@
 // 管家手册「全部目标能否点亮 / 是否存在死目标」端到端检查（浏览器，作弊方式）
-// 1. 作弊把四类目标全部记录 + 全部魅魔设为满级（25 级），检查手册是否每一条都点亮、总完成度是否 100%
+// 1. 作弊把四类目标全部记录 + 全部魅魔设为满级（631 起 30 级），检查手册是否每一条都点亮、总完成度是否 100%
 // 2. 静态排查"死目标"：难度解锁链是否完整、每名首领/精英的 id 是否真的会出现在战斗结算里、
 //    等级上限是否可达、每个副本是否都能在 5 个难度下通关
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
@@ -68,8 +68,8 @@ const EXPECT = {
   T(`精英 ${EXPECT.elite} 名`, src.elites.length === EXPECT.elite, src.elites.map(e => e.name));
   T(`魅魔 ${EXPECT.heroes} 名`, src.heroes.length === EXPECT.heroes, { n: src.heroes.length });
   T(`难度 ${EXPECT.diffs} 档`, src.diffs.length === EXPECT.diffs, src.diffs);
-  T("手册满级线与角色成长上限一致（25）",
-    src.maxLevel === 25 && src.progMax === 25, { manual: src.maxLevel, prog: src.progMax });
+  T("手册满级线与角色成长上限一致（30，631 口径）",
+    src.maxLevel === 30 && src.progMax === 30, { manual: src.maxLevel, prog: src.progMax });
 
   // ================= 二、死目标排查（记录前先看能不能达成） =================
   console.log("—— 二、死目标排查 ——");

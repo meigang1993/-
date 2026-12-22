@@ -12,7 +12,7 @@ const D = "/data/workspace/deliveries";
 const REVERT = process.env.REVERT || "";
 const read = f => fs.readFileSync(f, "utf8");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
-const ASAR_SHA = "c58bae5e1a7a218489bdd8ef5fe8d7f26967077904b22faf8892aa6f95230e99";
+const ASAR_SHA = "f9c516d3cb294f811e4a25ec63bc0ea6f1c83f981237b8c2291391e1a50acadb";
 const f = {
   discipline: read(path.join(OPS, "PACKAGING_DISCIPLINE.md")),
   agents: read(path.join(ROOT, ".ohmyagent/AGENTS.md")),
@@ -22,7 +22,7 @@ const f = {
   audit475: read(path.join(ROOT, "tools/check-475-memory-test-audit.js")),
   guard480: read(path.join(ROOT, "tools/check-480-desktop-split.js")),
   filesList: fs.readdirSync(D).filter(x => fs.statSync(path.join(D, x)).isFile()).sort().join("\n"),
-  asarSha: sha(fs.readFileSync("/data/workspace/deliveries_backup/618-split/app.asar")),
+  asarSha: sha(fs.readFileSync("/data/workspace/deliveries_backup/630-split/app.asar")),
 };
 const INJECTS = require("./check-492-injects.js");
 if (REVERT) {
@@ -99,15 +99,15 @@ if (dz) {
       path.join(D, dz)], { maxBuffer: 80 * 1024 * 1024 }));
   } catch (e) { /* 断言里报红 */ }
 }
-check("B4 桌面版 ZIP 包内单条目 app.asar、解压字节等于 618 原件且 SHA 一致",
+check("B4 桌面版 ZIP 包内单条目 app.asar、解压字节等于 630 原件且 SHA 一致",
   !!dz && dzRow && dzRow[2].length === 1 && dzRow[2][0] === "app.asar"
   && fromZip.length > 0 && sha(fromZip) === f.asarSha && f.asarSha === ASAR_SHA,
   { zip: dz, entries: dzRow && dzRow[2], size: fromZip.length, sha: sha(fromZip) });
 // 576 清理垃圾后的最小备份口径：549-slices / 538 历史备份已移除，
 // 只保留上一版三件 ZIP 与当前版 asar 原件；纪律里的历史留档字符串仍保留。
-check("B5 576 清理后最小备份：旧 612 三件在 deliveries_backup/612/、618 asar 原件在 618-split",
-  fs.readdirSync("/data/workspace/deliveries_backup/612").length === 3
-  && fs.existsSync("/data/workspace/deliveries_backup/618-split/app.asar")
+check("B5 576 清理后最小备份：旧 618 四件在 deliveries_backup/618/、630 asar 原件在 630-split",
+  fs.readdirSync("/data/workspace/deliveries_backup/618").length === 4
+  && fs.existsSync("/data/workspace/deliveries_backup/630-split/app.asar")
   && !fs.existsSync("/data/workspace/deliveries_backup/549-slices")
   && has(DIS, "deliveries_backup/549-slices/"));
 
@@ -118,7 +118,7 @@ check("C1 AGENTS 492 条目 / 开发日记 §492 / 英文契约 492 canonical �
 check("C2 QA catalog 登记 492 两项、475 计数夹具同步 889",
   has(f.catalog, '"check-492-desktop-zip.js"')
   && has(f.catalog, '"check-492-injects.js"')
-  && has(f.audit475, "C.tests.length === 922"));
+  && has(f.audit475, "C.tests.length === 928"));
 check("C3 480 护栏 A 组同步为 492 口径、B 组纪律锚点与 6 组 REVERT 不动",
   has(f.guard480, "492 口径夹具同步")
   && has(f.guard480, 'check("A1 deliveries 恰好 4 文件')

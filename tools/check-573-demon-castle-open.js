@@ -71,9 +71,9 @@ check("A5 公告 150 行含【628 四项复查 / 公告清理】 / catalog 3 项
   f.notice.split("\n").length === 6 && has(f.notice, "【628 四项复查 / 公告清理】")
   && ['"check-573-demon-castle-open.js"', '"check-573-injects.js"',
     '"test-573-demon-castle-open-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 922")
+  && has(f.audit475, "C.tests.length === 928")
   && has(f.agents, "- **573 魔王城正式开放") && has(f.diary, "## §573")
-  && has(f.english, "573 open (canonical)") && has(f.html, "20260915-668"));
+  && has(f.english, "573 open (canonical)") && has(f.html, "20260915-670"));
 
 // ---------- B VM 真实执行 ----------
 let lockVm = null, lockErr = "";

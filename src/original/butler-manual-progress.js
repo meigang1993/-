@@ -8,7 +8,7 @@ window.ButlerManualProgress = (() => {
     throw new Error("butler-manual-progress: 缺少子模块 ButlerManualFeats");
   }
   const { DIFFS } = F;
-  // 等级上限跟随成长模块，避免手册与成长表各自硬编码（25 级由 character-progression.js 提供）。
+  // 等级上限跟随成长模块，避免手册与成长表各自硬编码（631 起 30 级由 character-progression.js 提供）。
   const maxLevel = () => Math.floor(Number(window.CharacterProgression?.maxLevel)) || 25;
 
   function missions() {

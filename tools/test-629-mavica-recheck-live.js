@@ -178,7 +178,7 @@ const CHAIN = `(async () => {
       O.C7.blocks === true && O.C7.windDamage.includes("wind")
       && O.C7.attackType === "magic", O.C7);
     ck("E1 真实链全程零 JS 错误 / 版本戳 664",
-      errors.length === 0 && boot.build === "20260915-668", { errors: errors.slice(0, 3), build: boot.build });
+      errors.length === 0 && boot.build === "20260915-670", { errors: errors.slice(0, 3), build: boot.build });
     console.log(`\n629 再次复查玛薇卡真实浏览器实机 ${R.filter(x => x[1]).length} / ${R.length}`);
     await br.close();
     process.exit(R.every(x => x[1]) ? 0 : 1);

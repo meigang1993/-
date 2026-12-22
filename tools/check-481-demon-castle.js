@@ -64,13 +64,13 @@ check("A2 592 临时池移除：poolFor 统一走自有分组 / 573 精英固定
   && E.includes("pickRepeatable(normalPool, picked, state)") && E.includes("withLabels(")
   && E.includes("eliteGroup(pool, diff,") && E.includes("sample([")
   && E.includes("const diff = GameData.difficulties[run.difficultyId], pool = poolFor(run)")
-  && E.includes("window.GameDataDemonCastleEliteGroup, state)")
+  && E.includes("window.GameDataDemonCastleMavicaGroup], state)")
   && !files.world.includes("enemies.demon_castle"));
 // ---------- A3 参数 ----------
-check("A3 参数：金币 230 / 经验 6 倍 / 全局 maxLevel 25 与 growthScale 1.3 未动",
+check("A3 参数：金币 230 / 经验 6 倍 / 631 落地全局 maxLevel 30 与 growthScale 1.4",
   files.economy.includes("demon_castle: Object.freeze") && files.economy.includes("goldMultiplier: 230")
-  && files.prog.includes("demon_castle: 6,") && files.prog.includes("const maxLevel = 25;")
-  && files.prog.includes("const growthScale = 1.3;"));
+  && files.prog.includes("demon_castle: 6,") && files.prog.includes("const maxLevel = 30;")
+  && files.prog.includes("const growthScale = 1.4;"));
 // ---------- A4 解锁事件 ----------
 const WANTED = [
   "罗卡尔，是时候跟艾恩做个了解了，你准备我们攻打魔王城",
@@ -101,7 +101,7 @@ check("A5 devLocked 守卫 8 处零改动且生效 / 公告仍 150 行含【628 
     "bounty-task-generator.js", "butler-manual-progress.js"].every(f =>
     read(S + f).includes("devLocked"))
   && files.notice.split("\n").length === 6 && files.notice.includes("【628 四项复查 / 公告清理】")
-  && files.html.includes("20260915-668"));
+  && files.html.includes("20260915-670"));
 // ---------- A6 文档同步 ----------
 check("A6 AGENTS / 开发日记 / 英文契约 / 骨架文档 481 / QA catalog / 479 设计稿尾注",
   files.agents.includes("- **481 魔王城副本骨架落地") && files.diary.includes("## §481 魔王城副本骨架落地")
@@ -118,20 +118,24 @@ const ENEMIES = ["mechanical_goblin", "machine_succubus", "skeleton_patrol", "me
 // 488 起普通节点改用 4 只正式普通怪；573 精英节点固定组合，BOSS 仍沿用机械工厂临时池。
 const NORMALS = ["demon_queen_thrall", "elf_ninja", "dragon_swordsman", "succubus_nurse"];
 const ELITE_GROUP = ["four_general_preshi", "demon_queen_thrall", "demon_queen_thrall", "succubus_nurse"];
+const MAVICA_GROUP = ["elf_ninja", "four_general_mavica", "elf_ninja"];
 function makeVm() {
   const ctx = {
     window: { state: { random: 1 }, RelicSystem: {},
       GameDataDemonCastleEnemies: NORMALS.map(id => ({ id, type: "normal" })),
       GameDataDemonCastleElite: [{ id: "four_general_preshi", type: "elite", ref: "preshi" }],
       GameDataDemonCastleEliteGroup: ELITE_GROUP,
+      GameDataDemonCastleMavicaGroup: MAVICA_GROUP,
       GameDataDemonCastleBoss: [{ id: "demon_queen_ein", type: "boss" }],
-      GameDataDemonCastleBossGroup: ["demon_queen_ein"] },
+      GameDataDemonCastleBossGroup: ["demon_queen_ein"],
+      GameDataDemonCastleBestaGroup: ["breaker_besta"] },
     GameData: {
       difficulties: { normal: { enemyRelics: false } },
       enemies: {
         machine_factory: ENEMIES.map((id, i) => ({ id, type: i < 3 ? "normal" : i < 7 ? "elite" : "boss" })),
         demon_castle: [...NORMALS.map(id => ({ id, type: "normal" })),
-          { id: "four_general_preshi", type: "elite" }, { id: "demon_queen_ein", type: "boss" }],
+          { id: "four_general_preshi", type: "elite" }, { id: "four_general_mavica", type: "elite" },
+          { id: "demon_queen_ein", type: "boss" }, { id: "breaker_besta", type: "boss" }],
       },
       scaleEnemyStats: (base, diff, type) => ({ ...base, diff, type }),
     },
@@ -163,11 +167,12 @@ try {
     const boss = G.enemiesFor({ missionId: "demon_castle", difficultyId: "normal" }, "boss", c.window.state);
     const elite = G.enemiesFor({ missionId: "demon_castle", difficultyId: "normal" }, "elite", c.window.state);
     const from = G.fromIds({ missionId: "demon_castle", difficultyId: "normal" }, "boss", ["demon_queen_ein"], c.window.state);
-    const own = [...NORMALS, "four_general_preshi", "demon_queen_ein"];
-    if (boss.map(e => e.id).join() !== "demon_queen_ein" || from.map(e => e.id).join() !== "demon_queen_ein"
+    const own = [...NORMALS, "four_general_preshi", "four_general_mavica", "demon_queen_ein", "breaker_besta"];
+    const bossIds = boss.map(e => e.id).join(), eliteIds = elite.map(e => e.id).join();
+    if (!["demon_queen_ein", "breaker_besta"].includes(bossIds) || from.map(e => e.id).join() !== "demon_queen_ein"
       || [...boss, ...elite, ...from].some(e => !own.includes(e.id)) || ENEMIES.some(id => [...boss, ...from].some(e => e.id === id))
       || E.includes('GameData.enemies?.machine_factory || []')) { vmOk = false; vmDetail = "领主/精英/自有池或临时池残留不符"; }
-    if (elite.map(e => e.id).join() !== ELITE_GROUP.join()) { vmOk = false; vmDetail = "精英固定组合不符 " + elite.map(e => e.id); }
+    if (![ELITE_GROUP.join(), MAVICA_GROUP.join()].includes(eliteIds)) { vmOk = false; vmDetail = "精英固定组合不符 " + elite.map(e => e.id); }
   }
 } catch (e) { vmOk = false; vmDetail = String(e.message).slice(0, 160); }
 check("B1 VM 真实执行 enemiesFor/fromIds：normal 1~4 只 ABCD、精英 573 固定组合、领主与 fromIds 只在魔王城自有池",

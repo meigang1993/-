@@ -140,7 +140,7 @@ check("A6 主链挂点齐备：AI / 技能卡 / 手牌上限 / 失去手牌 / �
   && has(f.skills, "609 用户稿校正：本技能不消耗淫气")
   && has(f.once, "淫气耗尽不再是置灰理由")
   && !has(f.notice, "弃置一张黑色牌并消耗1点淫气后弃置")
-  && has(f.notice, "609/612 的不消耗淫气")
+  && has(f.notice, "【631 等级上限 30 级")
   // 610 第四轮：三处真 BUG 修复锚点（归属守卫 / 逐条幂等 / 时停覆盖专用结算）。
   && has(f.skills, "if (!isBesta(unit) || stopped(unit) || visible(unit).length <= 13) return false;")
   && has(f.skills, "610 第四轮复查：反噬是破灭者贝丝妲【混沌之力】的锁定技")
@@ -160,8 +160,8 @@ check("A6 主链挂点齐备：AI / 技能卡 / 手牌上限 / 失去手牌 / �
   && has(f.lines, 'breaker_besta: { intro:'));
 check("A7 399 全库标签计数同步 44 / 204，catalog 913 / lives 715 / 475 计数同步",
   has(f.style399, "dataFiles.length === 46 && skills.length === 204")
-  && has(f.audit475, "904 tests") && has(f.audit475, "C.tests.length === 922")
-  && has(f.audit475, "lives.length === 718")
+  && has(f.audit475, "904 tests") && has(f.audit475, "C.tests.length === 928")
+  && has(f.audit475, "lives.length === 720")
   && ["check-606-besta-lord.js", "check-606-injects.js", "test-606-besta-lord-live.js",
     "test-606-strict-audit-live.js", "test-606-second-audit-live.js",
     "test-606-no-intent-audit-live.js", "test-606-heroic-besta-live.js",

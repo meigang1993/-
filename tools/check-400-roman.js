@@ -475,7 +475,7 @@ try {
     difficulties: { normal: { name: "普通级" }, adventure: { name: "冒险级" },
       warrior: { name: "勇士级" }, king: { name: "王者级" }, hell: { name: "英雄级" } },
   };
-  c2.CharacterProgression = { maxLevel: 25 };
+  c2.CharacterProgression = { maxLevel: 30 };
   vm.createContext(c2);
   vm.runInContext(src("src/original/butler-manual-feats.js"), c2, { filename: "butler-manual-feats.js" });
   vm.runInContext(src("src/original/butler-manual-progress.js"), c2, { filename: "butler-manual-progress.js" });
@@ -495,7 +495,7 @@ try {
     && P.doneDiffs({ defeatedElites: ["old"] }, "boss", "old").join(",") === "normal";
   const heroesOk = P.heroList({ chars: [] }).length === 35
     && P.overall({ chars: [], flags: {}, butlerFeats: [] }).heroes.total === 35
-    && P.MAX_LEVEL === 25 && P.DIFFS.length === 5
+    && P.MAX_LEVEL === 30 && P.DIFFS.length === 5
     && typeof P.line({ chars: [], flags: {}, butlerFeats: [] }) === "string";
   butlerVm = { ok: !!(keysOk && featsOk && heroesOk), err: "",
     keys: Object.keys(P).length,
@@ -531,7 +531,7 @@ check("F3", "罗曼专属成长表落地（280/82/16/51，不再走 fallback）"
 check("F4", "既有成长夹具同步：B1 动态 + B1b 专属表 + C6 满级插值",
   has("tools/test-all-stats-integer.js", "growthEntries.length === chars.length + 4")
   && has("tools/test-all-stats-integer.js", '"B1b 罗曼有专属成长表')
-  && has("tools/test-all-stats-integer.js", '"C6 罗曼 25 级插值'));
+  && has("tools/test-all-stats-integer.js", '"C6 罗曼满级插值'));
 check("F5", "docs/03 罗曼段写入专属成长与 25 级属性",
   has("docs/03-角色与角色技能.txt", "25 级成长（专属）")
   && has("docs/03-角色与角色技能.txt", "攻击力 112"));

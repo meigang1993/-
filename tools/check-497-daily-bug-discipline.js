@@ -68,14 +68,14 @@ check("A5 根因锚点：convertAs 带 convertedFrom、cardIdentity 只保 origi
 check("A6 catalog 842 / 475 计数 842 / 494 A6 同步 833 / 公告仍 150 行 / 版本戳 557",
   ["check-497-daily-bug-discipline.js", "check-497-injects.js", "test-497-side-effects-live.js"]
     .every(k => has(f.catalog, `"${k}"`))
-  && has(f.audit475, "C.tests.length === 922")
-  && has(f.g494, "C.tests.length === 922")
+  && has(f.audit475, "C.tests.length === 928")
+  && has(f.g494, "C.tests.length === 928")
   && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-668") && has(f.pkg, '"version": "26.0915.668"'));
-check("A9 596/600/601 必检清单增补锚点：497 清单增补（㈥~㈭）写入 AGENTS 且在公告内嵌",
+  && has(f.html, "20260915-670") && has(f.pkg, '"version": "26.0915.670"'));
+check("A9 596/600/601 必检清单增补锚点：497 清单增补（㈥~㈰）写入 AGENTS；628 公告清理后仅 1 期 1 条 632 最新内容",
   ["㈥", "㈦", "㈧", "㈨", "㈩", "㈫", "㈬", "㈭", "㈮", "㈯", "㈰", "whenIdle", "einPlayFlags", "gainValue", "尸鬼术血刺", "300%", "autoEnemy", "blockLoss", "battleLogCap"]
     .every(k => has(f.agents, k))
-  && has(f.notice, "必检清单增补"));
+  && f.notice.split("\n").length === 6 && has(f.notice, "【632 削命毒花"));
 check("A8 498 再次复查锚点：pileOf 含 deck、AGENTS 498 条目与英文契约 498 canonical 同步",
   has(f.src, "[unit?.hand, unit?.discard, unit?.consumed, unit?.deck]")
   && has(f.src, "498：deck 也必须查")

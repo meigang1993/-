@@ -231,8 +231,8 @@ check("B", "路径上每层至少一个节点完成，最后一层完成",
     T.mission.reward.goldMultiplier === 230
     && settled.every(s => Number.isSafeInteger(s.reward.gold) && s.reward.gold > 0
       && s.reward.gold === window.DungeonRewardCore.rollGold(run, s.node.type, state)));
-  check("C", "25 级上限 / 强化 70 次",
-    P.maxLevel === 25 && window.CharacterEnhance.MAX_LEVEL === 70 && window.CharacterEnhance.COST === 5000);
+  check("C", "631 口径 30 级上限 / 强化 70 次",
+    P.maxLevel === 30 && window.CharacterEnhance.MAX_LEVEL === 70 && window.CharacterEnhance.COST === 5000);
 
   // ---------- D. 公告订正 ----------
   const notice = source("update-notice-recent.js");

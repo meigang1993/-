@@ -38,13 +38,13 @@ const injects = {
   noTargetGuard: f => { f.targeting = f.targeting
     .split("&& window.DemonCastleMavicaSkills?.canReviveWithElixir?.(u) !== false)))")
     .join("))"); },
-  noNotice: f => { f.recent = f.recent.split("【629 再次复查玛薇卡").join("【629X 复查"); },
+  noNotice: f => { f.recent = f.recent.split("【631 等级上限 30 级").join("【631X 等级上限"); },
   noLive: f => { f.live = f.live.split('ck("C7').join('ckX("C7'); },
   noCatalog: f => { f.catalog = f.catalog
     .split('"check-629-mavica-recheck.js",').join('"check-629X.js",'); },
   noAudit: f => { f.audit475 = f.audit475
-    .split("C.tests.length === 922").join("C.tests.length === 895"); },
-  noVersion: f => { f.html = f.html.split("20260915-668").join("20260915-589"); },
+    .split("C.tests.length === 928").join("C.tests.length === 895"); },
+  noVersion: f => { f.html = f.html.split("20260915-670").join("20260915-589"); },
   noAgents: f => { f.agents = f.agents.split("629 再次复查玛薇卡").join("629X 复查"); },
   noDiary: f => { f.diary = f.diary.split("## §629").join("## 629X"); },
   noEnglish: f => { f.english = f.english.split("629 canon").join("629X canon"); },

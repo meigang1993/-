@@ -15,7 +15,7 @@ const REPL = {
   settle: ["local-core-dungeon.js", "|| mission?.devLocked) return outcomes.rejected;", "|| false) return outcomes.rejected;"],
   exp: ["character-progression.js", "tenri_institute: 5,", "tenri_institute: 1,"],
   gold: ["economy-config.js", "tenri_institute: Object.freeze({", "tenri_institute_DISABLED: Object.freeze({"],
-  maxlevel: ["character-progression.js", "const maxLevel = 25;", "const maxLevel = 20;"],
+  maxlevel: ["character-progression.js", "const maxLevel = 30;", "const maxLevel = 20;"],
   enhance: ["character-enhance.js", "const MAX_LEVEL = 70;", "const MAX_LEVEL = 50;"],
   unlock: ["data-tenri-institute.js", '["preshi", "mieryula"].every', '["nobody"].every'],
 };
@@ -82,23 +82,23 @@ check("B", "bundle 顺序：economy-config 先于 tenri 数据", (() => {
   return s.indexOf("economy-config.js") >= 0 && s.indexOf("data-tenri-institute.js") > s.indexOf("economy-config.js");
 })());
 
-// ---------- C. 25 级成长边界 ----------
-check("C", "上限 25 / 成长 1.3", P.maxLevel === 25 && P.growthScale === 1.3);
-check("C", "经验表 25 项且递增", P.expToNext.length === 25 && P.expToNext.every((v, i, a) => v > 0 && (!i || v > a[i - 1])));
-check("C", "need(25)=0 封顶不再要经验", P.need(25) === 0 && P.need(24) === 10880);
+// ---------- C. 30 级成长边界（631 口径） ----------
+check("C", "上限 30 / 成长 1.4", P.maxLevel === 30 && P.growthScale === 1.4);
+check("C", "经验表 30 项且递增", P.expToNext.length === 30 && P.expToNext.every((v, i, a) => v > 0 && (!i || v > a[i - 1])));
+check("C", "need(30)=0 封顶不再要经验 / need(29)=15980", P.need(30) === 0 && P.need(29) === 15980);
 const tpl = { id: "lokar", stats: { maxHp: 124, attack: 10, magic: 5, speed: 11 } };
-const stats = Array.from({ length: 26 }, (_, lv) => P.statsAt(tpl, lv));
-check("C", "0~25 级四属性全为安全整数", stats.every(s => P.statKeys.every(k => Number.isSafeInteger(s[k]))));
+const stats = Array.from({ length: 31 }, (_, lv) => P.statsAt(tpl, lv));
+check("C", "0~30 级四属性全为安全整数", stats.every(s => P.statKeys.every(k => Number.isSafeInteger(s[k]))));
 check("C", "四属性随等级单调不降", P.statKeys.every(k => stats.every((s, i) => !i || s[k] >= stats[i - 1][k])));
-check("C", "满级成长恰好 +30%", (() => {
+check("C", "满级成长恰好 +40%", (() => {
   const base = tpl.stats.attack, total = P.growth.lokar.attack;
-  return stats[25].attack - base === Math.round(total * 1.3);
+  return stats[30].attack - base === Math.round(total * 1.4);
 })());
-check("C", "26 级溢出收敛为 25", JSON.stringify(P.statsAt(tpl, 26)) === JSON.stringify(stats[25]));
-const hero = { id: "lokar", level: 24, exp: 0, stats: { ...tpl.stats }, locked: false };
+check("C", "31 级溢出收敛为 30", JSON.stringify(P.statsAt(tpl, 31)) === JSON.stringify(stats[30]));
+const hero = { id: "lokar", level: 29, exp: 0, stats: { ...tpl.stats }, locked: false };
 const gained = P.grant(hero, 999999, tpl);
-check("C", "grant 封顶 25 级且 exp 清零", gained.level === 25 && hero.exp === 0 && hero.level === 25);
-check("C", "grant 后属性与 statsAt(25) 一致", JSON.stringify(hero.stats) === JSON.stringify(stats[25]));
+check("C", "grant 封顶 30 级且 exp 清零", gained.level === 30 && hero.exp === 0 && hero.level === 30);
+check("C", "grant 后属性与 statsAt(30) 一致", JSON.stringify(hero.stats) === JSON.stringify(stats[30]));
 
 // ---------- D. 强化 70 上限一致性 ----------
 const ENH = window.CharacterEnhance;

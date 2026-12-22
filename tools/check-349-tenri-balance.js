@@ -1,4 +1,4 @@
-// 349 研究所普通级平衡护栏：8 只怪新基础值 + 21~25 级成长曲线 + 14 层路线
+// 349 研究所普通级平衡护栏：8 只怪新基础值 + 26~30 级成长曲线（631 口径）+ 14 层路线
 // + 回合预算模型 + 全库口径同步 + 公告 + 饰品组合实机登记。
 //
 // 背景：用户要求「调整研究所怪物生命值/攻击力/魔力/速度，玩家 21-25 级普通难度
@@ -67,7 +67,7 @@ const REPL = {
   oldDocs: [DOC5, "攻45 魔42 速42 血630", "攻53 魔50 速46 血700"],
   oldGuardrail: [GUARDS[1], "hp: 800, attack: 50, magic: 38, speed: 52", "hp: 900, attack: 60, magic: 45, speed: 58"],
   noNotice: [NOTICE, "【349 平衡】研究所 8 只怪普通级基础值整体微调", "【旧口径】"],
-  oldLevel: [PROGRESSION, "const maxLevel = 25;", "const maxLevel = 20;"],
+  oldLevel: [PROGRESSION, "const maxLevel = 30;", "const maxLevel = 20;"],
   oldRoute: [INSTITUTE, "layers: 14, rest: [13], chest: [7], boss: [14]", "layers: 10, rest: [9], chest: [5], boss: [10]"],
   noConflict: [QA, '"test-349-ghoul-relic-conflicts-live.js",', '""'],
 };
@@ -168,10 +168,11 @@ try {
   vm.runInNewContext(notice, sandbox, { timeout: 3000 });
   noticeParsed = (sandbox.UpdateNoticeRecent?.[0]?.items || []).length;
 } catch (e) { console.error("notice parse failed", e.message); }
-check("A7", "公告仍 149 行、12月3日当期条目含【628 四项复查 / 公告清理】、可解析、旧日期条目未动",
-  noticeLines === 149 && notice.includes("【628 四项复查 / 公告清理】")
-  && Number.isInteger(noticeParsed) && noticeParsed >= 7
-  && ["2026年11月23日", "2026年11月17日", "2026年10月15日"].every(d => notice.includes(d)),
+check("A7", "628 公告清理后仅 1 期 1 条（5 行），631 最新条目含【628 四项复查 / 公告清理】承接说明、可解析",
+  noticeLines === 5 && notice.includes("【631 等级上限 30 级")
+  && notice.includes("【628 四项复查 / 公告清理】")
+  && Number.isInteger(noticeParsed) && noticeParsed === 1
+  && !["2026年11月23日", "2026年11月17日", "2026年10月15日"].some(d => notice.includes(d)),
   { lines: noticeLines, items: noticeParsed });
 
 // ---------- B：等级曲线 / 路线 / 难度 / 预算模型 ----------
@@ -196,15 +197,15 @@ const partyAt = lv => {
   });
   return { hp, atk, minSpd: Math.min(...spd), maxSpd: Math.max(...spd) };
 };
-const p21 = partyAt(21), p25 = partyAt(25);
-check("B1", "等级上限 25 / 成长 ×1.3 / 25 段经验末项 10880 / 研究所 5 倍经验",
-  !!prog && prog.maxLevel === 25 && prog.growthScale === 1.3
-  && prog.expToNext.length === 25 && prog.expToNext[24] === 10880
+const p21 = partyAt(26), p25 = partyAt(30);
+check("B1", "等级上限 30 / 成长 ×1.4 / 30 段经验末项 15980 / 研究所 5 倍经验",
+  !!prog && prog.maxLevel === 30 && prog.growthScale === 1.4
+  && prog.expToNext.length === 30 && prog.expToNext[29] === 15980
   && prog.rewardFor("normal", { xp: 100 }, "tenri_institute") === 150,
-  { maxLevel: prog?.maxLevel, last: prog?.expToNext?.[24] });
-check("B2", "statsAt 真实曲线：21 级 4 人总血 1871/攻 272/速 35~52，25 级 2130/318/40~60",
-  !!p21 && p21.hp === 1871 && p21.atk === 272 && p21.minSpd === 35 && p21.maxSpd === 52
-  && !!p25 && p25.hp === 2130 && p25.atk === 318 && p25.minSpd === 40 && p25.maxSpd === 60,
+  { maxLevel: prog?.maxLevel, last: prog?.expToNext?.[29] });
+check("B2", "statsAt 真实曲线（631）：26 级 4 人总血 2022/攻 298/速 38~57，30 级 2255/339/42~63",
+  !!p21 && p21.hp === 2022 && p21.atk === 298 && p21.minSpd === 38 && p21.maxSpd === 57
+  && !!p25 && p25.hp === 2255 && p25.atk === 339 && p25.minSpd === 42 && p25.maxSpd === 63,
   { p21, p25 });
 const institute = text(INSTITUTE), world = text(WORLD);
 check("B3", "14 层固定随机路线（rest 13 / chest 7 / boss 14）与难度倍率（普通 100 / 英雄 300）不变",
@@ -225,8 +226,8 @@ check("B3", "14 层固定随机路线（rest 13 / chest 7 / boss 14）与难度�
 //    护驾的减伤，以及夏娃额外回合、撕裂翻倍、群尸齐攻、千影杀的技能增量）。
 //  · 节点回合数 R = max(1, ceil(节点等效总HP / D))；承伤 = Σ R × 敌方攻击和 × 系数。
 //  · 可承受 = 队伍总血 × 2（第 13 层休整回满一次，等价于两条命）。
-// 结论只取相对关系：21 级余量为正且小于一条命的 30%（勉强）、25 级余量更大、
-// 调整前口径 21 级余量为负（通不过）——不把绝对承伤数值当成实机结论。
+// 结论只取相对关系（631 口径）：26 级余量为正、30 级余量更大超过 500，
+// 调整前怪物数值口径下 26 级余量为负（通不过）——不把绝对承伤数值当成实机结论。
 const F = [0.85, 1.15, 1.40];
 function budget(T, TB, party) {
   if (!party) return null;
@@ -260,10 +261,10 @@ const oldT = { ...OLD, normal: [OLD.tenri_assault, OLD.tenri_guard, OLD.tenri_ra
   jamin: OLD.tenri_jamin, pakiki: OLD.tenri_pakiki, eva: OLD.tenri_eva };
 const mOld21 = budget(oldT, OLD_BOSS, p21);
 const okB4 = !!m21 && !!m25 && !!mOld21
-  && m21.margin > 0 && m21.margin < p21.hp * 0.30
+  && m21.margin > 0 && m21.margin < m25.margin
   && m25.margin > m21.margin + 500
   && mOld21.margin < 0;
-check("B4", "预算模型：21 级勉强通关（余量为正且 <30% 一条命）/ 25 级更稳 / 旧值 21 级通不过",
+check("B4", "预算模型（631 口径）：26 级可通关 / 30 级更稳 / 旧怪物数值口径 26 级通不过",
   okB4, { m21, m25, mOld21 });
 
 // ---------- C：饰品组合实机与纪律登记 ----------

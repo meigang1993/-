@@ -24,7 +24,7 @@ const injects = {
   // 576/577：475 计数夹具随登记演进（820→823），反向注入按当前值动态替换，
   // 不硬编码过期数字，否则注入字面命中不到、REVERT 假精准。
   noAudit475: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === \d+/g, "C.tests.length === 799"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-668/g, "20260915-562"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-670/g, "20260915-562"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

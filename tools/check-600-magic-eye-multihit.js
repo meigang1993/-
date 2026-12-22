@@ -79,7 +79,7 @@ check("A5 版本戳与 electron 一致 / catalog 3 项 / 475 计数 860 / 四处
   })()
   && ["check-600-magic-eye-multihit.js", "check-600-injects.js",
     "test-600-magic-eye-multihit-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 922")
+  && has(f.audit475, "C.tests.length === 928")
   && has(f.agents, "600 回归魔眼实际效果与多段断续复查") && has(f.diary, "## §600")
   && has(f.english, "600 canonical"));
 

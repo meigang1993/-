@@ -247,11 +247,11 @@ const choose = (actor, foes, team) => {
     && raw("tenri-ghoul-revival.js").split("teamAlive(state, unit)").length - 1 === 2
     && !/preventDeath[\s\S]{0,500}teamAlive/.test(raw("tenri-ghoul-revival.js"))
     && /TenriInstituteSkills\?\.shouldHoldRevival/.test(raw("sakura-risa-skills.js")));
-  check("E", "E7 第五部分开发建议已落地（14 层 / 5 倍经验 / 25 级 / 1.3 成长 / 掉落复用）",
+  check("E", "E7 第五部分开发建议已落地（14 层 / 5 倍经验 / 631 的 30 级 / 1.4 成长 / 掉落复用）",
     /layers: 14/.test(raw("data-tenri-institute.js"))
     && /tenri_institute: 5/.test(raw("character-progression.js"))
-    && /const maxLevel = 25/.test(raw("character-progression.js"))
-    && /const growthScale = 1\.3/.test(raw("character-progression.js")));
+    && /const maxLevel = 30/.test(raw("character-progression.js"))
+    && /const growthScale = 1\.4/.test(raw("character-progression.js")));
 }
 
 const failed = results.filter(r => !r.ok);

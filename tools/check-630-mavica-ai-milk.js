@@ -95,8 +95,8 @@ check("A2 VM 真实模块：全员满血 false / 自己或队友不满血 true /
       && r.mateHurt === true && r.deadOnly === false && r.tail === false
       && r.clampedFull === false && r.clampedHurt === true;
   } catch (e) { console.error("A2 VM", e.message); return false; } })());
-check("A3 630 公告 / 三处记忆 / catalog 922 / lives 718 / 475 计数 / 版本戳 666 / 实机清单",
-  has(f.recent, "【630 调整玛薇卡AI")
+check("A3 630 公告 / 三处记忆 / catalog 928 / lives 720 / 475 计数 / 版本戳 670 / 实机清单",
+  has(f.recent, "【632 削命毒花")
   && has(f.recent, "【628 四项复查 / 公告清理】")
   && has(f.recent, "只保留本条最新内容")
   && has(f.notice, 'badge: "2026.12.22"')
@@ -104,9 +104,9 @@ check("A3 630 公告 / 三处记忆 / catalog 922 / lives 718 / 475 计数 / 版
   && has(f.english, "630 canon")
   && ["check-630-mavica-ai-milk.js", "check-630-injects.js",
     "test-630-mavica-ai-milk-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 922")
-  && has(f.audit475, "lives.length === 718")
-  && has(f.html, "20260915-668") && has(f.pkg, '"version": "26.0915.668"')
+  && has(f.audit475, "C.tests.length === 928")
+  && has(f.audit475, "lives.length === 720")
+  && has(f.html, "20260915-670") && has(f.pkg, '"version": "26.0915.670"')
   && ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "E1"]
     .every(x => has(f.live, `ck("${x}`))
   && has(f.live, "630 调整玛薇卡AI真实浏览器实机"));

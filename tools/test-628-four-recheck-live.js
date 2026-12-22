@@ -145,7 +145,7 @@ const CHAIN = `(async () => {
       && C1.sections === 1 + C1.rules && C1.title.includes("2026年12月22日")
       && C1.badge === "2026.12.22" && C1.iso === "2026-12-22"
       && C1.has628 && !C1.hasOld && C1.first.includes("2026年12月22日")
-      && boot.build === "20260915-668", C1);
+      && boot.build === "20260915-670", C1);
     const O = await page.evaluate(CHAIN);
     ck("C2 ⭐ 628 真 BUG 修复：削命毒花上限归零即死压过六体女尸（不扣女体/无防死日志/入击败名单）",
       O.C2.e.hp === 0 && O.C2.e.maxHp === 0 && O.C2.e.bodies === 5

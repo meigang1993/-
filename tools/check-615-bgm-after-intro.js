@@ -30,7 +30,7 @@ const REPL = {
   noReleaseBgm: ["battle-session.js", "    const releaseBgm = () => {",
     "    const unusedReleaseBgm = () => {"],
   noCatalog: ["tools/qa-test-catalog.js", '"test-615-bgm-after-intro-live.js",', '"test-615X-live.js",'],
-  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 922", "C.tests.length === 881"],
+  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 928", "C.tests.length === 881"],
   noAgents: [".ohmyagent/AGENTS.md", "615 进战斗 BGM 时机", "614X 进战斗 BGM 时机"],
   noDiary: ["docs/开发日记.md", "## §615", "## §599"],
   noEnglish: ["docs/original/game-settings.md", "615 canon", "615X canon"],
@@ -96,7 +96,7 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
   check("A", "A6 615 护栏 / 实机登记 catalog，475 计数同步 910 / 714",
     catalog.includes('"check-615-bgm-after-intro.js"')
     && catalog.includes('"test-615-bgm-after-intro-live.js"')
-    && /C\.tests\.length === 916/.test(audit) && /lives\.length === 716/.test(audit));
+    && /C\.tests\.length === 928/.test(audit) && /lives\.length === 720/.test(audit));
   check("A", "A7 公告内嵌【628 四项复查 / 公告清理】仍 150 行口径、三处记忆同步 615 长期纪律",
     notice.includes("【628 四项复查 / 公告清理】") && notice.split("\n").length === 6
     && agents.includes("615 进战斗 BGM 时机") && diary.includes("## §615")

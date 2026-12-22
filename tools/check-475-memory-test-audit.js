@@ -126,12 +126,12 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 611 第五轮复查实机：登记 1 项实机，计数 879→880、lives 701→702。
 // 614 贝丝妲 AI / 奇袭次数 / 图鉴排版专项实机：登记 1 项，计数 880→883、lives 702→704。
 check("C1 catalog.validate 通过 / 904 tests / standalone 恰为 10 个 scenes fixture / 711 lives",
-  validateOK && C.tests.length === 922
-  && dangling.length === 0 && lives.length === 718
+  validateOK && C.tests.length === 928
+  && dangling.length === 0 && lives.length === 720
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
-  && lives.filter(f => !standaloneNames.includes(f)).length === 708,
+  && lives.filter(f => !standaloneNames.includes(f)).length === 710,
   { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
 check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
   undriven.length === 5

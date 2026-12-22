@@ -96,7 +96,7 @@ const injects = {
     "return (actor.shadowRaidUses || 0) < limit && visible(actor).some(black);",
     "return (actor.shadowRaidUses || 0) < limit && (actor.intent || 0) > 0 && visible(actor).some(black);"); },
   noNoticeIntentFree: f => { f.notice = f.notice.replace(
-    "609/612 的不消耗淫气与闪抵消口径一字未动", "609/612 的技能仍消耗淫气"); },
+    "【631 等级上限 30 级", "【631X 等级上限"); },
   noThirdLive: f => { f.catalog = f.catalog.replace(
     '"test-606-no-intent-audit-live.js",', '"test-606-no-intent-audit-liveX.js",'); },
   // 610：三处真 BUG 修复任一回退，或英雄级实机漏登，均精准打红。

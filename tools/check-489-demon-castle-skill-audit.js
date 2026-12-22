@@ -93,11 +93,11 @@ check("A7 公告首期内嵌【628 四项复查 / 公告清理】仍 150 行、�
   && has(f.english, "489 demon castle skill audit")
   && ['"check-489-demon-castle-skill-audit.js"', '"check-489-injects.js"',
     '"test-489-demon-castle-skill-audit-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 922")
-  && has(f.html, "20260915-668")
+  && has(f.audit475, "C.tests.length === 928")
+  && has(f.html, "20260915-670")
   && has(f.guard488, "489")
-  && has(f.guard481, "20260915-668")
-  && has(f.guard486, "20260915-668"));
+  && has(f.guard481, "20260915-670")
+  && has(f.guard486, "20260915-670"));
 
 // ---------- B VM 真实执行：修复后的技能模块 + 回合状态 ----------
 let vmOk = true, vmDetail = "";

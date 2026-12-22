@@ -15,7 +15,7 @@ const REPL = {
   layers: ["data-tenri-institute.js", "layers: 14, rest: [13]", "layers: 15, rest: [13]"],
   guard: ["hall-party-actions.js", "  if (m.devLocked) return log(m.devHint || \"未开发完成\"), render();", "  "],
   exp: ["character-progression.js", "tenri_institute: 5", "tenri_institute: 1"],
-  maxlevel: ["character-progression.js", "const maxLevel = 25;", "const maxLevel = 20;"],
+  maxlevel: ["character-progression.js", "const maxLevel = 30;", "const maxLevel = 20;"],
   enhance: ["character-enhance.js", "const MAX_LEVEL = 70;", "const MAX_LEVEL = 50;"],
   lines: ["tenri-institute-unlock-events.js", "    [\"橘千樱\", \"算了，我也去做好明天出发的准备\"],", "    "],
   unlock: ["local-core-events.js", "setFlag(\"tenriInstituteUnlocked\");", ""],
@@ -135,12 +135,12 @@ check("F", "通关结算挂点", has("dungeon-run-rewards.js", "triggerTenriInst
 check("F", "triggerAll 补挂点", has("hall-unlock-events.js", "TenriInstituteUnlockEvents?.triggerPending"));
 
 // G 数值口径
-check("G", "等级上限 25", P.maxLevel === 25 && P.expToNext.length === 25);
-check("G", "成长提高 30%", P.growthScale === 1.3);
+check("G", "等级上限 30（631 口径）", P.maxLevel === 30 && P.expToNext.length === 30);
+check("G", "成长提高 40%", P.growthScale === 1.4);
 const tpl = { id: "lokar", stats: { maxHp: 124, attack: 10, magic: 5, speed: 11 } };
-const at25 = P.statsAt(tpl, 25), at0 = P.statsAt(tpl, 0);
-check("G", "25 级成长按 1.3 倍取整", ["maxHp", "attack", "magic", "speed"].every(k =>
-  at25[k] === Math.round(at0[k] + P.growth.lokar[k] * 1.3)));
+const at25 = P.statsAt(tpl, 30), at0 = P.statsAt(tpl, 0);
+check("G", "30 级成长按 1.4 倍取整", ["maxHp", "attack", "magic", "speed"].every(k =>
+  at25[k] === Math.round(at0[k] + P.growth.lokar[k] * 1.4)));
 check("G", "本副本经验 5 倍", P.dungeonExpMultiplier[m.id] === 5);
 check("G", "强化上限 70", window.CharacterEnhance.MAX_LEVEL === 70);
 check("G", "金币倍率按废墟沙城", window.GameEconomy.missionRewards[m.id].goldMultiplier === 230);
