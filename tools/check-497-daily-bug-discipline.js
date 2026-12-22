@@ -71,7 +71,7 @@ check("A6 catalog 842 / 475 计数 842 / 494 A6 同步 833 / 公告仍 150 行 /
   && has(f.audit475, "C.tests.length === 931")
   && has(f.g494, "C.tests.length === 931")
   && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-684") && has(f.pkg, '"version": "26.0915.684"'));
+  && has(f.html, "20260915-685") && has(f.pkg, '"version": "26.0915.685"'));
 check("A9 596/600/601 必检清单增补锚点：497 清单增补（㈥~㈰）写入 AGENTS；628 公告清理后仅 1 期 1 条 632 最新内容",
   ["㈥", "㈦", "㈧", "㈨", "㈩", "㈫", "㈬", "㈭", "㈮", "㈯", "㈰", "whenIdle", "einPlayFlags", "gainValue", "尸鬼术血刺", "300%", "autoEnemy", "blockLoss", "battleLogCap"]
     .every(k => has(f.agents, k))

@@ -131,7 +131,7 @@ check("A5 catalog 842 / 475 计数 842 / 494 A6 同步 833 / 公告仍 150 行 /
   && has(f.audit475, "C.tests.length === 931")
   && has(f.g494, "C.tests.length === 931")
   && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-684") && has(f.pkg, '"version": "26.0915.684"'));
+  && has(f.html, "20260915-685") && has(f.pkg, '"version": "26.0915.685"'));
 // ---------- B 497 后续新增技能必检清单 ----------
 check("B1 AGENTS 497 条目写明五关必检清单与三个 BUG 判据，护栏按动态扫描登记在 catalog battle 组",
   has(f.agents, "497 必检清单") && has(f.agents, "PUSH_REGISTRY")

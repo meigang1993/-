@@ -72,7 +72,7 @@ check("A6 非锁定技反击面板按钮收成 flex 紧凑宽度（不被 grid �
   has(f.overlays, ".counter-trigger-actions { grid-column: 1 / -1; display: flex;")
   && has(f.overlays, ".counter-trigger-actions button { flex: 0 0 auto; min-width: 96px; max-width: 180px; }"));
 check("A7 版本戳 596 / 公告内嵌【628 四项复查 / 公告清理】仍 150 行 / catalog 登记 3 项 / 475 计数 826",
-  has(f.html, "20260915-684") && has(f.notice, "【628 四项复查 / 公告清理】")
+  has(f.html, "20260915-685") && has(f.notice, "【628 四项复查 / 公告清理】")
   && f.notice.split("\n").length === 6
   && ["check-581-four-fixes.js", "check-581-injects.js", "test-581-four-fixes-live.js"]
     .every(x => has(f.catalog, `"${x}"`))

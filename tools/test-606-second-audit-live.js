@@ -174,7 +174,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && A.S9.allyTarget === true && A.S9.iceHa === true, A.S9);
     ck("S10 真实链装配与版本戳：choose / autoEnemy / useCard / finishDraw / afterCardsLanded",
       Object.values(A.S10).slice(0, 5).every(x => x === "function")
-      && A.S10.meta === "20260915-684", A.S10);
+      && A.S10.meta === "20260915-685", A.S10);
     ck("E1 全程零相关 JS 错误",
       errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e)).length === 0,
       errors.slice(0, 5));

@@ -69,7 +69,7 @@ check("A3 四处同步 / 公告内嵌【628 四项复查 / 公告清理】仍 15
   && ['"check-566-card-anchor-stale.js"', '"check-566-injects.js"',
     '"test-566-card-anchor-stale-live.js"'].every(k => has(f.catalog, k))
   && has(f.audit475, "C.tests.length === 931")
-  && has(f.html, "20260915-684") && has(f.pkg, '"version": "26.0915.684"'));
+  && has(f.html, "20260915-685") && has(f.pkg, '"version": "26.0915.685"'));
 
 // ---------- B VM 真实执行锚点自愈 ----------
 const mk = o => ({

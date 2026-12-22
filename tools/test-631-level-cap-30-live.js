@@ -30,7 +30,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     ck("C1 真实启动：maxLevel 30 / growthScale 1.4 / 30 项经验末项 15980 / 手册 MAX_LEVEL 30 / 版本戳 669",
       boot.cap === 30 && boot.scale === 1.4 && boot.n === 30 && boot.last === 15980
-      && boot.manual === 30 && boot.build === "20260915-684", boot);
+      && boot.manual === 30 && boot.build === "20260915-685", boot);
 
     const C2 = await page.evaluate(() => {
       const P = window.CharacterProgression;
@@ -105,7 +105,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     const bad = errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e));
     ck("E1 真实链零 JS 错误 / 版本戳 669 / 11 组 bundle current",
-      bad.length === 0 && boot.build === "20260915-684", { errors: bad.slice(0, 4) });
+      bad.length === 0 && boot.build === "20260915-685", { errors: bad.slice(0, 4) });
 
     console.log(`\n631 等级上限30级真实浏览器实机 ${R.filter(x => x[1]).length} / ${R.length}`);
     await br.close();

@@ -34,7 +34,7 @@ const injects = {
     .split('"check-627-manual-response.js",').join('"check-627X.js",'); },
   noAudit: f => { f.audit475 = f.audit475
     .split("C.tests.length === 931").join("C.tests.length === 895"); },
-  noVersion: f => { f.html = f.html.split("20260915-684").join("20260915-589"); },
+  noVersion: f => { f.html = f.html.split("20260915-685").join("20260915-589"); },
   noAgents: f => { f.agents = f.agents.split("627 检查手动响应牌").join("627X 检查手动响应牌"); },
   noDiary: f => { f.diary = f.diary.split("## §627").join("## 627X"); },
   noEnglish: f => { f.english = f.english.split("627 canon").join("627X canon"); },

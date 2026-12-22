@@ -33,7 +33,7 @@ const injects = {
     .split('"check-628-four-recheck.js",').join('"check-628X.js",'); },
   noAudit: f => { f.audit475 = f.audit475
     .split("C.tests.length === 931").join("C.tests.length === 895"); },
-  noVersion: f => { f.html = f.html.split("20260915-684").join("20260915-589"); },
+  noVersion: f => { f.html = f.html.split("20260915-685").join("20260915-589"); },
   noAgents: f => { f.agents = f.agents.split("628 四项复查").join("628X 四项复查"); },
   noDiary: f => { f.diary = f.diary.split("## §628").join("## 628X"); },
   noEnglish: f => { f.english = f.english.split("628 canon").join("628X canon"); },

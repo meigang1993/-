@@ -38,7 +38,7 @@ const setup = (page, ally, equip) => page.evaluate(async ({ ally, equip }) => {
     ck("A1 母乳真实点击：恰好 1 条 gainCards、count/cards 2、stagger 0、零 draw 事件",
       A.hand.filter(n => n === "淫杀").length === 2 && A.pending === 2
       && A.gains === 1 && A.count === 2 && A.cards === 2 && A.stagger === 0
-      && !A.ev.includes("draw") && A.used && A.meta === "20260915-684", A);
+      && !A.ev.includes("draw") && A.used && A.meta === "20260915-685", A);
     const A2 = await page.evaluate(async () => {
       const W = window, st = W.state;
       await W.BattleEffects?.drain?.(st, () => {});

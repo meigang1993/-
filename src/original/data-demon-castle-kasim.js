@@ -2,7 +2,7 @@
 // 与 571/620 同口径：精英挂 window.GameDataDemonCastleElite 数组末尾（data-world
 // 的 concat 自动展平进魔王城自有分组，既有选怪 index 不漂移）。
 // drawPerTurn / initialDraw 存加成值 N（引擎按 2+N / 4+N 结算）。
-// 用户稿「杀意上限」按 312/568 长期口径统一写作「淫气上限」(bloodlust)。
+// 淫气上限参数按 312/568 长期统一口径写作 bloodlust。
 // ⚔️ 主动技不带标签前缀；⭐ 锁定技带「锁定技，」前缀（399 描述契约）。
 // 用户稿未提供立绘 / BGM 素材：不编造 art / bgm 引用，沿用 face 字牌与副本通用曲。
 window.GameDataDemonCastleKasim = (() => {

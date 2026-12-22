@@ -55,7 +55,7 @@ const SKILLS = ["精华喷射", "替身术", "剑心", "打针"];
       && A.newCards.map(x => x.idx).join() === "44,45,46,47,48,49" && A.dup === 0, A);
     ck("A2 自有分组进 enemies keys、既有 index 0 不漂移、版本戳 596",
       A.poolKeys[A.poolKeys.length - 1] === "demon_castle" && A.first === "mechanical_goblin"
-      && A.meta === "20260915-684", { keys: A.poolKeys, first: A.first, meta: A.meta });
+      && A.meta === "20260915-685", { keys: A.poolKeys, first: A.first, meta: A.meta });
 
     // 真实点击：先取消默认选中的 index 0，再点 4 只新怪
     await page.locator('[data-test-enemy="0"]').click();

@@ -46,7 +46,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
         group: W.GameDataDemonCastleEliteGroup, groupBoss: W.GameDataDemonCastleBossGroup };
     });
     ck("A1 版本戳 628 / 自有分组 7 只 / 三型节点与 fromIds、赏金全在魔王城自有池且零机器工厂怪",
-      A.meta === "20260915-684" && A.own.length === 7 && A.own.at(-1) === "breaker_besta"
+      A.meta === "20260915-685" && A.own.length === 7 && A.own.at(-1) === "breaker_besta"
       && A.samples.every(x => x.length >= 1 && x.length <= 4 && x.every(id => A.normals.includes(id)))
       && A.all.every(id => A.own.includes(id)) && !A.all.some(id => A.mf.includes(id))
       && A.elite.join() === A.group.join() && A.bounty.join() === A.group.join()

@@ -106,7 +106,7 @@ check("A3 630 公告 / 三处记忆 / catalog 928 / lives 720 / 475 计数 / 版
     "test-630-mavica-ai-milk-live.js"].every(x => has(f.catalog, `"${x}"`))
   && has(f.audit475, "C.tests.length === 931")
   && has(f.audit475, "lives.length === 721")
-  && has(f.html, "20260915-684") && has(f.pkg, '"version": "26.0915.684"')
+  && has(f.html, "20260915-685") && has(f.pkg, '"version": "26.0915.685"')
   && ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "E1"]
     .every(x => has(f.live, `ck("${x}`))
   && has(f.live, "630 调整玛薇卡AI真实浏览器实机"));

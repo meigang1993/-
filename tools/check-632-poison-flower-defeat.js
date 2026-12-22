@@ -111,7 +111,7 @@ check("A5 632 公告 / 三处记忆 / catalog 登记 / 475 计数 928 / lives 72
     "test-632-poison-flower-defeat-live.js"].every(x => has(f.catalog, `"${x}"`))
   && has(f.audit475, "C.tests.length === 931")
   && has(f.audit475, "lives.length === 721")
-  && has(f.html, "20260915-684") && has(f.pkg, '"version": "26.0915.684"')
+  && has(f.html, "20260915-685") && has(f.pkg, '"version": "26.0915.685"')
   && ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "E1"]
     .every(x => has(f.live, `ck("${x}`))
   && has(f.live, "632 削命毒花击败与上限持久化真实浏览器实机"));

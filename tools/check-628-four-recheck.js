@@ -91,7 +91,7 @@ check("A4 628 三处记忆 / catalog 916 / lives 716 / 475 计数 / 版本戳 66
     "test-628-four-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
   && has(f.audit475, "C.tests.length === 931")
   && has(f.audit475, "lives.length === 721")
-  && has(f.html, "20260915-684") && has(f.pkg, '"version": "26.0915.684"'));
+  && has(f.html, "20260915-685") && has(f.pkg, '"version": "26.0915.685"'));
 check("A5 VM 真实模块：convertSlashDamage 归零返回 zero / 未归零返回 true / 花妖秘药 0 上限返回 false",
   (() => { try {
     const ctx = { console, window: { window: null } };

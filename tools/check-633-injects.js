@@ -63,7 +63,7 @@ const injects = {
   noNotice: f => { f.recent = f.recent.split("【633 四大将凯西姆").join("【633X 凯西姆"); },
   noCatalog: f => { f.catalog = f.catalog.split('"check-633-kasim.js",').join('"check-633X.js",'); },
   noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 932").join("C.tests.length === 895"); },
-  noVersion: f => { f.html = f.html.split("20260915-684").join("20260915-589"); },
+  noVersion: f => { f.html = f.html.split("20260915-685").join("20260915-589"); },
   noCodeload: f => { f.codeload = f.codeload
     .split("公告 1 期 1 条 633 最新内容").join("公告 1 期 1 条 630 最新内容"); },
   noAgents: f => { f.agents = f.agents.split("633 凯西姆").join("633X 凯西姆"); },

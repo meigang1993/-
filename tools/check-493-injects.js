@@ -25,7 +25,7 @@ const injects = {
     'const own = GameData.enemies?.[run?.missionId];', 'const ownX = [];'); },
   noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noNoticeItems: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-684/g, "20260915-549"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-685/g, "20260915-549"); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-493-test-enemy-picker.js",', '"check-493-test-enemy-pickerX.js",'); },
   noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 931", "C.tests.length === 783"); },

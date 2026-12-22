@@ -33,7 +33,7 @@ const injects = {
   noDiary: f => { f.diary = f.diary.replace("## §576", "## §599"); },
   noEnglish: f => { f.english = f.english.replace(
     "576 void cards end-of-turn consumption (canonical)", "576X"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-684/g, "20260915-539"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-685/g, "20260915-539"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

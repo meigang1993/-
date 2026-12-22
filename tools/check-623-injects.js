@@ -23,7 +23,7 @@ const injects = {
   noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noCatalog: f => { f.catalog = f.catalog.split('"check-623-mavica-recheck.js",').join('"check-623-mavica-recheck-x.js",'); },
   noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 931").join("C.tests.length === 895"); },
-  noVersion: f => { f.html = f.html.split("20260915-684").join("20260915-589"); },
+  noVersion: f => { f.html = f.html.split("20260915-685").join("20260915-589"); },
   noLive: f => { f.live = f.live.split('ck("C9').join('ckX("C9'); },
   no399: f => { f.style399 = f.style399.split("dataFiles.length === 46 && skills.length === 204").join("dataFiles.length === 40 && skills.length === 198"); },
 };

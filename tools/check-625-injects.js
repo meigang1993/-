@@ -37,7 +37,7 @@ const injects = {
   noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noCatalog: f => { f.catalog = f.catalog.split('"check-625-mavica-recheck.js",').join('"check-625X.js",'); },
   noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 931").join("C.tests.length === 895"); },
-  noVersion: f => { f.html = f.html.split("20260915-684").join("20260915-589"); },
+  noVersion: f => { f.html = f.html.split("20260915-685").join("20260915-589"); },
   noAgents: f => { f.agents = f.agents.split("625 玛薇卡再次复查").join("625X 玛薇卡再次复查"); },
   noDiary: f => { f.diary = f.diary.split("## §625 玛薇卡再次复查").join("## 625X"); },
   noEnglish: f => { f.english = f.english.split("625 canon").join("625X canon"); },

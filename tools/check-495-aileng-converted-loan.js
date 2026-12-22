@@ -54,7 +54,7 @@ check("A3 catalog 842 / 475 计数 842 / 494 A6 同步 794 / 公告仍 150 行 /
   && has(f.audit475, "C.tests.length === 931")
   && has(f.g494, "C.tests.length === 931")
   && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-684") && has(f.pkg, '"version": "26.0915.684"'));
+  && has(f.html, "20260915-685") && has(f.pkg, '"version": "26.0915.685"'));
 
 // ---------- B VM 真实执行 ----------
 const ENTRIES = [

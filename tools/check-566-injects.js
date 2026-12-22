@@ -34,7 +34,7 @@ const injects = {
   noEnglish: f => { f.english = f.english.replace("566 card flight anchor self-healing (canonical)", "566X"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-566-card-anchor-stale.js",', '"check-566X.js",'); },
   noAudit475: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === 820/g, "C.tests.length === 802"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-684/g, "20260915-566"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-685/g, "20260915-566"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

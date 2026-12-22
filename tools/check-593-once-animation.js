@@ -50,9 +50,9 @@ check("A2 母乳一条 gainCards 带全部 cards 且 stagger:0、落位钩子清
   && has(f.motion, "(event.cards || []).forEach(card => { delete card._pendingDraw; });")
   && has(f.transfers, "onArrive: () => syncIncomingHand(event)")
   && has(f.runner, 'event.type === "gainCards"'));
-check("A3 公告内嵌【628 四项复查 / 公告清理】仍 150 行、版本戳 596 / electron 26.0915.684 / catalog 3 项 / 四处记忆",
+check("A3 公告内嵌【628 四项复查 / 公告清理】仍 150 行、版本戳 596 / electron 26.0915.685 / catalog 3 项 / 四处记忆",
   has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-684") && has(f.pkg, '"version": "26.0915.684"')
+  && has(f.html, "20260915-685") && has(f.pkg, '"version": "26.0915.685"')
   && ["check-593-once-animation.js", "check-593-injects.js",
     "test-593-once-animation-live.js"].every(x => has(f.catalog, `"${x}"`))
   && has(f.agents, "593 一次性") && has(f.diary, "## §593")

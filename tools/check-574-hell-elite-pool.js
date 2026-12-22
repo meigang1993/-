@@ -59,7 +59,7 @@ check("A4 公告 150 行含【628 四项复查 / 公告清理】 / catalog 3 项
     '"test-574-hell-elite-pool-live.js"'].every(k => has(f.catalog, k))
   && has(f.audit475, "C.tests.length === 931")
   && has(f.agents, "- **574 四大将普雷希英雄级怪物池") && has(f.diary, "## §574")
-  && has(f.english, "574 hell pool (canonical)") && has(f.html, "20260915-684"));
+  && has(f.english, "574 hell pool (canonical)") && has(f.html, "20260915-685"));
 
 // ---------- B VM 真实执行 ----------
 let badgeVm = null, badgeErr = "";
