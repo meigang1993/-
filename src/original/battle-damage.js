@@ -1,17 +1,9 @@
 window.BattleDamage = (deps, ctx) => {
   const needsResponse = card => deps.isKillCard(card) || card?.responseKind;
-  // 625【风杀】：速度大于目标时「不可响应」仍需保留卡面的「可以被【闪】抵消」。
-  // singleKill:false 让 CardUtils.canRespondTo 排除弹反等其它响应牌，只留【闪】；
-  // 与伤害结算 statOf(actor,"speed") 同一真相源，绝不回退 ignoreResponse 全封。
-  const responseRule = card => card?.speedNoResponse ? { singleKill: false }
-    : card?.evaRampage ? { slashAndDodge: true }
-    : card?.responseKind === "slash"
-    ? "slash"
-    : {
-      blackDodgeOnly: card?.blackDodgeOnly,
-      singleKill:
-        !(card?.sweep || card?.targetless || card?.allTargets || card?.aoeLineShown),
-    };
+  // 627：响应判据收敛到 BattleResponseRule 单一真相源（手动响应 UI 同源）。
+  // 625【风杀】的 speedNoResponse 收窄、evaRampage、slashAndDodge 等口径
+  // 全部在 battle-response-rule.js，结算与手动面板不得再各写一套。
+  const responseRule = window.BattleResponseRule;
   const canDodge = (card, candidate) =>
     window.CardUtils.canRespondTo(responseRule(card), candidate);
   const utils = window.BattleDamageUtils(deps, ctx);

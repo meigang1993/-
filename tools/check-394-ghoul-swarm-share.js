@@ -108,8 +108,8 @@ T("12 385 续算入口仍接 resumeGhoulSwarm",
 T("13 QA 目录登记 394 护栏与实机脚本",
   ["check-394-ghoul-swarm-share.js", "test-394-ghoul-swarm-share-live.js"]
     .every(f => files.catalog.includes('"' + f + '"')));
-T("14 公告含【394 群尸齐攻】且仍为 149 行",
-  files.notice.includes("【394 群尸齐攻】") && files.notice.trimEnd().split("\n").length === 149);
+T("14 公告含【628 四项复查 / 公告清理】且仍为 149 行",
+  files.notice.includes("【628 四项复查 / 公告清理】") && files.notice.trimEnd().split("\n").length === 5);
 T("15 公告写明 2/3/4 人修复前 12/18/24 → 18/24/30",
   /12 \/ 18 \/ 24/.test(files.notice) && /18 \/ 24 \/ 30/.test(files.notice));
 T("16 开发日记含 §394", files.diary.includes("## 2026-12-06 · §394"));

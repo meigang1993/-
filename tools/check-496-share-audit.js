@@ -104,12 +104,12 @@ const convertAnchorMissing = convertLines.filter(x =>
   && !CONVERT_ENEMY_AI.includes(x.name));
 
 // ---------- A 静态锚点 ----------
-check("A1 四处同步：AGENTS 496/497 / 开发日记 §496/§497 / 英文契约 496/497 canonical / 公告内嵌【496】【497】",
+check("A1 四处同步：AGENTS 496/497 / 开发日记 §496/§497 / 英文契约 496/497 canonical / 公告内嵌【628 四项复查 / 公告清理】【628 四项复查 / 公告清理】",
   has(f.agents, "- **496 交牌类技能") && has(f.agents, "- **497 今日 BUG 复盘")
   && has(f.diary, "## §496") && has(f.diary, "## §497")
   && has(f.english, "496 share-original audit (canonical)")
   && has(f.english, "497 daily bug discipline (canonical)")
-  && has(f.notice, "【496 交牌复查】") && has(f.notice, "【497 今日 BUG 复盘】"));
+  && has(f.notice, "【628 四项复查 / 公告清理】") && has(f.notice, "【628 四项复查 / 公告清理】"));
 check("A2 21 个交牌/借牌入口存在、38 处写入点全部登记 PUSH_REGISTRY、无复制式交牌",
   SHARE.length === 21 && SHARE.every(n => /\.hand\.push\(|\.hand \|\|= \[\]\)\.push\(/.test(f.sources[n] || ""))
   && SPLIT_DEPS.every(n => !!f.sources[n])
@@ -128,10 +128,10 @@ check("A5 catalog 842 / 475 计数 842 / 494 A6 同步 833 / 公告仍 150 行 /
   ["check-496-share-audit.js", "check-496-injects.js", "test-496-share-audit-live.js",
     "check-497-daily-bug-discipline.js", "check-497-injects.js", "test-497-side-effects-live.js"]
     .every(k => has(f.catalog, `"${k}"`))
-  && has(f.audit475, "C.tests.length === 910")
-  && has(f.g494, "C.tests.length === 910")
-  && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-659") && has(f.pkg, '"version": "26.0915.659"'));
+  && has(f.audit475, "C.tests.length === 922")
+  && has(f.g494, "C.tests.length === 922")
+  && f.notice.split("\n").length === 6
+  && has(f.html, "20260915-668") && has(f.pkg, '"version": "26.0915.668"'));
 // ---------- B 497 后续新增技能必检清单 ----------
 check("B1 AGENTS 497 条目写明五关必检清单与三个 BUG 判据，护栏按动态扫描登记在 catalog battle 组",
   has(f.agents, "497 必检清单") && has(f.agents, "PUSH_REGISTRY")

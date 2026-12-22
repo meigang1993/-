@@ -11,7 +11,7 @@ const injects = {
   noDiary497: f => { f.diary = f.diary.replace("## §497", "## §498"); },
   noEnglish497: f => { f.english = f.english.replace(
     "497 daily bug discipline (canonical)", "497X daily bug discipline"); },
-  noNotice497: f => { f.notice = f.notice.replace("【497 今日 BUG 复盘】", "【497X 今日 BUG 复盘】"); },
+  noNotice497: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noBugCriteria: f => { f.agents = f.agents.replace("转换手牌生牌 BUG", "转换手牌生牌问题"); },
   noChecklist: f => { f.agents = f.agents.replace(/PUSH_REGISTRY/g, "REGISTRY_X"); },
   noDynamicRegistry: f => { f.g496 = f.g496.replace(
@@ -22,13 +22,13 @@ const injects = {
     "if (!card) return sideOf(battle, card);"); },
   noCatalog497: f => { f.catalog = f.catalog.replace(
     '"check-497-daily-bug-discipline.js",', '"check-497-daily-bug-disciplineX.js",'); },
-  noCounts797: f => { f.audit475 = f.audit475.replace("C.tests.length === 910", "C.tests.length === 794"); },
-  noNotice150: f => { f.notice += "\n// extra line to break 150"; },
+  noCounts797: f => { f.audit475 = f.audit475.replace("C.tests.length === 922", "C.tests.length === 794"); },
+  noNotice150: f => { f.notice += "\n// extra line to break 6"; },
   noRepeatExclude: f => { f.src = f.src.replace(" || card?._repeat", ""); },
   noAgents498: f => { f.agents = f.agents.replace("- **498 再次复查", "- **498X 再次复查"); },
   noDiary498: f => { f.diary = f.diary.replace("## §498", "## §499"); },
   noEnglish498: f => { f.english = f.english.replace("498 recheck (canonical)", "498X recheck"); },
-  noNotice498: f => { f.notice = f.notice.replace("【498 再次复查】", "【498X 再次复查】"); },
+  noNotice498: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noDeck498: f => { f.src = f.src.replace(
     "[unit?.hand, unit?.discard, unit?.consumed, unit?.deck]",
     "[unit?.hand, unit?.discard, unit?.consumed]"); },

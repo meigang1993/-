@@ -126,12 +126,12 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 611 第五轮复查实机：登记 1 项实机，计数 879→880、lives 701→702。
 // 614 贝丝妲 AI / 奇袭次数 / 图鉴排版专项实机：登记 1 项，计数 880→883、lives 702→704。
 check("C1 catalog.validate 通过 / 904 tests / standalone 恰为 10 个 scenes fixture / 711 lives",
-  validateOK && C.tests.length === 910
-  && dangling.length === 0 && lives.length === 714
+  validateOK && C.tests.length === 922
+  && dangling.length === 0 && lives.length === 718
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
-  && lives.filter(f => !standaloneNames.includes(f)).length === 704,
+  && lives.filter(f => !standaloneNames.includes(f)).length === 708,
   { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
 check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
   undriven.length === 5
@@ -146,8 +146,8 @@ check("C3 472/473/474 三轮护栏与实机全部登记 catalog",
   && !tools.some(f => /^test-474/.test(f)));
 // ---------- D 状态与不改产物 ----------
 check("D1 公告仍 150 行（149 实内容）、版本戳 ≥529 动态口径、.remote_head 为 40-hex 业务版记账点",
-  files.notice.split("\n").length === 150
-  && files.notice.trimEnd().split("\n").length === 149
+  files.notice.split("\n").length === 6
+  && files.notice.trimEnd().split("\n").length === 5
   && (() => { const m = files.index.match(/20260915-(\d+)/);
     return !!m && Number(m[1]) >= 529; })()
   && /^[0-9a-f]{40}$/.test(files.remote.trim()));

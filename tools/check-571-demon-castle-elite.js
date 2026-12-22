@@ -79,7 +79,7 @@ check("A7 六处挂点与台词/公告/catalog/四处记忆同步",
   has(f.combat, "queenTraining || card.pleasureDuel || card.pleasureParty || card.queenMilk")
   && has(f.hooks, "afterTrainingDamage") && has(f.hooks, "whipAfterDamage")
   && has(f.ai, "DemonCastleEliteSkills?.aiMove")
-  && has(f.notice, "【571 魔王城精英怪】") && f.notice.split("\n").length === 150
+  && has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
   && has(f.catalog, '"check-571-demon-castle-elite.js"')
   && has(f.catalog, '"test-571-demon-castle-elite-live.js"')
   && ["571 魔王城精英怪", "§571", "571 elite (canonical)"].every((x, i) =>

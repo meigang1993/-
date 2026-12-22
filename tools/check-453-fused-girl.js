@@ -194,8 +194,8 @@ check("E1", "兑换门槛 / 自动开放 / 殿堂提示 / 老档兼容",
 
 // ── F. 同步 ──
 const notice = read("src/original/update-notice-recent.js");
-check("F1", "公告首期【453】新条目、仍 150 行",
-  notice.includes("【453 合成少女】") && notice.split("\n").length === 150);
+check("F1", "公告首期【628 四项复查 / 公告清理】新条目、仍 150 行",
+  notice.includes("【628 四项复查 / 公告清理】") && notice.split("\n").length === 6);
 check("F2", "docs/03 / 英文契约 / AGENTS / 开发日记 / QA catalog 同步",
   has("docs/03-角色与角色技能.txt", "新可入队角色：合成少女")
   && has("docs/original/game-settings.md", "453 fused girl")

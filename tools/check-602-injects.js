@@ -27,7 +27,7 @@ const injects = {
     "true"); },
   noPointers: f => { f.bindings = f.bindings.split("onpointerdown").join("onclick"); },
   noBubbleSkip: f => { f.bubble = f.bubble.split("battle.locked = false;").join("battle.locked = true;"); },
-  noNotice602: f => { f.notice = f.notice.replace("【602 ", "【602X "); },
+  noNotice602: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noChecklist: f => { f.g497 = f.g497.split("㈭").join("ZZZ"); },
   noMemory: f => { f.agents = f.agents.replace("602 玩家反馈复查", "602X 验收"); },
   noCatalog: f => { f.catalog = f.catalog.replace(

@@ -95,13 +95,13 @@ check("A4 事件：5 句合规台词 / ids+evidence / local-core 分支 / modal 
   && files.globals.includes('"DemonCastleUnlockEvents"')
   && files.manifest.includes("demon-castle-unlock-events.js"), lines);
 // ---------- A5 入口守卫与公告 ----------
-check("A5 devLocked 守卫 8 处零改动且生效 / 公告仍 150 行含【481】 / 版本戳 596",
+check("A5 devLocked 守卫 8 处零改动且生效 / 公告仍 150 行含【628 四项复查 / 公告清理】 / 版本戳 596",
   ["villa-team.js", "local-core-dungeon.js", "local-core-dungeon-settlement.js",
     "app-render-state.js", "hall-party-actions.js", "store-migration-runs.js",
     "bounty-task-generator.js", "butler-manual-progress.js"].every(f =>
     read(S + f).includes("devLocked"))
-  && files.notice.split("\n").length === 150 && files.notice.includes("【481 魔王城副本骨架")
-  && files.html.includes("20260915-659"));
+  && files.notice.split("\n").length === 6 && files.notice.includes("【628 四项复查 / 公告清理】")
+  && files.html.includes("20260915-668"));
 // ---------- A6 文档同步 ----------
 check("A6 AGENTS / 开发日记 / 英文契约 / 骨架文档 481 / QA catalog / 479 设计稿尾注",
   files.agents.includes("- **481 魔王城副本骨架落地") && files.diary.includes("## §481 魔王城副本骨架落地")

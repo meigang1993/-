@@ -16,7 +16,7 @@ const injects = {
     'const own = GameData.enemies?.[run?.missionId];\n    if (run?.missionId === "demon_castle") return (window.GameDataDemonCastleElite || []).concat(window.GameDataDemonCastleEnemies || [], GameData.enemies?.machine_factory || []);'); },
   noBudgetDelete: f => { f.budget += '\nif (total > limits.publishAssetsTotal) { failures.push("x"); }\n'; },
   noCounts: f => { f.g399 = f.g399.replace('dataFiles.length === 40 && skills.length === 198', 'dataFiles.length === 33 && skills.length === 187'); },
-  noNotice: f => { f.notice = f.notice.replace('【488 魔王城 4 只普通怪', '【488X 魔王城 4 只普通怪'); },
+  noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noVm: f => { f.skills = f.skills.replace('function afterIntentSpend(state, actor, spent, intentMax) {', 'function afterIntentSpend(state, actor, spent) { return;'); },
 };
 module.exports = injects;

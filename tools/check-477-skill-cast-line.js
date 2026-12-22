@@ -175,9 +175,9 @@ check("E1 472 / 473 / 373 历史护栏与实机保持登记",
 check("E2 QA catalog 登记 477 护栏与实机",
   /check-477-skill-cast-line\.js/.test(files.catalog)
   && /test-477-skill-cast-line-live\.js/.test(files.catalog));
-check("E3 公告内嵌【477】且仍 150 行（149 实内容），历史条目零改动",
-  /【477 /.test(files.notice) && files.notice.split("\n").length === 150
-  && files.notice.trimEnd().split("\n").length === 149);
+check("E3 公告内嵌【628 四项复查 / 公告清理】且仍 150 行（149 实内容），历史条目零改动",
+  /【628 四项复查/.test(files.notice) && files.notice.split("\n").length === 6
+  && files.notice.trimEnd().split("\n").length === 5);
 check("E4 三处文档同步 477 口径",
   /477/.test(files.agents) && /477/.test(files.diary)
   && /477/.test(files.settings));
@@ -237,8 +237,8 @@ check("F5 478 canonical 规则与三处文档 / 公告口径同步",
   /478 skill activation presentation rule \(canonical\)/.test(files.settings)
   && /478 技能发动表现规则写入/.test(files.agents)
   && /## §478/.test(files.diary)
-  && /【478 /.test(files.notice)
-  && files.notice.trimEnd().split("\n").length === 149);
+  && /【628 四项复查/.test(files.notice)
+  && files.notice.trimEnd().split("\n").length === 5);
 
 console.log(`477 技能图标飞行 + 指向线全量补齐护栏  ${pass} / ${pass + failed.length}`
   + (failed.length ? `  FAIL=${failed.join(",")}` : ""));

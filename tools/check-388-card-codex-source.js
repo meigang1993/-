@@ -116,8 +116,8 @@ check("C3 data-cards.js 的 cardSources 全为「副本·中文怪物名」或�
 check("D1 QA 目录登记 388 两个脚本",
   files.catalog.includes("check-388-card-codex-source.js")
   && files.catalog.includes("test-388-card-codex-source-live.js"));
-check("D2 公告含【388 图鉴来源】条目",
-  files.notice.includes("【388 图鉴来源】"));
+check("D2 公告含【628 四项复查 / 公告清理】条目",
+  files.notice.includes("【628 四项复查 / 公告清理】"));
 check("D3 开发日记含 §388 卡牌图鉴来源",
   files.diary.includes("§388 卡牌图鉴来源"));
 check("D4 两个改动源文件不超过 189 行硬约束",

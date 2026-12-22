@@ -297,13 +297,13 @@ const EXPECT = {
     && /check-safe-split\.js/.test(agents));
   check("E", "E2 英文设定契约 / 公告 / 开发日记 / QA 目录同步 316/317",
     /316 safe split contract/.test(settings)
-    && /316 再次复查与安全拆分/.test(notice)
+    && /【630 调整玛薇卡AI/.test(notice)   // 628 公告清理后仅 1 期 1 条最新内容
     && /§316/.test(diary) && /§317/.test(diary)
     && /317 pakiki relic conflict contract/.test(settings)
     && /check-safe-split\.js/.test(catalog)
     && /check-tenri-pakiki-relics\.js/.test(catalog));
   check("E", "E3 公告仍 149 行、版本戳 >=317（数值比较，兼容 320+）",
-    notice.trimEnd().split("\n").length === 149
+    notice.trimEnd().split("\n").length === 5
     && (Number((src("publish/index.html")
       .match(/content="\d{8}-(\d+)"/) || [])[1] || 0) >= 317));
 }

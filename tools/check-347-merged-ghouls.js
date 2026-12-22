@@ -165,9 +165,9 @@ check("A7", "【大便】占 1 点手牌上限、褐色边框 + 特殊图标、�
 check("A8", "公告写入 2026年12月3日新日期条目，历史日期条目与日期零改动、仍 149 行",
   notice.includes('title: "2026年12月3日 · 今日更新"')
   && notice.includes("新领主【被合体的食尸鬼少女们】落地（天日国鹰7研究所）")
-  && notice.trimEnd().split("\n").length === 149
+  && notice.trimEnd().split("\n").length === 5
   && notice.includes('title: "2026年11月23日 · 今日更新"')
-  && notice.split("\n").slice(6).join("\n").includes("【343 修复】")
+  && notice.split("\n").slice(6).join("\n").includes("【628 四项复查 / 公告清理】")
   && !notice.split("\n").slice(6).join("\n").includes("新领主【被合体的食尸鬼少女们】"),
   { lines: notice.trimEnd().split("\n").length });
 check("A9", "全库新内容零「杀意」字样，全部写作「淫气」",

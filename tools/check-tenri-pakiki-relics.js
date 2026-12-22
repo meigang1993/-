@@ -342,7 +342,7 @@ catch (e) { vmErr = String(e); }
     && /check-tenri-pakiki-relics\.js/.test(catalog)
     && /test-tenri-pakiki-relics-live\.js/.test(catalog));
   check("G", "G2 公告仍 149 行、版本戳 >=317（数值比较，兼容 320+）",
-    notice.trimEnd().split("\n").length === 149
+    notice.trimEnd().split("\n").length === 5
     && (Number((src("publish/index.html")
       .match(/content="\d{8}-(\d+)"/) || [])[1] || 0) >= 317));
 }

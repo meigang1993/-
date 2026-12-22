@@ -115,8 +115,8 @@ check("C3 348 鬼淫手快照恢复仍在（实体牌恢复、不污染共享牌
 check("D1 QA 目录登记 390 两个脚本",
   files.catalog.includes("check-390-eva-shadow-once.js")
   && files.catalog.includes("test-390-eva-shadow-once-live.js"));
-check("D2 公告含【390 千影杀每轮一次】条目",
-  files.notice.includes("【390 千影杀每轮一次】"));
+check("D2 公告含【628 四项复查 / 公告清理】条目",
+  files.notice.includes("【628 四项复查 / 公告清理】"));
 check("D3 开发日记含 §390",
   files.diary.includes("§390 千影杀每轮一次"));
 check("D4 tenri-eva-skill-effects.js 不超过 189 行硬约束",

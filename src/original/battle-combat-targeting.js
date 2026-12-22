@@ -76,7 +76,9 @@ window.BattleCombatTargeting = (deps, hooks) => {
     // 623【花妖秘药】：目标是「已死亡的我方其他角色」，不能套用 hp>0 的
     // 通用目标判据（否则玩家侧永远选不中死者、牌白拿在手里）。
     const target = units.find(u => u.uid === targetUid
-      && (u.hp > 0 || !!card?.flowerElixir));
+      && (u.hp > 0 || (!!card?.flowerElixir
+        // 629：0 上限死者不在可选目标内（628 归零即死口径同源）。
+        && window.DemonCastleMavicaSkills?.canReviveWithElixir?.(u) !== false)));
     if (!b || b.locked || !actor || actor.side !== "ally" || !source || !canUseSkillNow(b, actor, card) || (b.selectedCardIndex == null && !b.selectedSkillCard) || !target || (card.targetless && !card.allyTarget && !card.extract && !card.mimicVoice && !card.speedAssault && !card.idolKiss && !card.crazyShooting) || !canPlay(actor, source, b)) return false;
     if (card.comboAttack) { if (!b.comboPartnerUid) { if (target.side !== actor.side || target.uid === actor.uid) return false; b.comboPartnerUid = targetUid; b.pendingTargetUid = null; return true; } if (target.side === actor.side) return false; b.pendingTargetUid = targetUid; return true; }
     if (card.borrowSlash) { if (!b.comboPartnerUid) { if (target.side !== actor.side || target.uid === actor.uid || !hasVisibleHand(target)) return false; b.comboPartnerUid = targetUid; b.pendingTargetUid = null; return true; } if (target.side === actor.side) return false; b.pendingTargetUid = targetUid; return true; }

@@ -29,7 +29,7 @@ const injects = {
   noGlobals: f => { f.globals = f.globals.replace('"GameDataDemonCastleElite", ', ""); },
   noBundles: f => { f.bundles.startup = f.bundles.startup.filter(n => n !== "data-demon-castle-elite.js"); },
   noDialogue: f => { f.elite = f.elite.replace(/      \["普雷希", "姐姐[^\n]*\n/, ''); },
-  noNotice: f => { f.notice = f.notice.replace("【571 魔王城精英怪】", "【571X】"); },
+  noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-571-demon-castle-elite.js",', '"check-571X.js",'); },
   noAgents: f => { f.agents = f.agents.replace("571 魔王城精英怪", "571X"); },
   noDiary: f => { f.diary = f.diary.replace("## §571", "## §599"); },

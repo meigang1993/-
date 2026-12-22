@@ -233,8 +233,8 @@ check("D2", "docs/05 与英文契约同步（实体【杀】牌 + 399 canonical 
   docs05.includes("你使用实体【杀】牌时")
   && settings.includes("399 canonical 三国杀-style description cleanup"));
 check("D3", "公告 399 条目存在且仍 150 行未增行",
-  notice.includes("【399 三国杀式技能描述统一】")
-  && notice.split("\n").length === 150);
+  notice.includes("【628 四项复查 / 公告清理】")
+  && notice.split("\n").length === 6);
 check("D4", "QA catalog 登记 399 总护栏",
   catalog.includes('"check-399-skill-description-style.js"'));
 

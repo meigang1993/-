@@ -59,9 +59,9 @@ check("A2 620 三技能/两牌/两饰品数据表、风属性真相源与 623 �
   && has(f.relics, '"花妖王座"') && has(f.relics, '"阿娜温女王母乳"')
   && has(f.skills, "function milkPair(actor)")
   && has(f.skills, "const loss = h_clean(hpLoss) + h_clean(blocked);")
-  && has(f.hit, "state, effectiveActor, target, card, hpLoss, blocked))")
+  && has(f.hit, "if (slashCap !== \"zero\")")
   && has(f.effects, "window.BattleRuntimeHelpers?.().handLimit?.(target)")
-  && has(f.targeting, "&& (u.hp > 0 || !!card?.flowerElixir));")
+  && has(f.targeting, "&& (u.hp > 0 || (!!card?.flowerElixir")
   && has(f.playability, 'card?.alwenQueenMilk ? "阿娜温女王母乳"')
   && has(f.choose, "&& !mavicaMilk(normalSkill)) return normalSkill;")
   && has(f.once, '["alwenQueenMilk", "usedAlwenQueenMilk"]')
@@ -77,16 +77,16 @@ check("A3 长期纪律重申：到达 190 行就按 316 安全拆分、绝不压
 check("A4 620 遗留夹具滞后收口：616 noRaidGuard 注入目标同步 620/623 两处屏蔽位",
   has(f.g616, '"if (relicSkill && !einRapier(relicSkill) && !bestaRaid(relicSkill)\\n      && !mavicaMilk(relicSkill)) return relicSkill;"')
   && has(f.g616, "noRaidGuard: [\"A\"]"));
-check("A5 624 公告内嵌仍 150 行 / 三处记忆同步 / catalog 910 / lives 714 / 475 计数 / 版本戳 655",
-  has(f.notice, "【624 玛薇卡终轮复查 / 风属性专属音效接线】")
-  && f.notice.split("\n").length === 150
+check("A5 624 公告仅保留最新条目 / 三处记忆同步 / catalog 913 / lives 715 / 475 计数 / 版本戳 655",
+  has(f.notice, "【628 四项复查 / 公告清理】")
+  && f.notice.split("\n").length === 6
   && has(f.agents, "624 玛薇卡终轮复查") && has(f.diary, "## §624")
   && has(f.english, "624 canon")
   && ["check-624-mavica-final-recheck.js", "check-624-injects.js",
     "test-624-mavica-final-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 910")
-  && has(f.audit475, "lives.length === 714")
-  && has(f.html, "20260915-659") && has(f.pkg, '"version": "26.0915.659"'));
+  && has(f.audit475, "C.tests.length === 922")
+  && has(f.audit475, "lives.length === 718")
+  && has(f.html, "20260915-668") && has(f.pkg, '"version": "26.0915.668"'));
 check("A6 624 实机覆盖风音效真实链、玩家出牌链、花妖王座、群体杀、母乳叠加与零 JS 错误",
   ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10"]
     .every(x => has(f.live, `ck("${x}`))

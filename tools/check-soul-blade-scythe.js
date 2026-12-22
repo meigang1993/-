@@ -74,7 +74,7 @@ check("B2", "docs/03 / deepseek / 设定契约三处同步，旧话术 0 残留"
   && settings.includes("isSoulScytheTriggerCard")
   && !doc03.includes("不消耗手牌和淫气") && !settings.includes("不额外消耗手牌或淫气"));
 check("B3", "公告仍 149 行，含追魂之刃修正条目与「不是额外结算」",
-  notice.trimEnd().split(/\r?\n/).length === 149
+  notice.trimEnd().split(/\r?\n/).length === 5
   && notice.includes("追魂之刃修正") && notice.includes("它不是额外结算"));
 check("B4", "AGENTS / 开发日记 / QA 目录同步登记",
   agents.includes("追魂之刃(307")

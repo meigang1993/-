@@ -28,7 +28,7 @@ const injects = {
   noClearPending: f => { f.motion = f.motion.replace(
     "(event.cards || []).forEach(card => { delete card._pendingDraw; });", "// no clear"); },
   noLive601: f => { f.live601 = f.live601.split("BattleEffects.drain").join("BattleEffects.NO_DRAIN"); },
-  noNotice601: f => { f.notice = f.notice.replace("【601 ", "【601X "); },
+  noNotice601: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-601-magic-eye-flight-and-battlelog.js",', '"check-601X.js",'); },
   noMemory: f => { f.agents = f.agents.replace(

@@ -31,7 +31,7 @@ const injects = {
   noWindFx: f => { f.fxCss = f.fxCss.split(".damage-attribute-wind::before").join(".damage-attribute-wind-x::before"); },
   noBlackBar: f => { f.combatBar = f.combatBar.split("bar-mavica-lost").join("bar-mavica-x"); },
   noLines: f => { f.lines = f.lines.split("four_general_mavica:").join("four_general_mavica_x:"); },
-  noNotice: f => { f.notice = f.notice.split("【620 四大将玛薇卡】").join("【620X 四大将玛薇卡】"); },
+  noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noCatalog: f => { f.catalog = f.catalog.split('"check-620-mavica.js"').join('"check-620-mavica-x.js"'); },
 };
 module.exports = injects;

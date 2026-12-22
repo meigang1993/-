@@ -28,13 +28,13 @@ const injects = {
   noUtils: f => { f.utils = f.utils.replace("...window.BattleEffectGeometry,", "...{},"); },
   noOffscreen: f => { f.dom = f.dom.replace(
     '    shell.style.left = "-9999px";\n    shell.style.top = "-9999px";\n', ""); },
-  noNotice: f => { f.notice = f.notice.replace("【566 全库飞牌锚点自愈】", "【566X】"); },
+  noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noAgents: f => { f.agents = f.agents.replace("- **566 全库飞牌锚点自愈**", "- **566X 全库飞牌锚点自愈**"); },
   noDiary: f => { f.diary = f.diary.replace(/## §566/g, "## §599"); },
   noEnglish: f => { f.english = f.english.replace("566 card flight anchor self-healing (canonical)", "566X"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-566-card-anchor-stale.js",', '"check-566X.js",'); },
   noAudit475: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === 820/g, "C.tests.length === 802"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-659/g, "20260915-566"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-668/g, "20260915-566"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

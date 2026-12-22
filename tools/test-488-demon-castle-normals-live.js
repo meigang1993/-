@@ -50,7 +50,7 @@ const ck = (n, ok, d) => {
       && A.stats[2].join("/") === "440/65/52/55/1/4/1/1"
       && A.stats[3].join("/") === "310/47/60/50/1/3/2/2"
       && A.skills.flat().join("/") === "精华喷射/替身术/剑心/打针"
-      && A.mod === "function" && A.once === "function" && A.meta === "20260915-659", A);
+      && A.mod === "function" && A.once === "function" && A.meta === "20260915-668", A);
     const ART = await page.evaluate(`(() => Promise.all((window.GameDataDemonCastleEnemies || [])
       .map(e => new Promise(res => { const im = new Image();
         im.onload = () => res([e.id, im.naturalWidth, im.naturalHeight]);
@@ -194,9 +194,9 @@ const ck = (n, ok, d) => {
         [{ uid: "h", hp: 100, maxHp: 400 }], [], [], () => true, ctx);
       return { first: first?.card?.demonCastleSwordHeart, same: same?.card?.name,
         nurse: nurse?.card?.demonCastleInjection, notice: (W.UpdateNoticeRecent?.[0]?.items || [])
-          .some(t => t.includes("【488 魔王城 4 只普通怪")) };
+          .some(t => t.includes("【628 四项复查 / 公告清理】")) };
     })()`);
-    ck("E1 剑心 AI 先展示后只打同色牌、打针 AI 选不满血我方、公告含【488】",
+    ck("E1 剑心 AI 先展示后只打同色牌、打针 AI 选不满血我方、公告含【628 四项复查 / 公告清理】",
       E.first === true && E.same === "火杀" && E.nurse === true && E.notice === true, E);
 
     const badErrors = errs.filter(e => !/favicon|404 \(Not Found\)/.test(e));

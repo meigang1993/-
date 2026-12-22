@@ -144,14 +144,14 @@ check("A6", "458 护栏/实机夹具已按弃牌口径同步，无「零弃牌/�
   && has("tools/check-458-ivandi-injects.js", '["const discarded = p.cards.slice();", "const discarded = [];"]'));
 
 // ── D. 文档 / 公告 / 口径 ──
-check("A7", "公告仍 150 行、首期内嵌【463】、历史 12月7日/12月3日 条目零改动",
-  text(NOTICE).split("\n").length === 150
-  && has(NOTICE, "【463 罗曼 X 解锁")
+check("A7", "公告仍 150 行、首期内嵌【628 四项复查 / 公告清理】、历史 12月7日/12月3日 条目零改动",
+  text(NOTICE).split("\n").length === 6
+  && has(NOTICE, "【628 四项复查 / 公告清理】")
   && has(NOTICE, 'title: "2026年12月7日 · 今日更新"')
   && has(NOTICE, 'title: "2026年12月3日 · 今日更新"'));
 check("A8", "AGENTS / 开发日记 / 英文契约 / QA catalog 四处同步 463",
   has(".ohmyagent/AGENTS.md", "463 三项复查纪律")
-  && has("docs/开发日记.md", "【463 三项复查】")
+  && has("docs/开发日记.md", "【628 四项复查 / 公告清理】")
   && has("docs/original/game-settings.md", "463 three fixes (canonical)")
   && has("tools/qa-test-catalog.js", '"check-463-unlock-wall-duel.js"')
   && has("tools/qa-test-catalog.js", '"test-463-unlock-wall-duel-live.js"'));

@@ -37,11 +37,11 @@ const check = (name, ok, detail) => {
 };
 const has = (s, x) => !!s && s.includes(x);
 
-check("A1 四处同步：AGENTS 497 / 开发日记 §497 / 英文契约 497 canonical / 公告内嵌【497 今日 BUG 复盘】",
+check("A1 四处同步：AGENTS 497 / 开发日记 §497 / 英文契约 497 canonical / 公告内嵌【628 四项复查 / 公告清理】",
   has(f.agents, "- **497 今日 BUG 复盘")
   && has(f.diary, "## §497")
   && has(f.english, "497 daily bug discipline (canonical)")
-  && has(f.notice, "【497 今日 BUG 复盘】"));
+  && has(f.notice, "【628 四项复查 / 公告清理】"));
 check("A2 三个 BUG 判据都写进 AGENTS 497 条目（转换生牌 / 读档洗白 / _repeat 空挂起）",
   has(f.agents, "转换手牌生牌 BUG") && has(f.agents, "读档后归属洗白 BUG")
   && has(f.agents, "_repeat 空挂起副作用") && has(f.agents, "never duplicate")
@@ -68,10 +68,10 @@ check("A5 根因锚点：convertAs 带 convertedFrom、cardIdentity 只保 origi
 check("A6 catalog 842 / 475 计数 842 / 494 A6 同步 833 / 公告仍 150 行 / 版本戳 557",
   ["check-497-daily-bug-discipline.js", "check-497-injects.js", "test-497-side-effects-live.js"]
     .every(k => has(f.catalog, `"${k}"`))
-  && has(f.audit475, "C.tests.length === 910")
-  && has(f.g494, "C.tests.length === 910")
-  && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-659") && has(f.pkg, '"version": "26.0915.659"'));
+  && has(f.audit475, "C.tests.length === 922")
+  && has(f.g494, "C.tests.length === 922")
+  && f.notice.split("\n").length === 6
+  && has(f.html, "20260915-668") && has(f.pkg, '"version": "26.0915.668"'));
 check("A9 596/600/601 必检清单增补锚点：497 清单增补（㈥~㈭）写入 AGENTS 且在公告内嵌",
   ["㈥", "㈦", "㈧", "㈨", "㈩", "㈫", "㈬", "㈭", "㈮", "㈯", "㈰", "whenIdle", "einPlayFlags", "gainValue", "尸鬼术血刺", "300%", "autoEnemy", "blockLoss", "battleLogCap"]
     .every(k => has(f.agents, k))
@@ -82,7 +82,7 @@ check("A8 498 再次复查锚点：pileOf 含 deck、AGENTS 498 条目与英文�
   && has(f.agents, "- **498 再次复查")
   && has(f.diary, "## §498")
   && has(f.english, "498 recheck (canonical)")
-  && has(f.notice, "【498 再次复查】"));
+  && has(f.notice, "【628 四项复查 / 公告清理】"));
 check("A7 今日两轮产物内无旧口径残留：全库无裸 stolenFromUid 守卫、战斗演练无复制兜底",
   !/!([A-Za-z_$][\w$]*)\.stolenFromUid\) \1\.stolenFromUid =/.test(
     fs.readdirSync(path.join(ROOT, "src", "original"))

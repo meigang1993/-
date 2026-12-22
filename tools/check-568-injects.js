@@ -38,8 +38,8 @@ const injects = {
   noEnglish: f => { f.english = f.english.replace("568 player-visible terminology (canonical)", "568X"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-568-term-unification.js",', '"check-568X.js",'); },
   noAudit475: f => { f.audit475 = f.audit475.replace(/805→808/g, "805→807"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-659/g, "20260915-567"); },
-  noNoticeLines: f => { f.notice += "\n"; },
+  noVersion: f => { f.html = f.html.replace(/20260915-668/g, "20260915-567"); },
+  noNoticeLines: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   oldGuardText: f => {
     f.kelly = f.kelly.replace("你将角色牌翻面", "你将武将牌翻面");
     f.docs05 = f.docs05.replace("你将角色牌翻面", "你将武将牌翻面");

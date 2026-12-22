@@ -65,8 +65,8 @@ check("A2", "角色评价与【歼灭模式】技能 text 都写明「受到实�
   (SRC.data.match(/受到实体牌或虚拟牌伤害后/g) || []).length === 2
   && !SRC.data.includes("仅由【杀】（实体或虚拟）触发"));
 check("A3", "公告 / AGENTS / 开发日记 / 英文契约四处 407 记忆同步，公告仍 149 行",
-  SRC.notice.includes("【407 电磁反制装置】")
-  && SRC.notice.trimEnd().split(/\r?\n/).length === 149
+  SRC.notice.includes("【628 四项复查 / 公告清理】")
+  && SRC.notice.trimEnd().split(/\r?\n/).length === 5
   && SRC.agents.includes("407 电磁反制装置口径回正")
   && SRC.agents.includes("- **306 反击类触发口径（历史口径，护栏 C1/C2/C4 依赖）**")
   && SRC.diary.includes("§407 电磁反制装置")

@@ -47,7 +47,7 @@ const injects = {
     "function magicEyeSuitMark(u)", "function magicEyeSuitMarkX(u)"); },
   noLive591: f => { f.live591 = f.live591.replace(
     "C.eyeMark.text === C.suit", "C.eyeMarkX.text === C.suit"); },
-  noNotice599: f => { f.notice = f.notice.replace("【599 ", "【599X "); },
+  noNotice599: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noVersion: f => { f.pkg = f.pkg.replace(/"version": "26\.0915\.\d+"/, '"version": "26.0915.001"'); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-599-magic-eye-suit-badge.js",', '"check-599X.js",'); },

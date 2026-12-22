@@ -125,9 +125,9 @@ window.BattleCardPlayability = deps => {
     if (card.alwenQueenMilk && window.DemonCastleMavicaSkills?.milkPair
       && !window.DemonCastleMavicaSkills.milkPair(actor)) return true;
     // 623【花妖秘药】：没有已死亡的其他同阵营角色时整张牌置灰（309 嘲讽同款），
-    // 避免选了牌却点谁都没反应、牌还被移出手牌进消耗区。
-    if (card.flowerElixir && !sameSideUnits(battle, actor)
-      .some(unit => unit.uid !== actor?.uid && unit.hp <= 0)) return true;
+    // 避免选了牌却点谁都没反应；629：0 上限死者不可复活，判据与专用结算/AI 同源。
+    if (card.flowerElixir && !sameSideUnits(battle, actor).some(unit => unit.uid !== actor?.uid
+      && unit.hp <= 0 && (window.BattleHpValue?.maxHp?.(unit) ?? 0) > 0)) return true;
     if (card.arsenal && !sameSideUnits(battle, actor).some(unit => unit.uid !== actor.uid && unit.hp > 0)) return true;
     if (card.bertisTakeFood && !(battle.allies || []).some(unit => unit.ref === "bertis" && unit.hp > 0 && (unit.food || 0) > 0)) return true;
     if (card.comboAttack && !canComboAttack(battle, actor, card)) return true;

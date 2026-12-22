@@ -56,7 +56,7 @@ const injects = {
   no399: f => { f.style399 = f.style399.replace(
     "dataFiles.length === 46 && skills.length === 204", "dataFiles.length === 40 && skills.length === 198"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-606-besta-lord.js",', '"check-606X.js",'); },
-  noNotice: f => { f.notice = f.notice.replace("【606 破灭者贝丝妲】", "【606X】"); },
+  noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   // 611：610 推送回执等历史条目也含「606 破灭者贝丝妲」，单处替换不再能打红
   // A8，改为全量替换，保持「记忆漏写即精准打红」的反向覆盖力。
   noAgents: f => { f.agents = f.agents.split("606 破灭者贝丝妲").join("606X"); },

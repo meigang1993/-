@@ -81,7 +81,7 @@ check("D2", "两套 451 专项实机 + QA catalog 登记",
   && fs.existsSync(path.join(ROOT, "tools/test-451-battle-intro-lines-live.js"))
   && fs.existsSync(path.join(ROOT, "tools/test-451-dungeon-growth-matrix-live.js")));
 check("D3", "公告 / AGENTS / 开发日记 / 英文契约同步 451",
-  has("src/original/update-notice-recent.js", "【451 开场台词链")
+  has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】")
   && has(".ohmyagent/AGENTS.md", "开场台词")
   && has("docs/开发日记.md", "§451")
   && has("docs/original/game-settings.md", "follow-up 6"));

@@ -18,6 +18,7 @@ const S = "src/original/";
 const f = {
   attackFlow: read(S + "battle-combat-attack-flow.js"),
   damage: read(S + "battle-damage.js"),
+  rule: read(S + "battle-response-rule.js"),
   resolution: read(S + "battle-damage-resolution.js"),
   cleanup: read(S + "battle-card-cleanup.js"),
   skills: read(S + "demon-castle-mavica-skills.js"),
@@ -58,7 +59,8 @@ check("A1 625 风杀闪抵消修复链五处齐备：speedNoResponse 临时标�
   has(f.attackFlow, "card._tempSpeedNoResponse = true;")
   && has(f.attackFlow, "card.speedNoResponse = true;")
   && !has(f.attackFlow, "if (!card.ignoreResponse && window.DemonCastleMavicaSkills?.blocksResponse?.(actor, target, card)) {\n      card._tempIgnoreResponse = true;")
-  && has(f.damage, 'card?.speedNoResponse ? { singleKill: false }')
+  && has(f.rule, 'card?.speedNoResponse ? { singleKill: false }')
+  && has(f.damage, "const responseRule = window.BattleResponseRule;")
   && has(f.resolution, "effectiveCard?.ignoreResponse || effectiveCard?.speedNoResponse || preshiNoResponse")
   && has(f.cleanup, "if (card._tempSpeedNoResponse) delete card.speedNoResponse;")
   && has(f.cleanup, '"_tempIgnoreResponse", "_tempSpeedNoResponse", "_tempIgnoreBlock"')
@@ -71,9 +73,9 @@ check("A2 620 数据表/两牌/两饰品、623 六处修复链、624 风属性�
   && has(f.relics, '"花妖王座"') && has(f.relics, '"阿娜温女王母乳"')
   && has(f.skills, "function milkPair(actor)")
   && has(f.skills, "const loss = h_clean(hpLoss) + h_clean(blocked);")
-  && has(f.hit, "state, effectiveActor, target, card, hpLoss, blocked))")
+  && has(f.hit, "if (slashCap !== \"zero\")")
   && has(f.effects, "window.BattleRuntimeHelpers?.().handLimit?.(target)")
-  && has(f.targeting, "&& (u.hp > 0 || !!card?.flowerElixir));")
+  && has(f.targeting, "&& (u.hp > 0 || (!!card?.flowerElixir")
   && has(f.playability, 'card?.alwenQueenMilk ? "阿娜温女王母乳"')
   && has(f.choose, "&& !mavicaMilk(normalSkill)) return normalSkill;")
   && has(f.once, '["alwenQueenMilk", "usedAlwenQueenMilk"]')
@@ -90,16 +92,16 @@ check("A3 长期纪律重申：到达 190 行就按 316 安全拆分、绝不压
   && [S + "battle-combat-attack-flow.js", S + "battle-damage.js",
     S + "battle-damage-resolution.js", S + "battle-card-cleanup.js",
     S + "demon-castle-mavica-skills.js"].every(p => lines(p) < 190));
-check("A4 625 公告内嵌仍 150 行 / 三处记忆同步 / catalog 910 / lives 714 / 475 计数 / 版本戳 657",
-  has(f.notice, "【625 玛薇卡再次复查 / 风杀闪抵消接线】")
-  && f.notice.split("\n").length === 150
+check("A4 625 公告仅保留最新条目 / 三处记忆同步 / catalog 913 / lives 715 / 475 计数 / 版本戳 657",
+  has(f.notice, "【628 四项复查 / 公告清理】")
+  && f.notice.split("\n").length === 6
   && has(f.agents, "625 玛薇卡再次复查") && has(f.diary, "## §625")
   && has(f.english, "625 canon")
   && ["check-625-mavica-recheck.js", "check-625-injects.js",
     "test-625-mavica-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 910")
-  && has(f.audit475, "lives.length === 714")
-  && has(f.html, "20260915-659") && has(f.pkg, '"version": "26.0915.659"'));
+  && has(f.audit475, "C.tests.length === 922")
+  && has(f.audit475, "lives.length === 718")
+  && has(f.html, "20260915-668") && has(f.pkg, '"version": "26.0915.668"'));
 check("A5 625 实机覆盖闪抵消修复/旧口径反证/响应收窄/清理/时停六项/置灰/载荷/音效/回归与零 JS 错误",
   ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11"]
     .every(x => has(f.live, `ck("${x}`))
@@ -144,6 +146,7 @@ check("A6 VM 真实模块：responseRule 对 speedNoResponse 只放行【闪】�
       window.BattleDamageTriggers = () => ({ afterDodged: noop });
       window.BattleDamageResponses = () => ({});
     `, ctx);
+    vm.runInContext(f.rule, ctx, { filename: "battle-response-rule.js" });
     vm.runInContext(read(S + "card-utils.js"), ctx, { filename: "card-utils.js" });
     vm.runInContext(f.damage, ctx, { filename: "battle-damage.js" });
     vm.runInContext(f.skills, ctx, { filename: "demon-castle-mavica-skills.js" });

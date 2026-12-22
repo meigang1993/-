@@ -15,7 +15,7 @@ window.GameDataDemonCastleMavicaRelics = (() => {
       source, enemy: "four_general_mavica",
       activeCard: { name: "阿娜温女王母乳", type: "tactic", alwenQueenMilk: true,
         targetless: true, noIntentCost: true, icon: "⚔️" },
-      aiLogic: "弃两张同花色牌为全队恢复，有不满血队友时优先发动。" },
+      aiLogic: "只有我方任意角色不满血时才弃两张同花色牌为全队恢复。" },
   };
   Object.assign(window.GameDataRelics, relics);
   return { source, relics };

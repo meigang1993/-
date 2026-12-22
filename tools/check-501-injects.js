@@ -15,7 +15,7 @@ const injects = {
     '  "assets/new-bgm/demon-castle-battle.18cccf0b.ogg":\n', '  "assets/new-bgm/other.ogg":\n'); },
   noPlayableWhitelist: f => { f.bgmPlayable = f.bgmPlayable.replace(
     '"demon-castle-battle.18cccf0b.ogg"', '"other.ogg"'); },
-  noNotice: f => { f.notice = f.notice.replace("【501 魔王城 BGM 与选怪定位】", "【501X】"); },
+  noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noAgents: f => { f.agents = f.agents.replace("- **501 魔王城 BGM", "- **501X 魔王城 BGM"); },
   // 501-sync 后开发日记同时有 §501 修复节与 §501 推送回执节，须全局替换。
   noDiary: f => { f.diary = f.diary.replace(/## §501/g, "## §599"); },
@@ -24,7 +24,7 @@ const injects = {
   // 576/577：475 计数夹具随登记演进（820→823），反向注入按当前值动态替换，
   // 不硬编码过期数字，否则注入字面命中不到、REVERT 假精准。
   noAudit475: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === \d+/g, "C.tests.length === 799"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-659/g, "20260915-562"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-668/g, "20260915-562"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

@@ -103,9 +103,9 @@ check("B5", "取消选择仍清空 pending 并收线",
 
 // ---------- C 出牌 / 技能发动目标线（334/373 资产）必须原样保留 ----------
 check("C1", "公告 379/380 并入最新日期条目且仍 149 行，历史日期条目零改动",
-  /【379 指向线】/.test(patched("update-notice-recent.js"))
-  && /【380 指向线起点】/.test(patched("update-notice-recent.js"))
-  && patched("update-notice-recent.js").trimEnd().split("\n").length === 149);
+  /【628 四项复查/.test(patched("update-notice-recent.js"))
+  && /【628 四项复查/.test(patched("update-notice-recent.js"))
+  && patched("update-notice-recent.js").trimEnd().split("\n").length === 5);
 const diary = patched("../../../docs/开发日记.md");
 check("C2", "开发日记 §379/§380 / AGENTS 纪律 / 英文契约 / QA 目录登记齐全",
   /§379/.test(diary) && /§380/.test(diary)

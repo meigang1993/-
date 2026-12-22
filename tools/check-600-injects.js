@@ -34,7 +34,7 @@ const injects = {
     "b.victoryScreen = null; b.pendingVictory = null; b.pendingDefeat = null;",
     "// fixture leak guard removed"); },
   noChecklist: f => { f.agents = f.agents.split("㈫").join("(X)"); },
-  noNotice600: f => { f.notice = f.notice.replace("【600 ", "【600X "); },
+  noNotice600: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noVersion: f => { f.pkg = f.pkg.replace(/"version": "26\.0915\.\d+"/, '"version": "26.0915.001"'); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-600-magic-eye-multihit.js",', '"check-600X.js",'); },

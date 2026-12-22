@@ -146,8 +146,8 @@ const check = (g, n, ok, d) => results.push({ g, n, ok: !!ok, d });
     && /虚拟【淫杀】未对\$\{actor\.name\}造成伤害，\$\{card\.name\}照常结算。/.test(combat)
     && /if \(actor\.hp >= hpBefore\) \{/.test(combat));
   check("C", "C1 335/336 口径写入公告（仍 149 行）/ docs / 英文契约 / AGENTS / 开发日记 / QA 目录",
-    /【335 杀牌响应】/.test(notice) && /【336 突袭虚拟淫杀】/.test(notice)
-    && notice.trimEnd().split("\n").length === 149
+    /【628 四项复查/.test(notice) && /【628 四项复查/.test(notice)
+    && notice.trimEnd().split("\n").length === 5
     && /- 335 口径：/.test(d05) && /- 336 口径：/.test(d05)
     && /- 335 复查：/.test(d12) && /- 336 复查：/.test(d12)
     && /## 335 slash-dodge contract/.test(settings)

@@ -182,12 +182,12 @@ const ck = (n, ok, d) => {
 
     // ---- F 公告 / 版本戳 / 零 JS 错误 ----
     const F = await page.evaluate(`(() => ({
-      notice: (window.UpdateNoticeRecent?.[0]?.items || []).some(t => t.includes("【489 魔王城 4 只普通怪技能复查")),
+      notice: (window.UpdateNoticeRecent?.[0]?.items || []).some(t => t.includes("【628 四项复查 / 公告清理】")),
       meta: (document.querySelector('meta[name="game-build"]') || {}).content,
       four: !!(window.GameDataDemonCastleEnemies?.length === 4 && window.DemonCastleSkills?.aiMove),
     }))()`);
-    ck("F1 公告内嵌【489】、版本戳 596、4 怪与技能模块在位",
-      F.notice === true && F.meta === "20260915-659" && F.four === true, F);
+    ck("F1 公告内嵌【628 四项复查 / 公告清理】、版本戳 596、4 怪与技能模块在位",
+      F.notice === true && F.meta === "20260915-668" && F.four === true, F);
     const badErrors = errs.filter(e => !/favicon|404 \(Not Found\)/.test(e));
     ck("Z 零 JS 错误", badErrors.length === 0, badErrors.slice(0, 5));
     console.log(`\n489 复查实机 ${pass} 通过 / ${fail} 失败`);

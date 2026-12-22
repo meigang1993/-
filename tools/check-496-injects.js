@@ -12,7 +12,7 @@ const injects = {
   noDiary496: f => { f.diary = f.diary.replace("## §496", "## §497"); },
   noEnglish496: f => { f.english = f.english.replace(
     "496 share-original audit (canonical)", "496X share audit"); },
-  noNotice496: f => { f.notice = f.notice.replace("【496 交牌复查】", "【496X 交牌复查】"); },
+  noNotice496: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noShareCopy: f => { const s = f.sources["ace-skills.js"];
     f.sources["ace-skills.js"] = s.replace("      target.hand.push(card);",
       "      target.hand.push(window.CardUtils.copyPlayable(card));"); },
@@ -24,8 +24,8 @@ const injects = {
     f.sources["wendy-skills.js"] = s.replace("temporary: true, void: true,", "temporary: true,"); },
   noCatalog496: f => { f.catalog = f.catalog.replace(
     '"check-496-share-audit.js",', '"check-496-share-auditX.js",'); },
-  noCounts794: f => { f.audit475 = f.audit475.replace("C.tests.length === 910", "C.tests.length === 791"); },
-  noNotice150: f => { f.notice += "\n// extra line to break 150"; },
+  noCounts794: f => { f.audit475 = f.audit475.replace("C.tests.length === 922", "C.tests.length === 791"); },
+  noNotice150: f => { f.notice += "\n// extra line to break 6"; },
   // 模拟"未来新增技能"：新文件含 hand.push 但未登记 PUSH_REGISTRY
   noNewPushSite: f => { f.sources["future-new-share-skill.js"] = "function give(){ target.hand.push(card); }"; },
   // 模拟"未来新增技能"：归属赋值漏 !originSide 守卫

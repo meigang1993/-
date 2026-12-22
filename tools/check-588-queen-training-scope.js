@@ -39,7 +39,7 @@ check("A4 有存活标记目标时不重复发动、改为单体杀追击被标�
 check("A5 同步链：catalog 842 / 588 实机登记 / 475 计数 842",
   has(f.catalog, '"test-588-queen-training-scope-live.js"')
   && require("./qa-test-catalog").tests.length === 842
-  && has(f.audit475, "C.tests.length === 910"));
+  && has(f.audit475, "C.tests.length === 922"));
 check("A6 588 实机覆盖无标记打/击杀不误触发与重置后 AI 两条路径",
   ["A1 真实出牌链", "A3 边界", "A4 真实击杀", "B1 重置后 AI", "B2 仍有存活标记目标"]
     .every(k => has(f.live, k)));

@@ -58,7 +58,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       // T1 文本 / 卡面 / 公告同源
       const skillText = (en.skills || []).find(x => x.name === "暗影奇袭")?.text || "";
       const notices = (W.UpdateNoticeRecent || []).flatMap(g => g.items || []);
-      const notice = notices.find(t => t.includes("【606 破灭者贝丝妲】")) || "";
+      const notice = notices.find(t => t.includes("【628 四项复查 / 公告清理】")) || "";
       const noticeAll = notices.join("\n");
       // 614 描述瘦身：玩家可见文案不写「不消耗淫气」，实现口径由 614 公告条目记录。
       o.T1 = { text: skillText, noIntentCost: raidCard().noIntentCost,
@@ -137,9 +137,9 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     ck("T4 省下的淫气正常用于实体杀：技能后仍 1、出杀后扣到 0 且真实造成伤害",
       A.T4.intentAfterRaid === 1 && A.T4.intentAfterSlash === 0
       && A.T4.slashDamage === true && A.T4.spends.length === 1, A.T4);
-    ck("T5 真实链装配与版本戳 20260915-659",
+    ck("T5 真实链装配与版本戳 20260915-668",
       Object.values(A.T5.chain).every(x => x === "function")
-      && A.T5.meta === "20260915-659", A.T5);
+      && A.T5.meta === "20260915-668", A.T5);
     ck("E1 全程零相关 JS 错误",
       errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e)).length === 0,
       errors.slice(0, 5));

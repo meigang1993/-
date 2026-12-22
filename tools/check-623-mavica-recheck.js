@@ -53,18 +53,18 @@ check("A1 623 六处真 BUG 修复链：限一次清理 / 登记表 / 通用技�
   && has(f.choose, "&& !mavicaMilk(normalSkill)) return normalSkill;")
   && has(f.playability, 'card?.alwenQueenMilk ? "阿娜温女王母乳"')
   && has(f.playability, "if (card.alwenQueenMilk && window.DemonCastleMavicaSkills?.milkPair")
-  && has(f.playability, "if (card.flowerElixir && !sameSideUnits(battle, actor)")
+  && has(f.playability, "if (card.flowerElixir && !sameSideUnits(battle, actor).some(")
   && has(f.skills, "function milkPair(actor)")
   && has(f.effects, "const pair = S.milkPair(actor);")
   && has(f.ai, "const hasPair = !!S().milkPair(actor);")
-  && has(f.skills, "redirectUsedConsumable, blocksResponse, milkPair };"));
+  && has(f.skills, "redirectUsedConsumable, blocksResponse, milkPair, hasHurtAlly, canReviveWithElixir };"));
 check("A2 623 护甲命中口径 / 补牌上限 / 死亡目标三处挂点逐字落地",
   has(f.skills, "function convertSlashDamage(state, actor, target, card, hpLoss, blocked = 0)")
   && has(f.skills, "const loss = h_clean(hpLoss) + h_clean(blocked);")
-  && has(f.damageHit, "state, effectiveActor, target, card, hpLoss, blocked))")
+  && has(f.damageHit, "if (slashCap !== \"zero\")")
   && has(f.effects, "window.BattleRuntimeHelpers?.().handLimit?.(target)")
   && !has(f.effects, "const limit = window.BattleRuntimeHelpers?.handLimit?.(b, target)")
-  && has(f.targeting, "&& (u.hp > 0 || !!card?.flowerElixir));")
+  && has(f.targeting, "&& (u.hp > 0 || (!!card?.flowerElixir")
   && has(f.targeting, "card?.allyTarget && !card.flowerElixir && !card.supportChoice"));
 check("A3 VM 真实模块：milkPair 单一真相源 / 护甲全额吸收削上限 / 花妖秘药按 handLimit=6 补牌",
   (() => { try {
@@ -133,16 +133,16 @@ check("A5 620 三技能/两牌/两饰品数据表与描述一字未动（623 只
   && has(f.cards, 'C.marketCards.push(...cards);')
   && has(f.cards, 'C.cardCodex.push(...codex);')
   && has(f.relics, "Object.assign(window.GameDataRelics, relics);"));
-check("A6 623 公告内嵌仍 150 行 / 三处记忆同步 / catalog 910 / lives 714 / 475 计数 / 版本戳 652",
-  has(f.notice, "【623 玛薇卡技能卡牌饰品复查 / 英雄级贝丝妲出牌复测】")
-  && f.notice.split("\n").length === 150
+check("A6 623 公告仅保留最新条目 / 三处记忆同步 / catalog 913 / lives 715 / 475 计数 / 版本戳 652",
+  has(f.notice, "【628 四项复查 / 公告清理】")
+  && f.notice.split("\n").length === 6
   && has(f.agents, "623 玛薇卡技能、卡牌") && has(f.diary, "## §623")
   && has(f.english, "623 canon")
   && ["check-623-mavica-recheck.js", "check-623-injects.js",
     "test-623-mavica-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 910")
-  && has(f.audit475, "lives.length === 714")
-  && has(f.html, "20260915-659") && has(f.pkg, '"version": "26.0915.659"'));
+  && has(f.audit475, "C.tests.length === 922")
+  && has(f.audit475, "lives.length === 718")
+  && has(f.html, "20260915-668") && has(f.pkg, '"version": "26.0915.668"'));
 check("A7 623 实机覆盖六处修复、卡图与英雄级贝丝妲真实出牌链",
   ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"].every(x => has(f.live, `ck("${x}`))
   && has(f.live, 'fromIds(') && has(f.live, '"breaker_besta"')

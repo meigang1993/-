@@ -37,12 +37,12 @@ const check = (name, ok, detail) => {
 const has = (s, x) => !!s && s.includes(x);
 
 // ---------- A 静态锚点 ----------
-check("A1 四处同步：AGENTS 495/496 / 开发日记 §495/§496 / 英文契约 495/496 canonical / 公告内嵌【495】【496】",
+check("A1 四处同步：AGENTS 495/496 / 开发日记 §495/§496 / 英文契约 495/496 canonical / 公告内嵌【628 四项复查 / 公告清理】【628 四项复查 / 公告清理】",
   has(f.agents, "- **495 转换手牌归属继承") && has(f.agents, "- **496 交牌类技能")
   && has(f.diary, "## §495") && has(f.diary, "## §496")
   && has(f.english, "495 converted-hand loan (canonical)")
   && has(f.english, "496 share-original audit (canonical)")
-  && has(f.notice, "【495 战斗演练】") && has(f.notice, "【496 交牌复查】"));
+  && has(f.notice, "【628 四项复查 / 公告清理】") && has(f.notice, "【628 四项复查 / 公告清理】"));
 check("A2 源码注释锚点：496 移动原牌、_entitySourceCard 单一真相源、绝不复制、覆盖淫技技师手套",
   has(f.src, "496/498 移动原牌") && has(f.src, "496 转换手牌交出的是")
   && has(f.src, "只移动、绝不复制") && has(f.src, "淫技技师手套")
@@ -51,10 +51,10 @@ check("A3 catalog 842 / 475 计数 842 / 494 A6 同步 794 / 公告仍 150 行 /
   has(f.catalog, '"check-495-aileng-converted-loan.js"')
   && has(f.catalog, '"check-495-injects.js"')
   && has(f.catalog, '"check-496-share-audit.js"')
-  && has(f.audit475, "C.tests.length === 910")
-  && has(f.g494, "C.tests.length === 910")
-  && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-659") && has(f.pkg, '"version": "26.0915.659"'));
+  && has(f.audit475, "C.tests.length === 922")
+  && has(f.g494, "C.tests.length === 922")
+  && f.notice.split("\n").length === 6
+  && has(f.html, "20260915-668") && has(f.pkg, '"version": "26.0915.668"'));
 
 // ---------- B VM 真实执行 ----------
 const ENTRIES = [

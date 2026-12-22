@@ -33,7 +33,7 @@ const REPL = {
     "    const noCost = !!api?.hasNoIntentCost?.(actor, card);",
     "    const noCost = false;"],
   noCatalog: ["tools/qa-test-catalog.js", '"test-617-ice-ha-liquor-live.js",', '"test-617X-live.js",'],
-  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 910", "C.tests.length === 881"],
+  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 922", "C.tests.length === 881"],
   noAgents: [".ohmyagent/AGENTS.md", "617 冰哈酒效果复查", "617X 冰哈酒效果复查"],
   noDiary: ["docs/开发日记.md", "## §617", "## §599"],
   noEnglish: ["docs/original/game-settings.md", "617 canon", "617X canon"],
@@ -117,9 +117,9 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
   check("A", "A7 617 专项实机/护栏登记 catalog，475 计数同步 910 / 714",
     catalog.includes('"check-617-ice-ha-liquor.js"')
     && catalog.includes('"test-617-ice-ha-liquor-live.js"')
-    && /C\.tests\.length === 910/.test(audit) && /lives\.length === 714/.test(audit));
-  check("A", "A8 公告内嵌【617】仍 150 行、三处记忆同步 617 复查结论",
-    notice.includes("【617 冰哈酒效果复查】") && notice.split("\n").length === 150
+    && /C\.tests\.length === 916/.test(audit) && /lives\.length === 716/.test(audit));
+  check("A", "A8 公告内嵌【628 四项复查 / 公告清理】仍 150 行、三处记忆同步 617 复查结论",
+    notice.includes("【628 四项复查 / 公告清理】") && notice.split("\n").length === 6
     && agents.includes("617 冰哈酒效果复查") && diary.includes("## §617")
     && english.includes("617 canon"));
 }

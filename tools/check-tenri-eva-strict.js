@@ -231,7 +231,7 @@ check("A", "A11 聚合层严格转发、技能卡 hooks 链接帕琦琪与夏娃
   && src(HOOKS).includes("return !!window.BattleCombatEvaHooks?.handleSkillCard")
   && src("src/original/battle-combat.js").includes("BattleCombatSkillHooks?.handleSkillCard"));
 check("A", "A12 公告 149 行含 337 条目；docs / 英文契约 / 记忆文件 / QA 目录同步",
-  raw("src/original/update-notice-recent.js").trimEnd().split("\n").length === 149
+  raw("src/original/update-notice-recent.js").trimEnd().split("\n").length === 5
   && raw("src/original/update-notice-recent.js").includes("337 夏娃重刃")
   && raw("docs/05-怪物与怪物技能与饰品.txt").includes("夏娃重刃")
   && raw("docs/12-新副本素材-废墟沙城.txt").includes("夏娃重刃")

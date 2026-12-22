@@ -31,7 +31,7 @@ const injects = {
   noBadge: f => { f.units = f.units.replace("tyrant-mark", "tyrant-badge-disabled"); },
   noBadgeCss: f => { f.css = f.css.replace(".status-icon.tyrant-mark", ".status-icon.tyrant-disabled"); },
   noTerm: f => { f.cards = f.cards.replace("速杀", "（杀意）速杀"); },
-  noNotice591: f => { f.notice = f.notice.replace("【591 魔王城领主】", "【591X】"); },
+  noNotice591: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noCardDrop: f => { f.cards = f.cards.replace("C.eliteUnlocks.demon_queen_ein", "C.eliteUnlocks.ein_disabled"); },
   noRelicEnemy: f => { f.relics = f.relics.split('enemy: "demon_queen_ein"').join('enemy: "ein_disabled"'); },
   noWorld: f => { f.world = f.world.replace("window.GameDataDemonCastleBoss || []", "window.GameDataDemonCastleBossX || []"); },

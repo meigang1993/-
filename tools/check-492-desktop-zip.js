@@ -118,7 +118,7 @@ check("C1 AGENTS 492 条目 / 开发日记 §492 / 英文契约 492 canonical �
 check("C2 QA catalog 登记 492 两项、475 计数夹具同步 889",
   has(f.catalog, '"check-492-desktop-zip.js"')
   && has(f.catalog, '"check-492-injects.js"')
-  && has(f.audit475, "C.tests.length === 910"));
+  && has(f.audit475, "C.tests.length === 922"));
 check("C3 480 护栏 A 组同步为 492 口径、B 组纪律锚点与 6 组 REVERT 不动",
   has(f.guard480, "492 口径夹具同步")
   && has(f.guard480, 'check("A1 deliveries 恰好 4 文件')

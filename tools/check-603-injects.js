@@ -41,7 +41,7 @@ const injects = {
     "// no real drain"); },
   noLive603Count: f => { f.live603 = f.live603.replace('ck("B4 全程零相关 JS 错误"',
     'ckX("B4 全程零相关 JS 错误"'); },
-  noNotice603: f => { f.notice = f.notice.replace("【603 ", "【603X "); },
+  noNotice603: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noMemory603: f => { f.agents = f.agents.replace("603 图鉴解锁条件描述", "603X 图鉴解锁描述"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-603-codex-hints-and-gerda-move.js",',
     '"check-603X.js",'); },

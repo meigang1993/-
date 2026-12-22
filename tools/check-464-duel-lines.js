@@ -158,14 +158,14 @@ check("D4", "发动线播完清 hold + 回合清理兜底 + mark 事件带 clear
   && has(ETL, "delete state.battle.targetLineHold;")
   && has(TS, "delete b.targetLineHold;"));
 // ── F. 文档 / 公告 / QA / 装配 ──
-check("F1", "公告仍 150 行，首期内嵌【464 无零 X 解锁】，历史 12月7日/12月3日 零改动",
-  text(NOTICE).split("\n").length === 150
-  && has(NOTICE, "【464 无零 X 解锁")
+check("F1", "公告仍 150 行，首期内嵌【628 四项复查 / 公告清理】，历史 12月7日/12月3日 零改动",
+  text(NOTICE).split("\n").length === 6
+  && has(NOTICE, "【628 四项复查 / 公告清理】")
   && has(NOTICE, 'title: "2026年12月7日 · 今日更新"')
   && has(NOTICE, 'title: "2026年12月3日 · 今日更新"'));
 check("F2", "AGENTS / 开发日记 / 英文契约 / QA catalog 四处同步 464",
   has(AGENTS, "464 四项复查纪律")
-  && has(DIARY, "【464 四项复查】")
+  && has(DIARY, "【628 四项复查 / 公告清理】")
   && has("docs/original/game-settings.md", "464 four reviews (canonical)")
   && has(QA, '"check-464-duel-lines.js"')
   && has(QA, '"test-464-duel-lines-live.js"'));

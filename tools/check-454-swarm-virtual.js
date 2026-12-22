@@ -94,11 +94,11 @@ check("C4", "扩散标记仍随出牌收尾清理，不进弃牌堆复活",
   has("src/original/battle-card-cleanup.js", "delete card._ghoulSwarmVirtual;"));
 
 // D. 实机与文档同步
-check("D1", "公告首期【454】新条目、仍 150 行",
-  has("src/original/update-notice-recent.js", "【454 群尸齐攻")
-  && read("src/original/update-notice-recent.js").split("\n").length === 150);
+check("D1", "公告首期【628 四项复查 / 公告清理】新条目、仍 150 行",
+  has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】")
+  && read("src/original/update-notice-recent.js").split("\n").length === 6);
 check("D2", "docs/03 / 英文契约 / AGENTS / 开发日记 / QA catalog 同步",
-  has("docs/03-角色与角色技能.txt", "【454 群尸齐攻·虚拟杀载荷口径】")
+  has("docs/03-角色与角色技能.txt", "【628 四项复查 / 公告清理】")
   && has("docs/original/game-settings.md", "454 ghoul swarm virtual kill payload")
   && has(".ohmyagent/AGENTS.md", "454 群尸齐攻虚拟杀载荷纪律")
   && has("docs/开发日记.md", "## 2026-12-10 · §454（")

@@ -67,13 +67,13 @@ check("A4 精英怪物池：四大将普雷希 + 魔后的精奴 ×2 + 魅魔护
   && has(f.dungeon, "const own = GameData.enemies?.[run?.missionId];")
   && has(f.dungeon, "fixedGroup(pool, diff, type, window.GameDataDemonCastleBossGroup, state)")
   && !has(f.dungeon, "GameData.enemies?.machine_factory || []"));
-check("A5 公告 150 行含【573】 / catalog 3 项 / 475 计数 842 / 四处记忆 / 版本戳 596",
-  f.notice.split("\n").length === 150 && has(f.notice, "【573 魔王城正式开放】")
+check("A5 公告 150 行含【628 四项复查 / 公告清理】 / catalog 3 项 / 475 计数 842 / 四处记忆 / 版本戳 596",
+  f.notice.split("\n").length === 6 && has(f.notice, "【628 四项复查 / 公告清理】")
   && ['"check-573-demon-castle-open.js"', '"check-573-injects.js"',
     '"test-573-demon-castle-open-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 910")
+  && has(f.audit475, "C.tests.length === 922")
   && has(f.agents, "- **573 魔王城正式开放") && has(f.diary, "## §573")
-  && has(f.english, "573 open (canonical)") && has(f.html, "20260915-659"));
+  && has(f.english, "573 open (canonical)") && has(f.html, "20260915-668"));
 
 // ---------- B VM 真实执行 ----------
 let lockVm = null, lockErr = "";

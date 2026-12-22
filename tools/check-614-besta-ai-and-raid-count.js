@@ -208,7 +208,7 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
   const injects = file("tools/check-606-injects.js");
   check("D", "D1 614 专项实机登记 catalog，475 C1 计数同步 910 / 714",
     catalog.includes('"test-614-besta-ai-chain-live.js"')
-    && /C\.tests\.length === 910/.test(audit) && /lives\.length === 714/.test(audit));
+    && /C\.tests\.length === 916/.test(audit) && /lives\.length === 716/.test(audit));
   check("D", "D2 614 描述瘦身：数据表 text / 实机 / 注入表同源，公开描述无旧文案",
     (() => {
       const boss = src("data-demon-castle-besta.js");

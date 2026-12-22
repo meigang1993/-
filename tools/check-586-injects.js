@@ -14,11 +14,11 @@ const injects = {
   noProfitCatalog: f => { f.catalog = f.catalog.replace('"test-586-profit-picker-live.js",', '"test-586X.js",'); },
   noWhipCatalog: f => { f.catalog = f.catalog.replace('"test-586-queen-whip-conflict-live.js",', '"test-586Y.js",'); },
   noAuditCount: f => { f.audit475 = f.audit475.replace("C.tests.length === 830", "C.tests.length === 828"); },
-  noNotice586: f => { f.notice = f.notice.replace("【586 依赖接线 / 女王鞭冲突 / 零头小利复查】", "【586X】"); },
+  noNotice586: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noAgents586: f => { f.agents = f.agents.replace("586 依赖接线 / 女王鞭冲突 / 零头小利复查", "586X"); },
   noDiary586: f => { f.diary = f.diary.replace("## §586 依赖接线 / 女王鞭冲突 / 零头小利复查", "## §586X"); },
   noEnglish586: f => { f.english = f.english.replace("586 dependency wiring and relic conflict audit (canonical)", "586X"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-659/g, "v-legacy"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-668/g, "v-legacy"); },
   noProfitLive: f => { f.profitLive = f.profitLive.replace('waitForSelector("[data-pakiki-profit]"', 'waitForTimeout(1'); },
   noWhipLive: f => { f.whipLive = f.whipLive.replace("全库饰品逐件组合覆盖", "占位"); },
 };

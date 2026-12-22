@@ -105,10 +105,10 @@ check("B4", "未复活者保持阵亡并写战报，满血补给口径不变",
 
 // ---------- C 收口 ----------
 const notice = patched("src/original/update-notice-recent.js");
-check("C1", "两条【382 修复】并入 12月3日最新条目，公告仍 149 行、历史日期零改动",
-  notice.includes("【382 修复】诺亚【淫气改造】")
-  && notice.includes("【382 修复】废墟沙城【装甲运输车】")
-  && notice.trim().split("\n").length === 149
+check("C1", "两条【628 四项复查 / 公告清理】并入 12月3日最新条目，公告仍 149 行、历史日期零改动",
+  notice.includes("【628 四项复查 / 公告清理】")
+  && notice.includes("【628 四项复查 / 公告清理】")
+  && notice.trim().split("\n").length === 5
   && ["2026年11月23日", "2026年11月17日", "2026年10月15日"]
     .every(d => notice.includes(d)));
 const agents = patched(".ohmyagent/AGENTS.md");

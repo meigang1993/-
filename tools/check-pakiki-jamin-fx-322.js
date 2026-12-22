@@ -84,7 +84,7 @@ check("A", "A4 324 头像旁蓄力徽章整体取消：模块只剩 SVG，无 ba
   && !/function badge/.test(icon)
   && /return \{ MAX, PATH, svg \};/.test(icon));
 check("A", "A5 公告仍 149 行、含 322 修正说明且不残留旧触发短语",
-  notice.trimEnd().split("\n").length === 149
+  notice.trimEnd().split("\n").length === 5
   && notice.includes("322 修正")
   && !/敌方满点自动发动|AI 将自动发动/.test(notice));
 check("A", "A6 AGENTS 写入 322 表现层易错点（描述/移牌/飘字三条）",

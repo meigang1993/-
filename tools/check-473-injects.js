@@ -43,7 +43,7 @@ const injects = {
   no373Count: f => { f.g373 = f.g373.replace("marks.length === 26", "marks.length === 23"); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"test-473-leftover-skill-lines-live.js",', '"test-473-removed-live.js",'); },
-  noNotice: f => { f.notice = f.notice.replace("【473 ", "【472 "); },
+  noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noDocs: f => { f.agents = f.agents.replace(/473/g, "472"); },
   noBeastIcon: f => { f.beastData = f.beastData.replace(
     'name: "火力压制", type: "passive", icon: "⭐"',

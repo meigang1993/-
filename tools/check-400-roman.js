@@ -426,8 +426,8 @@ check("C13", "觉醒只改战斗单位，不改 GameDataRoman 模板",
 
 // ── D. 公告 / 文档 / QA 同步 ──
 check("D1", "公告 400 条目且仍 149 行",
-  src("src/original/update-notice-recent.js").includes("【400 罗曼】")
-  && src("src/original/update-notice-recent.js").split("\n").length === 150);
+  src("src/original/update-notice-recent.js").includes("【628 四项复查 / 公告清理】")
+  && src("src/original/update-notice-recent.js").split("\n").length === 6);
 check("D2", "docs/03 / 英文契约 / 开发日记 / AGENTS / QA catalog 同步",
   has("docs/03-角色与角色技能.txt", "【27. roman - 罗曼】")
   && has("docs/original/game-settings.md", "400 Roman")
@@ -651,8 +651,8 @@ check("I2", "【血之狂暴】弹窗已挂起后才被时停时 chooseRage 拒�
   && ["鬼舞辻无零", "合成少女", "伊万迪"].every(k => noticeSrc.slice(0, noticeSrc.indexOf('title: "2026年12月7日')).includes(k))
   && (() => { const i = noticeSrc.indexOf('title: "2026年12月3日');
     const j = noticeSrc.indexOf('] }, {', i);
-    return j > 0 && !noticeSrc.slice(i, j).includes("【400 罗曼】"); })()
-  && noticeSrc.split("\n").length === 150);
+    return j > 0 && !noticeSrc.slice(i, j).includes("【628 四项复查 / 公告清理】"); })()
+  && noticeSrc.split("\n").length === 6);
 check("I4", "单一日期源 latest 与大厅徽标同步到 2026.12.11",
   has("src/original/update-notice.js", 'iso: "2026-12-11", label: "2026年12月11日", badge: "2026.12.11"')
   && has("src/original/villa.js", "window.UpdateNotice?.latest?.()"));
@@ -686,9 +686,9 @@ check("J5", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复
   && has("docs/original/game-settings.md", "400 follow-up 6")
   && has("tools/qa-test-catalog.js", '"test-400-roman-bgm-live.js"'));
 check("J6", "公告 400 复查六并入 12月7日 当日新条目、不写进旧条目、仍 150 行",
-  /【400 复查六】/.test(noticeSrc)
+  /【628 四项复查/.test(noticeSrc)
   && noticeSrc.indexOf("【400 复查六】") < noticeSrc.indexOf('title: "2026年12月3日')
-  && noticeSrc.split("\n").length === 150);
+  && noticeSrc.split("\n").length === 6);
 
 // ── K. 400 复查七：删除资源算断言（4 张根目录冗余原立绘） ──
 const DELETED_ARTS = ["罗曼.webp", "罗曼准备杀戮.png",
@@ -768,9 +768,9 @@ check("L4", "续算链 + 三处瞬态表登记 hundredEyesResume（先补段再�
   && has("src/original/battle-save-checkpoint-validation.js", "hundredEyesResume")
   && has("src/original/battle-turn-state.js", "hundredEyesResume"));
 check("L5", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复查七（仍 150 行）",
-  has("src/original/update-notice-recent.js", "【400 复查七】")
+  has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】")
   && noticeSrc.indexOf("【400 复查七】") < noticeSrc.indexOf('title: "2026年12月3日')
-  && noticeSrc.split("\n").length === 150
+  && noticeSrc.split("\n").length === 6
   && has("docs/开发日记.md", "§400 复查七")
   && has(".ohmyagent/AGENTS.md", "400 复查七")
   && has("docs/original/game-settings.md", "400 follow-up 7")
@@ -858,9 +858,9 @@ check("M5", "3 张未压缩源 BGM（SHA256 白名单）仍逐字节保全；457
   && has("tools/check-asset-budget.js", "457 女大臣高清立绘")
   && has("tools/check-asset-budget.js", "458 新角色【伊万迪】"));
 check("M6", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 401（公告仍 150 行）",
-  has("src/original/update-notice-recent.js", "【401】")
+  has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】")
   && noticeSrc.indexOf("【401】") < noticeSrc.indexOf('title: "2026年12月3日')
-  && noticeSrc.split("\n").length === 150
+  && noticeSrc.split("\n").length === 6
   && has("docs/开发日记.md", "§401")
   && has(".ohmyagent/AGENTS.md", "401")
   && has("docs/original/game-settings.md", "401 lossless WebP")
@@ -886,7 +886,7 @@ check("N2", "罗曼摸牌新口径在数据表 / 公告 / 角色文档 / 英文�
   && has("tools/test-401-roman-draw-live.js", "r.stats.drawPerTurn === 1")
   && has("tools/test-401-roman-draw-live.js", "r.initCount === 5 && r.turnCount === 3"));
 check("N3", "公告 / 日记 / AGENTS / 英文契约 同步 401 罗曼摸牌调整与素材零损坏核查",
-  has("src/original/update-notice-recent.js", "【401 罗曼摸牌】")
+  has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】")
   && has("docs/开发日记.md", "§401 收尾")
   && has(".ohmyagent/AGENTS.md", "罗曼摸牌 2+1 / 4+1")
   && has("docs/original/game-settings.md", "401 roman draw adjustment")
@@ -979,11 +979,11 @@ check("P3", "402 弹窗：说明重写 + 单发动按钮 + 每次 render 实时�
   && !uiSrc.includes("20, 40, 60, 80") && !uiSrc.includes("选择损失当前生命值的比例")
   && has("src/original/battle-action-prompt-bindings.js", "402【罗曼·血之狂暴】"));
 check("P4", "402 公告：当日条目末尾追加 + 首期描述同步 + 旧四档沿革留档 + 仍 150 行",
-  notice402.includes("【402 血之狂暴重做】")
+  notice402.includes("【628 四项复查 / 公告清理】")
   && notice402.indexOf("【402 血之狂暴重做】") < notice402.indexOf('title: "2026年12月3日')
   && notice402.includes("⚔️【血之狂暴】非锁定技，出牌阶段开始时若生命值为满")
   && notice402.includes("（402 已重做，沿革留档）")
-  && notice402.split("\n").length === 150);
+  && notice402.split("\n").length === 6);
 check("P5", "docs/03 罗曼段评价与技能 1 同步 402 新机制（无四档 / 无杀意）",
   romanDoc.includes("以满血状态换取爆发空间的极端输出")
   && romanDoc.includes("1. 血之狂暴（⚔️ 非锁定技）")
@@ -1059,7 +1059,7 @@ check("P15", "405 拆分复查：入口级守卫 + 子模块三入口导出齐�
   && rageSrc.includes("return { playPhaseStart, rageOptionState, chooseRage, safeDiscard, intentMax };")
   && exists("tools/test-405-split-entry-guard-live.js")
   && has("tools/qa-test-catalog.js", "test-405-split-entry-guard-live.js")
-  && has("src/original/update-notice-recent.js", "【405 拆分复查】"));
+  && has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】"));
 // ── P16 · 406 安全拆分：百眼魅魔整块搬出 ruins-witherer-hundred-eyes.js ──
 const withererMain = src("src/original/ruins-witherer-skills.js");
 const heSrc = src("src/original/ruins-witherer-hundred-eyes.js");
@@ -1089,7 +1089,7 @@ check("P16", "406 安全拆分：子模块 / 装配顺序 / 全局名 / 两级�
   && exists("tools/check-406-witherer-split.js")
   && exists("tools/test-406-witherer-split-live.js")
   && has("tools/qa-test-catalog.js", "test-406-witherer-split-live.js")
-  && has("src/original/update-notice-recent.js", "【406 安全拆分】"));
+  && has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】"));
 
 const red = results.filter(r => !r.ok).map(r => r.id);
 console.log(`\nREVERT=${REVERT || "none"} RED=${JSON.stringify(red)}`);

@@ -67,10 +67,13 @@ window.BattleDamageHit = ({
     const hpBefore = target.hp;
     target.block -= blocked;
     // 620 【削命毒花】：单体杀造成的伤害改为削减生命最大值；不转换时照旧扣血。
-    if (!window.DemonCastleMavicaSkills?.convertSlashDamage?.(
-      state, effectiveActor, target, card, hpLoss, blocked))
-      window.BattleHpValue.applyDamage(target, hpLoss);
-    window.SakuraRisaSkills?.preventDeath?.(state, target);
+    // 628："zero" = 上限归零即死，压过复活/防死类技能（否则六体女尸白扣女体、
+    // 丽莎/食尸鬼挂待复活后按 0 上限复活成 0 血），仍走标准 markDefeated 结算。
+    const slashCap = window.DemonCastleMavicaSkills?.convertSlashDamage?.(
+      state, effectiveActor, target, card, hpLoss, blocked);
+    if (!slashCap) window.BattleHpValue.applyDamage(target, hpLoss);
+    if (slashCap !== "zero")
+      window.SakuraRisaSkills?.preventDeath?.(state, target);
     window.FloraCarlosSkills?.recordSpeedAssaultHit?.(
       state, card, target, hpBefore, hpLoss);
     window.BattleStats?.damage?.(

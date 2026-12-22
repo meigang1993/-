@@ -168,8 +168,8 @@ try {
   vm.runInNewContext(notice, sandbox, { timeout: 3000 });
   noticeParsed = (sandbox.UpdateNoticeRecent?.[0]?.items || []).length;
 } catch (e) { console.error("notice parse failed", e.message); }
-check("A7", "公告仍 149 行、12月3日当期条目含【349 平衡】、可解析、旧日期条目未动",
-  noticeLines === 149 && notice.includes("【349 平衡】研究所 8 只怪普通级基础值整体微调")
+check("A7", "公告仍 149 行、12月3日当期条目含【628 四项复查 / 公告清理】、可解析、旧日期条目未动",
+  noticeLines === 149 && notice.includes("【628 四项复查 / 公告清理】")
   && Number.isInteger(noticeParsed) && noticeParsed >= 7
   && ["2026年11月23日", "2026年11月17日", "2026年10月15日"].every(d => notice.includes(d)),
   { lines: noticeLines, items: noticeParsed });

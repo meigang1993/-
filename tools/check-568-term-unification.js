@@ -107,7 +107,7 @@ check("A4 公告 5 条相关 items 均不含旧称，且统一为淫气措辞",
   && has(f.notice, "三条消耗淫气路径至此闭合")
   && has(f.notice, "检查通用AI有淫气情况下知不知道继续使用杀牌")
   && has(f.notice, "上限旧称统一按「淫气上限」落地")
-  && f.notice.split("\n").length === 150);
+  && f.notice.split("\n").length === 6);
 check("A5 codeload 验证脚本已删除精确短语豁免，恢复严格 0 残留断言",
   !has(f.codeload, "ALLOWED_OLD_TERM") && !has(f.codeload, "no_stale_resource_name")
   && has(f.codeload, "568 术语统一 + 570 补充")
@@ -123,8 +123,8 @@ check("A7 四处同步与 catalog 登记：AGENTS 568 / 开发日记 §568 / 英
   && has(f.catalog, '"check-568-injects.js"')
   && has(f.catalog, '"test-568-term-unification-live.js"')
   && has(f.audit475, "805→808"));
-check("A8 版本戳 20260915-659 / electron 26.0915.659 / 11 组 bundle current",
-  has(f.html, "20260915-659") && has(f.pkg, '"version": "26.0915.659"')
+check("A8 版本戳 20260915-668 / electron 26.0915.668 / 11 组 bundle current",
+  has(f.html, "20260915-668") && has(f.pkg, '"version": "26.0915.668"')
   && f.bundles.length === 22);
 
 check("A9 570 武将→角色：凯莉技能/存储牌注释/设定文档/公告/bundle 全用「角色牌」且零旧称",

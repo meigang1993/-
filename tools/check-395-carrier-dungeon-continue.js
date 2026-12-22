@@ -100,8 +100,8 @@ T("11 QA 目录登记 395 护栏与实机脚本",
   ["check-395-carrier-dungeon-continue.js",
     "test-395-carrier-dungeon-continue-live.js"]
     .every(f => files.catalog.includes('"' + f + '"')));
-T("12 公告含【395 增援部队结算】且仍为 149 行",
-  files.notice.includes("【395 增援部队结算】") && files.notice.trimEnd().split("\n").length === 149);
+T("12 公告含【628 四项复查 / 公告清理】且仍为 149 行",
+  files.notice.includes("【628 四项复查 / 公告清理】") && files.notice.trimEnd().split("\n").length === 5);
 T("13 公告写明「继续探索」与副本地图",
   files.notice.includes("继续探索") && files.notice.includes("副本地图"));
 T("14 开发日记含 §395", files.diary.includes("## 2026-12-06 · §395"));

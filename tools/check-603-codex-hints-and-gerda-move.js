@@ -103,14 +103,14 @@ check("A6 603 实机走真实链：图鉴 38 条全表 + 真实 BattleSetup/useC
   && (f.live603.match(/ck\(/g) || []).length === 9
   && has(f.live603, 'for (const [k, label] of [["plain", "单体杀对照"], ["tyrant", "拉米亚暴虐 4 段"],')
   && has(f.live603, "603 图鉴解锁描述 + 萌虎跑跑移牌动画实机"));
-check("A7 公告内嵌【603】仍 150 行、版本戳与 electron 一致 / catalog 3 项 / 475 计数 872 / 497 清单增补㈮",
-  has(f.notice, "【603 ") && f.notice.split("\n").length === 150
+check("A7 公告内嵌【628 四项复查 / 公告清理】仍 150 行、版本戳与 electron 一致 / catalog 3 项 / 475 计数 872 / 497 清单增补㈮",
+  has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
   && has(f.agents, "603 图鉴解锁条件描述") && has(f.agents, "㈮")
   && has(f.g497, "㈮") && has(f.diary, "## §603")
   && has(f.english, "603 canonical")
   && ["check-603-codex-hints-and-gerda-move.js", "check-603-injects.js",
     "test-603-codex-hints-and-gerda-move-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 910")
+  && has(f.audit475, "C.tests.length === 922")
   && (() => {
     const V = (f.html.match(/20260915-\d+/) || [])[0];
     return !!V && has(f.pkg, `"version": "26.0915.${V.split("-")[1]}"`);

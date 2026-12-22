@@ -59,12 +59,12 @@ check("A4 实机覆盖用户四问：立绘加载 / 选曲回落 / 无消耗牌�
     "A3 魔后艾恩立绘真实加载", "A2 battleTrack", "A4 没有消耗牌也能发动已修",
     "A6 淫气耗尽", "A7 结算后限一次生效", "A8 通用 AI 已接入", "E1 浏览器零相关 JS 错误"]
     .every(k => has(f.live597, k)));
-check("A5 公告内嵌【597】仍 150 行 / 版本戳 602 / catalog 3 项 / 475 计数 851 / 四处记忆",
-  has(f.notice, "【597 ") && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-659") && has(f.pkg, '"version": "26.0915.659"')
+check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行 / 版本戳 602 / catalog 3 项 / 475 计数 851 / 四处记忆",
+  has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
+  && has(f.html, "20260915-668") && has(f.pkg, '"version": "26.0915.668"')
   && ["check-597-ein-art-bgm-and-rapier-ai.js", "check-597-injects.js",
     "test-597-ein-art-bgm-and-rapier-ai-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 910")
+  && has(f.audit475, "C.tests.length === 922")
   && has(f.agents, "597 艾恩立绘/BGM 与刺剑空转修复") && has(f.diary, "## §597")
   && has(f.english, "597 canonical"));
 

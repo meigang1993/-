@@ -55,12 +55,12 @@ const check = (name, ok, extra) => {
     check("A3 ⭐【文武双全】仍「锁定技，」且机制关键词在位",
       A.secondIcon === "⭐" && /^锁定技，/.test(A.secondText || "")
       && /\+20%（可叠加）/.test(A.secondText || ""));
-    check("A4 公告首期 11 条含【468 文武决斗描述标签修正】且无「⚔️【文武决斗】非锁定技」",
-      A.firstItems === 11 && A.firstText.includes("【468 文武决斗描述标签修正】")
+    check("A4 公告首期 11 条含【628 四项复查 / 公告清理】且无「⚔️【文武决斗】非锁定技」",
+      A.firstItems === 11 && A.firstText.includes("【628 四项复查 / 公告清理】")
       && !A.firstText.includes("⚔️【文武决斗】非锁定技")
       && !/⚔️【文武决斗】非锁定技/.test(A.firstText), { n: A.firstItems });
     check("A5 真实 DOM 公告首期 11 项、468 文本可见、无误标签",
-      A.domItems === 11 && A.domFirst.includes("【468 文武决斗描述标签修正】")
+      A.domItems === 11 && A.domFirst.includes("【628 四项复查 / 公告清理】")
       && !A.domFirst.includes("⚔️【文武决斗】非锁定技"));
     check("Z 全程零 JS 错误", errors.length === 0, errors.slice(0, 3));
   } finally { await browser.close(); }

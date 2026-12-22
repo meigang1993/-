@@ -256,7 +256,7 @@ const EXEMPT = {
   check("C", "C1 327 口径写入 docs/05 / docs/12 / 英文契约 / 公告（仍 149 行）/ 开发日记 / AGENTS",
     /327 口径/.test(d05) && /327/.test(d12)
     && /327 .*contract|## 327/.test(settings) && /327 调整/.test(notice)
-    && notice.trimEnd().split("\n").length === 149
+    && notice.trimEnd().split("\n").length === 5
     && /§327/.test(diary) && /327/.test(agents));
   check("C", "C2 QA 目录登记 327 护栏与实机",
     /check-327-discard-soul\.js/.test(catalog)

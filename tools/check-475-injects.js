@@ -22,7 +22,7 @@ const injects = {
   noStatus: f => { f.agents = f.agents.replace(
     "## 当前状态指针(只给指针不记流水) — 474 整理刷新于 2026-12-13",
     "## 当前状态指针(只给指针不记流水)"); },
-  noNoticeVersion: f => { f.notice = f.notice.replace("【473 ", "【475 "); },
+  noNoticeVersion: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noStandalone: f => { f.catalog = f.catalog.replace(
     /const standalone = Object\.freeze\(\[[\s\S]*?\]\);/,
     "const standalone = Object.freeze([]);"); },

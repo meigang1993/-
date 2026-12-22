@@ -12,6 +12,7 @@
     "data-cards.js",
     "data-ruins-content.js",
     "card-utils.js",
+    "battle-response-rule.js",
     "card-duel-slash.js",
     "card-ownership.js",
     "heal-target-rules.js",

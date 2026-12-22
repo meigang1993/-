@@ -113,14 +113,14 @@ check("A4 计入上限口径一字未动：弃牌/溢出/动画层/616 铺垫真
   && has(f.handState, "Math.max(0, visible - limit)")
   && has(f.besta, "function countsForLimit(unit, card)")
   && has(f.bestaAI, "const isResource = c => !!(c && (c.stealCard || c.drawCards || c.drawTeam"));
-check("A5 公告内嵌【622】仍 150 行、三处记忆同步、catalog/475 计数同步",
-  has(f.notice, "【622 黑暗之力同类复查 / 英雄级贝丝妲出牌】")
-  && f.notice.split("\n").length === 150
+check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行、三处记忆同步、catalog/475 计数同步",
+  has(f.notice, "【628 四项复查 / 公告清理】")
+  && f.notice.split("\n").length === 6
   && has(f.agents, "622 黑暗之力同类复查") && has(f.diary, "## §622")
   && has(f.english, "622 canon")
   && has(f.catalog, '"check-622-dark-power-exempt.js"')
   && has(f.catalog, '"test-622-dark-power-exempt-live.js"')
-  && has(f.audit475, "C.tests.length === 910"));
+  && has(f.audit475, "C.tests.length === 922"));
 
 console.log(`\n622 黑暗之力同类复查 / 英雄级出牌护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

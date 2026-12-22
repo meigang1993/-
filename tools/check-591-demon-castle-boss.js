@@ -81,10 +81,10 @@ check("A5 六挂点接线：gatlingRepeats / 速杀伤害 / 魔眼 / 暴虐 / �
   && (f.battleUnits.match(/I\.magicEyeSuitMark\(/g) || []).length === 2
   && has(f.css, ".joker-suit-badge.magic-eye-suit-badge")
   && !has(f.units, "status-icon magic-eye-suit"));
-check("A6 双术语零残留：六个新文件无「杀意」「武将」、公告内嵌【591】仍 150 行",
+check("A6 双术语零残留：六个新文件无「杀意」「武将」、公告内嵌【628 四项复查 / 公告清理】仍 150 行",
   ![f.boss, f.skills, f.ai, f.cards, f.effects, f.relics]
     .some(s => ["杀意", "武将"].some(x => has(s, x)))
-  && has(f.notice, "【591 魔王城领主】") && f.notice.split("\n").length === 150);
+  && has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6);
 check("A7 掉落与讨伐链：速杀 5000 / 整理箱 6000 / eliteUnlocks / enemy / 分组末尾 / BossGroup",
   ["速杀", "price: 5000", "整理箱", "price: 6000", "魔后刺剑", "魔后宝石"]
     .every(x => has(f.cards + f.relics, x))

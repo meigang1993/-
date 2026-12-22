@@ -94,16 +94,16 @@ check("A4 4 技能数据表 / 公开描述 / aiLogic 文本与机制数值一字
   && has(f.skills, "function swordHeartActive") && has(f.skills, "function useSwordHeart")
   && has(f.skills, "function useInjection(state, actor, target, api)")
   && has(f.skills, "function useSkillCard") && has(f.skills, "function aiMove"));
-check("A5 公告首期内嵌【491】仍 150 行、四处同步、catalog 3 项、475 计数 842、版本戳 596",
-  has(f.notice, "【491 魔王城 4 只普通怪技能第四轮复查")
-  && f.notice.split("\n").length === 150
+check("A5 公告首期内嵌【628 四项复查 / 公告清理】仍 150 行、四处同步、catalog 3 项、475 计数 842、版本戳 596",
+  has(f.notice, "【628 四项复查 / 公告清理】")
+  && f.notice.split("\n").length === 6
   && has(f.agents, "491 魔王城 4 只普通怪技能第四轮复查")
   && has(f.diary, "§491") && has(f.english, "491 demon castle")
   && has(f.catalog, '"check-491-demon-castle-recheck.js"')
   && has(f.catalog, '"check-491-injects.js"')
   && has(f.catalog, '"test-491-demon-castle-recheck-live.js"')
-  && has(f.audit475, "C.tests.length === 910")
-  && has(f.html, "20260915-659"));
+  && has(f.audit475, "C.tests.length === 922")
+  && has(f.html, "20260915-668"));
 
 // ---------- B VM 真实执行 ----------
 let vmOk = true, vmDetail = "";

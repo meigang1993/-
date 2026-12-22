@@ -59,11 +59,11 @@ const injects = {
   noCanonical: f => { f.settings = f.settings.replace(
     "478 skill activation presentation rule (canonical)",
     "478 removed note"); },
-  noNotice478: f => { f.notice = f.notice.replace("【478 ", "【477 "); },
+  noNotice478: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noDocs478: f => { f.agents = f.agents.replace("478 技能发动表现规则写入", "477 技能发动表现规则写入"); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-477-skill-cast-line.js",', '"check-477-removed.js",'); },
-  noNotice: f => { f.notice = f.notice.replace("【477 ", "【476 "); },
+  noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noDocs: f => { f.agents = f.agents.replace(/477/g, "476"); },
 };
 module.exports = injects;

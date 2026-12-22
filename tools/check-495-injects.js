@@ -12,12 +12,12 @@ const injects = {
   noDiary495: f => { f.diary = f.diary.replace("## §495", "## §497"); },
   noEnglish495: f => { f.english = f.english.replace(
     "495 converted-hand loan (canonical)", "495X converted-hand loan"); },
-  noNotice495: f => { f.notice = f.notice.replace("【495 战斗演练】", "【495X 战斗演练】"); },
+  noNotice495: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noSourceAnchor: f => { f.src = f.src.replace("只移动、绝不复制", "找不到时按模板复制一份"); },
   noCatalog495: f => { f.catalog = f.catalog.replace(
     '"check-495-aileng-converted-loan.js",', '"check-495-aileng-converted-loanX.js",'); },
-  noCounts794: f => { f.audit475 = f.audit475.replace("C.tests.length === 910", "C.tests.length === 791"); },
-  noNotice150: f => { f.notice += "\n// extra line to break 150"; },
+  noCounts794: f => { f.audit475 = f.audit475.replace("C.tests.length === 922", "C.tests.length === 791"); },
+  noNotice150: f => { f.notice += "\n// extra line to break 6"; },
   noShareCard: f => { f.src = f.src.replace(
     "    const shareCard = source && source !== card && !!card.convertedFrom && !card.virtual\n      && pileOf(state.battle, source) ? source : card;",
     "    const shareCard = card;"); },

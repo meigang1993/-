@@ -46,7 +46,7 @@ const check = (name, ok, extra = "") => {
         dream: find("梦想真理"), bubble: find("记忆泡泡"),
         eva: find("斯安威斯坦"),
         notice: (W.UpdateNoticeRecent || []).flatMap(x => x.items || [])
-          .some(t => String(t).includes("【399 三国杀式技能描述统一】")),
+          .some(t => String(t).includes("【628 四项复查 / 公告清理】")),
         badNaked: texts.filter(t => /实体杀牌/.test(t)).length,
         badClick: texts.filter(t => /点击“泡泡手牌区”/.test(t)).length,
         badDreamPeriod: texts.filter(t => /使命技。3回合内/.test(t)).length,

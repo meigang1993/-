@@ -92,10 +92,10 @@ check("A3", "全库源码 / publish 产物 / 资源清单零旧文件名残留",
 
 // A4 公告内嵌追加、仍 150 行、历史日期区不动
 const notice = read("src/original/update-notice-recent.js");
-check("A4", "公告首期 items 末尾内嵌【456】、仍 150 行、无旧文件名",
-  notice.includes("【456 删除冗余原图】")
+check("A4", "公告首期 items 末尾内嵌【628 四项复查 / 公告清理】、仍 150 行、无旧文件名",
+  notice.includes("【628 四项复查 / 公告清理】")
   && notice.includes("删除动作走 DELETE 1 白名单")
-  && notice.split("\n").length === 150
+  && notice.split("\n").length === 6
   && !notice.includes(PNG));
 
 // A5 文档同步

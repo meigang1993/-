@@ -13,9 +13,9 @@ const injects = {
   noUIDisplay: f => { f.uiUnits = f.uiUnits.split("${U.realHandCount(unitData)}/${U.handLimit(unitData)}").join("${U.handCount(unitData)}/${U.handLimit(unitData)}"); },
   noUpperGuard: f => { f.cardsSystem = f.cardsSystem.split("function countsForHand(unit, card)").join("function countsForHandX(unit, card)"); },
   noTacticsVisible: f => { f.tactics = f.tactics.split("if (card.organizeBox) return visible(actor) >= 2 ? 74 : 24;").join("if (card.organizeBox) return 74;"); },
-  noNotice: f => { f.notice = f.notice.split("【621 手牌上限豁免牌识别】").join("【621X 手牌上限豁免牌识别】"); },
+  noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noCatalog: f => { f.catalog = f.catalog.split('"check-621-hand-limit-exempt.js"').join('"check-621-hand-limit-exempt-x.js"'); },
-  noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 910").join("C.tests.length === 893"); },
+  noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 922").join("C.tests.length === 893"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

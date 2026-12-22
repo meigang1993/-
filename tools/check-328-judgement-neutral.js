@@ -126,8 +126,8 @@ const check = (g, n, ok, d) => results.push({ g, n, ok: !!ok, d });
   check("C", "C1 328 口径写入 docs/05 / docs/12 / 英文契约 / 公告（仍 149 行）/ AGENTS / 开发日记",
     /- 328 口径：/.test(d05) && /- 328 复查：/.test(d12)
     && /## 328 judgement neutral contract/.test(settings)
-    && /【328 调整】/.test(notice)
-    && notice.trimEnd().split("\n").length === 149
+    && /【628 四项复查/.test(notice)
+    && notice.trimEnd().split("\n").length === 5
     && /- \*\*328 判定结果口径/.test(agents) && /## §328/.test(diary));
   check("C", "C2 QA 目录登记 328 护栏与实机",
     /"check-328-judgement-neutral\.js"/.test(catalog)

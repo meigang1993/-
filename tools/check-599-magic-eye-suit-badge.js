@@ -68,10 +68,10 @@ check("A3 599 实机走真实 DOM 量测：computedStyle / getBoundingClientRect
     .every(k => has(f.live599, k))
   && has(f.live599, "599 回归魔眼头像花色徽章实机")
   && has(f.live599, "for (const suit of [\"♥\", \"♦\", \"♠\", \"♣\"])"));
-check("A4 497 必检清单补强：判定记录花色类技能必须头像大花色徽章显示，写入 AGENTS 与公告内嵌【599】",
+check("A4 497 必检清单补强：判定记录花色类技能必须头像大花色徽章显示，写入 AGENTS 与公告内嵌【628 四项复查 / 公告清理】",
   has(f.agents, "599 回归魔眼头像花色徽章")
   && has(f.agents, "头像中央大花色圆牌")
-  && has(f.notice, "【599 ") && f.notice.split("\n").length === 150
+  && has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
   && has(f.notice, "鬼牌狂欢") && has(f.notice, "9px"));
 check("A5 版本戳与 electron 一致 / catalog 3 项 / 475 计数 857 / 四处记忆 / 技能描述口径未改",
   (() => {
@@ -80,7 +80,7 @@ check("A5 版本戳与 electron 一致 / catalog 3 项 / 475 计数 857 / 四处
   })()
   && ["check-599-magic-eye-suit-badge.js", "check-599-injects.js",
     "test-599-magic-eye-suit-badge-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 910")
+  && has(f.audit475, "C.tests.length === 922")
   && has(f.agents, "599 回归魔眼头像花色徽章") && has(f.diary, "## §599")
   && has(f.english, "599 canonical")
   && has(f.data, "记录的花色显示在角色牌上")

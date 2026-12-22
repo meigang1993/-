@@ -28,8 +28,8 @@ const injects = {
   noSameColorAi: f => { f.skills = f.skills.replace(
     "const picks = kills.length ? kills\n        : hand.filter(c => c.targetless || c.allyTarget);",
     "const picks = kills;"); },
-  noNotice: f => { f.notice = f.notice.replace("【490 魔王城 4 只普通怪技能第三轮复查", "【490X 魔王城 4 只普通怪技能第三轮复查"); },
-  noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 910", "C.tests.length === 775"); },
+  noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
+  noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 922", "C.tests.length === 775"); },
   noVm: f => { f.skills = f.skills.replace(
     "function aiMove(state, actor, mates, foes, rawHand, canPlay, ctx) {",
     "function aiMove(state, actor, mates, foes, rawHand, canPlay, ctx) { return null;"); },

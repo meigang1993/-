@@ -356,7 +356,7 @@ check("I", "I2 runtime-globals 登记 5 个全局名；版本戳 >=312；公告�
     "TenriPakikiSkills", "GameDataTenriPakikiContent"].every(k => globals.includes(k))
   && (() => { const m = index.match(/20260915-(\d{3})/); return !!m && Number(m[1]) >= 312; })()
   && !index.includes("20260915-311")
-  && notice.trimEnd().split("\n").length === 149
+  && notice.trimEnd().split("\n").length === 5
   && notice.includes("312 新增研究所第二个精英"));
 
 // ---------- J 描述副本 ----------

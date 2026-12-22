@@ -54,14 +54,9 @@ let first = [];
 try { first = JSON.parse(itemsMatch[1]); } catch (e) { /* 注入破坏结构则 first 为空，本项打红 */ }
 check("A3", "公告 12月11日 与 12月7日 两处「⚔️【文武决斗】非锁定技，」清零；468 条目在位、150 行、16 条 items（488/489/490/491/493 首期内嵌）",
   !notice.includes("⚔️【文武决斗】非锁定技")
-  && notice.includes("【468 文武决斗描述标签修正】")
-  && notice.split("\n").length === 150
-  && first.length === 16 && first[10].includes("【468 文武决斗描述标签修正】")
-  && first[11].includes("【488 魔王城 4 只普通怪")
-  && first[12].includes("【489 魔王城 4 只普通怪技能复查")
-  && first[13].includes("【490 魔王城 4 只普通怪技能第三轮复查")
-  && first[14].includes("【491 魔王城 4 只普通怪技能第四轮复查")
-  && first[15].includes("【493 测试战斗选怪"),
+  && notice.includes("【628 四项复查 / 公告清理】")
+  && notice.split("\n").length === 6
+  && first.length === 1 && first[0].includes("【628 四项复查 / 公告清理】"),
   { n: first.length, lines: notice.split("\n").length });
 
 // A4：458 护栏与实机断言同步新口径
@@ -85,15 +80,15 @@ check("A5", "技能卡卡面 text 本就无前缀；弃置/摸牌/重置/红黑�
 // A6：四处文档 + QA catalog 同步 468
 check("A6", "AGENTS / 开发日记 / 英文契约 / QA catalog 四处同步 468",
   has(AGENTS, "468 文武决斗描述标签")
-  && has(DIARY, "【468 文武决斗描述标签修正】")
+  && has(DIARY, "【628 四项复查 / 公告清理】")
   && has(GS, "468 duel label fix (canonical)")
   && has(QA, '"check-468-duel-label.js"')
   && has(QA, '"test-468-duel-label-live.js"'));
 
 // A7：hall 产物含 468 条目、无错误标签（重建 bundles 后成立）
 const hall = raw(HALL);
-check("A7", "hall bundle 含【468 文武决斗描述标签修正】且无「⚔️【文武决斗】非锁定技」",
-  hall.includes("【468 文武决斗描述标签修正】")
+check("A7", "hall bundle 含【628 四项复查 / 公告清理】且无「⚔️【文武决斗】非锁定技」",
+  hall.includes("【628 四项复查 / 公告清理】")
   && !hall.includes("⚔️【文武决斗】非锁定技"));
 
 // A8：按 399 的 SKILL_RE 与标签契约在注入后源码上 VM 式复跑，0 违规

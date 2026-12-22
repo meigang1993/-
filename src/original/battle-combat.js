@@ -135,7 +135,7 @@ window.BattleCombat = (deps) => {
     window.BattleLines?.skill(state, actor, card.name, target);
     window.NoaCharmSkills?.playKillLine?.(state, actor, card);
     if (window.BattleCombatSkillHooks?.handleSkillCard?.(state, actor, target, card,
-      { ...deps, damage, directDamage, useCard, selectedHand, moveHand,
+      { ...deps, specials, damage, directDamage, useCard, selectedHand, moveHand,
         draw: deps.draw, intentMax: deps.intentMax, hasNoIntentCost,
         repeatTactic: (st, a, t, c) => specials.repeatTactic(st, a, t, c) })) {
       card._countAsPlayed = true; return true;

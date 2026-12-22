@@ -53,13 +53,14 @@ T("B2 render 输出含 update-notice-head 与 update-notice-list",
 T("B3 头部与列表之间没有其它段落/容器",
   /<\/header>\s*<div class="update-notice-list">/.test(html));
 T("B4 分期条目数与三个数据文件一致", sectionCount === expected, { sectionCount, expected });
-T("B5 首期标题与当期条目都在列表内",
-  html.includes("2026年11月23日 · 今日更新") && html.includes("【终极刀魔】")
-  && html.indexOf("2026年11月23日 · 今日更新") > html.indexOf('class="update-notice-list"'));
+T("B5 首期标题与最新条目都在列表内（628 仅一条）",
+  html.includes("2026年12月22日 · 今日更新") && html.includes("【628 四项复查 / 公告清理】")
+  && html.indexOf("2026年12月22日 · 今日更新") > html.indexOf('class="update-notice-list"')
+  && !html.includes("【450 鬼舞辻无零】"));
 T("B6 顶部只有标题与日期，无长段说明",
   !/<p\b/.test(html) && (html.match(/<h2\b/g) || []).length === 1);
-T("B7 当前生效口径仍在分期列表里（未被误删）",
-  /5000 莉莉丝元/.test(html) && /各最多强化 70 次/.test(html) && /【淫气】/.test(html));
+T("B7 当前生效口径仍在分期列表里（628 最新条目未被误删）",
+  /削命毒花/.test(html) && /魔刀阿波罗/.test(html) && /手动响应牌/.test(html));
 T("B8 列表容器不写死 max-height，滚动高度由 flex 决定",
   /class="update-notice-list"/.test(html) && !/max-height:\s*\d/.test(css.split(".update-notice-list")[1]?.split("}")[0] || ""));
 

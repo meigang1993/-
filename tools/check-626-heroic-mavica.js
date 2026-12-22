@@ -16,6 +16,7 @@ const f = {
   effects: read(S + "demon-castle-mavica-card-effects.js"),
   attackFlow: read(S + "battle-combat-attack-flow.js"),
   damage: read(S + "battle-damage.js"),
+  rule: read(S + "battle-response-rule.js"),
   resolution: read(S + "battle-damage-resolution.js"),
   cleanup: read(S + "battle-card-cleanup.js"),
   cardsSystem: read(S + "battle-cards-system.js"),
@@ -75,14 +76,15 @@ check("A2 620/623/624/625 修复链一字未动：milkPair / speedNoResponse / �
   && has(f.skills, 'window.BattleHpValue?.currentStat?.(u, "speed")')
   && has(f.effects, "window.BattleRuntimeHelpers?.().handLimit?.(target)")
   && has(f.attackFlow, "card.speedNoResponse = true;")
-  && has(f.damage, 'card?.speedNoResponse ? { singleKill: false }')
+  && has(f.rule, 'card?.speedNoResponse ? { singleKill: false }')
+  && has(f.damage, "const responseRule = window.BattleResponseRule;")
   && has(f.resolution, "effectiveCard?.speedNoResponse")
   && has(f.cleanup, '"_tempIgnoreResponse", "_tempSpeedNoResponse", "_tempIgnoreBlock"')
   && has(f.cardsSystem, "redirectUsedConsumable?.(b, holder, card, pile)")
   && has(f.turnStart, "window.DemonCastleMavicaSkills?.onEnemyTurnStart?.(state, unit)")
   && has(f.fx, 'const windHit = (evt?.damageTypes || []).includes("wind");')
   && has(f.audio, 'else if (type === "wind") { noise(.26, .1, 2600);')
-  && has(f.hit, "state, effectiveActor, target, card, hpLoss, blocked))")
+  && has(f.hit, "if (slashCap !== \"zero\")")
   && has(f.playability, 'card?.alwenQueenMilk ? "阿娜温女王母乳"')
   && has(f.choose, "&& !mavicaMilk(normalSkill)) return normalSkill;")
   && has(f.once, '["alwenQueenMilk", "usedAlwenQueenMilk"]')
@@ -97,16 +99,16 @@ check("A3 长期纪律重申：到达 190 行就按 316 安全拆分、绝不压
   && [S + "battle-combat-attack-flow.js", S + "battle-damage.js",
     S + "battle-damage-resolution.js", S + "battle-card-cleanup.js",
     S + "demon-castle-mavica-skills.js"].every(p => lines(p) < 190));
-check("A4 626 公告内嵌仍 150 行 / 三处记忆同步 / catalog 910 / lives 714 / 475 计数 / 版本戳 659",
-  has(f.notice, "【626 测试玛薇卡英雄级 / 真实决策链补测】")
-  && f.notice.split("\n").length === 150
+check("A4 626 公告仅保留最新条目 / 三处记忆同步 / catalog 913 / lives 715 / 475 计数 / 版本戳 659",
+  has(f.notice, "【628 四项复查 / 公告清理】")
+  && f.notice.split("\n").length === 6
   && has(f.agents, "626 测试玛薇卡英雄级") && has(f.diary, "## §626")
   && has(f.english, "626 canon")
   && ["check-626-heroic-mavica.js", "check-626-injects.js",
     "test-626-heroic-mavica-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 910")
-  && has(f.audit475, "lives.length === 714")
-  && has(f.html, "20260915-659") && has(f.pkg, '"version": "26.0915.659"'));
+  && has(f.audit475, "C.tests.length === 922")
+  && has(f.audit475, "lives.length === 718")
+  && has(f.html, "20260915-668") && has(f.pkg, '"version": "26.0915.668"'));
 check("A5 626 实机 12 项覆盖英雄级装配/母乳/秘药/零空转/风杀/王座/飞叶快刀/植物共体/时停/零 JS 错误",
   ["A0", "A1", "A2", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "E1"]
     .every(x => has(f.live, `ck("${x}`))

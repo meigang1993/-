@@ -23,12 +23,12 @@ const injects = {
     'const groups = window.GameDataWorld?.enemies || {};', 'const groups = {};'); },
   noFixtureSync: f => { f.g481 = f.g481.replace(
     'const own = GameData.enemies?.[run?.missionId];', 'const ownX = [];'); },
-  noNotice: f => { f.notice = f.notice.replace("【493 测试战斗选怪", "【493X 测试战斗选怪"); },
-  noNoticeItems: f => { f.g468 = f.g468.replace("first.length === 16", "first.length === 15"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-659/g, "20260915-549"); },
+  noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
+  noNoticeItems: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-668/g, "20260915-549"); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-493-test-enemy-picker.js",', '"check-493-test-enemy-pickerX.js",'); },
-  noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 910", "C.tests.length === 783"); },
+  noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 922", "C.tests.length === 783"); },
   noAgents: f => { f.agents = f.agents.replace("- **493 测试战斗选怪", "- **493X 测试战斗选怪"); },
   noDiary: f => { f.diary = f.diary.replace("## §493 测试战斗选怪", "## §493X 测试战斗选怪"); },
   noEnglish: f => { f.english = f.english.replace(

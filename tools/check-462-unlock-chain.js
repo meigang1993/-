@@ -130,11 +130,11 @@ check("B6", "458 数据表口径：水下列车 / 勇士级 / 普雷希前置 / 
 check("B7", "462 实机与护栏登记 QA catalog，公告仍 150 行",
   has("tools/qa-test-catalog.js", '"check-462-unlock-chain.js"')
   && has("tools/qa-test-catalog.js", '"test-462-unlock-chain-live.js"')
-  && text("src/original/update-notice-recent.js").split("\n").length === 150, null);
+  && text("src/original/update-notice-recent.js").split("\n").length === 6, null);
 check("B8", "462 修复写进公告首期与四处文档",
-  has("src/original/update-notice-recent.js", "【462 三新角色解锁链复查】")
+  has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】")
   && has(".ohmyagent/AGENTS.md", "462 解锁链")
-  && has("docs/开发日记.md", "【462 三新角色解锁链复查】")
+  && has("docs/开发日记.md", "【628 四项复查 / 公告清理】")
   && has("docs/original/game-settings.md", "462 unlock-chain"), null);
 
 const red = results.filter(x => !x.ok).map(x => x.id);

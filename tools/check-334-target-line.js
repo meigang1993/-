@@ -147,7 +147,7 @@ const check = (g, n, ok, d) => results.push({ g, n, ok: !!ok, d });
     && /\.\.\.pleasureCard\("淫杀"\), \.\.\.card,/.test(raw("src/original/tenri-pakiki-cards.js"))
     && /function useVirtualKill\(state, actor, target, card\)/.test(combat));
   check("A", "A6 334 口径写入公告（仍 149 行）/ docs / 英文契约 / AGENTS / 开发日记 / QA 目录",
-    /【334 目标线】/.test(notice) && notice.trimEnd().split("\n").length === 149
+    /【628 四项复查/.test(notice) && notice.trimEnd().split("\n").length === 5
     && /- 334 口径：/.test(d05) && /- 334 复查：/.test(d12)
     && /## 334 target-line contract/.test(settings)
     && /- \*\*334 发动目标线/.test(agents) && /## §334/.test(diary)

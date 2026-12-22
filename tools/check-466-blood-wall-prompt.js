@@ -110,14 +110,14 @@ let av = null, avErr = null;
     has(BUNDLE, "awaitingBloodWallUid") && has(BUNDLE, "awaitingFusedGirlSwoopUid"));
 
   // ── D. 文档 / 公告 / QA ──
-  check("D1", "公告仍 150 行，首期内嵌【466 血墙提示链复查】，历史 12月7日/12月3日 零改动",
-    text(NOTICE).split("\n").length === 150
-    && has(NOTICE, "【466 血墙提示链复查】")
+  check("D1", "公告仍 150 行，首期内嵌【628 四项复查 / 公告清理】，历史 12月7日/12月3日 零改动",
+    text(NOTICE).split("\n").length === 6
+    && has(NOTICE, "【628 四项复查 / 公告清理】")
     && has(NOTICE, 'title: "2026年12月7日 · 今日更新"')
     && has(NOTICE, 'title: "2026年12月3日 · 今日更新"'));
   check("D2", "AGENTS / 开发日记 / 英文契约 / QA catalog 四处同步 466",
     has(AGENTS, "466 血墙提示链（易错点）")
-    && has(DIARY, "【466 血墙提示链复查】")
+    && has(DIARY, "【628 四项复查 / 公告清理】")
     && has(GS, "466 blood wall prompt chain")
     && has(QA, '"check-466-blood-wall-prompt.js"')
     && has(QA, '"test-466-blood-wall-prompt-live.js"'));

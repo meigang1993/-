@@ -21,7 +21,7 @@ window.BattleResponseUI = (() => {
   function manualDodgeHand(b) {
     const p = b.manualDodge, actor = b.enemies.concat(b.allies).find(u => u.uid === p?.actorUid), target = b.allies.find(u => u.uid === p?.targetUid);
     if (!p || !target) return "";
-    const needKill = p.card?.responseKind === "slash", label = needKill ? "杀" : "闪", verb = needKill ? "打出" : "使用", rule = needKill ? "slash" : { blackDodgeOnly: p.card?.blackDodgeOnly, singleKill: !(p.card?.sweep || p.card?.targetless || p.card?.allTargets || p.card?.aoeLineShown) };
+    const needKill = p.card?.responseKind === "slash", label = needKill ? "杀" : "闪", verb = needKill ? "打出" : "使用", rule = window.BattleResponseRule(p.card);
     const choices = target.noResponse ? [] : target.hand.filter(card => window.CardUtils.canRespondTo(rule, card)), selected = Math.max(0, Math.min(p.deflectStarted ? p.deflectIndex || 0 : p.selectedIndex || 0, choices.length - 1)), locked = !!(p.deflectStarted || p.deflectRequired);
     const cards = choices.map((card, index) => `<button class="manual-dodge-card hand-response-card ${index === selected ? "selected" : ""}" ${locked ? "disabled" : `data-manual-dodge-pick="${index}"`}>${U.card(card, false, { actor: target })}</button>`).join("");
     const selectedCard = choices[selected], use = selectedCard?.deflect ? "" : `<button data-manual-dodge-use="1">${verb}${label}</button>`, cancel = locked ? "" : `<button class="ghost response-cancel" data-manual-dodge-cancel="1">取消</button>`;
@@ -52,9 +52,7 @@ window.BattleResponseUI = (() => {
     if (!p) return "";
     const selected = p.deflectStarted ? (p.deflectIndex || 0) : (p.selectedIndex || 0);
     const actor = b.enemies.concat(b.allies).find(u => u.uid === p.actorUid), target = b.allies.find(u => u.uid === p.targetUid);
-    const needKill = p.card?.responseKind === "slash";
-    const singleKill = !(p.card?.sweep || p.card?.targetless || p.card?.allTargets || p.card?.aoeLineShown);
-    const rule = needKill ? "slash" : { blackDodgeOnly: p.card?.blackDodgeOnly, singleKill };
+    const rule = window.BattleResponseRule(p.card);
     const dodges = target?.noResponse ? [] : (target?.hand || []).filter(c => window.CardUtils.canRespondTo(rule, c));
     const selectedCard = dodges[Math.max(0, Math.min(selected, dodges.length - 1))];
     if (p.deflectResult) {

@@ -68,12 +68,12 @@ check("A4 497 必检清单㈩补强：专属 AI move 必带 target、两技能�
   && ["㈩", "move.target", "einRapier", "BattleAutoEnemy", "target: actor"]
     .every(k => has(f.agents, k))
   && has(f.notice, "㈩") && has(f.notice, "!move.target"));
-check("A5 公告内嵌【598】仍 150 行 / 版本戳 608 / catalog 3 项 / 475 计数 854 / 四处记忆",
-  has(f.notice, "【598 ") && f.notice.split("\n").length === 150
-  && has(f.html, "20260915-659") && has(f.pkg, '"version": "26.0915.659"')
+check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行 / 版本戳 608 / catalog 3 项 / 475 计数 854 / 四处记忆",
+  has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
+  && has(f.html, "20260915-668") && has(f.pkg, '"version": "26.0915.668"')
   && ["check-598-heroic-ein-real-battle.js", "check-598-injects.js",
     "test-598-heroic-ein-real-battle-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 910")
+  && has(f.audit475, "C.tests.length === 922")
   && has(f.agents, "598 英雄级艾恩真实战斗验收") && has(f.diary, "## §598")
   && has(f.english, "598 canonical"));
 

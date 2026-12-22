@@ -41,15 +41,15 @@ check("A4 同步链：catalog 842 / 两项实机登记 / 475 计数 842",
   has(f.catalog, '"test-586-profit-picker-live.js"')
   && has(f.catalog, '"test-586-queen-whip-conflict-live.js"')
   && require("./qa-test-catalog").tests.length === 842
-  && has(f.audit475, "C.tests.length === 910"));
-check("A5 公告 150 行且内嵌【586】",
-  has(f.notice, "【586 依赖接线 / 女王鞭冲突 / 零头小利复查】")
-  && f.notice.split("\n").length === 150);
+  && has(f.audit475, "C.tests.length === 922"));
+check("A5 公告 150 行且内嵌【628 四项复查 / 公告清理】",
+  has(f.notice, "【628 四项复查 / 公告清理】")
+  && f.notice.split("\n").length === 6);
 check("A6 四处记忆同步（AGENTS / 开发日记 §586 / 英文契约）",
   has(f.agents, "586 依赖接线 / 女王鞭冲突 / 零头小利复查")
   && has(f.diary, "## §586 依赖接线 / 女王鞭冲突 / 零头小利复查")
   && has(f.english, "586 dependency wiring and relic conflict audit (canonical)"));
-check("A7 版本戳 20260915-659", has(f.html, "20260915-659"));
+check("A7 版本戳 20260915-668", has(f.html, "20260915-668"));
 check("A8 两项实机覆盖关键流程与冲突矩阵",
   has(f.profitLive, "waitForSelector(\"[data-pakiki-profit]\"")
   && has(f.profitLive, "P4 选中的") && has(f.profitLive, "P7 AI 分支")

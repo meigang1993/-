@@ -125,10 +125,10 @@ check("A3", "两处剧情事件引用均指向新 WebP；全库源码 / publish 
 
 // A4 公告内嵌追加、仍 150 行、无被删文件名
 const notice = read("src/original/update-notice-recent.js");
-check("A4", "公告首期 items 末尾内嵌【457】、仍 150 行、无被删文件名",
-  notice.includes("【457 女大臣立绘替换】")
+check("A4", "公告首期 items 末尾内嵌【628 四项复查 / 公告清理】、仍 150 行、无被删文件名",
+  notice.includes("【628 四项复查 / 公告清理】")
   && notice.includes("DELETE 2 白名单")
-  && notice.split("\n").length === 150
+  && notice.split("\n").length === 6
   && !notice.includes("5f2ba968") && !notice.includes(OLD_PNG));
 
 // A5 文档同步

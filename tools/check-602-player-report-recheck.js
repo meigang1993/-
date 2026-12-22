@@ -89,8 +89,8 @@ check("A4 挂起出口链完整：记忆泡泡「放弃」按钮绑定 onpointer
   && has(f.bubble, "flushPending(state);")
   && has(f.eye, "battle.locked = false;")
   && has(f.panel, "<small>${entries.length}条</small>"));
-check("A5 公告内嵌【602】仍 150 行、497 必检清单增补㈭、四处记忆同口径",
-  has(f.notice, "【602 ") && f.notice.split("\n").length === 150
+check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行、497 必检清单增补㈭、四处记忆同口径",
+  has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
   && has(f.notice, "999 条") && has(f.notice, "夹具误判")
   && has(f.agents, "602 玩家反馈复查") && has(f.agents, "㈭")
   && has(f.g497, "㈭") && has(f.diary, "## §602")
@@ -102,7 +102,7 @@ check("A6 版本戳与 electron 一致 / catalog 3 项 / 475 计数 872",
   })()
   && ["check-602-player-report-recheck.js", "check-602-injects.js",
     "test-602-player-report-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 910"));
+  && has(f.audit475, "C.tests.length === 922"));
 
 // ── B VM 真实执行：修复版 vs 修复前（撤掉截断）在反馈长局下的差别 ──
 function vmRun() {

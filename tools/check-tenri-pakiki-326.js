@@ -290,7 +290,7 @@ const pakiki = (extra = {}) => mk("p", "enemy",
     && /allowResponse: \(\.\.\.args\)/.test(raw("src/original/tenri-pakiki-skills.js")));
   check("D", "D3 326 口径写入 docs/05 / 公告（仍 149 行）/ 开发日记 / AGENTS",
     /326 口径/.test(d05) && /326 调整/.test(notice)
-    && notice.trimEnd().split("\n").length === 149
+    && notice.trimEnd().split("\n").length === 5
     && /§326/.test(diary) && /326/.test(agents));
   check("D", "D4 QA 目录登记 326 护栏与实机",
     /check-tenri-pakiki-326\.js/.test(raw("tools/qa-test-catalog.js"))

@@ -36,6 +36,8 @@ window.DemonCastleMavicaSkills = (() => {
   // ⭐【削命毒花】：使用单体【杀】造成伤害时，把该次伤害改为减少目标生命最大值。
   // 生命最大值到 0 时目标死亡；被削减的上限本场战斗无法恢复（maxHpBase 留存原值，
   // 任何治疗/复活都只按已削减的 maxHp 计算，绝不回写 base）。
+  // 628：归零致死是「上限消失」而非「生命流失」，不触发复活类技能；
+  // 返回 "zero" 由 battle-damage-hit 命中出口统一跳过 preventDeath。
   // 623：护甲值伤害同样算「造成的伤害」（581/594/600 真实命中口径）。
   // 此前只按 hpLoss，护甲全额吸收时 hpLoss=0 → 削命毒花整段不发动，
   // 战报仍写「造成0伤害（护甲抵消X）」，白打一次单体杀。
@@ -59,6 +61,10 @@ window.DemonCastleMavicaSkills = (() => {
     if (after <= 0) {
       target.hp = 0;
       log(state, `${target.name} 的生命最大值降至0，立即死亡。`);
+      // 628：上限归零即死压过一切复活/防死类技能（六体女尸 / 不死食尸鬼 /
+      // 快速复生）。返回 "zero" 让命中出口跳过 preventDeath，否则会白扣 1 枚
+      // 女体「防死回满血(0)」或挂待复活后按 0 上限复活成 0 血、日志自相矛盾。
+      return "zero";
     }
     return true;
   }
@@ -77,7 +83,10 @@ window.DemonCastleMavicaSkills = (() => {
       window.BattleCards?.put?.(b, m, cost, "discard", { showDiscard: true });
       line(state, m, "飞叶快刀", unit);
       log(state, `${m.name} 发动飞叶快刀，弃置${cost.suit || ""}${cost.name}。`);
-      const same = visible(unit).find(c => c.name === cost.name);
+      // 629：同名牌判据不过滤 _pendingDraw 动画待播牌（458/465 拼杀同款纪律）。
+      // 目标手里明明有刚摸到的同名牌却被 visible() 滤掉，会写「没有同名牌」
+      // 照常挨风伤、同名牌还留在手里，日志与实际手牌自相矛盾。
+      const same = (unit.hand || []).find(c => c && c.name === cost.name);
       if (same) {
         unit.hand.splice(unit.hand.indexOf(same), 1);
         window.BattleCards?.put?.(b, unit, same, "discard", { showDiscard: true });
@@ -122,6 +131,29 @@ window.DemonCastleMavicaSkills = (() => {
     return "discard";
   }
 
+  // 630【阿娜温女王母乳】AI 发动必要条件单一真相源：我方任意存活角色不满血。
+  // 用户「只有我方任意角色不满血才会使用阿娜温女王母乳」。同阵营取 battle 的
+  // allies/enemies（卡面「我方全体」口径），生命一律走 BattleHpValue.hp/maxHp：
+  // 旧内联写法 u.hp < (u.maxHp || u.stats?.maxHp || 0) 有两处漂移——
+  // ① 中间值 IEEE754 尾巴（399.99999999999994/400）会被误判成不满血，全员满血
+  //    仍白弃两张同花色牌；clean 两位小数后判为满血，杜绝浪费；
+  // ② maxHp 为 0/空时回落 stats.maxHp 与削命毒花削减后的真相源不一致。
+  // 专属 AI 与 630 护栏共用此函数，通用技能位对母乳卡的屏蔽链保持全屏蔽
+  // （623：无同花色对时 60 分空卡会把 autoEnemy 拖成 48 次空转）。
+  function hasHurtAlly(state, actor) {
+    const b = state?.battle || window.state?.battle, h = H();
+    if (!b || !actor) return false;
+    const team = actor.side === "enemy" ? b.enemies : b.allies;
+    return (team || []).some(u => u && h.hp(u) > 0 && h.hp(u) < h.maxHp(u));
+  }
+
+  // 629【花妖秘药】复活条件单一真相源：死者且生命最大值仍大于 0。
+  // 628 归零即死压过复活类技能后，专用结算 / AI / 置灰 / 目标判据四处必须同源，
+  // 否则 AI 或玩家会反复点一张对 0 上限死者注定发动失败的秘药（490 剑心同款空转）。
+  function canReviveWithElixir(unit) {
+    return !!unit && unit.hp <= 0 && (H()?.maxHp?.(unit) ?? 0) > 0;
+  }
+
   // 【风杀】：指定目标时若速度大于目标，此【杀】不可响应（可被【闪】抵消口径不变）。
   function blocksResponse(actor, target, card) {
     if (!card?.speedGreaterNoResponse || !actor || !target) return false;
@@ -134,5 +166,5 @@ window.DemonCastleMavicaSkills = (() => {
 
   return { log, line, has, stopped, visible, units, isMavica, stateOf, equipped,
     convertSlashDamage, onEnemyTurnStart, afterAnyHeal,
-    redirectUsedConsumable, blocksResponse, milkPair };
+    redirectUsedConsumable, blocksResponse, milkPair, hasHurtAlly, canReviveWithElixir };
 })();

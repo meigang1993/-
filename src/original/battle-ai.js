@@ -110,6 +110,8 @@ window.BattleAI = (() => {
     // 单一真相源把关（609：本技能不消耗淫气，淫气耗尽不影响发动）。
     const bestaRaid = skill => window.DemonCastleBestaSkills?.isBesta?.(actor)
       && skill?.card?.shadowRaid;
+    // 630：母乳全权归专属 AI，且只有 S().hasHurtAlly（我方任意角色不满血）
+    // 才会由专属决策返回；通用饰品/技能位一律屏蔽，避免满血时 60 分抢回空卡。
     const mavicaMilk = skill => window.DemonCastleMavicaSkills?.isMavica?.(actor)
       && skill?.card?.alwenQueenMilk;
     const relicSkill = skillMove(actor, team, foes, canPlay, true);

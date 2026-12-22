@@ -228,8 +228,8 @@ const AUDIT = [
   check("C", "C1 329 口径写入 docs/05 / docs/12 / 英文契约 / 公告（仍 149 行）/ AGENTS / 开发日记",
     /- 329 口径：/.test(d05) && /- 329 复查：/.test(d12)
     && /## 329 judgement audit contract/.test(settings)
-    && /【329 调整】/.test(notice)
-    && notice.trimEnd().split("\n").length === 149
+    && /【628 四项复查/.test(notice)
+    && notice.trimEnd().split("\n").length === 5
     && /- \*\*329 爆头一击/.test(agents) && /## §329/.test(diary));
   check("C", "C2 QA 目录登记 329 护栏与实机",
     /"check-329-judgement-audit\.js"/.test(catalog)

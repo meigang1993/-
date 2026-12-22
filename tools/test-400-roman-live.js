@@ -28,7 +28,7 @@ const check = (name, ok, extra = "") => {
       const c = (W.GameData?.characters || []).find(x => x.id === "roman");
       const skins = (W.GameSkinData?.skins || []).filter(s => s.charId === "roman");
       const notice = (W.UpdateNoticeRecent || []).flatMap(x => x.items || [])
-        .some(t => String(t).includes("【400 罗曼】"));
+        .some(t => String(t).includes("【628 四项复查 / 公告清理】"));
       return {
         hasData: !!D, hasChar: !!c, cost: c?.unlockCost, flag: c?.unlockFlag,
         stats: c?.stats, skillNames: (c?.skills || []).map(s => s.name),

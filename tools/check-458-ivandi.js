@@ -129,7 +129,7 @@ check("A7", "488 已删除 50M 总预算断言、347/457/458 三段增量沿革�
 
 // A8 装配顺序 / 模块依赖 / QA / 文档 / 公告 / 实机登记
 const bundles = JSON.parse(read("tools/publish-bundles.json"));
-check("A8", "装配顺序 common<duel/growth<skills、模块依赖防呆、QA 登记、公告【458】仍 150 行、文档同步",
+check("A8", "装配顺序 common<duel/growth<skills、模块依赖防呆、QA 登记、公告【628 四项复查 / 公告清理】仍 150 行、文档同步",
   bundles.startup.indexOf("data-ivandi.js") < bundles.startup.indexOf("data-characters.js")
   && bundles.startup.indexOf("ivandi-common.js") > bundles.startup.indexOf("data-ivandi.js")
   && bundles["battle-skills"].indexOf("ivandi-duel.js") < bundles["battle-skills"].indexOf("ivandi-skills.js")
@@ -140,8 +140,8 @@ check("A8", "装配顺序 common<duel/growth<skills、模块依赖防呆、QA �
   && has("tools/qa-test-catalog.js", '"check-458-ivandi.js"')
   && has("tools/qa-test-catalog.js", '"test-458-ivandi-live.js"')
   && has("tools/test-458-ivandi-live.js", 'check("A1 伊万迪入表')
-  && has("src/original/update-notice-recent.js", "【458 伊万迪】")
-  && read("src/original/update-notice-recent.js").split("\n").length === 150
+  && has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】")
+  && read("src/original/update-notice-recent.js").split("\n").length === 6
   && has(".ohmyagent/AGENTS.md", "458 新角色接入 / 分母同步纪律")
   && has("docs/开发日记.md", "## 2026-12-10 · §458")
   && has("docs/original/game-settings.md", "458 Ivandi playable character (canonical)"));

@@ -90,7 +90,7 @@ check("B9", "实机验证齐备：既有实机 hook back + A3c，新专项实机
   && liveNew.includes("cardFace") && liveNew.includes("succubus-card-back")
   && liveNew.includes("RESULT"));
 check("B10", "记忆文件与 QA 登记齐备：公告 149 行含「扣置飞牌改为背面朝上」",
-  notice.trimEnd().split(/\r?\n/).length === 149
+  notice.trimEnd().split(/\r?\n/).length === 5
   && notice.includes("扣置飞牌改为背面朝上")
   && settings.includes("背面朝上") && agents.includes("背面朝上")
   && diary.includes("背面朝上")

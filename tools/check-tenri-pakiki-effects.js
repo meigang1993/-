@@ -408,7 +408,7 @@ const mkState = (allies, enemies, extra = {}) => ({ log: [], battle: Object.assi
   const index = src("publish/index.html");
   const m = index.match(/20260915-(\d{3})/);
   check("F", "F3 版本戳 >=316 且公告仍 149 行",
-    !!m && Number(m[1]) >= 316 && notice.trimEnd().split("\n").length === 149);
+    !!m && Number(m[1]) >= 316 && notice.trimEnd().split("\n").length === 5);
   check("F", "F4 316 记忆文件含「文件超行数时的安全拆分流程」强制纪律 + 安全拆分护栏已登记",
     /## 文件超行数时的安全拆分流程（316 起强制）/.test(agents)
     && /禁止靠精简注释/.test(agents)

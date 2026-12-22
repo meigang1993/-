@@ -1,9 +1,9 @@
 window.UpdateNotice = (() => {
   // 最新更新日期：公告标题、页脚时间与大厅按钮徽标统一以此为准，修改时只改这里。
-  const latest = { iso: "2026-12-11", label: "2026年12月11日", badge: "2026.12.11" };
+  const latest = { iso: "2026-12-22", label: "2026年12月22日", badge: "2026.12.22" };
     // 公告条目按「常改 / 归档 / 规则」拆成数据文件，避免单文件超过 189 行硬约束：
-  //   update-notice-recent.js  —— 最近几期，新内容另起新日期条目、旧期不改
-  //   update-notice-archive.js —— 按期历史归档，条目只增不改
+  //   update-notice-recent.js  —— 628 起只保留最新条目内容（新内容替换本条）
+  //   update-notice-archive.js —— 628 起历史条目内容已清空，模块保留供装配校验
   //   update-notice-rules.js   —— 无日期的规则说明类章节
   // 按期章节按时间由新到旧排列，拼接顺序 recent → archive → rules（与拆分前一致）。
   // 三个数据文件任一漏加载都不允许静默少章节：一律快速失败，msg 与拆分装配护栏同口径。

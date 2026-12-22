@@ -29,7 +29,7 @@ const injects = {
     "const own = GameData.enemies?.[run?.missionId];", "const own = [];"); },
   noKeepProgress: f => { f.lock = f.lock.replace("c.locked = true;", "c.locked = true; c.level = 0; c.exp = 0; c.stats = {};"); },
   noUnlockCond: f => { f.lock = f.lock.replace("if (!state?.flags?.[LOCK_FLAG]) return false;", ""); },
-  noNotice: f => { f.notice = f.notice.replace("【573 魔王城正式开放】", "【573X】"); },
+  noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"check-573-demon-castle-open.js",', '"check-573X.js",'); },
   noAgents: f => { f.agents = f.agents.replace("- **573 魔王城正式开放", "- **573X 魔王城正式开放"); },
   noDiary: f => { f.diary = f.diary.replace("## §573", "## §599"); },

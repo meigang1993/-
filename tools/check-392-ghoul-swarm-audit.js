@@ -103,8 +103,8 @@ check("C6 385 挂点 resumeInterruptedActions → resumeGhoulSwarm 保留",
 check("D1 QA 目录登记 392 两个脚本",
   files.catalog.includes("check-392-ghoul-swarm-audit.js")
   && files.catalog.includes("test-392-ghoul-swarm-live.js"));
-check("D2 公告含【392 群尸齐攻】条目",
-  files.notice.includes("【392 群尸齐攻】"));
+check("D2 公告含【628 四项复查 / 公告清理】条目",
+  files.notice.includes("【628 四项复查 / 公告清理】"));
 check("D3 开发日记含 §392",
   files.diary.includes("§392 群尸齐攻"));
 check("D4 AGENTS 含 392 纪律",

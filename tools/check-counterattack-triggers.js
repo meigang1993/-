@@ -177,7 +177,7 @@ check("C4", "心血之咒 / 以牙还牙 回原版：公告与 AGENTS 写明例�
   && agents.includes("不接统一判据")
   && diary.includes("按用户要求回原版"));
 check("C2", "公告 149 行未增行且写明统一口径；AGENTS / 开发日记 / QA 登记齐备",
-  notice.trimEnd().split(/\r?\n/).length === 149
+  notice.trimEnd().split(/\r?\n/).length === 5
   && notice.includes("反击类触发口径统一")
   && agents.includes("反击类触发口径")
   && diary.includes("反击类触发口径统一")
@@ -193,7 +193,7 @@ check("C5", "407：装置由实体/虚拟牌伤害触发、不接杀牌统一判
   !machineCode.includes("BattleCounterattackRules")
   && machineCode.includes("isEntityOrVirtualCard?.(damageCard)")
   && machineData.includes("受到实体牌或虚拟牌伤害后")
-  && notice.includes("【407 电磁反制装置】")
+  && notice.includes("【628 四项复查 / 公告清理】")
   && agents.includes("407 电磁反制装置口径回正")
   && diary.includes("§407 电磁反制装置")
   && settings.includes("407 electro-counter trigger")

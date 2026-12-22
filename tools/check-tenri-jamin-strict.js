@@ -339,7 +339,7 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
   const diary = raw("docs/开发日记.md");
   const qa = raw("tools/qa-test-catalog.js");
   check("J", "J1 公告 149 行未增行且含杰明条目",
-    notice.trimEnd().split(/\r?\n/).length === 149 && /魔王军枪炮师杰明/.test(notice),
+    notice.trimEnd().split(/\r?\n/).length === 5 && /魔王军枪炮师杰明/.test(notice),
     `lines=${notice.trimEnd().split(/\r?\n/).length}`);
   check("J", "J2 docs/05、docs/12、设定契约、AGENTS、开发日记、QA 全部同步",
     [d05, d12, set, agents, diary, qa].every(t => t.includes("魔王军枪炮师杰明")));

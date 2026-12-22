@@ -85,7 +85,7 @@ check("A6", "docs/03 / 设定契约 / 公告同步，公告仍 149 行",
   && settings.includes("判定顺序与触发范围修正")
   && settings.includes("CardUtils.isSingleKill")
   && notice.includes("触发范围收窄为「成为单体【杀】的目标」")
-  && notice.trimEnd().split("\n").length === 149,
+  && notice.trimEnd().split("\n").length === 5,
   { lines: notice.trimEnd().split("\n").length });
 check("A7", "护驾挂起纳入 handSharing，锁定态跳过按钮不被置灰禁点",
   /const handSharing = [\s\S]{0,220}?visible\.guardVisible/.test(scene)

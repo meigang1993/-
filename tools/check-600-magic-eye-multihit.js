@@ -65,12 +65,12 @@ check("A3 600 实机走真实链与断续矩阵：13 项断言、真实 useCard 
   && has(f.live600, "await W.BattleSystem.resumeInterruptedActions(st)")
   && has(f.live600, "b.victoryScreen = null")
   && (f.live600.match(/ck\("/g) || []).length === 13);
-check("A4 497 必检清单增补㈫：受击类技能真实命中口径 + 多段/断续验收写入 AGENTS 与公告内嵌【600】",
+check("A4 497 必检清单增补㈫：受击类技能真实命中口径 + 多段/断续验收写入 AGENTS 与公告内嵌【628 四项复查 / 公告清理】",
   has(f.agents, "600 回归魔眼实际效果与多段断续复查")
   && has(f.agents, "blockLoss")
   && has(f.agents, "㈫")
   && has(f.g497, "㈫")
-  && has(f.notice, "【600 ") && f.notice.split("\n").length === 150
+  && has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
   && has(f.notice, "blockLoss") && has(f.notice, "断续"));
 check("A5 版本戳与 electron 一致 / catalog 3 项 / 475 计数 860 / 四处记忆",
   (() => {
@@ -79,7 +79,7 @@ check("A5 版本戳与 electron 一致 / catalog 3 项 / 475 计数 860 / 四处
   })()
   && ["check-600-magic-eye-multihit.js", "check-600-injects.js",
     "test-600-magic-eye-multihit-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 910")
+  && has(f.audit475, "C.tests.length === 922")
   && has(f.agents, "600 回归魔眼实际效果与多段断续复查") && has(f.diary, "## §600")
   && has(f.english, "600 canonical"));
 
