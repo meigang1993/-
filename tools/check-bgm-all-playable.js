@@ -56,11 +56,15 @@ try {
 } catch (_) { durations = list.map(() => 0); }
 check("A", "A5 全部引用曲目均可被解码（ffprobe duration > 0）", durations.every(d => d > 0),
   `min=${Math.min(...durations).toFixed(2)}s max=${Math.max(...durations).toFixed(2)}s`);
-// 337/347/501：用户提供的未压缩源素材（帕琦琦 / 夏娃 / 缝合女尸领主 /
-// 魔王城普通战斗曲）逐字节接入，单独计量，
+// 337/347/501/571/597/606/620/637：用户提供的未压缩源素材逐字节接入，单独计量，
 // 与 check-asset-budget.js 的 SHA256 白名单同口径，不挤占既有场景音频预算。
+// 637 补齐 571 普雷希 / 597 魔后艾恩 / 606 贝丝妲 / 620 玛薇卡 / 637 凯西姆
+// 五首精英与领主专属曲（此前白名单滞后，A6 误报超场景上限）。
 const UNCOMPRESSED_SOURCE = new Set(["pakiki.fc9e11ec.ogg", "eva.c7fe06c3.ogg",
-  "merged-ghouls.c9517ec8.ogg", "demon-castle-battle.18cccf0b.ogg"]);
+  "merged-ghouls.c9517ec8.ogg", "demon-castle-battle.18cccf0b.ogg",
+  "four-general-preshi.59804ca1.ogg", "demon-queen-ein.01391996.ogg",
+  "breaker-besta.b79ed5e5.ogg", "four-general-mavica.c2dec02f.ogg",
+  "four-general-kasim.1cb2b504.ogg"]);
 check("A", "A6 每首都 < 场景音频上限 1.75 MiB（未压缩源素材按白名单豁免）",
   files.every(p => UNCOMPRESSED_SOURCE.has(path.basename(p))
     || fs.statSync(p).size <= 1750 * 1024));

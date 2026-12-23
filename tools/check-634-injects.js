@@ -38,10 +38,10 @@ const injects = {
   noCatalog: f => { f.catalog = f.catalog
     .split('"check-634-card-ownership.js",').join('"check-634-x.js",'); },
   noAudit: f => { f.audit475 = f.audit475
-    .split("C.tests.length === 938").join("C.tests.length === 932"); },
-  noVersion: f => { f.html = f.html.split("20260915-691").join("20260915-589"); },
+    .split("C.tests.length === 941").join("C.tests.length === 932"); },
+  noVersion: f => { f.html = f.html.split("20260915-696").join("20260915-589"); },
   noNotice: f => { f.recent = f.recent
-    .split("【635 卡牌归属续查").join("【635X 内容"); },
+    .split("【637 死亡结算与受击判定复查").join("【635X 内容"); },
   noAgents: f => { f.agents = f.agents.split("634 卡牌归属").join("634X 内容"); },
   noDiary: f => { f.diary = f.diary.split("## §634").join("## 634-OLD"); },
   noEnglish: f => { f.english = f.english.split("634 canon").join("634X canon"); },

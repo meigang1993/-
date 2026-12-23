@@ -40,8 +40,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       st.party = (st.chars || []).filter(c => !c.locked).slice(0, 4).map(c => c.id);
       if (st.flags?.onboarding) { st.flags.onboarding.skipped = true; st.flags.onboarding.completed = true; }
       st.sortieStarting = false; st.view = "hall"; st.hallModal = null; st.explore = null; st.battle = null;
-      const m = window.GameData.missions.find(x => x.id === "demon_castle");
-      m.devLocked = false; delete m.devHint;
+      // 639 起 mission 成对去掉 devLocked / devHint，无需再注入开放态。
       if (window.render) window.render();
     });
     await sleep(300);

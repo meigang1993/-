@@ -1,6 +1,7 @@
 // 573 魔王城正式开放：普雷希暂时锁定 / 首次击败四大将普雷希自动重新解锁。
-// 594 入口回锁：副本未完成、devLocked 期间锁链休眠，剧情完成不再锁普雷希，
-// 573 开放期已被锁的老档在迁移 / 剧情完成时自动恢复（等级强化一字不动）。
+// 594 入口回锁：副本未完成、devLocked 期间锁链休眠；639 副本做完、成对去掉
+// devLocked / devHint 后 entryOpen 恢复真值，573 链原样复活，无需改动本文件。
+// 回锁期的 restoreWhileClosed 保留作老档兼容（594 期误锁老档恢复）。
 // 单一真相源：剧情完成（local-core-events）、老档迁移（StoreUnlockMigrations）、
 // 服务端结算（LocalCoreDungeonSettlement）、客户端结算（DungeonSettlementActions）共用。
 // 「保留之前等级、属性强化」：锁定只写 c.locked，绝不碰 level/exp/stats/enhance/hp；
@@ -30,6 +31,15 @@ window.DemonCastlePreshiLock = (() => {
     delete state.flags[LOCK_FLAG];
     return true;
   }
+  // 639：编队收口单一真相源。ServerCore 的 LocalCore core 是 state 副本、
+  // ServerCoreApply.apply 不回写 party，客户端剧情完成链须显式同步一次，
+  // 否则暂时锁定期仍带着锁定角色出征（573 口径「先移出队伍，角色数据完整保留」）。
+  function syncParty(state) {
+    if (!state?.flags?.[LOCK_FLAG] || !character(state)?.locked) return false;
+    if (!Array.isArray(state.party) || !state.party.includes("preshi")) return false;
+    state.party = state.party.filter(id => id !== "preshi");
+    return true;
+  }
   // 副本开放时暂时锁定：只锁已解锁过的普雷希；未获得角色不误锁、不误记锁定标记。
   function lockOnOpen(state) {
     if (!entryOpen()) return false;
@@ -39,7 +49,7 @@ window.DemonCastlePreshiLock = (() => {
     state.flags = state.flags || {};
     state.flags[LOCK_FLAG] = true;
     // 编队里若带着普雷希，暂时锁定期不能出战，先移出队伍（角色数据完整保留）。
-    if (Array.isArray(state.party)) state.party = state.party.filter(id => id !== "preshi");
+    syncParty(state);
     return true;
   }
   // 老档迁移：开放态下 481 骨架期已完成剧情的老档同样进入锁定期；
@@ -61,5 +71,5 @@ window.DemonCastlePreshiLock = (() => {
     return true;
   }
   return { ELITE_ID, LOCK_FLAG, OPEN_FLAG, TEXT, entryOpen, restoreWhileClosed,
-    lockOnOpen, syncOpenState, unlockAfterElite };
+    lockOnOpen, syncParty, syncOpenState, unlockAfterElite };
 })();

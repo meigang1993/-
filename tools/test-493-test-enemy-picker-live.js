@@ -45,15 +45,16 @@ const SKILLS = ["精华喷射", "替身术", "剑心", "打针"];
           .map(c => ({ idx: Number(c.dataset.testEnemy), name: c.querySelector("b")?.textContent })),
       };
     })()`);
-    // 573 精英 + 591 领主进池后魔王城自有分组 4→6（4 普通 + 精英 + 领主），
-    // 选怪列表 48→50；4 只普通怪仍在 index 44~47，精英 48、领主追加 49。
-    ck("A1 50 张敌方角色卡、4 只新怪在末尾前 4 位、573 精英与 591 领主追加最后",
-      A.cards === 50 && A.n === 50 && A.own === 6
-      && A.tail.join() === "dragon_swordsman,succubus_nurse,four_general_preshi,demon_queen_ein"
-      && A.newCards.length === 6
-      && A.newCards.map(x => x.name).join() === NAMES.concat("四大将普雷希", "魔后艾恩").join()
-      && A.newCards.map(x => x.idx).join() === "44,45,46,47,48,49" && A.dup === 0, A);
-    ck("A2 自有分组进 enemies keys、既有 index 0 不漂移、版本戳 596",
+    // 573/591 精英领主 + 620 玛薇卡 + 633 凯西姆 + 606 贝丝妲后，魔王城自有分组
+    // 4→9（4 普通 + 5 精英领主），选怪列表 50→53；4 只普通怪仍在 index 44~47。
+    ck("A1 53 张敌方角色卡、魔王城 9 只追加末尾、573/591/620/633/606 依次追加",
+      A.cards === 53 && A.n === 53 && A.own === 9
+      && A.tail.join() === "four_general_mavica,four_general_kasim,demon_queen_ein,breaker_besta"
+      && A.newCards.length === 9
+      && A.newCards.map(x => x.name).join() === NAMES.concat(
+        "四大将普雷希", "四大将玛薇卡", "四大将凯西姆", "魔后艾恩", "破灭者贝丝妲").join()
+      && A.newCards.map(x => x.idx).join() === "44,45,46,47,48,49,50,51,52" && A.dup === 0, A);
+    ck("A2 自有分组进 enemies keys、既有 index 0 不漂移、版本戳 691",
       A.poolKeys[A.poolKeys.length - 1] === "demon_castle" && A.first === "mechanical_goblin"
       && A.meta === "20260915-691", { keys: A.poolKeys, first: A.first, meta: A.meta });
 

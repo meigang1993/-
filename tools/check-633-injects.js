@@ -60,12 +60,12 @@ const injects = {
     .join("window.NoFaceDownHook?.markFaceDown"); },
   noForkPayload: f => { f.relicFx = f.relicFx
     .split("hybridAttack: true").join("hybridAttack: false"); },
-  noNotice: f => { f.recent = f.recent.split("【635 卡牌归属续查").join("【635X 内容"); },
+  noNotice: f => { f.recent = f.recent.split("【637 死亡结算与受击判定复查").join("【635X 内容"); },
   noCatalog: f => { f.catalog = f.catalog.split('"check-633-kasim.js",').join('"check-633X.js",'); },
-  noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 938").join("C.tests.length === 895"); },
-  noVersion: f => { f.html = f.html.split("20260915-691").join("20260915-589"); },
+  noAudit: f => { f.audit475 = f.audit475.split("C.tests.length === 941").join("C.tests.length === 895"); },
+  noVersion: f => { f.html = f.html.split("20260915-696").join("20260915-589"); },
   noCodeload: f => { f.codeload = f.codeload
-    .split("公告 1 期 1 条 635 最新内容").join("公告 1 期 1 条 630 最新内容"); },
+    .split("公告 1 期 1 条 637 最新内容").join("公告 1 期 1 条 630 最新内容"); },
   noAgents: f => { f.agents = f.agents.split("633 凯西姆").join("633X 凯西姆"); },
   noDiary: f => { f.diary = f.diary.split("## §633").join("## 633X"); },
   noEnglish: f => { f.english = f.english.split("633 canon").join("633X canon"); },

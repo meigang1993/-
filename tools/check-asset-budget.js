@@ -65,6 +65,10 @@ const UNCOMPRESSED_SOURCE_AUDIO = Object.freeze({
   // 未压缩未转码，SHA256 与素材台账一致（4,434,000 B）。
   "assets/new-bgm/four-general-mavica.c2dec02f.ogg":
     "c2dec02f275ade8f5809cd72234943b457ca7feb1b6f876671696c7e37324f2a",
+  // 637 四大将凯西姆精英专属曲：482/487 魔王城素材合集「四大将凯西姆.ogg」
+  // 逐字节接入，未压缩未转码，SHA256 与素材合集一致（2,284,874 B）。
+  "assets/new-bgm/four-general-kasim.1cb2b504.ogg":
+    "1cb2b504b99adad5786f4f3daa2a25d27e8ba68c313f0b4b210d60d4e22a84e1",
 });
 
 function criticalAssets() {

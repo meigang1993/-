@@ -23,6 +23,9 @@ window.MuzanBloodThorn = (() => {
   function afterDamage(state, actor, target, card, hpLoss, blockLoss, api = {}) {
     const c = C(); if (!c) return false;
     if (!c.hasSkill(target, "尸鬼术血刺") || !c.isMuzan(target)) return false;
+    // 637：受击判定类技能，判定者（血刺拥有者）被击杀后不再触发判定。
+    // isMuzan 已含 hp>0，这里按统一口径显式再守一次，防止判据演进后漏挡。
+    if (!window.BattleCounterattackRules?.canJudgeOnHit?.(target, target)) return false;
     if (!actor || actor.uid === target.uid) return false;
     // 452 连击断续修复：伤害来源可能在本次连击的前一段被红判反打打死。
     // 旧写法 actor.hp<=0 直接 return 整段不判定，后续段全部丢判定（实测

@@ -44,7 +44,8 @@ check("A1 临时池零残留：poolFor 统一取自有分组、无 machine_facto
   && !has(f.dungeon, TEMP) && !has(f.dungeon, "const legacy =")
   && !has(f.dungeon, 'if (key === "demon_castle") return')
   && has(f.dungeon, "window.GameDataDemonCastleBestaGroup], state)")
-  && has(f.dungeon, "fixedGroup(pool, diff, type, window.GameDataDemonCastleEliteGroup, state)")
+  && has(f.dungeon, "window.GameDataDemonCastleEliteGroup, window.GameDataDemonCastleMavicaGroup,")
+  && has(f.dungeon, "window.GameDataDemonCastleKasimGroup], state)")
   && !has(f.dungeonBundle, "GameData.enemies?.machine_factory||[]")
   && !has(f.dungeonBundle, "GameData.enemies?.machine_factory || []"));
 check("A6 592 三项登记 catalog、bundle 内领主固定组合在、实机覆盖临时池与卡图",
@@ -55,11 +56,11 @@ check("A6 592 三项登记 catalog、bundle 内领主固定组合在、实机覆
 check("A2 自有分组同源：demon_castle 分组 = 4 普通 + 精英 + 领主，选怪与模板仍同源",
   has(f.world, "demon_castle: window.GameDataDemonCastleEnemies.concat(window.GameDataDemonCastleElite || [], window.GameDataDemonCastleBoss || [])")
   && has(f.world, "Object.values(window.GameDataWorld.enemies)"));
-check("A3 四张专属卡图注册、384×384 lossless 口径、文件名 SHA8 自洽、card-art 总数 74",
+check("A3 四张专属卡图注册、384×384 lossless 口径、文件名 SHA8 自洽、card-art 总数 76",
   (() => {
     const files = fs.readdirSync(path.join(ROOT, "publish/assets/generated/cards"))
       .filter(x => /^card-art-.*\.webp$/.test(x));
-    if (files.length !== 74) return false;
+    if (files.length !== 76) return false;
     return Object.entries(ARTS).every(([name, file]) => {
       if (!has(f.art, `"${name}": "./assets/generated/cards/${file}"`)) return false;
       const p = path.join(ROOT, CARDS, file);
@@ -74,9 +75,9 @@ check("A4 四张牌仍按 571/591 四处同源装配，掉落与商店不受卡�
   && has(f.cards571, "C.eliteUnlocks.four_general_preshi")
   && has(f.cards591, "C.eliteUnlocks.demon_queen_ein")
   && ["速杀", "整理箱"].every(x => has(f.cards591, x)));
-check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行、版本戳 596 / electron 26.0915.691 / catalog 3 项 / 四处记忆",
-  has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
+check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行、版本戳 701 / electron 26.0915.691 / catalog 3 项 / 四处记忆",
+  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && f.notice.split("\n").length === 6
+  && has(f.html, "20260915-701") && has(f.pkg, '"version": "26.0915.701"')
   && ["check-592-demon-castle-pool-and-card-art.js", "check-592-injects.js",
     "test-592-demon-castle-pool-and-card-art-live.js"].every(x => has(f.catalog, `"${x}"`))
   && has(f.agents, "592 魔王城临时池") && has(f.diary, "## §592")
@@ -86,7 +87,9 @@ check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行、版本�
 function poolVm() {
   const normals = ["demon_queen_thrall", "elf_ninja", "dragon_swordsman", "succubus_nurse"];
   const own = normals.map(id => ({ id, type: "normal" }))
-    .concat([{ id: "four_general_preshi", type: "elite" }, { id: "demon_queen_ein", type: "boss" }]);
+    .concat([{ id: "four_general_preshi", type: "elite" }, { id: "four_general_mavica", type: "elite" },
+      { id: "four_general_kasim", type: "elite" }, { id: "demon_queen_ein", type: "boss" },
+      { id: "breaker_besta", type: "boss" }]);
   const ctx = { window: {
     state: { random: 1 }, RelicSystem: {},
     GameDataDemonCastleEnemies: normals.map(id => ({ id, type: "normal" })),
@@ -94,6 +97,9 @@ function poolVm() {
     GameDataDemonCastleBoss: [{ id: "demon_queen_ein", type: "boss" }],
     GameDataDemonCastleEliteGroup: ["four_general_preshi", "demon_queen_thrall", "demon_queen_thrall", "succubus_nurse"],
     GameDataDemonCastleBossGroup: ["demon_queen_ein"],
+    GameDataDemonCastleMavicaGroup: ["elf_ninja", "four_general_mavica", "elf_ninja"],
+    GameDataDemonCastleKasimGroup: ["dragon_swordsman", "four_general_kasim", "succubus_nurse"],
+    GameDataDemonCastleBestaGroup: ["breaker_besta"],
   }, GameData: {
     difficulties: { normal: { enemyRelics: false } },
     enemies: { demon_castle: own, machine_factory: [{ id: "mecha_minotaur", type: "normal" }, { id: "pursuer_edis", type: "boss" }] },
@@ -114,15 +120,18 @@ function poolVm() {
   const from = G.fromIds(run, "boss", ["demon_queen_ein"], ctx.window.state).map(e => e.id);
   const bounty = G.eliteGroup(own, ctx.GameData.difficulties.normal, "four_general_preshi", ctx.window.state).map(e => e.id);
   return { ownIds: own.map(e => e.id), normalsOut, all, elite, boss, from, bounty, mf, okNormal,
-    group: ctx.window.GameDataDemonCastleEliteGroup };
+    groups: [ctx.window.GameDataDemonCastleEliteGroup,
+      ctx.window.GameDataDemonCastleMavicaGroup, ctx.window.GameDataDemonCastleKasimGroup] };
 }
 let vmOut = null, vmErr = "";
 try { vmOut = poolVm(); } catch (e) { vmErr = String(e.message).slice(0, 200); }
 check("B1 VM 三型节点与 fromIds/赏金只在魔王城自有池，零机器工厂怪",
   !!vmOut && vmOut.normalsOut.every(x => x.length >= 1 && x.length <= 4 && x.every(id => vmOut.okNormal.includes(id)))
   && vmOut.all.every(id => vmOut.ownIds.includes(id)) && !vmOut.all.some(id => vmOut.mf.includes(id))
-  && vmOut.elite.join() === vmOut.group.join() && vmOut.bounty.join() === vmOut.group.join()
-  && vmOut.boss.join() === "demon_queen_ein" && vmOut.from.join() === "demon_queen_ein"
+  && vmOut.groups.some(g => g.join() === vmOut.elite.join())
+  && vmOut.bounty.join() === vmOut.groups[0].join()
+  && ["demon_queen_ein", "breaker_besta"].includes(vmOut.boss.join())
+  && vmOut.from.join() === "demon_queen_ein"
   && ![...vmOut.elite, ...vmOut.boss, ...vmOut.from].some(id => vmOut.mf.includes(id)), vmOut || vmErr);
 check("B2 VM CardArt.url 四张牌各指向专属图、互不重复且与 fallback 不同",
   (() => {

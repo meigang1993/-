@@ -61,8 +61,8 @@ window.GameEconomy = Object.freeze({
         Object.freeze([1600, 2600]),
       ]),
     }),
-    // 481 魔王城骨架期：莉莉丝元按研究所调整；入口 devLocked 时悬赏生成已排除本副本，
-    // 配置先行落位，正式怪物设计完成后直接启用。
+    // 481 魔王城骨架期：莉莉丝元按研究所调整；639 入口开放后悬赏生成不再排除本副本，
+    // 配置先行落位，成对去掉 devLocked 后直接启用。
     demon_castle: Object.freeze({
       goldMultiplier: 230,
       bountyGoldRange: Object.freeze([1600, 2600]),

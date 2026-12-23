@@ -64,10 +64,10 @@ const injects = {
   noCatalog: f => { f.catalog = f.catalog
     .split('"check-635-convert-ownership.js",').join('"check-635-x.js",'); },
   noAudit: f => { f.audit475 = f.audit475
-    .split("C.tests.length === 938").join("C.tests.length === 935"); },
-  noVersion: f => { f.html = f.html.split("20260915-691").join("20260915-589"); },
+    .split("C.tests.length === 941").join("C.tests.length === 935"); },
+  noVersion: f => { f.html = f.html.split("20260915-696").join("20260915-589"); },
   noNotice: f => { f.recent = f.recent
-    .split("【635 卡牌归属续查").join("【635X 内容"); },
+    .split("【637 死亡结算与受击判定复查").join("【635X 内容"); },
   noAgents: f => { f.agents = f.agents.split("635 卡牌归属续查").join("635X 内容"); },
   noDiary: f => { f.diary = f.diary.split("## §635").join("## 635-OLD"); },
   noEnglish: f => { f.english = f.english.split("635 canon").join("635X canon"); },
@@ -76,7 +76,7 @@ const injects = {
   noLiveB6: f => { f.live = f.live.split('ck("B6 无脑冲撞产物真正入堆')
     .join('ckX("B6X'); },
   noCodeload: f => { f.codeload = f.codeload
-    .split("公告 1 期 1 条 635 最新内容").join("公告 1 期 1 条 630 最新内容"); },
+    .split("公告 1 期 1 条 637 最新内容").join("公告 1 期 1 条 630 最新内容"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

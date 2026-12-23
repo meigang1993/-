@@ -95,19 +95,26 @@ try {
     GameData: {
       difficulties: { normal: { enemyRelics: false } },
       enemies: { machine_factory: MF, demon_castle: NEW_IDS.map(id => ({ id, type: "normal" }))
-        .concat([{ id: "four_general_preshi", type: "elite" }, { id: "demon_queen_ein", type: "boss" }]) },
+        .concat(["four_general_preshi", "four_general_mavica", "four_general_kasim"]
+          .map(id => ({ id, type: "elite" })))
+        .concat(["demon_queen_ein", "breaker_besta"].map(id => ({ id, type: "boss" }))) },
       scaleEnemyStats: (base, diff, type) => ({ ...base, diff, type }),
     },
     GameRandom: { int: (a, b) => a + (ctx.seed++ % (b - a + 1)), sample: arr => arr[ctx.seed++ % arr.length] },
     GameDataDemonCastleElite: [{ id: "four_general_preshi", type: "elite" }],
     GameDataDemonCastleEnemies: NEW_IDS.map(id => ({ id, type: "normal" })),
     GameDataDemonCastleEliteGroup: ["four_general_preshi", "demon_queen_thrall", "demon_queen_thrall", "succubus_nurse"],
+    GameDataDemonCastleMavicaGroup: ["elf_ninja", "four_general_mavica", "elf_ninja"],
+    GameDataDemonCastleKasimGroup: ["dragon_swordsman", "four_general_kasim", "succubus_nurse"],
+    GameDataDemonCastleBestaGroup: ["breaker_besta"],
     GameDataDemonCastleBoss: [{ id: "demon_queen_ein", type: "boss" }],
     GameDataDemonCastleBossGroup: ["demon_queen_ein"],
     seed: 0,
   };
   ctx.window.GameRandom = ctx.GameRandom;
   ["GameDataDemonCastleElite", "GameDataDemonCastleEnemies", "GameDataDemonCastleEliteGroup",
+   "GameDataDemonCastleMavicaGroup", "GameDataDemonCastleKasimGroup",
+   "GameDataDemonCastleBestaGroup",
    "GameDataDemonCastleBoss", "GameDataDemonCastleBossGroup"]
     .forEach(k => { ctx.window[k] = ctx[k]; });
   vm.createContext(ctx); vm.runInContext(f.enemies, ctx);
@@ -117,10 +124,16 @@ try {
   const from = G.fromIds(run, "boss", ["demon_queen_ein"], ctx.window.state).map(e => e.id);
   const normal = G.enemiesFor(run, "normal", ctx.window.state).map(e => e.id);
   const mfIds = MF.map(e => e.id);
+  // 571/620/633 三组正式精英 + 591/606 两组领主等概率随机；VM seed=0 时命中三组之一，
+  // 断言改为「命中任一正式精英组、且组合内 id 全在自有池」，不再绑定单一旧组。
+  const eliteGroups = [ctx.GameDataDemonCastleEliteGroup, ctx.GameDataDemonCastleMavicaGroup,
+    ctx.GameDataDemonCastleKasimGroup];
+  const okElite = eliteGroups.some(g => elite.join() === g.join())
+    && elite.every(id => ctx.GameData.enemies.demon_castle.some(e => e.id === id));
+  const bossGroups = [ctx.GameDataDemonCastleBossGroup, ctx.GameDataDemonCastleBestaGroup];
   dungeonVm = { boss, elite, from, normal,
-    okBoss: boss.join() === "demon_queen_ein" && from.join() === "demon_queen_ein"
-      && ![...boss, ...from].some(id => mfIds.includes(id))
-      && elite.join() === ctx.GameDataDemonCastleEliteGroup.join(),
+    okBoss: bossGroups.some(g => boss.join() === g.join()) && from.join() === "demon_queen_ein"
+      && ![...boss, ...from].some(id => mfIds.includes(id)) && okElite,
     okNormal: normal.length >= 1 && normal.length <= 4 && normal.every(id => NEW_IDS.includes(id)) };
 } catch (e) { dungeonDetail = String(e.message).slice(0, 160); }
 check("A4 VM dungeon-enemies：normal 正式 4 只、573 精英固定组合、591 领主组合、fromIds 只在自有池解析",
@@ -156,11 +169,11 @@ check("A8 版本戳 20260915-691 / electron 26.0915.691",
   has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"'));
 
 // ---------- A9 catalog 与计数夹具 ----------
-check("A9 QA catalog 登记 493 三项、475 计数 842、492 C2 同步 833",
+check("A9 QA catalog 登记 493 三项、475 计数 941、492 C2 同步 941",
   has(f.catalog, '"check-493-test-enemy-picker.js"')
   && has(f.catalog, '"check-493-injects.js"')
-  && has(f.audit475, "C.tests.length === 931")
-  && has(f.g492, "C.tests.length === 931"));
+  && has(f.audit475, "C.tests.length === 941")
+  && has(f.g492, "C.tests.length === 941"));
 
 // ---------- A10 四处记忆与实机登记 ----------
 check("A10 AGENTS 493 / 开发日记 §493 / 英文契约 493 canonical / 493 实机已登记",

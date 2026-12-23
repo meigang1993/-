@@ -91,11 +91,11 @@ check("A5 选怪与反查仍以分组展平为单一路径（villa-test / hall-t
   && has(f.world, "Object.values(window.GameDataWorld.enemies)"));
 
 // ---------- A6 夹具与守护 ----------
-check("A6 493 护栏与注入表在位、494 两项登记 catalog、475 计数 928、468 首期 1 条（628 公告清理口径）",
+check("A6 493 护栏与注入表在位、494 两项登记 catalog、475 计数 941、468 首期 1 条（628 公告清理口径）",
   has(f.guard493, "493 测试战斗选怪护栏") && fs.existsSync(path.join(ROOT, "tools/check-493-injects.js"))
   && has(f.catalog, '"check-494-enemy-data-discipline.js"')
   && has(f.catalog, '"check-494-injects.js"')
-  && has(f.audit475, "C.tests.length === 931")
+  && has(f.audit475, "C.tests.length === 941")
   && has(f.g468, "first.length === 1"));
 
 // ---------- A7 版本戳与公告 ----------

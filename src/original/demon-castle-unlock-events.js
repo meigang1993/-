@@ -1,8 +1,9 @@
-// 481 魔国首都布兰迪克：魔王城 · 解锁事件与触发链（骨架期）
+// 481 魔国首都布兰迪克：魔王城 · 解锁事件与触发链
 // 触发：首次通关天日国鹰7研究所·冒险级后回到大厅。
 // 复用 tenri-institute-unlock-events.js 的 pending → hallModal → ServerCore.unlockEvent 范式。
-// 594 入口回锁：剧情完成只写标记；devLocked 期间锁普雷希与自动重新解锁链休眠，
-// 573 开放期已被锁的老档由 syncOpenState 恢复。将来成对去掉 devLocked 即恢复 573 链。
+// 639 正式开放：成对去掉 mission 的 devLocked / devHint 后，573 锁链自动恢复——
+// 剧情完成（本文件 complete 与 local-core-events）暂时锁定普雷希，
+// 首次击败四大将普雷希由 unlockAfterElite 自动重新解锁；594 回锁态的休眠口径留档。
 window.DemonCastleUnlockEvents = (() => {
   const EVENT_ID = "demon_castle";
   const FLAG = "demonCastleUnlocked";
@@ -33,7 +34,7 @@ window.DemonCastleUnlockEvents = (() => {
       title: TITLE,
       cast: window.AdvDialogue.cast(state, ["besta", "lokar"]),
       lines: LINES,
-      note: "事件结束后开放魔王城剧情；副本尚未做完，入口暂不开放，普雷希不会被锁定。",
+      note: "事件结束后开放魔王城副本；普雷希暂时锁定，首次击败四大将普雷希后自动重新解锁（等级与属性强化保留）。",
       buttonAttribute: "data-demon-castle-unlock-complete",
       buttonText: "各自准备，等待出征",
     });
@@ -60,12 +61,15 @@ window.DemonCastleUnlockEvents = (() => {
     const ok = await window.ServerCore.call("unlockEvent", { id: EVENT_ID }, state);
     if (ok.stale) return false;
     if (!ok.ok) { state.log.unshift("剧情解锁失败，请重试。"); render(); persist(); return false; }
-    // 594 入口回锁：syncOpenState 只在「恢复了 573 开放期的误锁老档」时返回真值，
-    // 回锁期间绝不新增锁定（否则玩家进不了副本、永远打不到四大将普雷希）。
-    const restored = !!window.DemonCastlePreshiLock?.syncOpenState?.(window.state);
-    state.log.unshift(restored
-      ? "魔王城剧情已完成，副本尚未做完，入口暂不开放；此前暂时锁定的普雷希已重新解锁（等级与强化保留）。"
-      : "魔王城剧情已完成，副本尚未做完，入口暂不开放，普雷希不会被锁定。");
+    // 639 开放态：syncOpenState → lockOnOpen，返回真值表示本次剧情完成把已解锁的
+    // 普雷希暂时锁定（只写 c.locked + 标记，等级/强化一字不动）；返回假值的三种
+    // 合法情形：角色本就没解锁、已因本副本锁定、已经击败四大将普雷希重新解锁过。
+    const locked = !!window.DemonCastlePreshiLock?.syncOpenState?.(window.state);
+    // 639：服务端 apply 不回写 party，客户端完成链按同一真相源补一次编队收口。
+    window.DemonCastlePreshiLock?.syncParty?.(window.state);
+    state.log.unshift(locked
+      ? "魔王城剧情已完成，副本入口开放；普雷希暂时锁定，首次击败四大将普雷希后自动重新解锁（之前等级与属性强化全部保留）。"
+      : "魔王城剧情已完成，副本入口开放。");
     state.hallModal = null;
     const saved = await persist({ flush: true });
     render();

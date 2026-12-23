@@ -74,7 +74,7 @@ window.SakuraRisaLifecycleSkills = ({
     // 新存上的牌留在角色牌上不进弃牌堆（与 deathDiscarded 同类的复活重置漏项）。
     delete unit.storedDiscarded;
     delete unit.deathShown;
-    delete unit.deathAnimationPending;
+    delete unit.deathAnimationPending; delete unit.deathAnimStartedAt;
     delete unit.deferredDeathVisual;
     window.BattleSystem?.pushFloat?.(state.battle, unit.uid, "heal", maxHp);
     window.EnemySkills?.onHeal?.(state, window.BattleSystem?.draw);

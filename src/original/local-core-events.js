@@ -94,9 +94,8 @@ window.LocalCoreEventOps = (() => {
     // 曾导致「flags is not defined」让剧情结尾按钮与 X 关闭都失败、角色永不入队。
     else if (id === "ivandi" && core.flags.ivandiUnlockPending && character(core, "ivandi")
       && (core.flags.preshiUnlockSeen || unlocked(core, "preshi"))) { setFlag("ivandiUnlockSeen"); clearFlag("ivandiUnlockPending"); unlock("ivandi"); }
-    // 481 骨架期 / 594 回锁：剧情完成只写标记；入口 devLocked 时
-    // DemonCastlePreshiLock.lockOnOpen 按 mission.devLocked 守卫休眠，
-    // 绝不把玩家角色锁死在进不去的副本外。成对去掉 devLocked 后自动恢复 573 链。
+    // 639 正式开放：剧情完成写标记并调 lockOnOpen 暂时锁定普雷希；
+    // lockOnOpen 内仍以 mission.devLocked 为守卫，594 回锁期休眠语义不变。
     else if (id === "demon_castle" && core.flags.demonCastleUnlockPending) { setFlag("demonCastleUnlockSeen"); setFlag("demonCastleUnlocked"); clearFlag("demonCastleUnlockPending"); window.DemonCastlePreshiLock?.lockOnOpen?.(core); }
     else if (!knownEvents.has(id)) throw new Error("未知本地剧情解锁");
     const satisfied = isSatisfied(core, args);

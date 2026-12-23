@@ -9,6 +9,8 @@ window.GameUIBattleUnits = (U, I) => {
       .find(unit => unit.uid === event.target.dataset.target);
     if (!unitData?.deathAnimationPending || !event.target.isConnected) return;
     unitData.deathAnimationPending = false;
+    // 637：一次死亡只播一次，动画起点随收尾清掉；复活类复位项也同步清。
+    delete unitData.deathAnimStartedAt;
     window.render?.();
   });
 
@@ -35,6 +37,9 @@ window.GameUIBattleUnits = (U, I) => {
     if (isDead && !unitData.deathShown) {
       unitData.deathShown = true;
       unitData.deathAnimationPending = true;
+      // 637：记录死亡动画真实起点。整屏重建瞬间若 getAnimations() 还没拿到动画
+      // 对象，preserveDeathAnim 用「当前时间 - 起点」续播，避免从 0% 重播。
+      unitData.deathAnimStartedAt = performance.now();
     }
     const ready = targeting.prepareTargetReady(unitData, battle);
     const target = (canTarget || ready) && unitData.hp > 0 ? "selectable-target" : "";

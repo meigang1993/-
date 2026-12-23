@@ -39,5 +39,16 @@ window.BattleCounterattackRules = (() => {
   function markCounterCard(card, extra = {}) {
     return Object.assign(card || {}, { counterattack: true }, extra);
   }
-  return { isTriggerCard, isSingleTriggerCard, markCounterCard };
+  // 637【受击判定类技能】共同口径：电磁反制装置 / 尸鬼术血刺 / 人鱼悲歌都是
+  // 「受到伤害后进行判定」，判定归属方（owner，反制装置与血刺即受击方本人、
+  // 人鱼悲歌为凯西姆）与受击方（target）任一已被本次伤害击杀，都不再触发判定。
+  // 此前判定被排进动画队列，死者身上仍播判定弹窗/目标线，死亡视觉与弃牌被
+  // 挤到队列末尾（毒花击杀实测：判定 1100ms + 目标线，弃牌迟 4.4s 且 death-anim
+  // 反复重建）。存活口径与全库 pendingRevival / hp<=0 一致，不额外判时停（各模块自判）。
+  function canJudgeOnHit(owner, target) {
+    return !!owner && owner.hp > 0 && !!target && target.hp > 0
+      && !window.SakuraRisaSkills?.pendingRevival?.(owner)
+      && !window.SakuraRisaSkills?.pendingRevival?.(target);
+  }
+  return { isTriggerCard, isSingleTriggerCard, markCounterCard, canJudgeOnHit };
 })();

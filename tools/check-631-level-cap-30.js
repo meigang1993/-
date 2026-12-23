@@ -124,12 +124,12 @@ check("A4 VM 30 级全库极值：星野海一 878 生命 / 米尔尤拉 123 攻
       && r.mag.magic === 127 && r.mags.includes("ophelia") && r.mags.includes("besta");
   } catch (e) { console.error("A4 VM", e.message); return false; } })());
 
-check("A5 479 设计稿参数与待办第 3 项落地；魔王城入口 devLocked 仍按 594 口径不开放",
+check("A5 479 设计稿参数与待办第 3 项落地；639 魔王城入口成对去掉 devLocked 已开放",
   has(f.design, "| 等级上限 | 提高至 30 级 |") && has(f.design, "| 属性成长幅度 | 增加 40% |")
   && has(f.design, "30 级经验曲线延续既有「每级所需经验按 +40 等差递增」的末段规律")
   && has(f.design, "3. 30 级经验曲线、`growthScale` 与 6 倍经验倍率落地；")
   && has(f.brandik, "| 等级上限 | 30 级 | 25 级 |")
-  && has(f.world, "devLocked: true") && has(f.world, "demon_castle: 6") === false
+  && !has(f.world, "devLocked: true") && has(f.world, "demon_castle: 6") === false
   && has(f.prog, "demon_castle: 6"));
 
 check("A6 历史护栏与实机夹具同步 30 级口径（349 取样 26/30、481 A3、tenri 系列、all-stats C6、butler 三套）",
@@ -145,8 +145,8 @@ check("A6 历史护栏与实机夹具同步 30 级口径（349 取样 26/30、48
   && has(f.prog, "631 魔国首都布兰迪克：魔王城设计稿参数落地（479 待办清单第 3 项）"));
 
 check("A7 631 公告 / 三处记忆 / catalog 登记 / 475 计数 928 / lives 719 / 版本戳 669 / 实机清单",
-  has(f.recent, "【631 等级上限 30 级")
-  && has(f.recent, "【628 四项复查 / 公告清理】")
+  has(f.recent, "window.UpdateNoticeRecent = [{ title:")
+  
   && has(f.recent, "只保留本条最新内容")
   && (f.recent.match(/title: "/g) || []).length === 1
   && f.recent.trim().split("\n").length === 5
@@ -155,9 +155,9 @@ check("A7 631 公告 / 三处记忆 / catalog 登记 / 475 计数 928 / lives 71
   && has(f.english, "631 canon")
   && ["check-631-level-cap-30.js", "check-631-injects.js",
     "test-631-level-cap-30-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 931")
-  && has(f.audit475, "lives.length === 721")
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
+  && has(f.audit475, "C.tests.length === 948")
+  && has(f.audit475, "lives.length === 728")
+  && has(f.html, "20260915-701") && has(f.pkg, '"version": "26.0915.701"')
   && ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "E1"]
     .every(x => has(f.live, `ck("${x}`))
   && has(f.live, "631 等级上限30级真实浏览器实机"));
@@ -167,7 +167,7 @@ check("A8 既有口径无回归：628 公告清理 / 630 母乳 / 627 响应规�
   && has(f.g630, "630 调整玛薇卡AI护栏") && has(f.g627, "627 手动响应牌护栏")
   && has(f.lineCount, "const HARD = 189;") && has(f.safeSplit, "316/317 严格检查")
   && !has(f.recent, "【630 调整玛薇卡AI / 母乳发动口径】用户")
-  && has(f.recent, "与【631 等级上限 30 级 / 属性成长 +40% 落地】"));
+  && has(f.recent, "承接 639"));
 
 console.log(`\n631 等级上限30级护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

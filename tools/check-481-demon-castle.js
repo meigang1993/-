@@ -50,8 +50,8 @@ const F = files.future, E = files.enemies, V = files.event;
 // ---------- A1 mission ----------
 check("A1 mission：demon_castle / 18 层 / 17 篝火 / 18 BOSS / 594 回锁 / requiresFlag",
   F.includes('id: "demon_castle"') && F.includes('name: "魔国首都布兰迪克：魔王城"')
-  && F.includes("layers: 18, rest: [17], boss: [18]") && F.includes("devLocked: true,")
-  && F.includes('devHint: "未开发完成（怪物设计中）"') && F.includes("573 正式开放") && F.includes("594")
+  && F.includes("layers: 18, rest: [17], boss: [18]") && !F.includes("devLocked: true,")
+  && !F.includes('devHint: "未开发完成（怪物设计中）"') && F.includes("573 正式开放") && F.includes("639 副本做完")
   && F.includes('requiresFlag: "demonCastleUnlocked"')
   && F.includes('lockedHint: "首次通关天日国鹰7研究所·冒险级后触发剧情开放"')
   && F.includes("...window.GameEconomy.missionRewards.demon_castle"));
@@ -62,9 +62,9 @@ check("A2 592 临时池移除：poolFor 统一走自有分组 / 573 精英固定
   && E.includes('if (run.missionId === "demon_castle") return demonCastleEnemies(pool, diff, type, state);')
   && E.includes("function demonCastleEnemies(") && E.includes("rand(1, 4, state)")
   && E.includes("pickRepeatable(normalPool, picked, state)") && E.includes("withLabels(")
-  && E.includes("eliteGroup(pool, diff,") && E.includes("sample([")
+  && E.includes("eliteGroup(pool, diff,")
   && E.includes("const diff = GameData.difficulties[run.difficultyId], pool = poolFor(run)")
-  && E.includes("window.GameDataDemonCastleMavicaGroup], state)")
+  && E.includes("window.GameDataDemonCastleKasimGroup], state)")
   && !files.world.includes("enemies.demon_castle"));
 // ---------- A3 参数 ----------
 check("A3 参数：金币 230 / 经验 6 倍 / 631 落地全局 maxLevel 30 与 growthScale 1.4",
@@ -95,13 +95,13 @@ check("A4 事件：5 句合规台词 / ids+evidence / local-core 分支 / modal 
   && files.globals.includes('"DemonCastleUnlockEvents"')
   && files.manifest.includes("demon-castle-unlock-events.js"), lines);
 // ---------- A5 入口守卫与公告 ----------
-check("A5 devLocked 守卫 8 处零改动且生效 / 公告仍 150 行含【628 四项复查 / 公告清理】 / 版本戳 596",
+check("A5 devLocked 守卫 8 处零改动且生效 / 公告仍 150 行含【628 四项复查 / 公告清理】 / 版本戳 701",
   ["villa-team.js", "local-core-dungeon.js", "local-core-dungeon-settlement.js",
     "app-render-state.js", "hall-party-actions.js", "store-migration-runs.js",
     "bounty-task-generator.js", "butler-manual-progress.js"].every(f =>
     read(S + f).includes("devLocked"))
-  && files.notice.split("\n").length === 6 && files.notice.includes("【628 四项复查 / 公告清理】")
-  && files.html.includes("20260915-691"));
+  && files.notice.split("\n").length === 6 && files.notice.includes("window.UpdateNoticeRecent = [{ title:")
+  && files.html.includes("20260915-701"));
 // ---------- A6 文档同步 ----------
 check("A6 AGENTS / 开发日记 / 英文契约 / 骨架文档 481 / QA catalog / 479 设计稿尾注",
   files.agents.includes("- **481 魔王城副本骨架落地") && files.diary.includes("## §481 魔王城副本骨架落地")
@@ -119,6 +119,7 @@ const ENEMIES = ["mechanical_goblin", "machine_succubus", "skeleton_patrol", "me
 const NORMALS = ["demon_queen_thrall", "elf_ninja", "dragon_swordsman", "succubus_nurse"];
 const ELITE_GROUP = ["four_general_preshi", "demon_queen_thrall", "demon_queen_thrall", "succubus_nurse"];
 const MAVICA_GROUP = ["elf_ninja", "four_general_mavica", "elf_ninja"];
+const KASIM_GROUP = ["dragon_swordsman", "four_general_kasim", "succubus_nurse"];
 function makeVm() {
   const ctx = {
     window: { state: { random: 1 }, RelicSystem: {},
@@ -128,13 +129,15 @@ function makeVm() {
       GameDataDemonCastleMavicaGroup: MAVICA_GROUP,
       GameDataDemonCastleBoss: [{ id: "demon_queen_ein", type: "boss" }],
       GameDataDemonCastleBossGroup: ["demon_queen_ein"],
-      GameDataDemonCastleBestaGroup: ["breaker_besta"] },
+      GameDataDemonCastleBestaGroup: ["breaker_besta"],
+      GameDataDemonCastleKasimGroup: KASIM_GROUP },
     GameData: {
       difficulties: { normal: { enemyRelics: false } },
       enemies: {
         machine_factory: ENEMIES.map((id, i) => ({ id, type: i < 3 ? "normal" : i < 7 ? "elite" : "boss" })),
         demon_castle: [...NORMALS.map(id => ({ id, type: "normal" })),
           { id: "four_general_preshi", type: "elite" }, { id: "four_general_mavica", type: "elite" },
+          { id: "four_general_kasim", type: "elite" },
           { id: "demon_queen_ein", type: "boss" }, { id: "breaker_besta", type: "boss" }],
       },
       scaleEnemyStats: (base, diff, type) => ({ ...base, diff, type }),
@@ -167,12 +170,13 @@ try {
     const boss = G.enemiesFor({ missionId: "demon_castle", difficultyId: "normal" }, "boss", c.window.state);
     const elite = G.enemiesFor({ missionId: "demon_castle", difficultyId: "normal" }, "elite", c.window.state);
     const from = G.fromIds({ missionId: "demon_castle", difficultyId: "normal" }, "boss", ["demon_queen_ein"], c.window.state);
-    const own = [...NORMALS, "four_general_preshi", "four_general_mavica", "demon_queen_ein", "breaker_besta"];
+    const own = [...NORMALS, "four_general_preshi", "four_general_mavica", "four_general_kasim",
+      "demon_queen_ein", "breaker_besta"];
     const bossIds = boss.map(e => e.id).join(), eliteIds = elite.map(e => e.id).join();
     if (!["demon_queen_ein", "breaker_besta"].includes(bossIds) || from.map(e => e.id).join() !== "demon_queen_ein"
       || [...boss, ...elite, ...from].some(e => !own.includes(e.id)) || ENEMIES.some(id => [...boss, ...from].some(e => e.id === id))
       || E.includes('GameData.enemies?.machine_factory || []')) { vmOk = false; vmDetail = "领主/精英/自有池或临时池残留不符"; }
-    if (![ELITE_GROUP.join(), MAVICA_GROUP.join()].includes(eliteIds)) { vmOk = false; vmDetail = "精英固定组合不符 " + elite.map(e => e.id); }
+    if (![ELITE_GROUP.join(), MAVICA_GROUP.join(), KASIM_GROUP.join()].includes(eliteIds)) { vmOk = false; vmDetail = "精英固定组合不符 " + elite.map(e => e.id); }
   }
 } catch (e) { vmOk = false; vmDetail = String(e.message).slice(0, 160); }
 check("B1 VM 真实执行 enemiesFor/fromIds：normal 1~4 只 ABCD、精英 573 固定组合、领主与 fromIds 只在魔王城自有池",

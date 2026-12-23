@@ -75,7 +75,7 @@ if (!window.DemonCastleMavicaSkills)
     target.visualHp = target.hp;
     target.visualBlock = target.block || 0;
     target.visualDefense = target.defenseSystem || 0;
-    delete target.deathShown; delete target.deathAnimationPending;
+    delete target.deathShown; delete target.deathAnimationPending; delete target.deathAnimStartedAt;
     delete target.deferredDeathVisual; delete target.deathDiscarded;
     delete target.storedDiscarded; delete target.tenriRevivePending;
     // 629：丽莎【不死食尸鬼】的待复活标记同样必须清掉，否则复活后

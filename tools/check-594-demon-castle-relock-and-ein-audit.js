@@ -43,16 +43,16 @@ const check = (name, ok, detail) => {
 };
 const has = (s, x) => !!s && s.includes(x);
 
-check("A1 入口回锁：devLocked/devHint 成对在位、594 注释、18 层与 requiresFlag 不动、8 处守卫同源",
-  has(f.future, "devLocked: true,") && has(f.future, 'devHint: "未开发完成（怪物设计中）"')
-  && has(f.future, "594 因副本未完成再次回锁入口") && has(f.future, "573 正式开放")
+check("A1 639 入口开放：devLocked/devHint 成对去掉、573/594/639 注释、18 层与 requiresFlag 不动、8 处守卫同源",
+  !has(f.future, "devLocked: true,") && !has(f.future, 'devHint: "未开发完成（怪物设计中）"')
+  && has(f.future, "594 因副本未完成回锁入口") && has(f.future, "573 正式开放") && has(f.future, "639 副本做完")
   && has(f.future, 'requiresFlag: "demonCastleUnlocked"')
   && has(f.future, "layers: 18, rest: [17], boss: [18]")
   && ["villa-team.js", "local-core-dungeon.js", "local-core-dungeon-settlement.js",
     "app-render-state.js", "hall-party-actions.js", "store-migration-runs.js",
     "bounty-task-generator.js", "butler-manual-progress.js"].every(n =>
     has(read(S + n), "devLocked")));
-check("A2 锁链关闭态休眠与恢复：entryOpen 以 mission.devLocked 为真相源、lockOnOpen/syncOpenState 守卫、误锁恢复",
+check("A2 锁链开放态复活与 594 关闭态兼容：entryOpen 以 mission.devLocked 为真相源、lockOnOpen/syncOpenState 守卫、误锁恢复",
   has(f.lock, "function entryOpen()") && has(f.lock, "window.GameData?.missions || window.GameDataFutureDungeons")
   && has(f.lock, "return !!mission && !mission.devLocked;")
   && has(f.lock, "if (!entryOpen()) return false;")
@@ -66,8 +66,8 @@ check("A2 锁链关闭态休眠与恢复：entryOpen 以 mission.devLocked 为�
   && has(f.core, "window.DemonCastlePreshiLock?.lockOnOpen?.(core)")
   && has(f.unlock, "window.DemonCastlePreshiLock?.syncOpenState?.(window.state)")
   && has(f.migration, "window.DemonCastlePreshiLock?.syncOpenState?.(state)")
-  && has(f.unlock, "副本尚未做完，入口暂不开放，普雷希不会被锁定")
-  && has(f.unlock, "此前暂时锁定的普雷希已重新解锁"));
+  && has(f.unlock, "魔王城剧情已完成，副本入口开放；普雷希暂时锁定")
+  && has(f.unlock, "首次击败四大将普雷希后自动重新解锁"));
 check("A3 五处真 BUG 修复：牌标记清理 / 刺剑批量轨迹 / 宝石护甲命中 / 暴虐多段去重 / 魔眼无花色边界",
   has(f.cleanup, '"_einRepeatApplied",')
   && has(f.bossEffects, "window.BattleCards.putMany(b, actor, consumables)")
@@ -77,12 +77,12 @@ check("A3 五处真 BUG 修复：牌标记清理 / 刺剑批量轨迹 / 宝石�
   && has(f.triggers, "cardUser, directDamage, blockLoss)")
   && has(f.cardsSystem, "pushDiscardBatch(")
   && has(f.motion, "stagger = STAGGER_MS"));
-check("A4 公告 150 行含【628 四项复查 / 公告清理】 / 版本戳 596 / electron 26.0915.691 / catalog 3 项 / 475 计数 842 / 四处记忆",
-  has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
+check("A4 公告 150 行含【628 四项复查 / 公告清理】 / 版本戳 701 / electron 26.0915.701 / catalog 3 项 / 475 计数 842 / 四处记忆",
+  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && f.notice.split("\n").length === 6
+  && has(f.html, "20260915-701") && has(f.pkg, '"version": "26.0915.701"')
   && ["check-594-demon-castle-relock-and-ein-audit.js", "check-594-injects.js",
     "test-594-demon-castle-relock-and-ein-audit-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 931")
+  && has(f.audit475, "C.tests.length === 948")
   && has(f.agents, "594 入口回锁与艾恩链严格复查") && has(f.diary, "## §594")
   && has(f.english, "594 demon castle entry relock and Ein audit") && has(f.live, "discardBatch"));
 

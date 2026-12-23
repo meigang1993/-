@@ -98,7 +98,15 @@ window.BattleTargetLine = (() => {
     // 的锁定技台词属于「主牌附属触发」，不再补一条独立发动线；带 target
     // 的反制 / 触发类台词不受影响。
     const top = b.played?.[0];
-    if (!target && top && !top.skillName && !top.virtual
+    // 638：弃牌/拆牌类技能与饰品发动时，showDiscard / showForcedDiscard 会把被弃
+    // 的牌快照 unshift 到 played 栈顶（「弃置了」/「被弃置」/ dismantled），队列里
+    // 同时有本次发动产生的 discardBatch。旧判据把它当成「实体牌出牌链内部的主牌
+    // 轨迹」，把主动发动误判成主牌附属触发，整条发动线 + 图标飞行被豁免，玩家看到
+    // 的就是弃牌类/拆牌类技能与饰品没有飞行动画。真正的轨迹由 revealPlayed 写入
+    // （使用了 / 发动了 / 打出了），两者按 _playedAction 区分，477 口径不变。
+    const discardSnapshot = !!top && (top._playedAction === "弃置了"
+      || top._playedAction === "被弃置" || !!top.dismantled);
+    if (!target && top && !discardSnapshot && !top.skillName && !top.virtual
       && !window.CardArt?.isSkill?.(top)
       && b.animQueue.some(e => e?.type === "discardBatch")) return false;
     const live = target && target.uid && target.hp > 0 && target.uid !== actor.uid;

@@ -98,6 +98,9 @@ window.MachineFactorySkills = deps => {
     // 不会二次触发本装置，不存在 A→B→A 自激。
     if (!hpLoss || target.ai !== "mechanical_bull_king" || !target.annihilationMode
       || hpPct(target) >= .6 || actor?.hp <= 0 || actor.uid === target.uid
+      // 637：受击判定类技能，判定者（本装置拥有者）被击杀后不再触发判定。
+      // hpPct=0 满足「低于 60%」的旧条件，死者仍会 drawJudge 反制（毒花击杀实测）。
+      || !window.BattleCounterattackRules?.canJudgeOnHit?.(target, target)
       || !window.CardUtils?.isEntityOrVirtualCard?.(damageCard)) return;
     window.BattleLines?.skill(state, target, "电磁反制装置");
     // 478 全库漏网复查：与 473 以牙还牙同款的「受实体/虚拟牌伤害后」独立发动，

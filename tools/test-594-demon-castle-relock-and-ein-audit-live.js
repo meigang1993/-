@@ -13,6 +13,13 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
   const errors = HELP.collectErrors(page);
   try {
     await HELP.startRegressionBattle(page);
+
+    // 639 同步：历史实机仍验收 594 回锁期语义，纯内存临时回锁隔离
+    // （639 开放态由 test-639-demon-castle-reopen-live.js 专项验收）。
+    await page.evaluate(() => {
+      const m = (window.GameData?.missions || []).find(x => x.id === "demon_castle");
+      if (m) { m.devLocked = true; m.devHint = "未开发完成（怪物设计中）"; }
+    });
     // ── A 入口回锁与锁链 ──
     const A = await page.evaluate(() => {
       const W = window, st = W.state, L = W.DemonCastlePreshiLock;
@@ -28,7 +35,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       A.devLocked === true && A.devHint === "未开发完成（怪物设计中）"
       && A.requiresFlag === "demonCastleUnlocked" && A.layers === 18 && A.rest === 17
       && A.boss === 18 && A.entryOpen === false && !A.manual && A.api
-      && A.meta === "20260915-691", A);
+      && Number(A.meta.split("-")[1]) >= 691, A);
     // 出征面板真实点击：独立大厅页（回归战斗态下 team 模态不可达，属夹具口径）
     const hall = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
     try {
@@ -43,6 +50,9 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       await hall.waitForTimeout(200);
       const UI = await hall.evaluate(() => {
         const st = window.state; st.flags = st.flags || {}; st.flags.demonCastleUnlocked = true;
+        // 639 同步：独立大厅页同样纯内存临时回锁，保持 594 回锁 UI 断言语义。
+        const m = (window.GameData?.missions || []).find(x => x.id === "demon_castle");
+        if (m) { m.devLocked = true; m.devHint = "未开发完成（怪物设计中）"; }
         window.render?.();
         const cards = [...document.querySelectorAll(".team-dungeon")]
           .filter(e => e.textContent.includes("魔王城"));

@@ -69,7 +69,15 @@ function preserveDeathAnim(root) {
     if (uid == null) return;
     const animation = (element.getAnimations?.() || [])
       .find(item => item.animationName === "deathFade");
-    const time = animation?.currentTime;
+    let time = animation?.currentTime;
+    if (time == null) {
+      // 637：整屏重建可能发生在动画对象刚创建、getAnimations() 还是空的那一帧。
+      // 旧口径直接不记 cache，新 DOM 的 deathFade 会从 0% 重新播放（实测同一次
+      // 死亡多次 render 时反复抽搐）。改按 ui-battle-units 记下的真实起点续播。
+      const b = window.state?.view === "battle" ? window.state?.battle : null;
+      const unit = b?.allies?.concat(b?.enemies || []).find(u => u.uid === uid);
+      if (unit?.deathAnimStartedAt != null) time = performance.now() - unit.deathAnimStartedAt;
+    }
     if (time == null) return;
     cache.set(uid, time);
   });

@@ -78,17 +78,17 @@ check("A4 既有口径无回归：convertAs 走归属继承挂点 / clean 保留
   && has(f.bundles, '"battle-cards-system.js"')
   && has(f.bundles, '"battle-combat-trail.js"'));
 
-check("A5 634 公告 / 三处记忆 / catalog 登记 / 475 计数 938 / lives 724 / 版本戳 / 实机清单",
-  has(f.recent, "【635 卡牌归属续查")
+check("A5 634 公告 / 三处记忆 / catalog 登记 / 475 计数 941 / lives 724 / 版本戳 / 实机清单",
+  has(f.recent, "window.UpdateNoticeRecent = [{ title:")
   && has(f.recent, "只保留本条最新内容")
   && ["check-634-card-ownership.js", "check-634-injects.js",
     "test-634-card-ownership-convert-live.js"]
     .every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 938")
-  && has(f.audit475, "lives.length === 724")
+  && has(f.audit475, "C.tests.length === 948")
+  && has(f.audit475, "lives.length === 728")
   && has(f.audit475, "634 卡牌归属复查：登记 3 项")
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
-  && has(f.codeload, "公告 1 期 1 条 635 最新内容")
+  && has(f.html, "20260915-701") && has(f.pkg, '"version": "26.0915.701"')
+  && has(f.codeload, "公告 1 期 1 条最新内容（hall bundle）")
   && has(f.agents, "634 卡牌归属")
   && has(f.diary, "## §634")
   && has(f.english, "634 canon")

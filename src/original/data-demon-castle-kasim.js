@@ -4,12 +4,16 @@
 // drawPerTurn / initialDraw 存加成值 N（引擎按 2+N / 4+N 结算）。
 // 淫气上限参数按 312/568 长期统一口径写作 bloodlust。
 // ⚔️ 主动技不带标签前缀；⭐ 锁定技带「锁定技，」前缀（399 描述契约）。
-// 用户稿未提供立绘 / BGM 素材：不编造 art / bgm 引用，沿用 face 字牌与副本通用曲。
+// 637 立绘与 BGM 取自 482/487 魔王城素材合集（四大将凯西姆.webp / .ogg），
+// 按内容 SHA256 前 8 位命名接入 publish/assets/；与 620 玛薇卡 / 571 普雷希同口径，
+// battle-setup 的 elite 专属曲分支与 ui-battle-units 的 art 渲染自动生效。
 window.GameDataDemonCastleKasim = (() => {
   const elite = {
     id: "four_general_kasim", name: "四大将凯西姆", type: "elite",
     role: "水牢翻面与海神判定压制", gender: "female", face: "凯",
     ai: "four_general_kasim",
+    art: "./assets/demon-castle-enemies/four-general-kasim.396072ba.webp",
+    bgm: "./assets/new-bgm/four-general-kasim.1cb2b504.ogg",
     hp: 1000, attack: 70, magic: 62, speed: 64, bloodlust: 2, handLimit: 3,
     drawPerTurn: 3, initialDraw: 1,
     entrance: "对不起，虽然恩将仇报，但我不得不听从艾恩大人命令。",

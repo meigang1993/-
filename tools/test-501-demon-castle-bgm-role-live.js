@@ -9,9 +9,10 @@ const HELP = require(path.join(__dirname, "..", "tests", "helpers", "preview-gam
 const ROOT = path.resolve(__dirname, "..");
 const NEW_OGG = "./assets/new-bgm/demon-castle-battle.18cccf0b.ogg";
 const ROLES = ["弃牌补淫气", "弃牌防伤", "同色不可响应", "弃杀治疗",
-  "调教标记与淫杀连击", "暴虐连击与魔眼夺牌", "混沌手牌与暗属性追伤"];
+  "调教标记与淫杀连击", "削命毒花与风属性压制", "水牢翻面与海神判定压制",
+  "暴虐连击与魔眼夺牌", "混沌手牌与暗属性追伤"];
 const NAMES = ["魔后的精奴", "精灵忍者", "龙人剑士", "魅魔护士",
-  "四大将普雷希", "魔后艾恩", "破灭者贝丝妲"];
+  "四大将普雷希", "四大将玛薇卡", "四大将凯西姆", "魔后艾恩", "破灭者贝丝妲"];
 // 591 领主追加在分组末尾；571 起精英自带专属曲，597 领主补上专属曲。
 // battleTrack 按「boss 专属曲 → elite 专属曲 → 其它敌人专属曲 → mission.bgm → battle」回落。
 const ELITE_OGG = "./assets/new-bgm/four-general-preshi.59804ca1.ogg";
@@ -90,8 +91,8 @@ async function start(page, indices, cancelDefault = true) {
         noEnemyBgm: own.every(e => !e.bgm),
         noFourGenerals: ![...document.querySelectorAll("script")].some(s => /四大将/.test(s.src)) };
     });
-    ck("A1 606 后 51 张选怪卡、7 只魔王城怪名字下均有 role-line 且文本精确",
-      A.cards === 51 && A.names.join() === NAMES.join() && A.roles.join() === ROLES.join()
+    ck("A1 633 后 53 张选怪卡、9 只魔王城怪名字下均有 role-line 且文本精确",
+      A.cards === 53 && A.names.join() === NAMES.join() && A.roles.join() === ROLES.join()
       && A.oldRoles >= 44, A);
     ck("A2 mission.bgm = 新曲 / 597 领主专属曲优先 / 仅精英时落精英曲 / 机械工厂仍回落 battle",
       A.missionBgm === NEW_OGG && A.trackPure === BOSS_OGG

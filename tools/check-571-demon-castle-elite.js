@@ -72,14 +72,14 @@ check("A5 「欲就是淫」：新牌名淫斗/淫肉派对、新文件零欲字
 check("A6 管家手册 / 讨伐任务链路：分组末尾追加精英、eliteUnlocks 登记普雷希",
   has(f.world, "GameDataDemonCastleEnemies.concat(window.GameDataDemonCastleElite || [], window.GameDataDemonCastleBoss || [])")
   && has(f.cards, "C.eliteUnlocks.four_general_preshi")
-  && has(f.dungeon, "window.GameDataDemonCastleEliteGroup, state)")
+  && has(f.dungeon, "window.GameDataDemonCastleEliteGroup, window.GameDataDemonCastleMavicaGroup,")
   && has(f.elite, "window.GameDataDemonCastleEliteGroup =")
   && has(f.relics, 'enemy: "four_general_preshi"'));
 check("A7 六处挂点与台词/公告/catalog/四处记忆同步",
   has(f.combat, "queenTraining || card.pleasureDuel || card.pleasureParty || card.queenMilk")
   && has(f.hooks, "afterTrainingDamage") && has(f.hooks, "whipAfterDamage")
   && has(f.ai, "DemonCastleEliteSkills?.aiMove")
-  && has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
+  && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && f.notice.split("\n").length === 6
   && has(f.catalog, '"check-571-demon-castle-elite.js"')
   && has(f.catalog, '"test-571-demon-castle-elite-live.js"')
   && ["571 魔王城精英怪", "§571", "571 elite (canonical)"].every((x, i) =>

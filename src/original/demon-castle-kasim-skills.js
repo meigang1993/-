@@ -115,8 +115,12 @@ window.DemonCastleKasimSkills = (() => {
     const amount = Math.max(0, Number(hpLoss) || 0) + Math.max(0, Number(blockLoss) || 0);
     if (!(amount > 0) || !target || target.uid === actor?.uid
       || !entityCard(card)) return false;
+    // 637：受击判定类技能，受击方（触发者）被本次伤害击杀后不再触发判定，
+    // 否则毒花归零即死之后仍会 drawJudge，判定弹窗挤进死亡动画链、弃牌被挂起。
+    if (!window.BattleCounterattackRules?.canJudgeOnHit?.(target, target)) return false;
     const elegies = units(state.battle).filter(u => u && u.hp > 0 && isKasim(u)
-      && !stopped(u) && has(u, "人鱼悲歌") && u.side === target.side);
+      && !stopped(u) && has(u, "人鱼悲歌") && u.side === target.side
+      && window.BattleCounterattackRules?.canJudgeOnHit?.(u, target));
     if (!elegies.length) return false;
     const damage = api.damage || window.BattleSystem?.damage;
     const direct = api.directDamage || window.BattleSystem?.directDamage;

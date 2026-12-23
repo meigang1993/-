@@ -58,7 +58,7 @@ window.TenriGhoulRevival = (() => {
     unit.visualBlock = unit.block || 0;
     unit.visualDefense = unit.defenseSystem || 0;
     delete unit.deathShown;
-    delete unit.deathAnimationPending;
+    delete unit.deathAnimationPending; delete unit.deathAnimStartedAt;
     delete unit.deferredDeathVisual;
     delete unit.deathDiscarded;
     // 复活后角色牌存储牌的「阵亡弃置」守卫必须一并失效：否则单位再次阵亡时

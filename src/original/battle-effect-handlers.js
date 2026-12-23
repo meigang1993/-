@@ -161,7 +161,14 @@ window.BattleEffectHandlers = (() => {
     else if (/^defense/.test(evt.kind || "")) unit.visualDefense = unit.defenseSystem || 0;
     evt.commit?.();
     renderStep();
-    return fatal(unit);
+    const fatalNow = fatal(unit);
+    // 637：致命浮字已播完（事件已 shift 出队列），此刻立即收口阵亡弃牌。
+    // 原口径把 checkDefeat 留到整条 animQueue 排空后的 settlePending，判定/目标线
+    // 等无关事件会把「被击倒，弃置所有手牌」拖到几秒后甚至挂起（毒花击杀实测
+    // 4.4s），玩家看到的是「死亡动画都播完了牌还没弃」。pendingFatalAnim 仍守在
+    // checkDefeat 内：若队列里还有指向该死者的伤害浮字则照旧挂起，纪律不变。
+    if (fatalNow) window.BattleSystem?.checkDefeat?.(state);
+    return fatalNow;
   }
   function applyDeferredDeath(state, uid) {
     const unit = state.battle?.allies?.concat(state.battle?.enemies || []).find(u => u.uid === uid);
