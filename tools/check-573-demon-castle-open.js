@@ -74,7 +74,7 @@ check("A5 公告 150 行含【628 四项复查 / 公告清理】 / catalog 3 项
     '"test-573-demon-castle-open-live.js"'].every(k => has(f.catalog, k))
   && has(f.audit475, "C.tests.length === 955")
   && has(f.agents, "- **573 魔王城正式开放") && has(f.diary, "## §573")
-  && has(f.english, "573 open (canonical)") && has(f.html, "20260915-713"));
+  && has(f.english, "573 open (canonical)") && has(f.html, "20260915-714"));
 
 // ---------- B VM 真实执行 ----------
 let lockVm = null, lockErr = "";

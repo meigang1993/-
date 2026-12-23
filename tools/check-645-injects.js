@@ -18,7 +18,7 @@ const injects = {
   noEliteGroup: f => { f.dungeon = f.dungeon.split("four_general_guy: window.GameDataDemonCastleGuyGroup").join("four_general_guyX: window.GameDataDemonCastleGuyGroup"); },
   noNotice: f => { f.recent = f.recent.split("【645 盖伊英雄级复查】").join("【已撤销】"); },
   noCatalog: f => { f.catalog = f.catalog.split('"check-645-guy-heroic-recheck.js",').join('"check-645X.js",'); },
-  noVersion: f => { f.html = f.html.split("20260915-713").join("20260915-600"); },
+  noVersion: f => { f.html = f.html.split("20260915-714").join("20260915-600"); },
   noDiary: f => { f.diary = f.diary.split("## §645").join("## 已撤销"); },
   noEnglish: f => { f.english = f.english.split("645 guy heroic recheck").join("revoked"); },
   noAgents: f => { f.agents = f.agents.split("645 盖伊英雄级复查").join("已撤销"); },
