@@ -16,7 +16,13 @@ module.exports = function createDataValidators(Ajv) {
       initialDraw: { type: "number", minimum: 0 },
     },
   };
-  const skillCardSchema = {
+  // 650 收拾 data schema 历史口径冲突：技能表里的 card 有两类 ——
+  // ① 主动技能自带的虚拟牌（五类牌型，必须带牌面 text）；
+  // ② 技能卡载荷（type:"skill"，如 575 补的普雷希【女王调教】与四大将普雷希同款），
+  //    由 battle-combat-card-effects 的专用分支结算，不是牌库牌，文案在 skill.text 上，
+  //    刻意不带 card.text。旧 schema 把两类混为一谈，要求 text 且限五类牌型，
+  //    导致 data schema 每轮必然红。改为 anyOf 两支，运行时数据一字不动。
+  const virtualCardSchema = {
     type: "object",
     required: ["name", "type", "text"],
     additionalProperties: true,
@@ -30,6 +36,18 @@ module.exports = function createDataValidators(Ajv) {
       attackType: attackTypeSchema,
     },
   };
+  const skillPayloadSchema = {
+    type: "object",
+    required: ["name", "type"],
+    additionalProperties: true,
+    properties: {
+      name: { type: "string", minLength: 1 },
+      type: { const: "skill" },
+      icon: { type: "string", minLength: 1 },
+      text: { type: "string", minLength: 2 },
+    },
+  };
+  const skillCardSchema = { anyOf: [virtualCardSchema, skillPayloadSchema] };
   const skillSchema = {
     type: "object",
     required: ["name", "type", "text"],
@@ -105,5 +123,6 @@ module.exports = function createDataValidators(Ajv) {
     validateCharacterSchema: ajv.compile(characterSchema),
     validateEnemySchema: ajv.compile(enemySchema),
     validateRuntimeCardSchema: ajv.compile(runtimeCardSchema),
+    validateSkillCardSchema: ajv.compile(skillCardSchema),
   };
 };

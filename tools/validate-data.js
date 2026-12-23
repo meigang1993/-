@@ -18,6 +18,7 @@ function assert(condition, message) {
 
 const {
   validateCharacterSchema, validateEnemySchema, validateRuntimeCardSchema,
+  validateSkillCardSchema,
 } = createDataValidators(Ajv);
 assert(!validateRuntimeCardSchema({
   name: "invalid attack type",
@@ -26,6 +27,13 @@ assert(!validateRuntimeCardSchema({
   suit: "test",
   attackType: "magci",
 }), "runtime card schema must reject unknown attack types");
+// 650 技能卡分支自检：技能卡载荷合法，虚拟牌缺 text / 未知牌型仍必须被拒。
+assert(validateSkillCardSchema({ name: "女王调教", type: "skill", icon: "🔺" }),
+  "skill card schema must accept skill payload cards without card text");
+assert(!validateSkillCardSchema({ name: "女王榨取", type: "tactic", icon: "⚔️" }),
+  "skill card schema must reject virtual cards without text");
+assert(!validateSkillCardSchema({ name: "未知牌", type: "unknown", text: "占位文案" }),
+  "skill card schema must reject unknown card types");
 
 function errorsFor(validate, label) {
   return (validate.errors || []).map(err => `${label}${err.instancePath} ${err.message}`).join("\n");

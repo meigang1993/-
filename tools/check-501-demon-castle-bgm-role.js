@@ -84,7 +84,7 @@ check("A6 四处同步 / 公告内嵌【628 四项复查 / 公告清理】仍 15
   && ['"check-501-demon-castle-bgm-role.js"', '"check-501-injects.js"',
     '"test-501-demon-castle-bgm-role-live.js"'].every(k => has(f.catalog, k))
   && has(f.audit475, "C.tests.length === 955")
-  && has(f.html, "20260915-714") && has(f.pkg, '"version": "26.0915.714"'));
+  && has(f.html, "20260915-719") && has(f.pkg, '"version": "26.0915.719"'));
 
 // ---------- B VM 真实执行选曲链 ----------
 let box = null, boxErr = "";

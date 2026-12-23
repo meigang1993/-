@@ -87,7 +87,7 @@ check("A5 634 公告 / 三处记忆 / catalog 登记 / 475 计数 941 / lives 72
   && has(f.audit475, "C.tests.length === 955")
   && has(f.audit475, "lives.length === 728")
   && has(f.audit475, "634 卡牌归属复查：登记 3 项")
-  && has(f.html, "20260915-714") && has(f.pkg, '"version": "26.0915.714"')
+  && has(f.html, "20260915-719") && has(f.pkg, '"version": "26.0915.719"')
   && has(f.codeload, "公告 1 期 1 条最新内容（hall bundle）")
   && has(f.agents, "634 卡牌归属")
   && has(f.diary, "## §634")

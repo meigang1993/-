@@ -7,6 +7,14 @@ window.BattleAITactics = (() => {
         !card._pendingDraw && window.BattleStatusCards?.isStatus?.(card)));
   const statusTarget = (units, card) => units.find(unit =>
     unit.hp > 0 && !window.BattleStatusCards?.has?.(unit, card.statusKey));
+  // 647【人鱼圣水】可净化目标：与 633 专属 AI / canPlay 置灰同款
+  // （负面标记、状态徽章或手中的状态牌），评分与目标两处共用这一份。
+  const purifyTarget = (team) => (team || []).find(unit => unit && unit.hp > 0
+    && (window.DemonCastleKasimCommon?.hasNegativeMark?.(unit)
+      || (unit.statuses || []).length > 0
+      || (unit.hand || []).some(card => card && !card._pendingDraw
+        && (window.BattleStatusCardRegistry?.isStatus?.(card)
+          || window.BattleStatusCards?.isStatus?.(card))))) || null;
   function hybridDamageScore(ctx, actor, card, aliveFoes) {
     const count = (aliveFoes || []).length;
     if (!count) return 0;
@@ -85,6 +93,25 @@ window.BattleAITactics = (() => {
     // 620 【花妖秘药】：仅当我方有已死亡的其他角色时才有价值，避免白用。
     if (card.flowerElixir)
       return (team || []).some(u => u && u.hp <= 0 && u.uid !== actor.uid) ? 88 : 0;
+    // 647 魔王城 633/642 三张掉落牌补 AI 评分（614 同款覆盖审计缺口）：
+    // 人鱼圣水只净化有负面标记/状态牌的队友、人鱼肉只在残血低于 60% 上限时吃、
+    // 远古记忆只在手里有能吃翻倍伤害的战术牌时蓄力；三者都跨过主流程 70 门槛，
+    // 无收益一律 0 分整步放弃（618 冰哈酒纪律，绝不 fallback 白用）。
+    if (card.mermaidHolyWater) return purifyTarget(team) ? 86 : 0;
+    if (card.mermaidFlesh) return hpPct(actor) < .6 ? 82 : 0;
+    // 648：蓄力分数必须压过手里那张「将吃到翻倍」的伤害战术牌本身，
+    // 否则分数更高的牌（如【魔王军入侵】118 分）会先打出，远古记忆随后
+    // 因手里再无可翻倍战术牌变 0 分而永远轮不到。直接复用同一 tacticScore
+    // 给候选牌打分，返回 max(100, 最高候选分 + 1)，与专属 AI ② 同口径；
+    // 候选已排除 ancientMemory 自身，递归只落到普通评分分支，不会自调用。
+    if (card.ancientMemory) {
+      const candidates = (actor.hand || []).filter(c => c && !c._pendingDraw
+        && c !== card && window.DemonCastleGuyCommon?.damageTactic?.(c));
+      if (!candidates.length) return 0;
+      const best = candidates.reduce((top, c) => Math.max(top,
+        tacticScore(ctx, actor, c, team, foes, aliveFoes, ensureSlash)), 0);
+      return Math.max(100, best + 1);
+    }
     if (card.hybridAttack) return hybridDamageScore(ctx, actor, card, aliveFoes);
     return 0;
   }
@@ -131,6 +158,9 @@ window.BattleAITactics = (() => {
     if (card.pakikiGlove) return ctx.targetByPolicy(foes) || ctx.alive(foes).slice(0, 1)[0] || actor;
     if (card.pleasureDuel) return duelTarget(ctx, actor, foes) || ctx.targetByPolicy(foes) || actor;
     if (card.pleasureParty || card.organizeBox || card.iceHaLiquor) return actor;
+    // 647：三张新牌都自带合法目标，别退化到「点敌方角色」的通用分支。
+    if (card.mermaidHolyWater) return purifyTarget(team) || actor;
+    if (card.mermaidFlesh || card.ancientMemory) return actor;
     if (card.flowerElixir)
       return (team || []).find(u => u && u.hp <= 0 && u.uid !== actor.uid) || null;
     if (card.allyTarget && card.excludeSelf) return ctx.otherAlly(actor, team) || actor;

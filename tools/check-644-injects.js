@@ -19,7 +19,7 @@ const injects = {
   noNotice: f => { f.recent = f.recent.split("【645 盖伊英雄级复查】").join("【已撤销】")
     .split("【644 盖伊二次复查】").join("【已撤销】"); },
   noCatalog: f => { f.catalog = f.catalog.split('"check-644-guy-recheck.js",').join('"check-644X.js",'); },
-  noVersion: f => { f.html = f.html.split("20260915-714").join("20260915-600"); },
+  noVersion: f => { f.html = f.html.split("20260915-719").join("20260915-600"); },
   noDiary: f => { f.diary = f.diary.split("## §644").join("## 已撤销"); },
   noEnglish: f => { f.english = f.english.split("644 guy recheck").join("revoked"); },
   noAgents: f => { f.agents = f.agents.split("644 盖伊二次复查").join("已撤销"); },

@@ -759,6 +759,15 @@ const groups = Object.freeze({
     "check-642-guy.js",
     "check-645-guy-heroic-recheck.js",
     "check-645-injects.js",
+    // 647 魔王城卡牌全链：四处装配 / 商店 / 怪物牌库 / AI 使用 / 讨伐羁绊手册
+    "check-647-demon-castle-card-chain.js",
+    "test-647-demon-castle-card-chain-live.js",
+    // 648 副本推荐等级与怪物属性重平衡 / 远古记忆后续出牌
+    "check-648-enemy-balance.js",
+    "test-648-enemy-balance-live.js",
+    // 649 全副本精英/BOSS 生命 ×2、普通怪 ×1.5
+    "check-649-hp-boost.js",
+    "test-649-hp-boost-live.js",
     "check-644-guy-recheck.js",
     "check-644-injects.js",
     "check-643-dedup-side-effects.js",

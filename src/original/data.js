@@ -1,6 +1,9 @@
 window.GameData = {
   ...window.GameDataCards,
   ...window.GameDataWorld,
+  // 648：运行态怪物四项属性按角色等级成长 × 副本推荐等级重平衡；
+  // 原始数据表只保留「特色权重」，不直接作为运行数值（data.js 单一装配点）。
+  enemies: window.GameDataWorld.balanceEnemyStats(window.GameDataWorld.enemies),
   characters: window.GameDataCharacters,
   unlockHints: {
     lokar: "初始角色", besta_doll: "初始角色",
@@ -27,3 +30,6 @@ window.GameData = {
     ivandi: "普雷希解锁后，第一次通关水下列车·勇士级触发剧情加入"
   },
 };
+// 648 测试战斗选怪与正式副本同一份平衡数值（顺序 / index 与 GameDataWorld 展平一致）。
+window.GameData.testEnemies = Object.values(window.GameData.enemies)
+  .flatMap(group => Array.isArray(group) ? group : []);

@@ -99,7 +99,7 @@ check("A5 635 公告 / 三处记忆 / catalog 登记 / 475 计数 941 / lives 72
   && ["淫技技师手套", "疯狂射击", "鬼王扑克", "魅魔钢叉", "刺客胶衣", "无脑冲撞"]
     .every(x => has(f.live, x))
   && has(f.live, "635 convertAs 产物归属继承真实浏览器实机")
-  && has(f.html, "20260915-714") && has(f.pkg, '"version": "26.0915.714"'));
+  && has(f.html, "20260915-719") && has(f.pkg, '"version": "26.0915.719"'));
 
 check("A6 既有纪律无回归：189 行安全拆分 / 628 公告清理 / 633 与 634 护栏在位",
   has(f.lineCount, "const HARD = 189;")

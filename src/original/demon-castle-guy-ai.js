@@ -22,9 +22,8 @@ window.DemonCastleGuyAI = (() => {
         icon: "⚔️" }, target: actor };
     // ② 【远古记忆】：手上有能造成伤害的战术牌时先蓄一层，再交回通用链打出。
     const memory = hand.find(c => c.ancientMemory);
-    const damageTactic = hand.find(c => c.type === "tactic" && !c.ancientMemory
-      && (c.power > 0 || c.duel || c.magicDuel || c.magicBullet
-        || c.demonInvasion || c.hybridAttack));
+    // 647：判据收敛到 DemonCastleGuyCommon.damageTactic，与通用 AI 评分同源。
+    const damageTactic = hand.find(c => C().damageTactic?.(c));
     if (memory && damageTactic) return { card: memory, target: actor };
     // ③ 【龙眼双刃斧】：每回合发动一次复制【杀】牌（限次在 canDragonEyeAxe）。
     if (S()?.canDragonEyeAxe?.(s, actor))

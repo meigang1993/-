@@ -29,7 +29,12 @@ window.DemonCastleGuyCommon = (() => {
   // 642 通用 AI 饰品/技能位屏蔽判据：盖伊两张主动饰品卡全权归专属 AI。
   const activeSkill = (actor, card) => !!isGuy(actor)
     && !!(card?.dragonEyeAxe || card?.dragonQueenMilk);
+  // 647【远古记忆】可翻倍的战术牌判据：盖伊专属 AI 与通用 AI 评分共用一份，
+  // 避免通用位把「蓄力」当空卡、专属位却判得出伤害战术牌（614 同族口径分叉）。
+  const damageTactic = c => !!c && c.type === "tactic" && !c.ancientMemory
+    && (c.power > 0 || c.duel || c.magicDuel || c.magicBullet
+      || c.demonInvasion || c.hybridAttack || c.pleasureParty);
   return { log, line, has, stopped, visible, units, isGuy, stateOf, equipped,
     BLACK, RED, blackCount, redCount, entityCard, singleKill, intentMax,
-    handLimit, activeSkill };
+    handLimit, activeSkill, damageTactic };
 })();
