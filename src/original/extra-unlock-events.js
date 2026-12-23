@@ -1,5 +1,17 @@
 window.ExtraUnlockEvents = (() => {
   function healSortie(state, ids) { (ids || []).forEach(id => { const c = state.chars.find(x => x.id === id); if (c) c.hp = c.stats.maxHp; }); }
+  async function settleRun(state, run, ownsAction, suffix) {
+    const ready = await window.DungeonRewards?.retryPending?.(state);
+    if (!ownsAction()) return null;
+    if (!ready) { state.log.unshift("附加结算尚未完成，请重试后再次进入该节点。"); return true; }
+    const ok = await window.ServerCore.call("bankRun", { run }, state);
+    if (!ownsAction()) return null;
+    if (!ok.ok) { state.log.unshift("剧情结算失败，请重试。"); return true; }
+    window.BountySystem?.failRun?.(state, run?.missionId);
+    const key = run?.focusId || `${run?.missionId || "event"}:${suffix}`;
+    window.SettlementRecovery?.enqueue?.(state, { id: `event-claim:${key}`, type: "claimBounty", data: {} });
+    return undefined;
+  }
   async function unlockEvent(state, id) {
     const ok = await window.ServerCore.call("unlockEvent", { id }, state);
     if (ok.stale) return false;
@@ -12,15 +24,8 @@ window.ExtraUnlockEvents = (() => {
     const elrana = state.chars.find(x => x.id === "elrana"), little = state.chars.find(x => x.id === "little_elrana");
     if (!context?.exploration || state.flags.littleElranaUnlockSeen || state.flags.littleElranaUnlockPending || !active.includes("elrana") || elrana?.locked || !little?.locked) return false;
     if (!enemies.some(e => e.id === "elrana_clone")) return false;
-    const ready = await window.DungeonRewards?.retryPending?.(state);
-    if (!ownsAction()) return false;
-    if (!ready) { state.log.unshift("附加结算尚未完成，请重试后再次进入该节点。"); return true; }
-    const ok = await window.ServerCore.call("bankRun", { run }, state);
-    if (!ownsAction()) return false;
-    if (!ok.ok) { state.log.unshift("剧情结算失败，请重试。"); return true; }
-    window.BountySystem?.failRun?.(state, run?.missionId);
-    const key = run?.focusId || `${run?.missionId || "event"}:little-elrana`;
-    window.SettlementRecovery?.enqueue?.(state, { id: `event-claim:${key}`, type: "claimBounty", data: {} });
+    const settled = await settleRun(state, run, ownsAction, "little-elrana");
+    if (settled !== undefined) return !!settled;
     const recovered = await window.DungeonRewards?.retryPending?.(state);
     if (!ownsAction()) return false;
     state.flags.littleElranaUnlockPending = true;
@@ -39,15 +44,8 @@ window.ExtraUnlockEvents = (() => {
     const elrana = state.chars.find(x => x.id === "elrana"), karuna = state.chars.find(x => x.id === "abe_karuna");
     if (!context?.exploration || state.flags.abeKarunaUnlockSeen || state.flags.abeKarunaUnlockPending || !active.includes("elrana") || elrana?.locked || !karuna?.locked) return false;
     if (!enemies.some(e => e.id === "abe_mike")) return false;
-    const ready = await window.DungeonRewards?.retryPending?.(state);
-    if (!ownsAction()) return false;
-    if (!ready) { state.log.unshift("附加结算尚未完成，请重试后再次进入该节点。"); return true; }
-    const ok = await window.ServerCore.call("bankRun", { run }, state);
-    if (!ownsAction()) return false;
-    if (!ok.ok) { state.log.unshift("剧情结算失败，请重试。"); return true; }
-    window.BountySystem?.failRun?.(state, run?.missionId);
-    const key = run?.focusId || `${run?.missionId || "event"}:abe-karuna`;
-    window.SettlementRecovery?.enqueue?.(state, { id: `event-claim:${key}`, type: "claimBounty", data: {} });
+    const settled = await settleRun(state, run, ownsAction, "abe-karuna");
+    if (settled !== undefined) return !!settled;
     const recovered = await window.DungeonRewards?.retryPending?.(state);
     if (!ownsAction()) return false;
     state.flags.abeKarunaUnlockPending = true;

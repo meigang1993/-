@@ -32,25 +32,4 @@ window.GameDataTenriEvaContent = {
     },
   },
 };
-(() => {
-  const G = window.GameDataCards;
-  if (!G) return;
-  const cardFields = G.cardFields;
-  const cardEntry = item => ({ ...(cardFields ? cardFields(item) : {}), ...item });
-  const expand = item => {
-    const { suits, ...fields } = cardEntry(item);
-    return Object.entries(suits || {}).flatMap(([suit, n]) =>
-      Array.from({ length: n }, () => ({ ...fields, suit })));
-  };
-  const cards = window.GameDataTenriEvaContent.cards.flatMap(expand);
-  G.eliteCards.push(...cards);
-  G.cardCodex.push(...window.GameDataTenriEvaContent.cards.map(card => ({
-    ...cardEntry(card),
-    suitsText: Object.entries(card.suits).map(([s, n]) => `${s}×${n}`).join(" "),
-    source: "天日国鹰7研究所·夏娃重刃",
-  })));
-  G.eliteUnlocks ||= {};
-  const list = G.eliteUnlocks.tenri_eva ||= [];
-  cards.forEach(card => { if (!list.includes(card.name)) list.push(card.name); });
-  // 饰品在 data-future-relics.js 末尾合并（GameDataFutureRelics 在 startup-app 才定义）。
-})();
+window.TenriContentRegistry.register(window.GameDataCards, window.GameDataTenriEvaContent, "tenri_eva", "天日国鹰7研究所·夏娃重刃");

@@ -60,6 +60,10 @@ window.GameUIBattleUnitStatus = (U) => {
     const curse = unitData._curseDebuff && unitData.hp > 0
       ? `<span class="status-icon curse-mark" title="诅咒：被破灭者贝丝妲【暗杀】施加，持续一轮回合；拥有此标记的角色攻击力和魔力减少50%">诅</span>`
       : "";
+    // 642【狮子奋迅】：「迅猛」标记是运行时字段、不进 statuses，必须像【调教】
+    // 【暴虐】【诅咒】一样在头像旁公开可见（含完整悬停说明与层数）。
+    const fury = unitData.guyFuryMarks > 0 && unitData.hp > 0
+      ? `<span class="status-icon guy-fury-mark" title="迅猛×${U.esc(unitData.guyFuryMarks)}：【狮子奋迅】每枚令基础攻击力+20%；每10枚令手牌上限与淫气上限各+1">迅猛${U.esc(unitData.guyFuryMarks)}</span>` : "";
     // 判定已生效的状态不再重复显示"持牌"图标（持牌图标与生效标记会并排出现两次）
     const lockedNames = [];
     if (unitData.skipPlayPhase && unitData.skipPlayReason === "麻痹") lockedNames.push("麻痹");
@@ -79,7 +83,7 @@ window.GameUIBattleUnitStatus = (U) => {
     const freeze = unitData.frozenSlash
       ? `<span class="status-icon freeze-locked" title="冰冻：本回合无法使用【杀】牌">冻</span>` : "";
     // 323：离子导弹不再在头像旁挂蓄力徽章，统一走技能栏点击发动。
-    return `<div class="status-icons">${burning}${lock}${training}${tyrant}${curse}${statuses}${paralysis}${stun}${seal}${freeze}</div>`;
+    return `<div class="status-icons">${burning}${lock}${training}${tyrant}${curse}${fury}${statuses}${paralysis}${stun}${seal}${freeze}</div>`;
   }
   return { statusIcons };
 };

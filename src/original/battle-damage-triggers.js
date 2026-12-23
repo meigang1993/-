@@ -114,6 +114,10 @@ window.BattleDamageTriggers = (api) => {
     // 仍带时停」时按 target 判会误挡合法判定（458 文武双全同款纪律）。
     window.DemonCastleKasimSkills?.afterDamage?.(state, actor, target, card,
       hpLoss, blockLoss, { damage, directDamage, draw: deps.draw });
+    // 642 ⭐【狂龙之吼】实体受击计数翻面 /【狂野杀】造成伤害后恢复淫气。
+    // 按效果归属方（盖伊本人）判时停，与 633 人鱼悲歌同款纪律。
+    window.DemonCastleGuySkills?.afterDamage?.(state, actor, target, card,
+      hpLoss, blockLoss, { damage, directDamage, draw: deps.draw });
     // 458 ⭐【文武双全】/ ⚔️【文武决斗】：两个钩子都按「效果归属方」判时停，
     // 由模块内用 _ivandiOwnerUid 还原 owner 后调 c.stopped（450 尸鬼进化同范式）。
     // 外层不能按 cardUser || actor 判：决斗拼杀里 cardUser 可能是敌方，按它判会

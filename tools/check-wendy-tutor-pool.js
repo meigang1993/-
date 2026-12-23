@@ -2,7 +2,7 @@
 const fs = require("fs"), vm = require("vm");
 const { installGlobals, loadRuntime } = require("./skill-coverage-fixtures");
 installGlobals(); loadRuntime();
-["data-ruins-content.js","wendy-skills.js","card-utils.js","battle-line-data.js"]
+["battle-common-helpers.js","data-ruins-content.js","wendy-skills.js","card-utils.js","battle-line-data.js"]
   .forEach(f => vm.runInThisContext(fs.readFileSync(`./src/original/${f}`,"utf8"), {filename:f}));
 
 const fakeState = { deck: [], explore: { earned: { cards: [] } }, battle: { allies: [], enemies: [] } };

@@ -14,7 +14,7 @@ window.BattleTurnState = (() => {
     const hadBloodWall = !!b.awaitingBloodWallUid;
     const hadFusedGirlSwoop = !!b.awaitingFusedGirlSwoopUid;
     b.selectedCardIndex = null; b.selectedCostCardIndex = null; b.selectedSkillCard = null; b.selectedBagIndexes = null; b.pendingTargetUid = null; b.pendingTargetUids = null; b.comboPartnerUid = null;
-    b.mannyArmoryPicker = null; b.wendyTutorPicker = null; b.ailengDrillPicker = null; b.cadicisResponsibility = null; b.cadicisResponsibilityResume = null; b.millerSlot = null;
+    b.mannyArmoryPicker = null; b.wendyTutorPicker = null; b.ailengDrillPicker = null; b.cadicisResponsibility = null; b.cadicisResponsibilityResume = null; b.millerSlot = null; b.guyAxePicker = null;
     // 【窃取】接收者选择已改为点击我方角色（弹窗删除），picker 必须随回合流转清空：
     // 否则残留的 picker 会在下一回合劫持玩家对我方角色的点击（误触发转移），
     // 且 battle.locked 也会残留导致界面变灰。与其它 picker 同一口径。
@@ -60,6 +60,8 @@ window.BattleTurnState = (() => {
     unit.usedAlwenQueenMilk = false;
     // 633 凯西姆两张主动技能卡：限一次标记随回合开始清零（489/623 同款）。
     unit.usedWaterPrison = false; unit.usedSeaGodFork = false;
+    // 642 盖伊两张主动饰品：限一次标记随回合开始清零（489/623/633 同款）。
+    unit.usedDragonEyeAxe = false; unit.usedDragonQueenMilk = false;
     window.DemonCastleBestaSkills?.expireCurse?.(unit, b);
     if (unit?.ref !== "roman") unit.intentMaxBonus = 0;
     unit.evaSlashThisTurn = 0; if (unit.shockHandCannonReady) unit.shockHandCannonExpiresThisTurn = true;

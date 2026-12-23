@@ -1,11 +1,5 @@
 window.RecruitUnlockEvents = (() => {
-  const defeated = (state, id) => (state.defeatedElites || []).includes(id);
-  function eventView(key, state, title, ids, lines, note, button, action) {
-    return window.AdvDialogue.render({
-      key, title, cast: window.AdvDialogue.cast(state, ids), lines, note,
-      buttonAttribute: `data-${action}`, buttonText: button,
-    });
-  }
+  const { defeated, eventView } = window.UnlockEventView;
   function soniaUnlock(state) {
     const lines = [
       ["XX型凋零者1124号", "父亲大人，转生成了魅魔都这么厉害。"],

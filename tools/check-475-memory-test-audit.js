@@ -134,7 +134,7 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 639 魔王城重新开放：登记 3 项（2 check + 1 live），计数 942→945、lives 726→727。
 // 640 魔王城正常通关复查：登记 3 项（2 check + 1 live），计数 945→948、lives 727→728。
 check("C1 catalog.validate 通过 / 948 tests / standalone 恰为 10 个 scenes fixture / 727 lives",
-  validateOK && C.tests.length === 948
+  validateOK && C.tests.length === 955
   && dangling.length === 0 && lives.length === 728
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10

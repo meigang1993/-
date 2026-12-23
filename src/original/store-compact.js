@@ -54,7 +54,7 @@ window.GameStoreCompact = (() => {
   const transientStateKeys = [
     "selectedCardIndex", "selectedCostCardIndex", "selectedSkillCard",
     "selectedBagIndexes", "pendingTargetUid", "comboPartnerUid", "discardPick",
-    "noaCharmDiscard", "handReveal", "mannyArmoryPicker", "wendyTutorPicker",
+    "noaCharmDiscard", "handReveal", "mannyArmoryPicker", "guyAxePicker", "wendyTutorPicker",
     "ailengDrillPicker", "catherineStealPicker", "cadicisResponsibility",
     "mieryulaBloodthirstPicker", "romanRagePicker", "cadicisResponsibilityResume",
     "manualDodge", "manualDodgeResume", "manualCounter", "counterTrigger",

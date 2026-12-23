@@ -29,6 +29,7 @@ const check = (id, name, ok, extra) => {
 
 // ---------------- 源码读取（REVERT 注入只作用于本护栏内存，不改产品文件） -------------
 const SRC = {
+  helpers: read("src/original/battle-common-helpers.js"),
   common: read("src/original/ruins-witherer-common.js"),
   vk: read("src/original/ruins-witherer-virtual-kill.js"),
   he: read("src/original/ruins-witherer-hundred-eyes.js"),
@@ -139,6 +140,7 @@ function makeCtx() {
   const c = { console, setTimeout, clearTimeout };
   c.window = c; c.globalThis = c;
   vm.createContext(c);
+  vm.runInContext(SRC.helpers, c, { filename: "battle-common-helpers.js" });
   // 依赖桩：所有 window.* 惰性读取，装配前一次装好
   c.BattleLog = { add: (state, text) => (state.__log ||= []).push(String(text)) };
   c.BattleLines = { skill: (state, unit, name, target) =>

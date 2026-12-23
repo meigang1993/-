@@ -5,19 +5,7 @@ window.BattleCardActiveRelicsCore = (deps, ctx) => {
   const markUsed = (actor, flag, card) => {
     if (!isRepeat(card)) actor[flag] = true;
   };
-  const teamOf = (battle, unit) => {
-    if (battle?.allies?.includes(unit)) return battle.allies;
-    if (battle?.enemies?.includes(unit)) return battle.enemies;
-    return null;
-  };
-  const validRelicActor = (state, actor, relic) => actor?.hp > 0
-    && !!teamOf(state?.battle, actor)
-    && !!window.RelicSystem?.hasEquipped?.(state, actor, relic);
-  const livingOpponent = (battle, actor, target) => {
-    const team = teamOf(battle, actor);
-    const targetTeam = teamOf(battle, target);
-    return target?.hp > 0 && !!team && !!targetTeam && team !== targetTeam;
-  };
+  const { teamOf, validRelicActor, livingOpponent } = window.BattleCommonHelpers;
   const run = (first, second) => {
     const done = first();
     if (typeof second === "function" && done !== false) second();

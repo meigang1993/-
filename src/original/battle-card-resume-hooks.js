@@ -36,6 +36,10 @@ window.BattleCardResumeHooks = (api, stateApi) => {
     (state, actor, target, card) =>
       window.DemonCastleKasimSkills?.afterCardPlayed?.(
         state, actor, target, card, { ...deps, damage }),
+    // 642 【狂野杀】使用后从摸牌堆摸一张【杀】牌。
+    (state, actor, target, card) =>
+      window.DemonCastleGuySkills?.afterCardPlayed?.(
+        state, actor, target, card, { ...deps, damage }),
       (state, actor, target, card) =>
         window.CatherineSkills?.afterCardPlayed?.(state, actor, card),
       (state, actor, target, card) =>

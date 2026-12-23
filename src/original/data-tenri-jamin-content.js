@@ -24,25 +24,4 @@ window.GameDataTenriJaminContent = {
     },
   },
 };
-(() => {
-  const G = window.GameDataCards;
-  if (!G) return;
-  const cardFields = G.cardFields;
-  const cardEntry = item => ({ ...(cardFields ? cardFields(item) : {}), ...item });
-  const expand = item => {
-    const { suits, ...fields } = cardEntry(item);
-    return Object.entries(suits || {}).flatMap(([suit, n]) =>
-      Array.from({ length: n }, () => ({ ...fields, suit })));
-  };
-  const cards = window.GameDataTenriJaminContent.cards.flatMap(expand);
-  G.eliteCards.push(...cards);
-  G.cardCodex.push(...window.GameDataTenriJaminContent.cards.map(card => ({
-    ...cardEntry(card), suitsText: Object.entries(card.suits).map(([s, n]) => `${s}×${n}`).join(" "),
-    source: "天日国鹰7研究所·魔王军枪炮师杰明",
-  })));
-  G.eliteUnlocks ||= {};
-  const list = G.eliteUnlocks.tenri_jamin ||= [];
-  cards.forEach(card => { if (!list.includes(card.name)) list.push(card.name); });
-  // 饰品在 data-future-relics.js 末尾合并（GameDataFutureRelics 在 startup-app 才定义），
-  // 与 GameDataRuinsContent.relics 同一口径，避免被后续赋值覆盖。
-})();
+window.TenriContentRegistry.register(window.GameDataCards, window.GameDataTenriJaminContent, "tenri_jamin", "天日国鹰7研究所·魔王军枪炮师杰明");

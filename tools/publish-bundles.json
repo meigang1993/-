@@ -1,5 +1,6 @@
 {
   "startup": [
+    "tenri-content-registry.js",
     "hp-value.js",
     "runtime-battle-styles.js",
     "runtime-loader-state.js",
@@ -53,12 +54,14 @@
     "data-combat-roles.js",
     "data-demon-castle-mavica.js",
     "data-demon-castle-kasim.js",
+    "data-demon-castle-guy.js",
     "data-world.js",
     "data-demon-castle-cards.js",
     "data-demon-castle-boss-cards.js",
     "data-demon-castle-besta-cards.js",
     "data-demon-castle-mavica-cards.js",
     "data-demon-castle-kasim-cards.js",
+    "data-demon-castle-guy-cards.js",
     "data.js",
     "assets.js",
     "data-skins.js",
@@ -66,6 +69,7 @@
     "abe-karuna-conch-skills.js"
   ],
   "startup-store": [
+    "ledger-hash.js",
     "bounty-ledger.js",
     "receipt-ledger.js",
     "unlock-event-progress.js",
@@ -155,6 +159,7 @@
     "data-demon-castle-besta-relics.js",
     "data-demon-castle-mavica-relics.js",
     "data-demon-castle-kasim-relics.js",
+    "data-demon-castle-guy-relics.js",
     "relic-bindings.js",
     "relics.js",
     "relic-ui-picker.js",
@@ -190,6 +195,7 @@
     "app-runtime-errors.js"
   ],
   "hall": [
+    "unlock-event-view.js",
     "adv-dialogue.js",
     "villa-event-renderer.js",
     "villa-defeat-events.js",
@@ -236,6 +242,7 @@
     "demon-castle-unlock-events.js"
   ],
   "battle-rules": [
+    "battle-common-helpers.js",
     "hp-value.js",
     "card-art.js",
     "ui-common-card-art.js",
@@ -283,6 +290,7 @@
     "battle-card-playability-cost.js",
     "battle-card-playability-hand.js",
     "battle-card-playability-kasim.js",
+    "battle-card-playability-guy.js",
     "battle-card-playability.js",
     "battle-combat-targeting.js",
     "green-hat.js",
@@ -339,6 +347,7 @@
     "battle-victory.js"
   ],
   "battle-skills": [
+    "battle-common-helpers.js",
     "hp-value.js",
     "skill-once-per-turn.js",
     "battle-line-data.js",
@@ -485,9 +494,15 @@
     "demon-castle-kasim-skills.js",
     "demon-castle-kasim-card-effects.js",
     "demon-castle-kasim-relic-effects.js",
-    "demon-castle-kasim-ai.js"
+    "demon-castle-kasim-ai.js",
+    "demon-castle-guy-common.js",
+    "demon-castle-guy-skills.js",
+    "demon-castle-guy-card-effects.js",
+    "demon-castle-guy-relic-effects.js",
+    "demon-castle-guy-ai.js"
   ],
   "battle-flow": [
+    "battle-play-phase-hooks.js",
     "battle-counter-triggers.js",
     "battle-outcomes.js",
     "battle-setup.js",

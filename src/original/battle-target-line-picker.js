@@ -26,6 +26,7 @@ window.BattleTargetLinePicker = (() => {
     ["dimensionTransfer", "actorUid", "次元转移"],
     ["opheliaGuard", "actorUid", "为我护驾"],
     ["mannyArmoryPicker", null, "次元军火库"],
+    ["guyAxePicker", null, "龙眼双刃斧"],
     ["noaCharmDiscard", null, "淫气改造"],
   ];
   // 准备/结束阶段「点角色即发动」的挂起标记；值本身就是发动者 uid。

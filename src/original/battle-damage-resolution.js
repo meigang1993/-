@@ -68,6 +68,7 @@ window.BattleDamageResolution = ({
     if (effectiveCard) { delete effectiveCard._preshiDoubleOut; delete effectiveCard._preshiDoubleIn; }
     const finishHit = result => {
       if (result && !result.dodged && (result.hpLoss || result.blockLoss)) {
+        window.DemonCastleGuySkills?.consumeAncientMemory?.(state, effectiveActor, effectiveCard); // 642 远古记忆：抵消不白吃层数
         if (preshiOut && !tsBlocked)
           window.PreshiSkills?.emitDamageLine?.(state, effectiveActor, "女王威压造成伤害");
         if (preshiIn && !tsInStopped)
@@ -81,8 +82,7 @@ window.BattleDamageResolution = ({
     // 女王威压：逐目标判定该角色是否不可响应。
     // 不写成牌上的 ignoreResponse —— 群体牌共用同一牌对象会误压手牌更多的目标，
     // 且残留标记会在弃牌堆重洗复用后永久生效。
-    const preshiNoResponse = !tsBlocked && window.PreshiSkills?.suppressesResponse?.(
-      state, effectiveActor, target, effectiveCard);
+    const preshiNoResponse = !tsBlocked && (window.PreshiSkills?.suppressesResponse?.(state, effectiveActor, target, effectiveCard) || window.DemonCastleGuySkills?.suppressesResponse?.(state, effectiveActor, target, effectiveCard)); // 642 霸龙斩：黑牌数逐目标实时判定
     // 时停标记：被时停的角色不可响应（与女王威压同一并入点）。
     const timeStopNoResponse = window.MieryulaTimeStop?.suppressesResponse?.(target)
       || window.MieryulaTimeStop?.suppressesResponse?.(effectiveActor);

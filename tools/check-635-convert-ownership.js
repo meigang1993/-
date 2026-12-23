@@ -86,7 +86,7 @@ check("A5 635 公告 / 三处记忆 / catalog 登记 / 475 计数 941 / lives 72
   && has(f.recent, "只保留本条最新内容")
   && ["check-635-convert-ownership.js", "check-635-injects.js",
     "test-635-convert-ownership-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 948")
+  && has(f.audit475, "C.tests.length === 955")
   && has(f.audit475, "lives.length === 728")
   && has(f.audit475, "635 卡牌归属续查：登记 3 项")
   && has(f.codeload, "公告 1 期 1 条最新内容（hall bundle）")
@@ -99,7 +99,7 @@ check("A5 635 公告 / 三处记忆 / catalog 登记 / 475 计数 941 / lives 72
   && ["淫技技师手套", "疯狂射击", "鬼王扑克", "魅魔钢叉", "刺客胶衣", "无脑冲撞"]
     .every(x => has(f.live, x))
   && has(f.live, "635 convertAs 产物归属继承真实浏览器实机")
-  && has(f.html, "20260915-701") && has(f.pkg, '"version": "26.0915.701"'));
+  && has(f.html, "20260915-713") && has(f.pkg, '"version": "26.0915.713"'));
 
 check("A6 既有纪律无回归：189 行安全拆分 / 628 公告清理 / 633 与 634 护栏在位",
   has(f.lineCount, "const HARD = 189;")

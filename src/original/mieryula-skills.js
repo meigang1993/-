@@ -29,16 +29,7 @@ window.MieryulaSkills = (() => {
   // ------------------------------------------------------- 渴血杀戮（主动）
   // 可选牌名：全部正式【杀】牌（与温蒂【解答迷惑】的牌池同源）。
   function slashPool(state) {
-    const byName = new Map();
-    const codex = window.GameData?.cardCodex || [];
-    const sources = codex.length ? codex
-      : [...(state?.deck || []), ...(state?.explore?.earned?.cards || [])];
-    sources.filter(card => card.type === "slash" && !card._skill
-      && !card.virtual && !card.temporary).forEach(card => {
-      if (!byName.has(card.name)) byName.set(card.name, card);
-    });
-    return [...byName.values()]
-      .sort((a, b) => a.name.localeCompare(b.name, "zh-Hans-CN"));
+    return window.BattleCommonHelpers.uniqueCardPool(state, "slash");
   }
   // 本回合每项限一次：已选过的牌名不再出现在选项里。
   function availableSlashNames(state, actor) {

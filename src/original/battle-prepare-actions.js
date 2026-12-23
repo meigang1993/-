@@ -76,6 +76,21 @@ function chooseMannyWeapon(weaponId) {
   MannySkills.activateArmory(state, actor, weaponId); BattleSystem.checkEnd(state);
   render(); setTimeout(() => persist({ battleOperation: true }), 0);
 }
+// 642【龙眼双刃斧】：玩家侧选一张【杀】牌复制为临时牌 / 本回合不发动。
+function chooseGuyAxeCard(index) {
+  const b = state.battle, actor = b && BattleSystem.active(b);
+  if (!b?.guyAxePicker || !actor || actor.uid !== b.guyAxePicker.uid) return;
+  if (!window.DemonCastleGuySkills?.chooseAxe?.(state, actor, index)) return;
+  BattleSystem.checkEnd(state);
+  render(); setTimeout(() => persist({ battleOperation: true }), 0);
+}
+function chooseGuyAxeSkip() {
+  const b = state.battle, actor = b && BattleSystem.active(b);
+  if (!b?.guyAxePicker || !actor) return;
+  b.guyAxePicker = null;
+  actor.usedDragonEyeAxe = true;
+  render(); setTimeout(() => persist({ battleOperation: true }), 0);
+}
 function chooseWendyTutorCard(name) {
   if (!state.battle?.wendyTutorPicker || state.battle.wendyTutorPicker.cardName) return;
   if (WendyCadicisSkills.chooseTutorCard(state, name)) render();

@@ -1,22 +1,8 @@
 // 【魔王军枪炮师杰明】核心：离子导弹蓄力、三技能卡执行、火龙火箭筒存储。
 // 由 tenri-jamin-skills.js 聚合；装配点显式抛错，本文件必须先于主文件加载。
 window.TenriJaminCore = (() => {
-  const MAX_CHARGE = 4;
-  const alive = unit => !!unit && unit.hp > 0;
-  const U = () => window.CardUtils;
-  const isJamin = unit => unit?.ai === "tenri_jamin" || unit?.id === "tenri_jamin";
-  const hasSkill = (unit, name) => (unit?.skills || []).some(skill => skill.name === name);
-  const equipped = (state, unit, name) => !!window.RelicSystem?.hasEquipped?.(state, unit, name);
-  const stat = (unit, key) => (unit?.stats?.[key] || 0) + (key === "attack" ? (unit?.tempAttack || 0) : key === "magic" ? (unit?.tempMagic || 0) : 0);
-  const log = (state, text) => window.BattleLog?.add?.(state, text);
-  const line = (state, unit, key, target) => window.BattleLines?.skill?.(state, unit, key, target);
-  const foesOf = (state, unit) => unit?.side === "ally" ? (state?.battle?.enemies || []) : (state?.battle?.allies || []);
-  const visibleHand = unit => (unit?.hand || []).filter(card => card && !card._pendingDraw && !card.virtual);
-  const killCards = unit => visibleHand(unit).filter(card => U()?.isKillCard?.(card));
-  const topHp = units => (units || []).filter(alive).sort((a, b) => b.hp - a.hp)[0] || null;
-  const intentMax = unit => Math.min(99, Math.max(1, (unit?.stats?.bloodlust || 1) + (unit?.intentMaxBonus || 0)));
-  const markStatus = (unit, name) => { unit.statuses ||= []; if (!unit.statuses.includes(name)) unit.statuses.push(name); };
-  const unmarkStatus = (unit, name) => { if (Array.isArray(unit?.statuses)) unit.statuses = unit.statuses.filter(x => x !== name); };
+  const { MAX_CHARGE, alive, U, isJamin, hasSkill, equipped, stat, log, line,
+    foesOf, visibleHand, killCards, topHp, intentMax, markStatus, unmarkStatus, stopped } = window.BattleCommonHelpers.jamin;
   // damageTypes 必须显式给：属性判定只认牌名字样 / 雷杀·感电等关键词，
   // 「离子导弹」不在兜底正则里，此前被判成物理属性，雷属性克制与特效全丢。
   const missileCard = () => ({ name: "离子导弹", type: "skill", magicDamage: true,

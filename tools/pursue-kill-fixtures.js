@@ -29,14 +29,14 @@ window.RuinsRelicEffects = { missileLauncherBlock: () => true };
 
 [
   "gaianis-amulet-skills.js", "holy-eagle-sword-skills.js",
-  "hp-value.js", "economy-config.js", "data-cards.js", "card-utils.js", "witherer-relic-skills.js",
+  "hp-value.js", "battle-response-rule.js", "economy-config.js", "data-cards.js", "card-utils.js", "witherer-relic-skills.js",
   "witherer-skills.js", "nonoka-new-moon-skills.js", "nonoka-loki-skills.js",
   "battle-ai-helpers.js", "battle-ai-tactics.js", "battle-ai-slash-planner.js",
   "battle-ai-skill-helpers.js", "battle-ai-skill-evaluation.js",
   "battle-ai-skill-moves.js", "battle-ai-skill-planner.js", "battle-ai.js",
   "battle-status-card-registry.js", "battle-status-card-storage.js", "battle-status-card-triggers.js", "battle-status-cards.js",
   "battle-draw-feedback.js", "battle-turn-state.js", "battle-combat-visuals.js",
-  "skill-once-per-turn.js", "mieryula-time-stop.js", "mieryula-tactic-immunity.js", "mieryula-skills.js", "battle-playability-registries.js", "battle-card-playability-hand.js", "battle-card-playability.js", "battle-combat-targeting.js",
+  "skill-once-per-turn.js", "mieryula-time-stop.js", "mieryula-tactic-immunity.js", "mieryula-skills.js", "battle-playability-registries.js", "battle-card-playability-hand.js", "battle-card-playability-cost.js", "battle-card-playability.js", "battle-combat-targeting.js",
   "battle-reaction-queue-store.js",
   "battle-reaction-queue-run.js",
   "battle-reaction-queue.js",

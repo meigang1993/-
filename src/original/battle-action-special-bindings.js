@@ -31,6 +31,21 @@ window.BattleActionSpecialBindings = (() => {
         chooseCatherineReceiver(null);
       },
     );
+    // 642【龙眼双刃斧】：选一张【杀】牌复制 / 不发动。
+    document.querySelectorAll("[data-guy-axe]").forEach(button => {
+      button.onpointerdown = event => {
+        event.preventDefault();
+        event.stopPropagation();
+        chooseGuyAxeCard(Number(button.dataset.guyAxe));
+      };
+    });
+    document.querySelectorAll("[data-guy-axe-skip]").forEach(button => {
+      button.onpointerdown = event => {
+        event.preventDefault();
+        event.stopPropagation();
+        chooseGuyAxeSkip();
+      };
+    });
     document.querySelectorAll("[data-mieryula-slash]").forEach(button => {
       button.onpointerdown = event => {
         event.preventDefault();

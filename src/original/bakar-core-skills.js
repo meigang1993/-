@@ -33,17 +33,7 @@ window.BakarCoreSkills = (() => {
     });
   }
 
-  function takeUsedCard(actor, card) {
-    if (card.virtual || card._skipHandMove || card.void
-      || card.copiedByEdis || card.temporary) return null;
-    const entity = card._entitySourceCard || card;
-    const zone = actor.pileStats || actor;
-    for (const pile of ["discard", "consumed"]) {
-      const index = zone?.[pile]?.indexOf(entity) ?? -1;
-      if (index >= 0) return zone[pile].splice(index, 1)[0];
-    }
-    return null;
-  }
+  const { takeUsedCard } = window.BattleCommonHelpers;
 
   function captureInvasion(state, actor, card) {
     allUnits(state.battle)

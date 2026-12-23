@@ -36,16 +36,7 @@ window.WendySkills = (() => {
   }
 
   function tutorPool(state) {
-    const byName = new Map();
-    const codex = GameData.cardCodex || [];
-    const sources = codex.length
-      ? codex : [...(state?.deck || []), ...(state?.explore?.earned?.cards || [])];
-    sources.filter(card => card.type === "tactic" && !card._skill
-      && !card.virtual && !card.temporary).forEach(card => {
-      if (!byName.has(card.name)) byName.set(card.name, card);
-    });
-    return [...byName.values()]
-      .sort((a, b) => a.name.localeCompare(b.name, "zh-Hans-CN"));
+    return window.BattleCommonHelpers.uniqueCardPool(state, "tactic");
   }
 
   function tempCard(source) {

@@ -44,7 +44,7 @@ window.DungeonEnemyGroups = (() => {
       // 620 第二精英：赏金战与正常精英战保持同一固定组合（注意怪物位置）。
       four_general_mavica: window.GameDataDemonCastleMavicaGroup,
       demon_queen_ein: window.GameDataDemonCastleBossGroup,
-      breaker_besta: window.GameDataDemonCastleBestaGroup,
+      breaker_besta: window.GameDataDemonCastleBestaGroup, four_general_guy: window.GameDataDemonCastleGuyGroup,
       attack_helicopter: ["merca_tank", "attack_helicopter"],
       armored_carrier: ["merca_tank", "armored_carrier", "noble_soldier", "noble_soldier"],
       hilde: ["hilde"],
@@ -144,10 +144,10 @@ window.DungeonEnemyGroups = (() => {
     // 与 347 研究所两领主同款等概率随机；592 起 fixedGroup 只在自有池内解析。
     if (type === "boss") return fixedGroup(pool, diff, type, sample([
       window.GameDataDemonCastleBossGroup, window.GameDataDemonCastleBestaGroup], state), state);
-    // 571 普雷希 / 620 玛薇卡 / 633 凯西姆三组正式精英等概率随机，组合内 id 均在自有池。
+    // 571 普雷希 / 620 玛薇卡 / 633 凯西姆 / 642 盖伊四组正式精英等概率随机，组合内 id 均在自有池。
     if (type === "elite") return fixedGroup(pool, diff, type, sample([
       window.GameDataDemonCastleEliteGroup, window.GameDataDemonCastleMavicaGroup,
-      window.GameDataDemonCastleKasimGroup], state), state);
+      window.GameDataDemonCastleGuyGroup, window.GameDataDemonCastleKasimGroup], state), state);
     return [];
   }
   function ruinsEnemies(pool, diff, type, state) {

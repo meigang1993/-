@@ -61,7 +61,7 @@ window.BattleCardPlayability = deps => {
           : card?.armyOrder ? "军令状" : card?.queenMilk ? "魅魔女王母乳"
             : card?.ghoulBreast ? "尸女乳房"
               : card?.queenRapier ? "魔后刺剑" : card?.motherMilk ? "妈妈母乳"
-            : card?.alwenQueenMilk ? "阿娜温女王母乳" : card?.seaGodFork ? "海神之叉" : null;
+            : card?.alwenQueenMilk ? "阿娜温女王母乳" : card?.seaGodFork ? "海神之叉" : card?.dragonEyeAxe ? "龙眼双刃斧" : card?.dragonQueenMilk ? "霸龙女王母乳" : null;
   function activeRelicUnavailable(actor, card, battle) {
     const relic = activeRelicOf(card);
     if (!relic) return false;
@@ -158,7 +158,7 @@ window.BattleCardPlayability = deps => {
     if (actor.ref === "loki" && card.type === "tactic" && !card._skill) return false;
     if (window.CharacterSkillAccess?.canActor
       && !window.CharacterSkillAccess.canActor(battle, actor, card)) return false;
-    if (activeRelicUnavailable(actor, card, battle) || window.BattleCardPlayabilityKasim?.blocked?.(actor, card, battle)) return false;
+    if (activeRelicUnavailable(actor, card, battle) || window.BattleCardPlayabilityKasim?.blocked?.(actor, card, battle) || window.BattleCardPlayabilityGuy?.blocked?.(actor, card, battle)) return false;
     // 323 杰明三技能的玩家侧唯一入口都是技能栏按钮，各自在这里置灰：
     // 离子导弹蓄力未满 4、潜能爆发手中无【杀】或本回合已用过、卫星射线
     // 限定技已用过。敌方 AI 走 TenriJaminSkills.aiMove 自己结算，不经过这里。
@@ -175,8 +175,8 @@ window.BattleCardPlayability = deps => {
     if (card.withererTongueActive && (actor.intent || 0) > 0) return false;
     if (card.slime && (actor.intent || 0) <= 0) return false;
     if (actor.frozenSlash && deps.isKillCard(card) && !card?._skill) return false;
-    const intentFree = hasNoIntentCost(actor, card)
-      || window.AngelicaLukaSkills?.canPayIntentWithRage?.(actor, card);
+    const intentFree = hasNoIntentCost(actor, card) || window.AngelicaLukaSkills?.canPayIntentWithRage?.(actor, card)
+      || window.DemonCastleGuySkills?.freeIntentPossible?.(actor, card, battle); // 642 霸龙斩：目标未知只放行置灰，免淫气按指定目标判
     return !(deps.isKillCard(card) && !card.virtual && !intentFree && (actor.intent || 0) <= 0);
   }
 

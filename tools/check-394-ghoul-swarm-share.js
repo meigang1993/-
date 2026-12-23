@@ -7,6 +7,9 @@ const REVERT = process.env.REVERT || "";
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 const files = {
   core: read("tenri-ghoul-core.js"),
+  // 642 二轮消重：scheduleDeferredShares 的实现收口到共享 helper，护栏与
+  // REVERT 注入必须同时覆盖 helper，否则「只调度不激活」的反向验证改不到真实代码。
+  helpers: read("battle-common-helpers.js"),
   bundle: fs.readFileSync(path.join(__dirname, "..", "publish", "bundles", "battle-skills.min.js"), "utf8"),
   attackFlow: read("battle-combat-attack-flow.js"),
   shareQueue: read("hoshino-kaiichi-share-queue.js"),
@@ -29,11 +32,10 @@ const revert = {
   },
   noSchedule: () => {
     files.core = files.core.replace(/      scheduleDeferredShares\(state, (?:battle|b)\);\n/g, "");
-    files.bundle = files.bundle.replace(",scheduleDeferredShares(e,s)", "")
-      .replace(",scheduleDeferredShares(e,a)", "");
+    files.bundle = files.bundle.replace(/,scheduleDeferredShares\([a-z],[a-z]\)/g, "");
   },
   eagerActivate: () => {
-    files.core = files.core.replace(
+    files.helpers = files.helpers.replace(
       "    window.HoshinoKaiichiShareQueue?.(deps)?.scheduleShare?.(state);",
       "    window.HoshinoKaiichiShare?.(deps)?.activateShare?.(state);");
   },
@@ -57,7 +59,7 @@ const T = (name, ok) => {
   total += 1; if (ok) pass += 1;
   console.log(`${ok ? "OK  " : "FAIL"} ${name}`);
 };
-const c = files.core, b = files.bundle;
+const c = files.core, b = files.bundle, h = files.helpers;
 
 // ---------- 源码契约 ----------
 const iMain = c.indexOf("function beforeKillTargeted");
@@ -69,14 +71,15 @@ T("01 beforeKillTargeted 期间设 _deferSharePrompts 并在 finally 清除",
 T("02 resumeGhoulSwarm 续算链同样设/清 defer",
   iResume > 0 && /b\._deferSharePrompts = true;/.test(c.slice(iResume))
   && /finally \{\s*delete b\._deferSharePrompts;/.test(c.slice(iResume)));
-T("03 两处驱动结束后都调 scheduleDeferredShares",
-  (c.match(/scheduleDeferredShares\(state, (?:battle|b)\);/g) || []).length === 2);
-T("04 只调度不立即激活：helper 内不得出现 activateShare（会同步置锁再吞主杀）",
-  iHelper > 0 && /scheduleShare\?\.\(state\)/.test(c.slice(iHelper, c.indexOf("// 解锁后补跑")))
-  && !/activateShare/.test(c.slice(iHelper, c.indexOf("// 解锁后补跑"))));
-T("05 helper 传工厂所需 alive / allUnits",
-  /alive: unit => !!unit && unit\.hp > 0/.test(c)
-  && /allUnits: field => \(field\?\.allies \|\| \[\]\)\.concat\(field\?\.enemies \|\| \[\]\)/.test(c));
+T("03 两处驱动结束后都调 scheduleDeferredShares（薄封装转发不计入）",
+  (c.match(/^\s+scheduleDeferredShares\(state, (?:battle|b)\);$/gm) || []).length === 2
+  && /window\.BattleCommonHelpers\.scheduleDeferredShares\(state, battle\);/.test(c));
+T("04 只调度不立即激活：共享 helper 内不得出现 activateShare（会同步置锁再吞主杀）",
+  iHelper > 0 && /BattleCommonHelpers\.scheduleDeferredShares/.test(c.slice(iHelper))
+  && /scheduleShare\?\.\(state\)/.test(h) && !/activateShare/.test(h));
+T("05 共享 helper 传工厂所需 alive / allUnits",
+  /alive: unit => !!unit && unit\.hp > 0/.test(h)
+  && /allUnits: field => \(field\?\.allies \|\| \[\]\)\.concat\(field\?\.enemies \|\| \[\]\)/.test(h));
 T("06 392 主循环 / 续算链的目标存活守卫仍在",
   /if \(!alive\(target\)\) break;/.test(c) && /if \(!alive\(target\)\) return;/.test(c));
 T("07 385 挂起 ghoulSwarmResume 与 392 技能载荷排除仍在",
@@ -89,8 +92,7 @@ T("07 385 挂起 ghoulSwarmResume 与 392 技能载荷排除仍在",
 // 装配顺序也纳入产物同源判据。
 T("08 压缩产物同源：4 处 defer（百眼驱动+续算 / 群尸主循环+续算）与两处 helper 调度都在",
   (b.match(/_deferSharePrompts=!0/g) || []).length === 4
-  && /scheduleDeferredShares\(e,s\)/.test(b)
-  && /scheduleDeferredShares\(e,a\)/.test(b)
+  && (b.match(/,scheduleDeferredShares\([a-z],[a-z]\)/g) || []).length === 4
   && /HoshinoKaiichiShareQueue/.test(b)
   && b.indexOf("RuinsWithererHundredEyes=") > 0
   && b.indexOf("RuinsWithererHundredEyes=") < b.indexOf("window.RuinsWithererSkills="));

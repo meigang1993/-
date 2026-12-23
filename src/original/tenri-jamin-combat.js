@@ -1,26 +1,9 @@
 // 【魔王军枪炮师杰明】战斗侧：卫星射线每回合雷伤与死亡转移、战地功勋乘区、
 // 火龙火箭筒准备阶段齐射、嘲讽 / 支援两张掉落牌。由 tenri-jamin-skills.js 聚合。
 window.TenriJaminCombat = (() => {
-  const MAX_CHARGE = 4;
-  const alive = unit => !!unit && unit.hp > 0;
-  const U = () => window.CardUtils;
-  const isJamin = unit => unit?.ai === "tenri_jamin" || unit?.id === "tenri_jamin";
-  const hasSkill = (unit, name) => (unit?.skills || []).some(skill => skill.name === name);
-  const equipped = (state, unit, name) => !!window.RelicSystem?.hasEquipped?.(state, unit, name);
-  const stat = (unit, key) => (unit?.stats?.[key] || 0) + (key === "attack" ? (unit?.tempAttack || 0) : key === "magic" ? (unit?.tempMagic || 0) : 0);
-  const log = (state, text) => window.BattleLog?.add?.(state, text);
-  const line = (state, unit, key, target) => window.BattleLines?.skill?.(state, unit, key, target);
-  const foesOf = (state, unit) => unit?.side === "ally" ? (state?.battle?.enemies || []) : (state?.battle?.allies || []);
-  const visibleHand = unit => (unit?.hand || []).filter(card => card && !card._pendingDraw && !card.virtual);
-  const killCards = unit => visibleHand(unit).filter(card => U()?.isKillCard?.(card));
-  const topHp = units => (units || []).filter(alive).sort((a, b) => b.hp - a.hp)[0] || null;
-  const intentMax = unit => Math.min(99, Math.max(1, (unit?.stats?.bloodlust || 1) + (unit?.intentMaxBonus || 0)));
-  const markStatus = (unit, name) => { unit.statuses ||= []; if (!unit.statuses.includes(name)) unit.statuses.push(name); };
-  const unmarkStatus = (unit, name) => { if (Array.isArray(unit?.statuses)) unit.statuses = unit.statuses.filter(x => x !== name); };
-  // 时停：射线每回合雷伤 / 火箭筒齐射都在「被标记者的准备阶段」结算，而技能
-  // 归属方是施加者（杰明 / 存储牌持有者）。通用中枢按当前行动单位判时停拦不到，
-  // 须在此按归属方显式守卫；施加者已离场的安全代理不带时停标记，不受影响。
-  const stopped = unit => !!window.MieryulaTimeStop?.isSkillDisabled?.(unit);
+  const { MAX_CHARGE, alive, U, isJamin, hasSkill, equipped, stat, log, line,
+    foesOf, visibleHand, killCards, topHp, intentMax, markStatus, unmarkStatus, stopped } = window.BattleCommonHelpers.jamin;
+  // 时停守卫由共用判据提供（施加者已离场的安全代理不带时停标记）。
   // 显示雷/火属性：牌名「卫星射线」「火龙火箭筒」不在属性判定的兜底正则里，
   // 不显式给 damageTypes 会被判成物理，火伤翻倍 / 雷伤克制等全都不生效。
   const rayCard = () => ({ name: "卫星射线", type: "skill", magicDamage: true,

@@ -7,15 +7,7 @@ window.FloraSkills = (() => {
   const stat = (unit, key) => (unit.stats?.[key] || 0)
     + (key === "attack" ? (unit.tempAttack || 0)
       : key === "magic" ? (unit.tempMagic || 0) : 0);
-  function discardOne(state, actor, target) {
-    const index = target.hand.findIndex(card => !card._pendingDraw);
-    if (index < 0) return;
-    const discarded = target.hand.splice(index, 1)[0];
-    window.BattleCards?.put(state.battle, target, discarded, "discard",
-      { forcedDiscard: true });
-    window.BattleLog.add(state,
-      `${actor.name} 的刺杀弃置${target.name}一张${discarded.name}。`);
-  }
+  const { discardOne } = window.BattleCommonHelpers;
   function dodgeAsFlash(state, target, actor, card, deps, excluded = [],
     canUse = null) {
     if (!target?.skills?.some(skill => skill.name === "神速之翼")) return null;

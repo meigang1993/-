@@ -5,14 +5,7 @@ window.AbeMikeSkills = (() => {
   const stat = (u, k) => (u.stats?.[k] || 0) + (k === "attack" ? (u.tempAttack || 0) : k === "magic" ? (u.tempMagic || 0) : 0);
   const topCard = (state, unit) => { window.BattlePileStats?.reshuffle(unit, cards => window.GameRandom.shuffle(cards, state)); return unit.deck.pop() || null; };
   const reveal = (state, title, cards) => state.battle.animQueue?.push({ type: "revealCards", id: window.GameRandom.id("rv"), title, cards: cards.map(c => ({ ...c })) });
-  function discardRandom(state, unit) {
-    const cards = visible(unit);
-    if (!cards.length) return null;
-    const card = window.GameRandom.sample(cards, state);
-    unit.hand.splice(unit.hand.indexOf(card), 1);
-    window.BattleCards?.put(state.battle, unit, card, "discard", { forcedDiscard: true });
-    return card;
-  }
+  const { discardRandom } = window.BattleCommonHelpers;
   function prepare(state, unit, damage) {
     if (unit.ai !== "abe_mike") return false;
     const shown = window.GameRandom.sample(visible(unit), state);
@@ -38,18 +31,7 @@ window.AbeMikeSkills = (() => {
         });
       }
     });
-    if (actions.length && window.BattleReactionQueue?.enqueue?.(state, actions)) {
-      window.BattleReactionQueue.flush(state, damage);
-    } else {
-      actions.forEach(action => damage(
-        state,
-        state.battle.allies.find(target => target.uid === action.targetUid),
-        action.amount,
-        action.source,
-        unit,
-        action.card,
-      ));
-    }
+    window.BattleCommonHelpers.dispatchDamageActions(state, unit, actions, damage);
     return true;
   }
   function dragonSlashMove(actor) {

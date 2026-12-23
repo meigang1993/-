@@ -1,9 +1,12 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const { install } = require("./dedup-shared-bootstrap");
 const { sharedFileNames } = require("./publish-bundle-shared.js");
 
 function load(publish, file, context) {
+  // 642 二轮消重：消费方顶层解构 window.LedgerHash 等，装配前先补共享模块。
+  if (!context.LedgerHash) install(context);
   const code = fs.readFileSync(path.join(publish, file), "utf8");
   vm.runInNewContext(code, context, { filename: file });
 }

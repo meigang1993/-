@@ -42,8 +42,11 @@ global.window = {
     },
   },
 };
+// 642 二轮消重：自定义 window 桩后按 bundle 顺序补齐 5 个共享模块（幂等）。
+require("./dedup-shared-bootstrap").install();
 require("../src/original/game-random.js");
 require("../src/original/hp-value.js");
+require("../src/original/battle-response-rule.js");
 require("../src/original/witherer-relic-skills.js");
 require("../src/original/witherer-skills.js");
 require("../src/original/battle-thunder-hammer-response.js");

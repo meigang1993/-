@@ -13,6 +13,10 @@ window.BattleCombatAttackFlow = (api, values) => {
       state.battle.opheliaGuardRedirectUid = null;
       state.battle.opheliaGuardRepeats = 0;
     }
+    // 642【霸龙斩】：指定目标时红色牌数压制则本次【杀】不消耗淫气；
+    // 淫气耗尽且压制不成立时判使用失败，避免白打一张实体杀。
+    window.DemonCastleGuySkills?.markFreeIntent?.(state, actor, target, card);
+    if (window.DemonCastleGuySkills?.rejectUnpaidSlash?.(state, actor, target, card)) return;
     // 488 龙人剑士【剑心】：展示后本回合同色牌不可响应，与既有
     // _tempIgnoreResponse 同口径，clearPlayFlags 会随结算清理，不污染共享牌堆。
     if (!card.ignoreResponse && window.DemonCastleSkills?.swordHeartActive?.(actor, card)) {

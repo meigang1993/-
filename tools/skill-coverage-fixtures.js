@@ -63,6 +63,8 @@ function createState() {
 
 function installGlobals() {
   global.window = global;
+  // 642 二轮消重：共享 helper 先于任何消费方装配（幂等，与 bundle 顺序同口径）。
+  require("./dedup-shared-bootstrap").install();
   load("./src/original/game-random.js");
   window.BattleLog = { add(state, message) { (state.log ||= []).push(message); } };
   window.BattleLines = { skill(state, unit, name) { (state.skillLines ||= []).push(`${unit?.name || "unit"}:${name}`); } };
@@ -103,6 +105,8 @@ function installGlobals() {
 
 function loadRuntime() {
   [
+    "battle-common-helpers.js", "battle-play-phase-hooks.js", "ledger-hash.js",
+    "tenri-content-registry.js", "unlock-event-view.js",
     "economy-config.js", "data-cards.js", "card-utils.js", "card-ownership.js", "card-art.js", "data-characters-core.js",
     "data-characters-extra.js", "data-future-characters.js", "data-new-characters.js", "data-characters.js",
     "data-future-orc-enemies.js", "data-bakar-enemy.js", "data-future-enemies.js",

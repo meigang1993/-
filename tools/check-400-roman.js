@@ -335,6 +335,7 @@ ctx.BattleCards = { putMany: (b, u, cards) => { (b.discarded ||= []).push(...car
 ctx.BattleRuntimeHelpers = { handLimit: u => u?.stats?.handLimit || 5 };
 ctx.SakuraRisaSkills = { pendingRevival: u => !!u?._pendingRevival };
 vm.createContext(ctx);
+vm.runInContext(src("src/original/battle-common-helpers.js"), ctx);
 vm.runInContext(src("src/original/data-roman.js"), ctx);
 vm.runInContext(src("src/original/roman-rage.js"), ctx);
 vm.runInContext(src("src/original/roman-skills.js"), ctx);

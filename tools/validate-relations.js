@@ -40,6 +40,9 @@ context.window = context;
   "data.js",
   "data-future-relics.js",
   "relics.js",
+  // 642 二轮消重：两份 ledger 的 hash / legacyKey 收口到 LedgerHash，
+  // 本夹具直调源文件装配，必须先装共享模块，否则解构 window.LedgerHash 直接抛错。
+  "ledger-hash.js",
   "bounty-ledger.js",
   "receipt-ledger.js",
   "unlock-event-progress.js",

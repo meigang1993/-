@@ -5,7 +5,7 @@ window.AppRuntimeRecovery = (() => {
     "handReveal", "thunderHammer", "dimensionTransfer", "opheliaGuard",
     "cadicisResponsibility", "wendyTutorPicker", "ailengDrillPicker", "catherineStealPicker",
     "mieryulaBloodthirstPicker", "romanRagePicker",
-    "mannyArmoryPicker", "gerdaComfort", "kaiichiShare", "newMoonShare",
+    "mannyArmoryPicker", "guyAxePicker", "gerdaComfort", "kaiichiShare", "newMoonShare",
     "millerShare", "supportHandoff", "discardPick", "noaCharmDiscard", "pendingVictory", "pendingDefeat",
     "victoryScreen", "defeat", "testComplete",
   ];

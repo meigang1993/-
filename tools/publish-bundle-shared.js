@@ -12,6 +12,22 @@
 //   1) 零依赖、纯声明式，重复执行幂等（后加载的覆盖先加载的，内容相同）；
 //   2) 在每个引用它的 bundle 中排在所有消费方之前（顺序即装配依赖）。
 const SHARED_SOURCES = [
+  // 642 二轮：战斗侧共用 helper 消重；battle-rules 与 battle-skills 各自装配一份，
+  // 纯声明式、重复执行幂等，由下方 consumers 保证排在所有消费方之前。
+  {
+    file: "battle-common-helpers.js",
+    consumers: [
+      "abe-mike-skills.js", "bondi-skills.js", "ruins-grunt-skills.js",
+      "bakar-core-skills.js", "catherine-absorb-skills.js",
+      "battle-card-active-relics-core.js", "witherer-relic-skills.js",
+      "demon-castle-kasim-common.js", "demon-castle-mavica-card-effects.js",
+      "flora-skills.js", "flora-speed-assault.js",
+      "mieryula-skills.js", "wendy-skills.js",
+      "roman-rage.js", "roman-skills.js",
+      "ruins-witherer-hundred-eyes.js", "tenri-ghoul-core.js",
+      "tenri-jamin-combat.js", "tenri-jamin-core.js",
+    ],
+  },
   // 统一 HP 数值清洁：恢复/扣血/飘字的消费方横跨 startup、battle-rules、
   // battle-skills、battle-presentation。纯声明式、重复执行幂等，运行时才调用。
   {
@@ -63,7 +79,13 @@ const SHARED_SOURCES = [
 // 它们不需要打进多个包，因此不进 SHARED_SOURCES，但仍要参与顺序校验和夹具护栏
 // ——否则一旦有人调整清单顺序，或某个 node 夹具只加载消费方，就会直接炸。
 const ORDER_DEPENDENCIES = [
-  {
+  // 642 二轮克隆消重拆出的 4 个单包共用模块。
+  { file: "battle-play-phase-hooks.js", consumers: ["battle-share-flow.js", "battle-turn-input.js"] },
+  { file: "ledger-hash.js", consumers: ["bounty-ledger.js", "receipt-ledger.js"] },
+  { file: "tenri-content-registry.js", consumers: [
+    "data-tenri-eva-content.js", "data-tenri-jamin-content.js", "data-tenri-pakiki-content.js"] },
+  { file: "unlock-event-view.js", consumers: [
+    "new-character-unlock-events.js", "recruit-unlock-events.js"] },  {
     file: "ui-selection-tip.js",
     consumers: ["ui-hand-view.js"],
   },

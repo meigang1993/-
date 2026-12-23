@@ -113,14 +113,14 @@ check("A5 4 项属性强化 100 次：MAX_LEVEL / cleanLevel / 面板提示 / Se
   && has(f.localChar, "if (levels[key] >= enhance.MAX_LEVEL) return outcomes.rejected;")
   && has(f.store, "window.CharacterEnhance?.normalize?.(c)"));
 
-check("A6 同步口径：版本戳 701 / 公告 637 一期一条 / catalog 948 / 475 计数 / 三处记忆 / 实机 / 189 行",
-  has(f.html, "20260915-701") && has(f.pkg, '"version": "26.0915.701"')
+check("A6 同步口径：版本戳 701 / 公告 637 一期一条 / catalog 953 / 475 计数 / 三处记忆 / 实机 / 189 行",
+  has(f.html, "20260915-713") && has(f.pkg, '"version": "26.0915.713"')
   && has(f.recent, "window.UpdateNoticeRecent = [{ title:")
   && has(f.recent, "window.UpdateNoticeRecent = [{")
   && has(f.catalog, '"check-637-hit-judge-death.js",')
   && has(f.catalog, '"check-637-injects.js",')
   && has(f.catalog, '"test-637-hit-judge-death-live.js",')
-  && has(f.audit475, "C.tests.length === 948")
+  && has(f.audit475, "C.tests.length === 955")
   && has(f.agents, "637 死亡结算 × 受击判定复查")
   && has(f.diary, "## §637")
   && has(f.english, "637 death settlement")

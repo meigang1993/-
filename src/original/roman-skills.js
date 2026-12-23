@@ -23,11 +23,7 @@ window.RomanSkills = (() => {
   const line = (state, unit, name) => window.BattleLines?.skill?.(state, unit, name);
   const handLimit = unit => window.BattleRuntimeHelpers?.handLimit?.(unit)
     ?? Math.max(0, unit?.stats?.handLimit || 0);
-  const visibleHand = unit => (unit?.hand || [])
-    .filter(c => c && !c._pendingDraw);
-  const intentMax = unit => Math.min(99, Math.max(1,
-    (unit?.stats?.bloodlust || 1) + (unit?.intentMaxBonus || 0)));
-  const isRoman = unit => !!unit && unit.ref === "roman" && unit.hp > 0;
+  const { visibleHand, intentMax, isRoman } = window.BattleCommonHelpers;
   const isSpecialSkin = (state, unit) => {
     const skin = window.SkinSystem?.byId?.(state?.equippedSkins?.roman)
       || window.SkinSystem?.byId?.(state?.testSkins?.roman);

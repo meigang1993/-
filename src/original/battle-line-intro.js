@@ -54,6 +54,22 @@ window.BattleLineIntro = ({ showMany, showPages, lineOf, lineKeyOf, refsOf }) =>
     ];
   }
 
+  // 642 四大将盖伊 × 安洁莉卡：用户稿特殊对话（逐气泡交换）。
+  function guyAngelicaIntro(angelica, guy) {
+    return [
+      { unit: angelica, text: "盖伊，又见面了，一决胜负吧！" },
+      { unit: guy, text: "真是不死心的家伙，上次又打了平手，这次还来？" },
+      { unit: angelica, text: "你好像一直放水，明明你很强啊，连魔王和魔后都不是你对手。" },
+      { unit: guy, text: "本王宝贝儿子喜欢你，使出全力怕不小心把你打死。" },
+      { unit: angelica, text: "明明知道我是魅魔，还追求我，魅魔没有一个是干净的，除非是看上了老子的身体！" },
+      { unit: guy, text: "谁知道呀，现在不要这么多废话，要打就打，我赶时间。" },
+      { unit: angelica, text: "这次能用真正的实力和我战斗吗？" },
+      { unit: guy, text: "不能，艾恩交代过不能伤害你们。如果你们能胜过我四分之一实力，我把虚龙剑送给你。" },
+      { unit: angelica, text: "你确定？那可是你龙族传家宝。" },
+      { unit: guy, text: "传家宝？哼，这个可不是什么好东西，开打吧！" },
+    ];
+  }
+
   function pauseItems(state, items) {
     clearTimeout(introAutoTimer);
     const wait = new Promise(resolve => { introResolve = resolve; });
@@ -93,12 +109,14 @@ window.BattleLineIntro = ({ showMany, showPages, lineOf, lineKeyOf, refsOf }) =>
     const besta = battle?.allies?.find(ally => ally.ref === "besta" && ally.hp > 0);
     const bakaar = battle?.enemies?.find(enemy => enemy.id === "demon_king_bakaar" && enemy.hp > 0);
     const jamin = battle?.enemies?.find(enemy => enemy.ai === "tenri_jamin" && enemy.hp > 0);
+    const guy = battle?.enemies?.find(enemy => enemy.id === "four_general_guy" && enemy.hp > 0);
     const preshi = battle?.enemies?.find(enemy => enemy.id === "four_general_preshi" && enemy.hp > 0);
     const ein = battle?.enemies?.find(enemy => enemy.id === "demon_queen_ein" && enemy.hp > 0);
     const bestaBoss = battle?.enemies?.find(enemy => enemy.id === "breaker_besta" && enemy.hp > 0);
     if (lokar && bestaBoss) return showExchange(state, withQueue(window.DemonCastleBestaSkills.lokarIntro(bestaBoss, lokar)));
     if (besta && ein) return showExchange(state, withQueue(window.DemonCastleBossSkills.bestaIntro(ein, besta)));
     if (besta && preshi) return showExchange(state, withQueue(window.DemonCastleEliteSkills.bestaIntro(preshi, besta)));
+    if (angelica && guy) return showExchange(state, withQueue(guyAngelicaIntro(angelica, guy)));
     if (angelica && jamin) return showExchange(state, withQueue(jaminIntro(angelica, jamin)));
     if (angelica && edis) return showExchange(state, withQueue(edisIntro(angelica, edis)));
     if (besta && bakaar) return showExchange(state, withQueue(bakaarBestaIntro(bakaar, besta)));

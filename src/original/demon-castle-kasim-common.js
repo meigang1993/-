@@ -60,25 +60,14 @@ window.DemonCastleKasimCommon = (() => {
       api.specials.healUnit(state, actor, unit, card);
       return H().clean(H().hp(unit) - before);
     }
-    const h = H(), pushFloat = window.BattleSystem?.pushFloat;
+    const h = H();
     const v = h.clean(amount), cap = h.healCap(unit, v);
     // beforeHeal 返回的是「修正后的治疗量」而非可恢复量，直接拿来写战报会出现
     // 满血缺口 200、目标值 240 却报「恢复240」的虚报（633 一轮已修过的老坑）。
     const modified = window.EnemySkills?.beforeHeal?.(
       state, unit, v, actor, card, window.BattleSystem?.damage);
     const healed = h.clean(modified == null ? cap : Math.min(cap, h.clean(modified)));
-    if (healed > 0) {
-      h.applyHeal(unit, healed);
-      window.BattleStats?.heal?.(state.battle, actor, healed);
-    }
-    window.BattleSystem?.pushFloat?.(state.battle, unit.uid, "heal", healed);
-    if (healed > 0) {
-      window.EnemySkills?.clearHolyScar?.(state, unit);
-      window.EnemySkills?.onHeal?.(state, window.BattleSystem?.draw);
-      window.ElranaAceNanaliSkills?.afterHeal?.(state, unit, api || {}, actor);
-      window.HitwellSkills?.afterHeal?.(state, unit, healed, { pushFloat });
-      window.BertisGerlotSkills?.refreshArrogance?.(state);
-    }
+    window.BattleCommonHelpers.applyHealAmount(state, actor, unit, healed, api, h);
     return healed;
   }
 

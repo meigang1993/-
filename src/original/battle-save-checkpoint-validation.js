@@ -2,7 +2,7 @@ window.BattleSaveCheckpointValidation = (() => {
   const blockingKeys = [
     "selectedCardIndex", "selectedCostCardIndex", "selectedSkillCard",
     "selectedBagIndexes", "pendingTargetUid", "pendingTargetUids",
-    "comboPartnerUid", "discardPick", "noaCharmDiscard", "handReveal", "mannyArmoryPicker",
+    "comboPartnerUid", "discardPick", "noaCharmDiscard", "handReveal", "mannyArmoryPicker", "guyAxePicker",
     "wendyTutorPicker", "ailengDrillPicker", "catherineStealPicker", "cadicisResponsibility",
     "mieryulaBloodthirstPicker", "romanRagePicker",
     "cadicisResponsibilityResume", "manualDodge", "manualDodgeResume",

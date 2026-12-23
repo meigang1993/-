@@ -35,6 +35,9 @@ window.BattleDamageResolutionModifiers = ({ deps }) => {
     // 无谋霸姬：手牌中没有战术牌时，米尔尤拉的实体牌与虚拟牌伤害翻倍。
     amount = window.MieryulaSkills?.modifyOutgoingDamage?.(
       state, effectiveActor, amount, effectiveCard) ?? amount;
+    // 642【远古记忆】：下一张造成战术牌伤害时翻倍（机制参考「蓄力」，可叠加）。
+    if (!tsBlocked) amount = window.DemonCastleGuySkills?.modifyOutgoingDamage?.(
+      state, effectiveActor, amount, effectiveCard) ?? amount;
     if (!effectiveCard?.skipDamageModify) {
       amount = window.EnemySkills?.modifyDamage(
         state, target, amount, effectiveCard) ?? amount;

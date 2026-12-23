@@ -132,15 +132,7 @@ window.RuinsGruntSkills = (() => {
         kind: "damage", actorUid: unit.uid, targetUid: target.uid,
         amount, source: "坦克炮弹", card,
       });
-    if (actions.length && window.BattleReactionQueue?.enqueue?.(state, actions)) {
-      window.BattleReactionQueue.flush(state, damage);
-    } else {
-      actions.forEach(action => damage(
-        state,
-        state.battle.allies.find(target => target.uid === action.targetUid),
-        action.amount, action.source, unit, action.card,
-      ));
-    }
+    window.BattleCommonHelpers.dispatchDamageActions(state, unit, actions, damage);
   }
 
   function endTurn(_state, unit) {

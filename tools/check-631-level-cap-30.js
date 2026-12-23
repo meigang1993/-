@@ -155,9 +155,9 @@ check("A7 631 公告 / 三处记忆 / catalog 登记 / 475 计数 928 / lives 71
   && has(f.english, "631 canon")
   && ["check-631-level-cap-30.js", "check-631-injects.js",
     "test-631-level-cap-30-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 948")
+  && has(f.audit475, "C.tests.length === 955")
   && has(f.audit475, "lives.length === 728")
-  && has(f.html, "20260915-701") && has(f.pkg, '"version": "26.0915.701"')
+  && has(f.html, "20260915-713") && has(f.pkg, '"version": "26.0915.713"')
   && ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "E1"]
     .every(x => has(f.live, `ck("${x}`))
   && has(f.live, "631 等级上限30级真实浏览器实机"));

@@ -15,11 +15,7 @@ window.RomanRage = (() => {
   const line = (state, unit, name) => window.BattleLines?.skill?.(state, unit, name);
   const unitOf = (b, uid) => b?.allies?.concat(b?.enemies || [])
     .find(u => u && u.uid === uid);
-  const visibleHand = unit => (unit?.hand || [])
-    .filter(c => c && !c._pendingDraw);
-  const intentMax = unit => Math.min(99, Math.max(1,
-    (unit?.stats?.bloodlust || 1) + (unit?.intentMaxBonus || 0)));
-  const isRoman = unit => !!unit && unit.ref === "roman" && unit.hp > 0;
+  const { visibleHand, intentMax, isRoman } = window.BattleCommonHelpers;
   // 入堆副本：先按 card-utils 的 _revertSnapshot 还原「获得即转换」的牌，
   // 再 clean 掉全部运行时下划线字段。直接 clean 会丢 _revertSnapshot，
   // 让【刺杀】这类转换产物混进牌库、原牌永久消失（card-utils 注释同款坑）。

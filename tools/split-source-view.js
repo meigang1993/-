@@ -12,6 +12,7 @@
 // 其它文件原样返回，读取路径可以是文件名或完整路径。
 const fs = require("fs");
 const path = require("path");
+const { install } = require("./dedup-shared-bootstrap");
 
 const DIR = path.resolve(__dirname, "..", "src", "original");
 const SUBS = Object.freeze({
@@ -24,6 +25,8 @@ const SUBS = Object.freeze({
 function sourceOf(file) {
   const p = String(file);
   const name = path.basename(p);
+  // 642 二轮消重：夹具按单文件装配时，先补齐 5 个共享模块（幂等）。
+  if (global.window) install(global.window);
   // 非拆分目标（文档、配置、其它源码）：按调用方给的路径原样读，绝不改写路径。
   if (!SUBS[name]) return fs.readFileSync(p, "utf8");
   const main = fs.readFileSync(path.join(DIR, name), "utf8");

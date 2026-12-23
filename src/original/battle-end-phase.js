@@ -19,6 +19,8 @@ window.BattleEndPhase = deps => {
       () => window.EnemySkills?.endTurn?.(state, unit, draw, combat.damage),
       // 591【魔后宝石】：敌方回合结束阶段核对本回合实体牌命中记录。
       () => window.DemonCastleBossSkills?.endTurn?.(state, unit),
+      // 642【狮子奋迅】：本回合出牌阶段用过【杀】则叠 1 枚「迅猛」标记。
+      () => window.DemonCastleGuySkills?.endTurn?.(state, unit),
       // 【火龙火箭筒】玩家侧「发动/跳过」面板要挂起整个结束阶段：
       // 吞掉 false 会让 cleanupTurn 在玩家决策前跑完（310 三轮实查真 BUG）。
       () => window.TenriJaminSkills?.endTurn?.(state, unit),

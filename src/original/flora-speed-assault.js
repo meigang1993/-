@@ -5,15 +5,7 @@ window.FloraSpeedAssault = (() => {
       : key === "magic" ? (unit.tempMagic || 0) : 0);
   const initialDraw = unit => Math.max(
     0, 4 + (unit.stats?.initialDraw || 0));
-  function discardOne(state, actor, target) {
-    const index = target.hand.findIndex(card => !card._pendingDraw);
-    if (index < 0) return;
-    const discarded = target.hand.splice(index, 1)[0];
-    window.BattleCards?.put(state.battle, target, discarded, "discard",
-      { forcedDiscard: true });
-    window.BattleLog.add(state,
-      `${actor.name} 的刺杀弃置${target.name}一张${discarded.name}。`);
-  }
+  const { discardOne } = window.BattleCommonHelpers;
   function use(state, actor, target, sourceCard, deps, ctx) {
     const endPhase = state.battle?.phase === 6;
     const usageKey = endPhase

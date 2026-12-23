@@ -1,11 +1,5 @@
 window.NewCharacterUnlockEvents = (() => {
-  const defeated = (state, id) => (state.defeatedElites || []).includes(id);
-  function eventView(key, state, title, ids, lines, note, button, action) {
-    return window.AdvDialogue.render({
-      key, title, cast: window.AdvDialogue.cast(state, ids), lines, note,
-      buttonAttribute: `data-${action}`, buttonText: button,
-    });
-  }
+  const { defeated, eventView } = window.UnlockEventView;
   function gerdaUnlock(state) {
     const lines = [
       ["兽人王邦迪", "你们打败了巴卡尔，兽人城终于有了重建的机会。"],

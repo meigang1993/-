@@ -3,18 +3,7 @@ window.WithererRelicSkills = (() => {
   const stat = (u, k) => (u.stats?.[k] || 0) + (k === "attack" ? (u.tempAttack || 0) : k === "magic" ? (u.tempMagic || 0) : 0);
   const sameSide = (b, u) => u?.side === "enemy" ? b.enemies : b.allies;
   const hasSkill = (u, name) => (u?.skills || []).some(s => s.name === name);
-  const teamOf = (battle, unit) => {
-    if (battle?.allies?.includes(unit)) return battle.allies;
-    if (battle?.enemies?.includes(unit)) return battle.enemies;
-    return null;
-  };
-  const validRelicActor = (state, actor, relic) => actor?.hp > 0
-    && !!teamOf(state?.battle, actor)
-    && !!window.RelicSystem?.hasEquipped?.(state, actor, relic);
-  const livingOpponent = (battle, actor, target) => {
-    const team = teamOf(battle, actor), targetTeam = teamOf(battle, target);
-    return target?.hp > 0 && !!team && !!targetTeam && team !== targetTeam;
-  };
+  const { teamOf, validRelicActor, livingOpponent } = window.BattleCommonHelpers;
   function canUseTongueActive(state, actor, target, useCard) {
     return validRelicActor(state, actor, "1124号长舌头")
       && livingOpponent(state?.battle, actor, target)

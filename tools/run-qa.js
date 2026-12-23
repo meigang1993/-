@@ -22,7 +22,10 @@ const catalog = require("./qa-test-catalog");
 
 const root = path.resolve(__dirname, "..");
 const bin = name => path.join(root, "node_modules", ".bin", name);
-const nodeTask = (name, file) => ({ name, command: process.execPath, args: [path.join(root, file)] });
+// 642 二轮消重：所有 node 任务统一预装 5 个共享模块，夹具不必逐个补装配清单。
+const PRELOAD = path.join(root, "tools/dedup-shared-preload.js");
+const nodeTask = (name, file) => ({ name, command: process.execPath,
+  args: ["--require", PRELOAD, path.join(root, file)] });
 const logicTasks = tests => tests.map(test =>
   nodeTask(`${test.group}/${test.id}`, `tools/${test.file}`));
 

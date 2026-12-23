@@ -118,12 +118,7 @@ window.TenriGhoulCore = (() => {
   // 394：驱动结束后统一排交牌提示。工厂需传 deps；只调度不激活，
   // 避免同步栈内重新置锁吞掉尚未结算的主杀。
   function scheduleDeferredShares(state, battle) {
-    if (!battle?.kaiichiShareQueue?.length) return;
-    const deps = {
-      alive: unit => !!unit && unit.hp > 0,
-      allUnits: field => (field?.allies || []).concat(field?.enemies || []),
-    };
-    window.HoshinoKaiichiShareQueue?.(deps)?.scheduleShare?.(state);
+    return window.BattleCommonHelpers.scheduleDeferredShares(state, battle);
   }
   // 解锁后补跑剩余虚拟杀；再次挂起时按剩余队友继续挂，不丢段。
   function resumeGhoulSwarm(state, ctx = window.BattleSystem) {

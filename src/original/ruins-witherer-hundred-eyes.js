@@ -48,22 +48,14 @@ window.RuinsWithererHundredEyes = ({ visible, alive, log, timeStopped, fireHundr
       }
     } finally {
       delete battle._deferSharePrompts;
-      // 394 纪律：HoshinoKaiichiShare / …ShareQueue 都是工厂（需传 deps 才返回实例）。
-      // 绝不能在 finally 后同步 activateShare —— 那会当场置 locked，吞掉尚未
-      // 结算的异步段与结束阶段剩余步骤；统一只调度 scheduleShare（setTimeout 0），
-      // 等同步栈结束再逐个弹出交牌提示。
+      // 394 纪律：只调度 scheduleShare，不同步 activateShare。
       scheduleDeferredShares(state, battle);
     }
   }
 
   // 400 复查七：驱动结束后统一排交牌提示，只调度不激活（394 同款口径）。
   function scheduleDeferredShares(state, battle) {
-    if (!battle?.kaiichiShareQueue?.length) return;
-    const deps = {
-      alive: unit => !!unit && unit.hp > 0,
-      allUnits: field => (field?.allies || []).concat(field?.enemies || []),
-    };
-    window.HoshinoKaiichiShareQueue?.(deps)?.scheduleShare?.(state);
+    return window.BattleCommonHelpers.scheduleDeferredShares(state, battle);
   }
 
   // 400 复查七：解锁后补跑被挂起吞掉的剩余虚拟杀。续算链同样是批量驱动，

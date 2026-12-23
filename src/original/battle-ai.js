@@ -99,8 +99,8 @@ window.BattleAI = (() => {
     const mavicaMove = window.DemonCastleMavicaAI?.aiMove?.(
       aiState, actor, team, foes, rawHand, canPlay, context);
     if (mavicaMove) return mavicaMove;
-    // 633 四大将凯西姆：水牢术 / 海神之叉 / 人鱼肉 / 人鱼圣水四段前置。
-    const kasimMove = window.DemonCastleKasimAI?.aiMove?.(aiState, actor, team, foes, rawHand, canPlay, context);
+    // 633 四大将凯西姆 / 642 四大将盖伊：专属决策位（返回 null 落回通用评分链）。
+    const kasimMove = window.DemonCastleKasimAI?.aiMove?.(aiState, actor, team, foes, rawHand, canPlay, context) || window.DemonCastleGuyAI?.aiMove?.(aiState, actor, team, foes, rawHand, canPlay, context);
     if (kasimMove) return kasimMove;
     // 598：艾恩的刺剑全权归专属 AI（aiLogic「英雄级：没有淫气后发动」），
     // 通用饰品技能位与通用技能位都不得抢回；597 只屏蔽了前者，
@@ -121,7 +121,7 @@ window.BattleAI = (() => {
     // 通用饰品/技能位不得抢回空卡（597/606/623 同族：48 次空转）。
     const relicSkill = skillMove(actor, team, foes, canPlay, true);
     if (relicSkill && !einRapier(relicSkill) && !bestaRaid(relicSkill)
-      && !mavicaMilk(relicSkill) && !window.DemonCastleKasimCommon?.activeSkill?.(actor, relicSkill?.card)) return relicSkill;
+      && !mavicaMilk(relicSkill) && !window.DemonCastleKasimCommon?.activeSkill?.(actor, relicSkill?.card) && !window.DemonCastleGuyCommon?.activeSkill?.(actor, relicSkill?.card)) return relicSkill;
     const characterMoves = [
       // 571 四大将普雷希：女王调教标记后蓄力 + 单体【杀】持续追击。
       () => window.DemonCastleEliteSkills?.aiMove?.(window.state, actor, team, foes, rawHand, canPlay, context),
@@ -170,7 +170,7 @@ window.BattleAI = (() => {
     // 620 只屏蔽 relicSkill，normalSkill 仍会在无同花色对时以 60 分抢回空卡、
     // 结算 return false 又不消耗限一次 → autoEnemy 实测 48 次空转（597/606 同族）。
     if (normalSkill && !einRapier(normalSkill) && !bestaRaid(normalSkill)
-      && !mavicaMilk(normalSkill) && !window.DemonCastleKasimCommon?.activeSkill?.(actor, normalSkill?.card)) return normalSkill;
+      && !mavicaMilk(normalSkill) && !window.DemonCastleKasimCommon?.activeSkill?.(actor, normalSkill?.card) && !window.DemonCastleGuyCommon?.activeSkill?.(actor, normalSkill?.card)) return normalSkill;
     const fallbackTactic = window.BattleAITactics.tacticMove(
       context, actor, team, foes, hand, ensureSlash, 1);
     if (fallbackTactic) return fallbackTactic;

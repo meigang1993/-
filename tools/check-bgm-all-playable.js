@@ -64,7 +64,7 @@ const UNCOMPRESSED_SOURCE = new Set(["pakiki.fc9e11ec.ogg", "eva.c7fe06c3.ogg",
   "merged-ghouls.c9517ec8.ogg", "demon-castle-battle.18cccf0b.ogg",
   "four-general-preshi.59804ca1.ogg", "demon-queen-ein.01391996.ogg",
   "breaker-besta.b79ed5e5.ogg", "four-general-mavica.c2dec02f.ogg",
-  "four-general-kasim.1cb2b504.ogg"]);
+  "four-general-kasim.1cb2b504.ogg", "four-general-guy.31ab0606.ogg"]);
 check("A", "A6 每首都 < 场景音频上限 1.75 MiB（未压缩源素材按白名单豁免）",
   files.every(p => UNCOMPRESSED_SOURCE.has(path.basename(p))
     || fs.statSync(p).size <= 1750 * 1024));

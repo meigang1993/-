@@ -6,14 +6,7 @@ window.BondiSkills = (() => {
   const foesOf = (battle, unit) => unit.side === "enemy" ? battle.allies : battle.enemies;
   const hasRelic = (state, unit, name) => window.RelicSystem?.hasEquipped?.(state, unit, name);
 
-  function discardRandom(state, unit) {
-    const cards = visible(unit);
-    if (!cards.length) return null;
-    const card = window.GameRandom.sample(cards, state);
-    unit.hand.splice(unit.hand.indexOf(card), 1);
-    window.BattleCards?.put(state.battle, unit, card, "discard", { forcedDiscard: true });
-    return card;
-  }
+  const { discardRandom } = window.BattleCommonHelpers;
 
   function beforeKillTargeted(state, actor, target, card) {
     if (!state.battle || !actor || !target || !isSlash(card)) return;

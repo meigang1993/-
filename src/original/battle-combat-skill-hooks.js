@@ -19,6 +19,9 @@ window.BattleCombatSkillHooks = (() => {
     // 633 水牢术 / 人鱼肉 / 人鱼圣水 / 海神之叉。
     if (window.DemonCastleKasimSkills?.handleSkillCard?.(
       state, actor, target, card, api)) return true;
+    // 642 远古记忆 / 龙眼双刃斧 / 霸龙女王母乳。
+    if (window.DemonCastleGuySkills?.handleSkillCard?.(
+      state, actor, target, card, api)) return true;
     return !!window.BattleCombatEvaHooks?.handleSkillCard?.(
       state, actor, target, card, api);
   }

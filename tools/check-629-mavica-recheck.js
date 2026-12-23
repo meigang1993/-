@@ -11,6 +11,7 @@ const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
 const S = "src/original/";
 const f = {
   skills: read(S + "demon-castle-mavica-skills.js"),
+  helpers: read(S + "battle-common-helpers.js"),
   effects: read(S + "demon-castle-mavica-card-effects.js"),
   ai: read(S + "demon-castle-mavica-ai.js"),
   data: read(S + "data-demon-castle-mavica.js"),
@@ -51,8 +52,9 @@ check("A1 629 四处真 BUG 修复链：复活判据单一真相源 / 同名牌�
   && has(f.skills, "629：同名牌判据不过滤 _pendingDraw 动画待播牌")
   && has(f.effects, "function unifiedHeal(state, actor, unit, amount, api)")
   && has(f.effects, "api?.specials?.healUnit")
-  && has(f.effects, "window.EnemySkills?.clearHolyScar?.(state, unit)")
-  && has(f.effects, "window.EnemySkills?.onHeal?.(state, window.BattleSystem?.draw)")
+  && has(f.effects, "window.BattleCommonHelpers.applyHealAmount(state, actor, unit, healed, api, h)")
+  && has(f.helpers, "window.EnemySkills?.clearHolyScar?.(state, unit)")
+  && has(f.helpers, "window.EnemySkills?.onHeal?.(state, window.BattleSystem?.draw)")
   && has(f.effects, "delete target.risaRevivePending;")
   && has(f.effects, "delete target._muzanDeathCounted;")
   && has(f.effects, "if (!S.canReviveWithElixir?.(target)) return false;")

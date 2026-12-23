@@ -51,8 +51,8 @@ window.BattleTurnInput = ({
       // NoaCharmSkills.enterPlayPhase（设 phase=4 + 手牌平衡 + 溢出挂起 +
       // 狂暴 skipPlayPhase 拦截），避免旁路把狂暴回合又开成可出牌。
       if (!window.NoaCharmSkills?.enterPlayPhase?.(state, unit, draw, onStep)) return;
-      window.SakuraRisaSkills?.playPhaseStart?.(state, unit); window.RuinsEnemySkills?.landmineRps?.playPhaseStart?.(state, unit);
-    window.RomanSkills?.playPhaseStart?.(state, unit);
+      window.BattlePlayPhaseHooks.hooks(state, unit);
+      window.RomanSkills?.playPhaseStart?.(state, unit);
       // 606【暗影奇袭】X = 出牌阶段开始时的黑色牌数。
       window.DemonCastleBestaSkills?.playPhaseStart?.(state, unit);
       record(state, `${unit.name} 可以出牌。`);

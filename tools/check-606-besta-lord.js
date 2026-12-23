@@ -152,7 +152,7 @@ check("A6 主链挂点齐备：AI / 技能卡 / 手牌上限 / 失去手牌 / �
   // 按用户口径打出最后一张【闪】也算失去最后手牌，响应打出牌照常走 afterHandLost。
   && has(f.uiStatus, 'status-icon curse-mark')
   && has(f.uiStatus, '攻击力和魔力减少50%')
-  && has(f.uiStatus, '${burning}${lock}${training}${tyrant}${curse}${statuses}')
+  && has(f.uiStatus, '${burning}${lock}${training}${tyrant}${curse}')
   && has(f.unitCss, '.status-icon.curse-mark')
   && has(f.effects, '{ showDiscard: true }')
   && !has(f.effects, '{ showDiscard: true, skipAfterHandLost: true }')

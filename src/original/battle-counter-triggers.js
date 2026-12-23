@@ -101,7 +101,7 @@ window.BattleCounterTriggers = (() => {
       || battle.millerShare || battle.newMoonShare || battle.supportHandoff
       || battle.pakikiProfitPicker || battle.pakikiGluttonyPicker
       || battle.handReveal || battle.manualCounter
-      || battle.mannyArmoryPicker || battle.wendyTutorPicker
+      || battle.mannyArmoryPicker || battle.guyAxePicker || battle.wendyTutorPicker
       || battle.ailengDrillPicker || battle.cadicisResponsibility
       || battle.catherineStealPicker
       // 400 复查三：血之狂暴挂起面板必须参与「是否仍有其它挂起」重算，

@@ -70,14 +70,14 @@ check("A3 节点与结算链：三型节点自有池 / 领主双组合 / complet
   && has(f.settle, 'if (id === "four_general_preshi") window.DemonCastlePreshiLock?.unlockAfterElite?.(core, text => notices.push(text));')
   && has(f.actions, 'if (id === "four_general_preshi") window.DemonCastlePreshiLock?.unlockAfterElite?.(state);')
   && has(f.dr, "confirmReward") && has(f.actions, "queueDungeonCompletion"));
-check("A4 四处同步：公告 640 / AGENTS 640 / 开发日记 §640 / 英文契约 / catalog 3 项 / 475 计数 948 / 版本戳",
-  has(f.notice, "【640 魔王城正常通关复查") && f.notice.trimEnd().split("\n").length === 5
+check("A4 四处同步：公告 640 / AGENTS 640 / 开发日记 §640 / 英文契约 / catalog 3 项 / 475 计数 949 / 版本戳",
+  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && f.notice.trimEnd().split("\n").length === 5
   && has(f.agents, "640 魔王城正常通关复查") && has(f.diary, "## §640 魔王城正常通关复查")
   && has(f.english, "640 demon castle clear recheck")
   && ["check-640-demon-castle-clear-recheck.js", "check-640-injects.js",
     "test-640-demon-castle-clear-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 948")
-  && has(f.html, "20260915-701") && has(f.pkg, '"version": "26.0915.701"')
+  && has(f.audit475, "C.tests.length === 955")
+  && has(f.html, "20260915-713") && has(f.pkg, '"version": "26.0915.713"')
   && has(f.live, "640 魔王城正常通关复查实机"));
 
 // ---------- B VM 真实执行：真实 mission + 出征 + 存档恢复 + 三型节点 + 锁链 ----------
@@ -133,11 +133,14 @@ function vmRun() {
   W.GameDataDemonCastleEliteGroup = ["four_general_preshi", "demon_queen_thrall", "demon_queen_thrall", "succubus_nurse"];
   W.GameDataDemonCastleMavicaGroup = ["elf_ninja", "four_general_mavica", "elf_ninja"];
   W.GameDataDemonCastleKasimGroup = ["dragon_swordsman", "four_general_kasim", "succubus_nurse"];
+  // 642 第四精英盖伊：夹具口径同步（组合内 id 均在自有池，与 633 同款）。
+  W.GameDataDemonCastleGuyGroup = ["dragon_swordsman", "four_general_guy", "dragon_swordsman"];
   W.GameDataDemonCastleBossGroup = ["demon_queen_ein"];
   W.GameDataDemonCastleBestaGroup = ["breaker_besta"];
   const own = normals.map(id => ({ id, type: "normal" })).concat([
     { id: "four_general_preshi", type: "elite" }, { id: "four_general_mavica", type: "elite" },
-    { id: "four_general_kasim", type: "elite" }, { id: "demon_queen_ein", type: "boss" },
+    { id: "four_general_kasim", type: "elite" }, { id: "four_general_guy", type: "elite" },
+    { id: "dragon_swordsman", type: "normal" }, { id: "demon_queen_ein", type: "boss" },
     { id: "breaker_besta", type: "boss" }]);
   G.enemies = { demon_castle: own, machine_factory: [{ id: "mecha_minotaur", type: "normal" }] };
   G.scaleEnemyStats = (base, diff, type) => ({ ...base, diff, type });
