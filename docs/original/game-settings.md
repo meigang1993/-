@@ -3289,3 +3289,9 @@ electron 26.0915.587, notice 150 lines, catalog 830. Package round does not push
 - Bug: after retreating from a test battle, the "开始战斗" button stayed as "进入中…" and disabled. `startTestBattle` clears `testBattleStarting` only after `BattleSystem.start` resolves; the test branch of `BattleOutcomes.retreat` left the flag set, and `VillaTestUI.testBattle` / `renderNav` / `setView` all lock on it. A later flag clear without render leaves the DOM stuck.
 - Fix: `backToTestConfig(state)` in `BattleOutcomes` is the single exit truth — clears `testBattleStarting`, `loadingBattleName`, `loadingBattleProgress`, `battle`; returns to hall + testBattle modal; calls `AppActionGuard.reset()` to invalidate the pending start chain. Used by `retreat`, `continueVictory`, exported through `BattleSystem` for `data-return-test`, and mirrored in `StoreUnlockRecovery.recoverInterruptedBattle`.
 - Verified: guard 12/12 + 7 REVERT, live 8/8 (two full start→retreat cycles, return-to-config exit, interrupted-save recovery, zero JS errors), check:all 7/7, qa:quick green, 11 bundles current, 92 REVERT injections precise. Stamp `20260915-738`, catalog 983 / lives 743, notice body unchanged.
+
+## 662 push receipt (canonical)
+
+- Base `31024ce7` (661-sync, 2265 blobs), main commit `e27abeeb` (tree `33009e9d`, 2267 blobs, PUT 29 / DELETE 0 / same 2234). `expected_base` locked, dry-run passed, five safety assertions all zero.
+- Channels: whole-tree DIFF/MISSING/EXTRA 0; contents 18/18; codeload 51,313,438 B / 308 files byte-identical, CONTENT_ASSERT 16/16, `ARCHIVE_SHA256 14ba8895…e6435`.
+- Pushed the 662 test-battle retreat fix plus the 661 packaging round's 480/492 guard baselines, catalog 983 / lives 743, the 661 guard D2 dynamic check and three memory receipts. Pre/post gates green (check:all 7/7, guard 12/12 + 7 REVERT, live 8/8, 475 11/11, 628 6/6, 92 REVERT injections precise). Stamp `20260915-738`, notice body unchanged, 11 bundles current. No package this round.
