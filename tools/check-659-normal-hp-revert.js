@@ -30,7 +30,7 @@ const INJECTS = {
     'has(f.world, "normal: { hp: 1.05, attack: 0.9, magic: 0.9, speed: 0.95 }")'); },
   noAssembly: x => { x.data = x.data.replace('  enemies: window.GameDataWorld.balanceEnemyStats(window.GameDataWorld.enemies),\n', ''); },
   noCatalog: x => { x.catalog = x.catalog.replace('    "check-659-normal-hp-revert.js",\n', ''); },
-  noCount475: x => { x.audit475 = x.audit475.replace('C.tests.length === 981', 'C.tests.length === 977'); },
+  noCount475: x => { x.audit475 = x.audit475.replace('C.tests.length === 983', 'C.tests.length === 977'); },
   noVersion: x => { x.html = x.html.replace(/20260915-\d+/, '20260915-1'); },
   noLive659Assert: x => { x.live659 = x.live659.replace("ck('01 全部 54 只怪", "ckX('01 全部 54 只怪"); },
 };

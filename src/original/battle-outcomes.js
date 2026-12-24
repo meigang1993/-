@@ -1,7 +1,23 @@
 window.BattleOutcomes = ({ clearBattleLog, finishBattle, combat }) => {
   function healParty(state) { state.party.slice(0, 4).forEach(id => { const c = state.chars.find(x => x.id === id); if (c) c.hp = c.stats.maxHp; }); }
+  // 662：测试战斗回配置的所有出口统一收口。startTestBattle 的异步启动链要到
+  // BattleSystem.start resolve 后才清 testBattleStarting；若玩家在链结束前撤退
+  // （或启动失败、读档中断后恢复），残留启动态会让配置弹窗的「开始战斗」渲染成
+  // 「进入中…」且 disabled，同时锁死导航与 setView。清完后调用一次 render 即可恢复。
+  function backToTestConfig(state) {
+    clearBattleLog(state);
+    window.BattleFX?.leave?.(state);
+    state.testBattleStarting = false;
+    state.loadingBattleName = null;
+    state.loadingBattleProgress = null;
+    state.battle = null;
+    state.view = "hall";
+    state.hallModal = "testBattle";
+    // 让仍在 await 的旧启动链 isCurrent() 失效，避免它稍后再次落盘或重复开战。
+    window.AppActionGuard?.reset?.();
+  }
   function retreat(state) {
-    if (state.battle?.test) { clearBattleLog(state); window.BattleFX?.leave?.(state); state.hallModal = "testBattle"; state.view = "hall"; state.battle = null; return; }
+    if (state.battle?.test) { backToTestConfig(state); return; }
     if (state.battle?.exploration) return;
     healParty(state); clearBattleLog(state); state.log.unshift("主动撤退，已获资源保留，出战角色生命已恢复。"); window.BattleFX?.leave?.(state); state.view = "hall"; state.battle = null;
   }
@@ -16,7 +32,7 @@ window.BattleOutcomes = ({ clearBattleLog, finishBattle, combat }) => {
     else if (!beforeSecond && state.flags?.secondDefeatSeen) state.hallModal = "secondDefeat", state.log.unshift("第二次全军覆没：回到大厅触发卡洛斯事件，卡洛斯加入角色栏。");
   }
   async function continueVictory(state) {
-    if (state.battle?.test) { clearBattleLog(state); window.BattleFX?.leave?.(state); state.battle = null; state.view = "hall"; state.hallModal = "testBattle"; return; }
+    if (state.battle?.test) { backToTestConfig(state); return; }
     window.BattleVictory?.close(state); return finishBattle(state, true, true);
   }
   function settlePending(state) {
@@ -26,5 +42,5 @@ window.BattleOutcomes = ({ clearBattleLog, finishBattle, combat }) => {
     if (b.pendingVictory) { finishBattle(state, true); return true; }
     return false;
   }
-  return { continueVictory, retreat, returnHall, settlePending };
+  return { continueVictory, retreat, returnHall, settlePending, backToTestConfig };
 };

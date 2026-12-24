@@ -119,7 +119,10 @@ ck("C", "C4 mission.bgm 指向研究所无缝曲、battleTrack 回落链在",
 
 // D 交付物
 ck("D", "D1 catalog 登记 661 两项", ["check-661-bgm-loop.js", "test-661-bgm-loop-live.js"].every(x => has(f.catalog, `"${x}"`)));
-ck("D", "D2 475 计数 981 / lives 742", has(f.audit475, "C.tests.length === 981") && has(f.audit475, "lives.length === 742"));
+ck("D", "D2 475 计数与 catalog 实际登记同源且不低于 661 基线 981 / lives 742", (() => {
+  const m = f.audit475.match(/C\.tests\.length === (\d+)/), l = f.audit475.match(/lives\.length === (\d+)/);
+  return m && l && Number(m[1]) >= 981 && Number(l[1]) >= 742 && has(f.audit475, "661 全 BGM 无缝循环");
+})());
 const hv = (f.html.match(/20260915-(\d+)/) || [])[1] || "", pv = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
 ck("D", "D3 版本戳两处互校且 ≥737", !!hv && hv === pv && Number(hv) >= 737, { hv, pv });
 ck("D", "D4 预算/播放性白名单同步 661 新文件名（3 首压缩曲 + 机尾机枪歼灭曲）",

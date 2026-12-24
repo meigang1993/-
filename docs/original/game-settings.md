@@ -3276,3 +3276,16 @@ electron 26.0915.587, notice 150 lines, catalog 830. Package round does not push
 - The 11 DELETEs are exactly the old OGGs replaced by 660/661; each remote git blob SHA was verified against the preserved original or the `55f3549` history version (32,357,514 B total), whitelisted one-by-one and removed via the two-step `sha:null` tree. Remote-only `新角色立绘.zip` untouched.
 - Three channels: whole-tree DIFF/MISSING/EXTRA 0/0/0, contents 18/18 MATCH, codeload 51,313,690 B / 308 files byte-identical, CONTENT_ASSERT 16/16, `ARCHIVE_SHA256 44897a74…6ced`. The one first-run codeload red was a stale hard-coded OGG-name assertion in the ops-only verifier, changed to resolve current filenames from local `publish/` by base name; not pushed, no product code changed.
 - Pre-push: five safety assertions all 0, `check:all` 7/7, qa:quick green. Stamp `20260915-737`, catalog 981 / lives 742, notice body unchanged, 11 bundles current. No new package produced; existing 657 ZIPs untouched.
+
+## 661 Packaging receipt (canonical)
+
+- Base `31024ce7` (661-sync, 2265 blobs): full zip `661-full.zip` 62,067,606 B (`5413ab30…8c3`), every git blob SHA matching remote with DIFF 0 / EXTRA 0; only 6 regular remote-original files (3 ledgers + 2 visual snapshots + `新角色立绘.zip`).
+- 613 discipline fifth landing: three independent part ZIPs (20,675,870 / 20,677,800 / 20,681,658 B, 755 entries each); desktop ZIP 51,307,289 B with a single `app.asar` (57,175,951 B, `b8c1b937…a0c`, 311 files = publish 308 + 3 entry). Old 657 ZIPs backed up under `deliveries_backup/657/`.
+- 494 pre-pack check: 79 REVERT injections all precise, 6 key live suites green, zero JS errors; `verify_four_zips_661.py` 17/17 and `smoke_three_zips_661.js` 13/13 with in-package real `file://` start plus 661 BGM rename / seamless-loop hooks (S14). 480/492 current-shape guards synced to the 661 asar baseline locally; by pure-increment discipline the package takes remote originals and these syncs ride the next push.
+- Stamp `20260915-737`, catalog 981 / lives 742, notice body unchanged, 11 bundles current. No product push this round; remote ref still `31024ce7`.
+
+## 662 test-battle retreat button (canonical)
+
+- Bug: after retreating from a test battle, the "开始战斗" button stayed as "进入中…" and disabled. `startTestBattle` clears `testBattleStarting` only after `BattleSystem.start` resolves; the test branch of `BattleOutcomes.retreat` left the flag set, and `VillaTestUI.testBattle` / `renderNav` / `setView` all lock on it. A later flag clear without render leaves the DOM stuck.
+- Fix: `backToTestConfig(state)` in `BattleOutcomes` is the single exit truth — clears `testBattleStarting`, `loadingBattleName`, `loadingBattleProgress`, `battle`; returns to hall + testBattle modal; calls `AppActionGuard.reset()` to invalidate the pending start chain. Used by `retreat`, `continueVictory`, exported through `BattleSystem` for `data-return-test`, and mirrored in `StoreUnlockRecovery.recoverInterruptedBattle`.
+- Verified: guard 12/12 + 7 REVERT, live 8/8 (two full start→retreat cycles, return-to-config exit, interrupted-save recovery, zero JS errors), check:all 7/7, qa:quick green, 11 bundles current, 92 REVERT injections precise. Stamp `20260915-738`, catalog 983 / lives 743, notice body unchanged.

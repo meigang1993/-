@@ -796,6 +796,9 @@ const groups = Object.freeze({
     // 661 全 BGM 无缝循环：39 首逐首解码核验首尾闭合 + 6 首硬断点曲零样本闭合
     "check-661-bgm-loop.js",
     "test-661-bgm-loop-live.js",
+    // 662 测试战斗撤退后「开始战斗」置灰修复：单一真相源出口
+    "check-662-test-battle-exit.js",
+    "test-662-test-retreat-button-live.js",
     "test-653-breakthrough-conversion-live.js",
     "check-644-guy-recheck.js",
     "check-644-injects.js",

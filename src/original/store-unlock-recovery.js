@@ -85,6 +85,9 @@ window.StoreUnlockRecovery = (() => {
       window.StoreRunMigrations.rollbackPendingNode(state.explore);
     }
     state.battle = null;
+    // 662：与 BattleOutcomes.backToTestConfig 同口径，中断恢复回测试配置时
+    // 不留 testBattleStarting，否则配置弹窗的「开始战斗」会一直显示「进入中…」。
+    state.testBattleStarting = false;
     state.loadingBattleName = null;
     state.loadingBattleProgress = null;
     state.view = wasTest ? "hall" : state.explore ? "dungeon" : "hall";

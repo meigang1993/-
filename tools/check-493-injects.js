@@ -28,7 +28,7 @@ const injects = {
   noVersion: f => { f.html = f.html.replace(/20260915-\d+/g, "20260915-549"); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-493-test-enemy-picker.js",', '"check-493-test-enemy-pickerX.js",'); },
-  noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 981", "C.tests.length === 783"); },
+  noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 983", "C.tests.length === 783"); },
   noAgents: f => { f.agents = f.agents.replace("- **493 测试战斗选怪", "- **493X 测试战斗选怪"); },
   noDiary: f => { f.diary = f.diary.replace("## §493 测试战斗选怪", "## §493X 测试战斗选怪"); },
   noEnglish: f => { f.english = f.english.replace(

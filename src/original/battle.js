@@ -147,6 +147,7 @@ window.BattleSystem = (() => {
     finishBattle: session.finishBattle,
     continueVictory: outcomes.continueVictory,
     retreat: outcomes.retreat,
+    backToTestConfig: outcomes.backToTestConfig,
     returnHall: outcomes.returnHall,
     checkDefeat: combat.checkDefeat,
     checkEnd: combat.checkEnd,
