@@ -17,7 +17,7 @@ window.BattleCardCounterInteractions = (deps, ctx, helpers) => {
         || window.WithererSkills?.canCounterTacticCard?.(unit, card)
         || window.GuardKellySkills?.canCounterTacticCard?.(unit, card))
         && !card._pendingDraw)
-        .map(card => ({ unit, card, responseKind: card.ambush ? "ambush" : "counter" }))
+        .map(card => ({ unit, card, responseKind: card.ambush && !window.GuardKellySkills?.canCounterTacticCard?.(unit, card) ? "ambush" : "counter" }))
       : []);
     return [...backflips, ...counters];
   }
@@ -54,7 +54,10 @@ window.BattleCardCounterInteractions = (deps, ctx, helpers) => {
     }, visualHandBefore);
     window.NonokaLokiSkills?.afterCardResponded?.(
       state, unit, actor, response, { ...deps, useCard: ctx.useCard });
-    if (responseCard.ambush) {
+    // 653：突破重围把黑牌当【看破】时，凯丽的黑牌【偷袭】虽自带 ambush，
+    // 但语义是看破（counterCandidates 已按 canCounterTacticCard 定为 counter），
+    // 必须按响应种类而非原牌字段分流，否则当看破打出会变成偷袭伤害。
+    if (picked.responseKind === "ambush") {
       const amount = (unit.stats?.attack || 0) + (unit.tempAttack || 0);
       window.BattleLines?.skill?.(state, unit, "偷袭", actor);
       log(state, `${unit.name} 使用偷袭，对${actor.name}造成${amount}点物理伤害。`);

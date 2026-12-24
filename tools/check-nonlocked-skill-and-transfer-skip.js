@@ -55,7 +55,9 @@ function read(rel) {
   const settings = read("docs/original/game-settings.md");
   check("A2", "图标语义段已同步为「非锁定技」", /非锁定技/.test(settings));
   const rules = read("src/original/update-notice-rules.js");
-  check("A3", "规则说明与霸王色抗性文案已同步", /专属非锁定技【霸王色抗性】/.test(rules));
+  check("A3", "654 公告规则章节已清空，霸王色抗性口径仍写在设定文档",
+    /window\.UpdateNoticeRules = \[\];/.test(rules)
+    && /专属非锁定技【霸王色抗性】/.test(settings));
 }
 
 // ── B 技能描述层 ──

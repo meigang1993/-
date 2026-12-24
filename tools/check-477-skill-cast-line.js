@@ -175,8 +175,8 @@ check("E1 472 / 473 / 373 历史护栏与实机保持登记",
 check("E2 QA catalog 登记 477 护栏与实机",
   /check-477-skill-cast-line\.js/.test(files.catalog)
   && /test-477-skill-cast-line-live\.js/.test(files.catalog));
-check("E3 公告内嵌【628 四项复查 / 公告清理】且仍 150 行（149 实内容），历史条目零改动",
-  /【628 四项复查/.test(files.notice) && files.notice.split("\n").length === 6
+check("E3 公告内嵌 654 新副本内容且仍 5 行实内容，历史条目零改动",
+  /六大副本/.test(files.notice) && files.notice.split("\n").length === 6
   && files.notice.trimEnd().split("\n").length === 5);
 check("E4 三处文档同步 477 口径",
   /477/.test(files.agents) && /477/.test(files.diary)
@@ -202,14 +202,10 @@ const FILE_KEYS = {
 const srcText = fs.readdirSync(SRC).filter(f => f.endsWith(".js"))
   .map(f => files[FILE_KEYS[f]] ?? read(f)).join("\n");
 const hits = re => (srcText.match(re) || []).length;
-check("F1 规则说明章节「技能发动表现」写进游戏内公告（4 条口径齐全）",
-  /title: "技能发动表现"/.test(files.rules)
-  && /每次发动[\s\S]{0,90}一条指向线和一次技能图标飞行/.test(files.rules)
-  && /同一个动画事件/.test(files.rules)
-  && /图标与技能栏同源/.test(files.rules)
-  && /不重复画线/.test(files.rules)
-  && /选择提示/.test(files.rules)
-  && /技能牌本身不飞牌面/.test(files.rules));
+check("F1 654 按用户指令清空全部规则说明章节，模块保留供装配校验",
+  /window\.UpdateNoticeRules = \[\];/.test(files.rules)
+  && /模块保留供 update-notice.js 装配期快速失败校验/.test(files.rules)
+  && !/title: "技能发动表现"/.test(files.rules));
 check("F2 全库唯一入口：单一 pushLine / 图标飞行 / 台词挂点 / 两处 record / 26 处 mark",
   hits(/type: "targetLine"/g) === 1
   && hits(/iconFlight\.fly\(/g) === 1
@@ -224,7 +220,7 @@ check("F3 台词别名清单锁死（12 项）且规则写明对白豁免、cast
   ALIASES.length === 12
   && ALIASES.every(n => files.linesData.includes('"' + n + '"')
     || files.newLines.includes('"' + n + '"') || files.rules.includes(n))
-  && /对白/.test(files.rules) && /不重复画线/.test(files.rules)
+  && /654 按用户指令删除公告所有条目更新内容/.test(files.rules)
   && /if \(hasSkill\(unit, name\)\)/.test(files.caption)
   && /MannySkills\?\.skills\?\.\(unit\)/.test(files.lines)
   && /RelicSystem\?\.isKnown\?\.\(name\)/.test(files.lines));
@@ -237,7 +233,7 @@ check("F5 478 canonical 规则与三处文档 / 公告口径同步",
   /478 skill activation presentation rule \(canonical\)/.test(files.settings)
   && /478 技能发动表现规则写入/.test(files.agents)
   && /## §478/.test(files.diary)
-  && /【628 四项复查/.test(files.notice)
+  && /【新副本内容】/.test(files.notice)
   && files.notice.trimEnd().split("\n").length === 5);
 
 console.log(`477 技能图标飞行 + 指向线全量补齐护栏  ${pass} / ${pass + failed.length}`

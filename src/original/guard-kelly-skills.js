@@ -72,7 +72,17 @@ window.GuardKellySkills = (() => {
 
   function canCounterTacticCard(unit, card) { return isKelly(unit) && black(card); }
   function canFeintCard(unit, card) { return isKelly(unit) && red(card); }
-  function responseCard(unit, card, name) { return isKelly(unit) && card?.name !== name ? { ...card, name, type: "response", convertedFrom: card.name, _entitySourceCard: card } : card; }
+  // 653【突破重围】转换牌与原牌效果一致：此前只浅改 name/type，牌面文案、
+  // counterTactic/feint 效果标记、price 全是原牌的，且会残留原牌效果字段
+  // （红牌【看破】当佯攻仍带 counterTactic、黑牌【佯攻】当看破仍带 feint）。
+  // 改为按目标牌模板克隆（CardUtils.cloneEntity 单一真相源），仅继承花色与
+  // 转换溯源，转换牌因此与原版【看破】/【佯攻】/【闪】字段完全一致。
+  function responseCard(unit, card, name) {
+    return isKelly(unit) && card?.name !== name
+      ? window.CardUtils.cloneEntity(name, {
+        suit: card.suit, convertedFrom: card.name, _entitySourceCard: card })
+      : card;
+  }
 
   function afterHit(state, actor, target, card) {
     if (!card?.armoredRam || card._armoredRamFlipped || (actor.block || 0) <= 0 || target.hp <= 0) return;

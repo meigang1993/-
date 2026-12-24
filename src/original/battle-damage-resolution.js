@@ -39,9 +39,7 @@ window.BattleDamageResolution = ({
         state, effectiveCard);
       return { dodged: false, hpLoss: 0, blockLoss: 0, killInvalidated: true };
     }
-    // 400 复查：【淫杀】等直连 damage 的实体杀绕过攻击流程（prepareSlash /
-    // attackAmount），原饮欲而战钩子够不着。这里按同一实体判据补一次判定与翻倍；
-    // 攻击流程已标记的牌直接跳过，绝不重复乘 2。
+    // 400 复查：【淫杀】等直连 damage 的实体杀绕过攻击流程，按同一实体判据补一次判定与翻倍，已标记的牌跳过。
     amount = window.RomanSkills?.resolveDirectDrink?.(
       state, actor, target, effectiveCard, amount) ?? amount;
     // 400 复查四：【战斗之勇】曾在 resolveDamage 每段补挂，导致【大乱杀】/
@@ -49,6 +47,8 @@ window.BattleDamageResolution = ({
     // useCard 的「直伤技能牌」出口按原 card 补一次，这里不再按伤害段挂。
     window.ElranaAceNanaliSkills?.beforeKillTargeted?.(
       state, actor, target, effectiveCard, deps);
+    // 653：专用结算单体杀/虚拟杀绕过攻击流会漏佯攻，与 400 复查同款补挂点，_feintTriggered 幂等防重复。
+    window.BondiSkills?.beforeKillTargeted?.(state, actor, target, effectiveCard);
     if (effectiveCard?.virtual && !effectiveCard._countAsPlayed) {
       amount = window.ElranaAceNanaliSkills?.modifySlashDamage?.(
         state, actor, target, amount, effectiveCard) ?? amount;

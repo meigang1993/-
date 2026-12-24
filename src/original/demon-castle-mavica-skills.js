@@ -156,7 +156,8 @@ window.DemonCastleMavicaSkills = (() => {
 
   // 【风杀】：指定目标时若速度大于目标，此【杀】不可响应（可被【闪】抵消口径不变）。
   function blocksResponse(actor, target, card) {
-    if (!card?.speedGreaterNoResponse || !actor || !target) return false;
+    // 656：时停按技能归属方禁用，attack-flow 直调此钩子时同样要判。
+    if (!card?.speedGreaterNoResponse || !actor || !target || stopped(actor)) return false;
     // 625：旧口径自加 tempSpeed（全库零写入的幽灵字段），与风杀伤害
     // statOf(actor,"speed") / BattleHpValue.currentStat 漂移；现统一走全库真相源。
     const cur = u => window.BattleHpValue?.currentStat?.(u, "speed")

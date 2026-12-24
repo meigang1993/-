@@ -768,6 +768,26 @@ const groups = Object.freeze({
     // 649 全副本精英/BOSS 生命 ×2、普通怪 ×1.5
     "check-649-hp-boost.js",
     "test-649-hp-boost-live.js",
+    // 651 时点快照动态化 / 研究所卡 AI 与商店复查
+    "check-651-snapshot-dynamic.js",
+    "test-651-tenri-cards-ai-and-shop-live.js",
+    // 652 全副本卡 AI 使用 / 看破响应链复查
+    "check-652-kanpo-counter-chain.js",
+    "test-652-all-dungeon-cards-ai-live.js",
+    "test-652-kanpo-counter-chain-live.js",
+    // 653 佯攻单体杀响应 / 突破重围转换牌复查
+    "check-653-feint-and-kelly.js",
+    "test-653-feint-single-kill-live.js",
+    // 654 全副本精英/BOSS 随机性与公告清理
+    "check-654-dungeon-random-and-notice.js",
+    "test-654-dungeon-elite-boss-random-live.js",
+    // 655 赏金组与原怪物池一致性复查
+    "check-655-bounty-pool-consistency.js",
+    "test-655-bounty-groups-pool-consistency-live.js",
+    // 656 解锁事件 X / 时停×魔王城全怪 / 盖伊复查
+    "check-656-unlock-x-timestop-guy.js",
+    "test-656-unlock-x-timestop-guy-live.js",
+    "test-653-breakthrough-conversion-live.js",
     "check-644-guy-recheck.js",
     "check-644-injects.js",
     "check-643-dedup-side-effects.js",

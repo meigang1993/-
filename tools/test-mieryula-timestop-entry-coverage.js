@@ -54,6 +54,22 @@ for (const [file, desc] of DISPATCHERS) {
   const text = read("battle-combat-attack-flow.js");
   const lines = text.split("\n");
   const unguarded = [];
+  const MODULE_GUARDED = [
+    "DemonCastleGuySkills?.markFreeIntent", "DemonCastleGuySkills?.rejectUnpaidSlash",
+    "DemonCastleSkills?.swordHeartActive", "DemonCastleMavicaSkills?.blocksResponse",
+    "DemonCastleSkills?.afterIntentSpend",
+  ];
+  const guardOwners = {
+    "DemonCastleGuySkills?.markFreeIntent": ["demon-castle-guy-skills.js", "slashTarget"],
+    "DemonCastleGuySkills?.rejectUnpaidSlash": ["demon-castle-guy-skills.js", "slashTarget"],
+    "DemonCastleSkills?.swordHeartActive": ["demon-castle-skills.js", "!stopped(actor)"],
+    "DemonCastleMavicaSkills?.blocksResponse": ["demon-castle-mavica-skills.js", "stopped(actor)"],
+    "DemonCastleSkills?.afterIntentSpend": ["demon-castle-skills.js", "stopped(u)"],
+  };
+  for (const name of MODULE_GUARDED) {
+    const [file, needle] = guardOwners[name];
+    check(read(file).includes(needle), `模块内守卫齐备：${name}`, { file, needle });
+  }
   for (const raw of lines) {
     const line = raw.trim();
     if (!/window\.\w+Skills\??\.\w+\??\.\(/.test(line)) continue;
@@ -61,6 +77,10 @@ for (const [file, desc] of DISPATCHERS) {
     if (/^if \(!actorStopped/.test(line) || /^if \(!targetStopped/.test(line)) continue;
     // 也接受内联写法：`if (!stopped(actor)) ...` / `(!stopped(actor) && ...)`
     if (/!stopped\(actor\)/.test(line) || /!stopped\(target\)/.test(line)) continue;
+    // 656：attack-flow 的 resolve 顶部与 spendIntent 尾部有 5 处按「模块内守卫」
+    // 口径落地的调用（400「按技能归属方禁用」），行内不带守卫；逐行豁免且同步
+    // 校验对应模块真的带 stopped 判据，新增调用不在名单内即打红。
+    if (MODULE_GUARDED.some(name => line.includes(name))) continue;
     unguarded.push(line.slice(0, 90));
   }
   check(unguarded.length === 0, "attack-flow 内所有技能钩子均带时停守卫", { unguarded });

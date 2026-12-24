@@ -39,6 +39,8 @@ const check = (name, ok, detail) => {
   console.log(`${ok ? "✅" : "❌"} ${name}` + (!ok && detail ? `  ← ${JSON.stringify(detail).slice(0, 400)}` : ""));
 };
 const has = (s, x) => !!s && s.includes(x);
+// 651：时点快照改动态一致性口径（与 631 A7/A8 同源），注入仍作用于 f.*。
+const snap = require("./notice-snapshot.js")(f);
 
 check("A1 634 真 BUG 修复：CardOwnership.landed 单一真相源，四个判据统一归一化",
   has(f.ownership, "const landed = card => window.CardUtils?.revertConvertedCopy?.(card) || card;")
@@ -78,16 +80,14 @@ check("A4 既有口径无回归：convertAs 走归属继承挂点 / clean 保留
   && has(f.bundles, '"battle-cards-system.js"')
   && has(f.bundles, '"battle-combat-trail.js"'));
 
-check("A5 634 公告 / 三处记忆 / catalog 登记 / 475 计数 941 / lives 724 / 版本戳 / 实机清单",
-  has(f.recent, "window.UpdateNoticeRecent = [{ title:")
-  && has(f.recent, "只保留本条最新内容")
+check("A5 634 公告结构 / 三处记忆 / catalog 登记 / 475 计数动态同步 / 版本戳互校 / 实机清单",
+  snap.noticeShapeOK && snap.noticeCleanOK
   && ["check-634-card-ownership.js", "check-634-injects.js",
     "test-634-card-ownership-convert-live.js"]
     .every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 955")
-  && has(f.audit475, "lives.length === 728")
+  && has(f.audit475, snap.auditTests) && has(f.audit475, snap.auditLives)
   && has(f.audit475, "634 卡牌归属复查：登记 3 项")
-  && has(f.html, "20260915-719") && has(f.pkg, '"version": "26.0915.719"')
+  && snap.verOK
   && has(f.codeload, "公告 1 期 1 条最新内容（hall bundle）")
   && has(f.agents, "634 卡牌归属")
   && has(f.diary, "## §634")

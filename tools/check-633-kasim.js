@@ -115,7 +115,7 @@ check("A5 同步与验收：公告 1 期 1 条 / catalog 931 / 475 计数 / 版�
   && has(f.audit475, "C.tests.length === 955")
   && has(f.audit475, "lives.length === 728")
   && has(f.audit475, "lives.filter(f => !standaloneNames.includes(f)).length === 718")
-  && has(f.html, "20260915-719") && has(f.pkg, '"version": "26.0915.719"')
+  && has(f.html, "20260915-722") && has(f.pkg, '"version": "26.0915.722"')
   && has(f.codeload, "公告 1 期 1 条最新内容（hall bundle）")
   && has(f.agents, "633 凯西姆") && has(f.diary, "## §633")
   && has(f.english, "633 canon")

@@ -44,6 +44,8 @@ const check = (name, ok, detail) => {
   console.log(`${ok ? "✅" : "❌"} ${name}` + (!ok && detail ? `  ← ${JSON.stringify(detail).slice(0, 400)}` : ""));
 };
 const has = (s, x) => !!s && s.includes(x);
+// 651：时点快照改动态一致性口径（与 631 A7/A8 同源），注入仍作用于 f.*。
+const snap = require("./notice-snapshot.js")(f);
 
 check("A1 635 真 BUG 修复：CardOwnership.inheritOwnership 单一真相源与导出",
   has(f.ownership, "function inheritOwnership(costCard) {")
@@ -81,14 +83,13 @@ check("A4 634 口径无回归：landed / put 同源 / 战报同源 / 634 实机 
   && has(f.live634, "ck(\"A8 convertAs 新建产物 635 起继承归属")
   && has(f.guard634, "window.CardOwnership?.inheritOwnership?.(costCard)"));
 
-check("A5 635 公告 / 三处记忆 / catalog 登记 / 475 计数 941 / lives 724 / 版本戳 / 实机清单",
-  has(f.recent, "window.UpdateNoticeRecent = [{ title:")
-  && has(f.recent, "只保留本条最新内容")
+check("A5 635 公告结构 / 三处记忆 / catalog 登记 / 475 计数动态同步 / 版本戳互校 / 实机清单",
+  snap.noticeShapeOK && snap.noticeCleanOK
   && ["check-635-convert-ownership.js", "check-635-injects.js",
     "test-635-convert-ownership-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 955")
-  && has(f.audit475, "lives.length === 728")
+  && has(f.audit475, snap.auditTests) && has(f.audit475, snap.auditLives)
   && has(f.audit475, "635 卡牌归属续查：登记 3 项")
+  && snap.verOK
   && has(f.codeload, "公告 1 期 1 条最新内容（hall bundle）")
   && has(f.agents, "635 卡牌归属续查") && has(f.diary, "## §635")
   && has(f.english, "635 canon")
@@ -99,7 +100,7 @@ check("A5 635 公告 / 三处记忆 / catalog 登记 / 475 计数 941 / lives 72
   && ["淫技技师手套", "疯狂射击", "鬼王扑克", "魅魔钢叉", "刺客胶衣", "无脑冲撞"]
     .every(x => has(f.live, x))
   && has(f.live, "635 convertAs 产物归属继承真实浏览器实机")
-  && has(f.html, "20260915-719") && has(f.pkg, '"version": "26.0915.719"'));
+  && has(f.html, "20260915-722") && has(f.pkg, '"version": "26.0915.722"'));
 
 check("A6 既有纪律无回归：189 行安全拆分 / 628 公告清理 / 633 与 634 护栏在位",
   has(f.lineCount, "const HARD = 189;")

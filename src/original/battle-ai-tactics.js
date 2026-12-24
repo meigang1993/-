@@ -99,6 +99,13 @@ window.BattleAITactics = (() => {
     // 无收益一律 0 分整步放弃（618 冰哈酒纪律，绝不 fallback 白用）。
     if (card.mermaidHolyWater) return purifyTarget(team) ? 86 : 0;
     if (card.mermaidFlesh) return hpPct(actor) < .6 ? 82 : 0;
+    // 651：【媚药】研究所掉落消耗牌，本场战斗淫气上限 +1，targetless 对自己用。
+    // 此前 tacticScore 无该分支 → 评分恒 0，通用 AI 永远整步放弃（647 三张牌同族）。
+    // 上限已封顶时收益为 0，与 charge 的淫气守卫同口径；72 分跨过主流程门槛、不抢伤害战术牌。
+    if (card.ghoulAphrodisiac) {
+      const cap = Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0)));
+      return cap < 99 ? 72 : 0;
+    }
     // 648：蓄力分数必须压过手里那张「将吃到翻倍」的伤害战术牌本身，
     // 否则分数更高的牌（如【魔王军入侵】118 分）会先打出，远古记忆随后
     // 因手里再无可翻倍战术牌变 0 分而永远轮不到。直接复用同一 tacticScore
@@ -160,7 +167,7 @@ window.BattleAITactics = (() => {
     if (card.pleasureParty || card.organizeBox || card.iceHaLiquor) return actor;
     // 647：三张新牌都自带合法目标，别退化到「点敌方角色」的通用分支。
     if (card.mermaidHolyWater) return purifyTarget(team) || actor;
-    if (card.mermaidFlesh || card.ancientMemory) return actor;
+    if (card.mermaidFlesh || card.ancientMemory || card.ghoulAphrodisiac) return actor;
     if (card.flowerElixir)
       return (team || []).find(u => u && u.hp <= 0 && u.uid !== actor.uid) || null;
     if (card.allyTarget && card.excludeSelf) return ctx.otherAlly(actor, team) || actor;

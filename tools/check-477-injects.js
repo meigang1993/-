@@ -48,9 +48,9 @@ const injects = {
   no383Wait: f => { f.live383 = f.live383.replace("setTimeout(r, 1400)",
     "setTimeout(r, 500)"); },
   noRuleChapter: f => { f.rules = f.rules.replace(
-    'title: "技能发动表现"', 'title: "已移除章节"'); },
-  noRuleExempt: f => { f.rules = f.rules.replace("对白（任务结算、回应、治疗台词）",
-    "流程台词（任务结算、回应、治疗）"); },
+    'window.UpdateNoticeRules = [];', 'window.UpdateNoticeRules = [{}];'); },
+  noRuleExempt: f => { f.rules = f.rules.replace("654 按用户指令删除公告所有条目更新内容",
+    "654 旧口径说明"); },
   noUniqueFly: f => { f.handler = f.handler.replace(
     "iconFlight.fly(state, event, active)",
     "iconFlight.fly(state, event, active) || iconFlight.fly(state, event, active)"); },
@@ -59,11 +59,11 @@ const injects = {
   noCanonical: f => { f.settings = f.settings.replace(
     "478 skill activation presentation rule (canonical)",
     "478 removed note"); },
-  noNotice478: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
-  noDocs478: f => { f.agents = f.agents.replace("478 技能发动表现规则写入", "477 技能发动表现规则写入"); },
+  noNotice478: f => { f.notice = f.notice.replace("【新副本内容", "【654X 新副本内容"); },
+  noDocs478: f => { f.agents = f.agents.split("478 技能发动表现规则写入").join("477 技能发动表现规则写入"); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-477-skill-cast-line.js",', '"check-477-removed.js",'); },
-  noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
+  noNotice: f => { f.notice = f.notice.replace("六大副本", "654X 副本清单"); },
   noDocs: f => { f.agents = f.agents.replace(/477/g, "476"); },
 };
 module.exports = injects;

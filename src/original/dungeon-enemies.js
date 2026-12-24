@@ -3,10 +3,8 @@ window.DungeonEnemyGroups = (() => {
   const rand = (min, max, state) => window.GameRandom.int(min, max, state);
   function bossGroup(pool, diff, bosses, state = window.state) {
     // 347 研究所两位领主：赏金战必须与正常 BOSS 节点同一固定组合。
-    // 通用兜底 ["mecha_minotaur", boss.id, "skeleton_patrol"] 的两个 id 不在
-    // 研究所池里，fixedGroup 会静默 sample(pool) 回退成随机怪，曾出现
-    // 「夏娃+夏娃+被合体少女」三 BOSS 或「突击队+被合体少女+杰明」混编，
-    // 且被合体少女拿不到两只无垢食尸鬼队友（群尸齐攻口径被破坏）。
+    // 通用兜底 ["mecha_minotaur", boss.id, "skeleton_patrol"] 的两个 id 不在研究所池里，
+    // fixedGroup 会静默 sample(pool) 回退成随机怪，曾出现三 BOSS 混编、群尸齐攻口径被破坏。
     if (bosses.length === 1 && bosses[0].id === "tenri_eva")
       return fixedGroup(pool, diff, "boss", ["tenri_eva"], state);
     if (bosses.length === 1 && bosses[0].id === "tenri_merged_ghouls")
@@ -17,6 +15,7 @@ window.DungeonEnemyGroups = (() => {
     if (bosses.length === 1 && bosses[0].id === "mona_eagle_captain") return fixedGroup(pool, diff, "boss", [bosses[0].id], state);
     if (bosses.length === 1 && bosses[0].id === "mech_ai_dragon") return fixedGroup(pool, diff, "boss", ["mech_ai_dragon", "noble_soldier", "noble_sniper"], state);
     if (bosses.length === 1 && bosses[0].id === "witherer_1312") return fixedGroup(pool, diff, "boss", ["witherer_1312", "noble_soldier", "attack_drone"], state);
+    if (bosses.length === 1 && ["demon_queen_ein", "breaker_besta"].includes(bosses[0].id)) return fixedGroup(pool, diff, "boss", bosses[0].id === "breaker_besta" ? window.GameDataDemonCastleBestaGroup : window.GameDataDemonCastleBossGroup, state); // 654 与节点组合同源
     if (bosses.length === 1 && bosses[0].id !== "pursuer_edis") return fixedGroup(pool, diff, "boss", ["mecha_minotaur", bosses[0].id, "skeleton_patrol"], state);
     return fixedGroup(pool, diff, "boss", bosses.map(b => b.id), state);
   }
@@ -44,7 +43,7 @@ window.DungeonEnemyGroups = (() => {
       // 620 第二精英：赏金战与正常精英战保持同一固定组合（注意怪物位置）。
       four_general_mavica: window.GameDataDemonCastleMavicaGroup,
       demon_queen_ein: window.GameDataDemonCastleBossGroup,
-      breaker_besta: window.GameDataDemonCastleBestaGroup, four_general_guy: window.GameDataDemonCastleGuyGroup,
+      breaker_besta: window.GameDataDemonCastleBestaGroup, four_general_guy: window.GameDataDemonCastleGuyGroup, four_general_kasim: window.GameDataDemonCastleKasimGroup,
       attack_helicopter: ["merca_tank", "attack_helicopter"],
       armored_carrier: ["merca_tank", "armored_carrier", "noble_soldier", "noble_soldier"],
       hilde: ["hilde"],

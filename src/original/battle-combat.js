@@ -134,18 +134,18 @@ window.BattleCombat = (deps) => {
     window.BattleLog.add(state,`${actor.name} 使用${card.suit || ""}${card.name}。`);
     window.BattleLines?.skill(state, actor, card.name, target);
     window.NoaCharmSkills?.playKillLine?.(state, actor, card);
+    // 战术牌被【看破】抵消只作废这一次结算，克罗研究记录的额外结算另算一次使用（652 前曾被 return 吞掉）。
+    // 652：必须排在所有专用结算之前 —— 零头小利 / 远古记忆走 handleSkillCard 提前 return 会绕过看破，
+    // 判据仍由 CardUtils.isCounterableTactic 单一真相源把守。
+    if (specials.counterTactic(state, actor, target, card)) {
+      specials.repeatTactic(state, actor, target, card);
+      return;
+    }
     if (window.BattleCombatSkillHooks?.handleSkillCard?.(state, actor, target, card,
       { ...deps, specials, damage, directDamage, useCard, selectedHand, moveHand,
         draw: deps.draw, intentMax: deps.intentMax, hasNoIntentCost,
         repeatTactic: (st, a, t, c) => specials.repeatTactic(st, a, t, c) })) {
       card._countAsPlayed = true; return true;
-    }
-    // 战术牌被【看破】/【后空翻】抵消的只是「这一次结算」。
-    // 【克罗研究记录】的额外结算是另一次使用，此前随 return 一起被吞掉，
-    // 导致持有该饰品时被响应牌一抵消就完全没有额外结算。
-    if (specials.counterTactic(state, actor, target, card)) {
-      specials.repeatTactic(state, actor, target, card);
-      return;
     }
     resolver.continueAfterCounter(state, actor, target, card);
   }

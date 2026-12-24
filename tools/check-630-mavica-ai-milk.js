@@ -40,6 +40,8 @@ const check = (name, ok, detail) => {
   console.log(`${ok ? "✅" : "❌"} ${name}` + (!ok && detail ? `  ← ${JSON.stringify(detail).slice(0, 500)}` : ""));
 };
 const has = (s, x) => !!s && s.includes(x);
+// 651：时点快照改动态一致性口径（与 631 A7/A8 同源），注入仍作用于 f.*。
+const snap = require("./notice-snapshot.js")(f);
 
 check("A1 630 AI 口径落地：hasHurtAlly 单一真相源 / 专属 AI 去掉内联漂移 / 两处 aiLogic 文案同源",
   has(f.skills, "function hasHurtAlly(state, actor)")
@@ -95,26 +97,23 @@ check("A2 VM 真实模块：全员满血 false / 自己或队友不满血 true /
       && r.mateHurt === true && r.deadOnly === false && r.tail === false
       && r.clampedFull === false && r.clampedHurt === true;
   } catch (e) { console.error("A2 VM", e.message); return false; } })());
-check("A3 630 公告 / 三处记忆 / catalog 928 / lives 720 / 475 计数 / 版本戳 670 / 实机清单",
-  has(f.recent, "【632 削命毒花")
-  && has(f.recent, "【628 四项复查 / 公告清理】")
-  && has(f.recent, "只保留本条最新内容")
+check("A3 630 公告结构 / 三处记忆 / catalog 登记 / 475 计数动态同步 / 版本戳互校 / 实机清单",
+  snap.noticeShapeOK && snap.noticeCleanOK
   && has(f.notice, 'badge: "2026.12.22"')
   && has(f.agents, "630 调整玛薇卡AI") && has(f.diary, "## §630")
   && has(f.english, "630 canon")
   && ["check-630-mavica-ai-milk.js", "check-630-injects.js",
     "test-630-mavica-ai-milk-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 931")
-  && has(f.audit475, "lives.length === 721")
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
+  && has(f.audit475, snap.auditTests) && has(f.audit475, snap.auditLives)
+  && snap.verOK
   && ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "E1"]
     .every(x => has(f.live, `ck("${x}`))
   && has(f.live, "630 调整玛薇卡AI真实浏览器实机"));
 check("A4 既有口径无回归：623 屏蔽链 / 628 归零即死 / 629 复活守卫 / 母乳统一治疗链",
   has(f.battleAI, "!einRapier(relicSkill) && !bestaRaid(relicSkill)")
   && has(f.battleAI, "!einRapier(normalSkill) && !bestaRaid(normalSkill)")
-  && has(f.battleAI, "&& !mavicaMilk(relicSkill)) return relicSkill;")
-  && has(f.battleAI, "&& !mavicaMilk(normalSkill)) return normalSkill;")
+  && has(f.battleAI, "&& !mavicaMilk(relicSkill) && !window.DemonCastleKasimCommon?.activeSkill?.(actor, relicSkill?.card)")
+  && has(f.battleAI, "&& !mavicaMilk(normalSkill) && !window.DemonCastleKasimCommon?.activeSkill?.(actor, normalSkill?.card)")
   && has(f.hit, 'if (slashCap !== "zero")')
   && has(f.skills, 'return "zero";')
   && has(f.skills, "function canReviveWithElixir(unit)")

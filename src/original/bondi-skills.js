@@ -1,7 +1,9 @@
 window.BondiSkills = (() => {
   const visible = unit => (unit?.hand || []).filter(card => !card._pendingDraw);
   const isSlash = card => window.CardUtils?.isKillCard?.(card) || card?.type === "slash";
-  const singleSlash = card => window.CardUtils?.isSingleKill?.(card);
+  // 653：佯攻只在「单体【杀】」时响应，判据收敛到 CardUtils 单一真相源
+  // （isSingleKillCard = isSingleKill + 排除 _pendingDraw），不再本地拼两套口径。
+  const singleSlash = card => window.CardUtils?.isSingleKillCard?.(card);
   const sameSide = (battle, unit) => unit.side === "enemy" ? battle.enemies : battle.allies;
   const foesOf = (battle, unit) => unit.side === "enemy" ? battle.allies : battle.enemies;
   const hasRelic = (state, unit, name) => window.RelicSystem?.hasEquipped?.(state, unit, name);
@@ -9,7 +11,9 @@ window.BondiSkills = (() => {
   const { discardRandom } = window.BattleCommonHelpers;
 
   function beforeKillTargeted(state, actor, target, card) {
-    if (!state.battle || !actor || !target || !isSlash(card)) return;
+    if (!state.battle || !actor || !target || !isSlash(card) || card?._feintTriggered) return;
+    // 653 单一真相源：只有单体杀才响应佯攻；虚拟单体杀同样带 virtual 标记但
+    // isSingleKillCard 不排除虚拟牌，故技能/饰品「视为使用一张虚拟【杀】」也能响应。
     if (singleSlash(card) && target.side !== actor.side) triggerFeint(state, actor, target, card);
     if (target.side !== actor.side || card.sweep || card.targetless || card.allTargets) triggerRoar(state, actor, card);
   }

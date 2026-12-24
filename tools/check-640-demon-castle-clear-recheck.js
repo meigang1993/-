@@ -77,7 +77,7 @@ check("A4 四处同步：公告 640 / AGENTS 640 / 开发日记 §640 / 英文�
   && ["check-640-demon-castle-clear-recheck.js", "check-640-injects.js",
     "test-640-demon-castle-clear-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
   && has(f.audit475, "C.tests.length === 955")
-  && has(f.html, "20260915-719") && has(f.pkg, '"version": "26.0915.719"')
+  && has(f.html, "20260915-722") && has(f.pkg, '"version": "26.0915.722"')
   && has(f.live, "640 魔王城正常通关复查实机"));
 
 // ---------- B VM 真实执行：真实 mission + 出征 + 存档恢复 + 三型节点 + 锁链 ----------

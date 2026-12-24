@@ -4,10 +4,10 @@ const expected = {
   noUnifiedHeal: ["A1"], noSpecials: ["A1"],
   noRisaReset: ["A1"], noFlowerGuard: ["A1", "A2"],
   noAiGuard: ["A2"], noBlockedGuard: ["A2"], noTargetGuard: ["A2"],
-  noNotice: ["A3"], noLive: ["A3"],
+  noNotice: ["A3", "A6"], noLive: ["A3"],
   noCatalog: ["A3"], noAudit: ["A3"], noVersion: ["A3"],
   noAgents: ["A3"], noDiary: ["A3"], noEnglish: ["A3"],
-  no628Chain: ["A5"], noSplitHard: ["A6"], noNoticeClean: ["A6"],
+  no628Chain: ["A5"], noSplitHard: ["A6"], noNoticeClean: ["A3", "A6"],
 };
 const injects = {
   noReviveSource: f => { f.skills = f.skills
@@ -38,13 +38,13 @@ const injects = {
   noTargetGuard: f => { f.targeting = f.targeting
     .split("&& window.DemonCastleMavicaSkills?.canReviveWithElixir?.(u) !== false)))")
     .join("))"); },
-  noNotice: f => { f.recent = f.recent.split("【631 等级上限 30 级").join("【631X 等级上限"); },
+  noNotice: f => { f.recent = f.recent
+    .split("window.UpdateNoticeRecent = [{ title:").join("window.UpdateNoticeRecent = [{ headline:"); },
   noLive: f => { f.live = f.live.split('ck("C7').join('ckX("C7'); },
   noCatalog: f => { f.catalog = f.catalog
     .split('"check-629-mavica-recheck.js",').join('"check-629X.js",'); },
-  noAudit: f => { f.audit475 = f.audit475
-    .split("C.tests.length === 931").join("C.tests.length === 895"); },
-  noVersion: f => { f.html = f.html.split("20260915-691").join("20260915-589"); },
+  noAudit: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === \d+/, "C.tests.length === 1"); },
+  noVersion: f => { f.html = f.html.replace(/20260915-\d+/, "20260915-1"); },
   noAgents: f => { f.agents = f.agents.split("629 再次复查玛薇卡").join("629X 复查"); },
   noDiary: f => { f.diary = f.diary.split("## §629").join("## 629X"); },
   noEnglish: f => { f.english = f.english.split("629 canon").join("629X canon"); },

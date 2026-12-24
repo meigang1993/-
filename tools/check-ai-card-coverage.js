@@ -6,7 +6,7 @@
 // fallback 之后。slash 走杀牌规划、response 走自动响应链，单列静态校验。
 // 614：魔王城 571/591/606 六张掉落牌此前没进审计（只加载 54 张旧牌），
 // 评分链路也漏补分支；现把三个数据源纳入 VM 装配并加 B3/C3/D3 断言。
-// REVERT=<组> 6 组精准打红。
+// REVERT=<组> 精准打红（651 起补研究所装配与 noGhoulAphrodisiac 组）。
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -47,6 +47,8 @@ const REPL = {
   noAncientMemory: ["battle-ai-tactics.js",
     "if (card.ancientMemory) {\n      const candidates",
     "if (false) {\n      const candidates"],
+  noGhoulAphrodisiac: ["battle-ai-tactics.js",
+    "    if (card.ghoulAphrodisiac) {", "    if (false) {"],
   noNewCardBranches: ["battle-ai-tactics.js", [
     ["if (card.pleasureDuel) return duelTarget", "if (false) return duelTarget"],
     ["if (card.pleasureParty) return aliveFoes.length >= 2", "if (false) return aliveFoes.length >= 2"],
@@ -57,6 +59,7 @@ const EXPECT = {
   tauntHand: ["E"], targetFallback: ["E"],
   noNewCardBranches: ["B", "C", "D"],
   noMermaidFlesh: ["C", "D"], noMermaidHolyWater: ["C", "D"], noAncientMemory: ["C", "D"],
+  noGhoulAphrodisiac: ["C", "D"],
 };
 const results = [];
 const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
@@ -69,6 +72,9 @@ vm.runInContext("window.GameData = { enemies: {} }; var GameEconomy = { shop: { 
   // 642 二轮消重后 data-tenri-jamin-content.js 改走 TenriContentRegistry，
   // 独立 VM 夹具必须自己装配该共享模块（643 装配清单纪律），否则顶层就抛错。
   "tenri-content-registry.js", "data-tenri-jamin-content.js",
+  // 651：研究所另外三组掉落内容（帕琦琦 / 夏娃 / 食尸鬼领主）此前也漏在审计装配清单外，
+  // 与 614/647 同款「没进审计所以没发现【媚药】评分恒 0」。共享 registry 已在上方装配。
+  "data-tenri-pakiki-content.js", "data-tenri-eva-content.js", "data-tenri-ghoul-content.js",
   "data-demon-castle-cards.js", "data-demon-castle-boss-cards.js",
   "data-demon-castle-besta-cards.js", "data-demon-castle-mavica-cards.js",
   // 647：633 凯西姆 / 642 盖伊两组掉落牌此前漏在审计装配清单之外，
@@ -132,6 +138,10 @@ const audit = vm.runInContext(`(() => {
     team: [mk("e0", "enemy", 80, 100, [slash]), mk("e1", "enemy", 0, 100, [])],
     foes: [mk("a0", "ally", 100, 100, [slash]),
            mk("a1", "ally", 100, 100, [{ name: "闪", type: "response" }])] });
+  // 651：研究所收益场景（3 敌 2 队友、混合手牌），供【媚药】等主动牌覆盖。
+  scenes.push({ id: "S11", actor: mk("e0", "enemy", 90, 100, [slash], { intent: 1 }),
+    team: [mk("e0", "enemy", 90, 100, [slash]), mk("e1", "enemy", 70, 100, [])],
+    foes: [mk("a0", "ally", 100, 100, [slash]), mk("a1", "ally", 80, 100, [{ name: "闪", type: "response" }])] });
   // 647：残血 + 手里有能翻倍的战术牌 + 队友带负面标记与状态牌，
   // 覆盖【人鱼肉】【远古记忆】【人鱼圣水】三张 633/642 掉落牌的收益场景。
   const s10Actor = mk("e0", "enemy", 40, 100,
@@ -201,13 +211,14 @@ const responses = audit.rows.filter(r => r.type === "response");
 const slashes = audit.rows.filter(r => r.type === "slash");
 
 // ---------- A 数据源覆盖 ----------
-check("A", "A1 全库卡牌枚举完整（66 张，含基础/精英/废墟/杰明/魔王城 12 张）",
-  audit.rows.length === 66 && active.length === 34
-  && slashes.length === 25 && responses.length === 7,
+check("A", "A1 全库卡牌枚举完整（651 起 72 张，含研究所 8 张与魔王城 12 张）",
+  audit.rows.length === 72 && active.length === 37
+  && slashes.length === 28 && responses.length === 7,
   `total=${audit.rows.length} active=${active.length} slash=${slashes.length} response=${responses.length}`);
-check("A", "A2 场景矩阵 10 组，含「敌人全部空手」S7、「已阵亡队友」S9 与「残血/负面标记/战术牌」S10",
-  audit.sceneIds.length === 10 && audit.sceneIds.includes("S7")
-  && audit.sceneIds.includes("S9") && audit.sceneIds.includes("S10"), audit.sceneIds.join("/"));
+check("A", "A2 场景矩阵 11 组，含「敌人全部空手」S7、「已阵亡队友」S9、「残血/负面标记/战术牌」S10 与「研究所收益」S11",
+  audit.sceneIds.length === 11 && audit.sceneIds.includes("S7")
+  && audit.sceneIds.includes("S9") && audit.sceneIds.includes("S10")
+  && audit.sceneIds.includes("S11"), audit.sceneIds.join("/"));
 check("A", "A3 杰明两张掉落牌都在 cardCodex 里且是主动牌",
   ["嘲讽", "支援"].every(n => active.some(r => r.name === n)));
 check("A", "A4 614 魔王城六张掉落牌全部纳入审计（4 主动 + 2 杀牌）",
@@ -225,6 +236,11 @@ check("A", "A6 647 633/642 四张掉落牌全部纳入审计（3 主动 + 1 杀�
   ["人鱼肉", "人鱼圣水", "远古记忆", "狂野杀"].every(n => audit.rows.some(r => r.name === n))
   && ["人鱼肉", "人鱼圣水", "远古记忆"].every(n => active.some(r => r.name === n))
   && slashes.some(r => r.name === "狂野杀"));
+check("A", "A7 651 研究所 8 张掉落牌全部纳入审计（3 主动 + 1 障碍/消耗 + 3 杀牌）",
+  ["淫杀", "零头小利", "嘲讽", "支援", "拳斗杀", "大乱杀", "投掷粪球", "媚药"]
+    .every(n => audit.rows.some(r => r.name === n))
+  && ["零头小利", "嘲讽", "支援", "投掷粪球", "媚药"].every(n => active.some(r => r.name === n))
+  && ["淫杀", "拳斗杀", "大乱杀"].every(n => slashes.some(r => r.name === n)));
 
 // ---------- B 评分分支静态存在 ----------
 {
@@ -240,6 +256,9 @@ check("A", "A6 647 633/642 四张掉落牌全部纳入审计（3 主动 + 1 杀�
       .every(k => referenced.has(k)), [...referenced].filter(k => k[0] === "_").join(","));
   check("B", "B4 647 三张新牌效果字段都进入 AI 评分链",
     ["mermaidFlesh", "mermaidHolyWater", "ancientMemory"]
+      .every(k => referenced.has(k)), [...referenced].filter(k => k[0] === "_").join(","));
+  check("B", "B5 651 研究所牌效果字段都进入 AI 评分链",
+    ["smallProfit", "taunt", "support", "statusKey", "ghoulAphrodisiac"]
       .every(k => referenced.has(k)), [...referenced].filter(k => k[0] === "_").join(","));
   check("B", "B2 嘲讽与支援各有 tacticScore / tacticTarget / tacticMove 三处分支",
     /if \(card\.taunt\) \{/.test(src) && /if \(card\.support\) \{/.test(src)
@@ -257,6 +276,10 @@ check("A", "A6 647 633/642 四张掉落牌全部纳入审计（3 主动 + 1 杀�
   check("C", "C4 647 三张新牌都不评分恒 0、可被 tacticMove 选中",
     ["人鱼肉", "人鱼圣水", "远古记忆"].every(n => (active.find(r => r.name === n)?.hit1.length || 0) > 0),
     ["人鱼肉", "人鱼圣水", "远古记忆"].map(n => n + "=" + (active.find(r => r.name === n)?.hit1.join("/") || "0")).join(" "));
+  check("C", "C5 651 研究所 5 张主动牌都不评分恒 0、可被 tacticMove 选中",
+    ["零头小利", "嘲讽", "支援", "投掷粪球", "媚药"]
+      .every(n => (active.find(r => r.name === n)?.hit1.length || 0) > 0),
+    ["零头小利", "嘲讽", "支援", "投掷粪球", "媚药"].map(n => n + "=" + (active.find(r => r.name === n)?.hit1.join("/") || "0")).join(" "));
   check("C", "C2 嘲讽与支援都能被 tacticMove 选中",
     ["嘲讽", "支援"].every(n => active.find(r => r.name === n)?.hit1.length > 0),
     ["嘲讽", "支援"].map(n => n + "=" + (active.find(r => r.name === n)?.hit1.join("/") || "0")).join(" "));
@@ -272,6 +295,10 @@ check("A", "A6 647 633/642 四张掉落牌全部纳入审计（3 主动 + 1 杀�
   check("D", "D4 647 三张新牌都跨过主流程 70 门槛（补了分支就会用）",
     ["人鱼肉", "人鱼圣水", "远古记忆"].every(n => (active.find(r => r.name === n)?.hit70.length || 0) > 0),
     ["人鱼肉", "人鱼圣水", "远古记忆"].map(n => n + "=" + (active.find(r => r.name === n)?.hit70.join("/") || "0")).join(" "));
+  check("D", "D5 651 研究所 5 张主动牌都跨过主流程 70 门槛（媚药 72 分）",
+    ["零头小利", "嘲讽", "支援", "投掷粪球", "媚药"]
+      .every(n => (active.find(r => r.name === n)?.hit70.length || 0) > 0),
+    ["零头小利", "嘲讽", "支援", "投掷粪球", "媚药"].map(n => n + "=" + (active.find(r => r.name === n)?.hit70.join("/") || "0")).join(" "));
   check("D", "D2 支援评分基础 72 踩过主流程门槛",
     active.find(r => r.name === "支援")?.hit70.length > 0,
     "支援 hit70=" + (active.find(r => r.name === "支援")?.hit70.join("/") || "0"));
@@ -306,8 +333,8 @@ check("A", "A6 647 633/642 四张掉落牌全部纳入审计（3 主动 + 1 杀�
   check("F", "F1 7 张响应牌效果字段都在自动响应链里有引用",
     responses.length === 7 && miss.length === 0,
     miss.map(r => r.name + ":" + r.effects.join(",")).join(" | "));
-  check("F", "F2 25 张杀牌统一走 slash 规划（type=slash 即入候选，含速杀/暗杀/风杀/狂野杀）",
-    slashes.length === 25 && slashes.every(r => r.type === "slash"));
+  check("F", "F2 28 张杀牌统一走 slash 规划（type=slash 即入候选，含研究所 3 张与魔王城速杀/暗杀/风杀/狂野杀）",
+    slashes.length === 28 && slashes.every(r => r.type === "slash"));
 }
 
 const failed = results.filter(r => !r.ok);

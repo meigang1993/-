@@ -60,6 +60,8 @@ window.DemonCastleCardEffects = (() => {
 
   // ⚔️【魅魔女王母乳】：出牌阶段限一次，生成2张虚无【淫杀】，此杀不消耗淫气。
   function queenMilk(state, actor, card, ctx) {
+    // 657 用户口径校正：本效果是主动饰品效果，不是角色技能；时停只禁技能、不禁饰品。
+    // 专用结算直调路径照常发动是设计内，不得再加时停守卫。
     if (actor.usedQueenMilk) return false;
     if (!window.RelicSystem?.hasEquipped?.(state, actor, "魅魔女王母乳")) return false;
     actor.usedQueenMilk = true;

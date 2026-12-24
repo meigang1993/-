@@ -34,7 +34,14 @@ function completeClosableEventModal() {
     });
     return true;
   }
-  const hallEvents = new Set(["firstDefeat", "secondDefeat", "millerUnlock", "gerlotUnlock", "cadicisUnlock", "lukaUnlock"]);
+  // 【解锁事件点击 X 规则】新增角色/解锁事件必须四处同步登记，缺一即 X 点了没用：
+  //   ① villa.js 的 modal map 与 eventModals 集合；② 本文件 actions 映射或 hallEvents 集合；
+  //   ③ app-hall-bindings.js 的完成按钮绑定；④ local-core-events.js 的 unlockEvent 分支
+  //   与 UnlockEventProgress.ids。X 关闭必须等价于点完成按钮（真正写标记/角色/进度），
+  //   否则 render 时 triggerAll 会重弹（656 thirdDefeat 实例，由 656 护栏 A2/A3 把关）。
+  // 656：第三次全军覆没（怪面诺亚孕育殿堂）此前漏登记，X 只关弹窗不写完成标记，
+  // render 时 triggerAll 又会重弹，X 点了没用且永不解锁。
+  const hallEvents = new Set(["firstDefeat", "secondDefeat", "thirdDefeat", "millerUnlock", "gerlotUnlock", "cadicisUnlock", "lukaUnlock"]);
   if (!hallEvents.has(state.hallModal)) return false;
   AppActionGuard.run("剧情完成失败", () =>
     window.HallUnlockEvents?.complete?.(state.hallModal), {

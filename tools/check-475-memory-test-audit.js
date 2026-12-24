@@ -136,13 +136,19 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 647 魔王城卡牌全链复查：登记 2 项（1 check + 1 live），计数 955→957、lives 728→729。
 // 648 副本推荐等级与怪物属性重平衡：登记 2 项（1 check + 1 live），计数 957→959、lives 729→730。
 // 649 全副本生命加压：登记 2 项（1 check + 1 live），计数 959→961、lives 730→731。
-check("C1 catalog.validate 通过 / 961 tests / standalone 恰为 10 个 scenes fixture / 731 lives",
-  validateOK && C.tests.length === 961
-  && dangling.length === 0 && lives.length === 731
+// 651 时点快照动态化与研究所卡 AI 复查：登记 2 项（1 check + 1 live），计数 961→963、lives 731→732。
+// 652 全副本卡 AI 使用 / 看破响应链复查：登记 3 项（1 check + 2 live），计数 963→966、lives 732→734。
+// 653 佯攻单体杀响应 / 突破重围转换牌：登记 3 项（1 check + 2 live），计数 966→969、lives 734→736。
+// 654 全副本精英/BOSS 随机性与公告清理：登记 2 项（1 check + 1 live），计数 969→971、lives 736→737。
+// 655 赏金组与原怪物池一致性复查：登记 2 项（1 check + 1 live），计数 971→973、lives 737→738。
+// 656 解锁 X / 时停×魔王城 / 盖伊复查：登记 2 项（1 check + 1 live），计数 973→975、lives 738→739。
+check("C1 catalog.validate 通过 / 975 tests / standalone 恰为 10 个 scenes fixture / 739 lives",
+  validateOK && C.tests.length === 975
+  && dangling.length === 0 && lives.length === 739
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
-  && lives.filter(f => !standaloneNames.includes(f)).length === 721,
+  && lives.filter(f => !standaloneNames.includes(f)).length === 729,
   { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
 check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
   undriven.length === 5

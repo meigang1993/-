@@ -44,6 +44,8 @@ const check = (name, ok, detail) => {
   console.log(`${ok ? "✅" : "❌"} ${name}` + (!ok && detail ? `  ← ${JSON.stringify(detail).slice(0, 500)}` : ""));
 };
 const has = (s, x) => !!s && s.includes(x);
+// 651：时点快照改动态一致性口径（与 631 A7/A8 同源），注入仍作用于 f.*。
+const snap = require("./notice-snapshot.js")(f);
 
 check("A1 629 四处真 BUG 修复链：复活判据单一真相源 / 同名牌不过滤待播牌 / 统一治疗链 / api.specials",
   has(f.skills, "function canReviveWithElixir(unit)")
@@ -66,18 +68,15 @@ check("A2 629 归零即死守卫同源：AI / 置灰 / 目标判据 / 专用结�
   && has(f.targeting, "window.DemonCastleMavicaSkills?.canReviveWithElixir?.(u) !== false")
   && has(f.effects, "if (!S.canReviveWithElixir?.(target)) return false;")
   && !has(f.ai, ".find(u => u && u.hp <= 0 && u.uid !== actor.uid);"));
-check("A3 629 公告 / 三处记忆 / catalog 919 / lives 717 / 475 计数 / 版本戳 664 / 实机清单",
-  has(f.recent, "【631 等级上限 30 级")
-  && has(f.recent, "【628 四项复查 / 公告清理】")
-  && has(f.recent, "只保留本条最新内容")
+check("A3 629 公告结构 / 三处记忆 / catalog 登记 / 475 计数动态同步 / 版本戳互校 / 实机清单",
+  snap.noticeShapeOK && snap.noticeCleanOK
   && has(f.notice, 'badge: "2026.12.22"')
   && has(f.agents, "629 再次复查玛薇卡") && has(f.diary, "## §629")
   && has(f.english, "629 canon")
   && ["check-629-mavica-recheck.js", "check-629-injects.js",
     "test-629-mavica-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 931")
-  && has(f.audit475, "lives.length === 721")
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
+  && has(f.audit475, snap.auditTests) && has(f.audit475, snap.auditLives)
+  && snap.verOK
   && ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "E1"]
     .every(x => has(f.live, `ck("${x}`))
   && has(f.live, "629 再次复查玛薇卡真实浏览器实机"));

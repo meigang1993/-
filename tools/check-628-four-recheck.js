@@ -49,6 +49,8 @@ const check = (name, ok, detail) => {
   console.log(`${ok ? "✅" : "❌"} ${name}` + (!ok && detail ? `  ← ${JSON.stringify(detail).slice(0, 500)}` : ""));
 };
 const has = (s, x) => !!s && s.includes(x);
+// 651：时点快照改动态一致性口径（与 631 A7/A8 同源），注入仍作用于 f.*。
+const snap = require("./notice-snapshot.js")(f);
 const lines = p => read(p).split("\n").length;
 
 check("A1 628 真 BUG 修复链：convertSlashDamage 返回 zero / 命中出口跳过 preventDeath / 花妖秘药拒绝 0 上限死者",
@@ -61,17 +63,16 @@ check("A1 628 真 BUG 修复链：convertSlashDamage 返回 zero / 命中出口�
   && has(f.effects, "if (!S.canReviveWithElixir?.(target)) return false;")
   && has(f.lifecycle, "window.SakuraRisaSkills?.pendingRevival?.(target)")
   && !has(f.skills, "if (after <= 0) {\n      target.hp = 0;\n      log(state, `${target.name} 的生命最大值降至0，立即死亡。`);\n    }\n    return true;"));
-check("A2 628 公告清理：recent 1 期 1 条 628 内容 / archive 空 / rules 保留 / 元信息 12-22 / 6 行",
-  /window\.UpdateNoticeRecent = \[\{ title: "2026年12月22日 · 今日更新", items: \[/.test(f.recent)
-  && (f.recent.match(/title: "/g) || []).length === 1
-  && has(f.recent, "【628 四项复查 / 公告清理】")
-  && has(f.recent, "只保留本条最新内容")
+check("A2 628 公告清理结构（651 轮次无关）：单期单条 / 628 纪律 / archive 空 / rules 保留 / 元信息 / 无历史期",
+  /window\.UpdateNoticeRecent = \[\{ title: "[^"]+", items: \[/.test(f.recent)
+  && snap.noticeShapeOK && snap.noticeCleanOK
   && /window\.UpdateNoticeArchive = \[\];/.test(f.archive)
   && has(f.rules, "window.UpdateNoticeRules")
-  && has(f.notice, 'iso: "2026-12-22", label: "2026年12月22日", badge: "2026.12.22"')
+  && (() => { const m = f.notice.match(/const latest = \{ iso: "(\d{4}-\d{2}-\d{2})", label: "([^"]+)", badge: "([\d.]+)" \}/);
+    return !!m && f.recent.includes(`title: "${m[2]} · 今日更新`) && m[3] === m[1].replaceAll("-", "."); })()
   && has(f.notice, "628 起只保留最新条目内容")
   && has(f.villa, "window.UpdateNotice?.latest?.() || \"\"")
-  && lines(S + "update-notice-recent.js") === 6
+  && f.recent.trim().split("\n").length >= 5
   && !has(f.recent, "【450 鬼舞辻无零】")
   && !has(f.recent, 'title: "2026年12月7日'));
 check("A3 628 实机 10 项：公告清理/归零致死三条复活链/削减后上限复活/阿波罗击杀与反证/全体连击断续/零错误",
@@ -83,15 +84,14 @@ check("A3 628 实机 10 项：公告清理/归零致死三条复活链/削减后
   && has(f.live, "dispatchEvent(\"click\")")
   && has(f.live, "BattleSetup().create")
   && has(f.live, "628 四项复查真实浏览器实机"));
-check("A4 628 三处记忆 / catalog 916 / lives 716 / 475 计数 / 版本戳 662 / 公告内嵌 628",
-  has(f.recent, "【628 四项复查 / 公告清理】")
+check("A4 628 三处记忆 / catalog 登记 / 475 计数动态同步 / 版本戳互校 / 公告结构",
+  snap.noticeShapeOK
   && has(f.agents, "628 四项复查") && has(f.diary, "## §628")
   && has(f.english, "628 canon")
   && ["check-628-four-recheck.js", "check-628-injects.js",
     "test-628-four-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 931")
-  && has(f.audit475, "lives.length === 721")
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"'));
+  && has(f.audit475, snap.auditTests) && has(f.audit475, snap.auditLives)
+  && snap.verOK);
 check("A5 VM 真实模块：convertSlashDamage 归零返回 zero / 未归零返回 true / 花妖秘药 0 上限返回 false",
   (() => { try {
     const ctx = { console, window: { window: null } };

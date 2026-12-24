@@ -53,6 +53,8 @@ window.DemonCastleBossCardEffects = (() => {
   // intentMaxBonus 是全库「本回合淫气上限加成」既有真相源（罗曼血之狂暴同款），
   // 回合结束由 BattleEndPhase 的 clearRageBonus 口径统一清理，不新开清理链。
   function queenRapier(state, actor, card, ctx) {
+    // 657 用户口径校正：本效果是主动饰品效果，不是角色技能；时停只禁技能、不禁饰品。
+    // 专用结算直调路径照常发动是设计内，不得再加时停守卫。
     if (!card?.queenRapier || actor.usedQueenRapier) return false;
     if (!window.RelicSystem?.hasEquipped?.(state, actor, "魔后刺剑")) return false;
     const b = state.battle;
