@@ -14,7 +14,7 @@ window.GameDataDemonCastleGuy = (() => {
     role: "霸龙斩压制与迅猛成长", gender: "female", face: "盖",
     ai: "four_general_guy",
     art: "./assets/demon-castle-enemies/four-general-guy.09d9f954.webp",
-    bgm: "./assets/new-bgm/four-general-guy.31ab0606.ogg",
+    bgm: "./assets/new-bgm/four-general-guy.fe66120f.ogg",
     hp: 1000, attack: 62, magic: 51, speed: 64, bloodlust: 1, handLimit: 4,
     drawPerTurn: 1, initialDraw: 2,
     entrance: "你就是把艾恩手下打得落花流水的强者？本王会会你吧，看看是不是真的。",
@@ -22,7 +22,7 @@ window.GameDataDemonCastleGuy = (() => {
     skills: [
       { name: "霸龙斩", type: "passive", icon: "⭐", text: "锁定技，当你使用实体单体【杀】牌指定敌方一名角色为目标时，若你的黑色牌数大于目标角色，此【杀】不可响应；若你的红色牌数大于目标角色，此【杀】不消耗淫气。" },
       { name: "狂龙之吼", type: "passive", icon: "⭐", text: "锁定技，敌方一名角色的回合内，当你受到实体牌伤害的次数达到你的手牌数时，使该角色陷入翻面状态。" },
-      { name: "狮子奋迅", type: "passive", icon: "⭐", text: "锁定技，结束阶段，若你本回合的出牌阶段使用过【杀】牌，你获得1枚“迅猛”标记（可叠加，显示在头像上）。每有1枚“迅猛”标记，你的基础攻击力+20%；每有10枚“迅猛”标记，你的手牌上限和淫气上限各+1。" },
+      { name: "狮子奋迅", type: "passive", icon: "⭐", text: "锁定技，结束阶段，若你本回合的出牌阶段使用过【杀】牌，你获得1枚“迅猛”标记（可叠加，显示在头像上）。每有1枚“迅猛”标记，你的基础攻击力+10%；每有10枚“迅猛”标记，你的手牌上限和淫气上限各+1。" },
     ],
     aiLogic: "优先发动【远古记忆】再打战术牌、优先用【狂野杀】铺杀牌；装备【龙眼双刃斧】且手中有【杀】牌时复制一张临时杀，手中无【杀】牌时发动【霸龙女王母乳】补至手牌上限；其余交回通用评分链。",
   };

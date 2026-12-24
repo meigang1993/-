@@ -112,7 +112,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && ["削命毒花", "飞叶快刀", "植物共体"].every(x => A.skills.includes(x)), A);
     ck("A2 英雄级立绘真实渲染 / 专属 BGM 落到 battleBgm 与 battleTrack / 两张 384×384 卡图",
       A.mImg.length === 1 && A.mImg[0].w > 0
-      && A.bgm === "./assets/new-bgm/four-general-mavica.c2dec02f.ogg"
+      && A.bgm === "./assets/new-bgm/four-general-mavica.af8c7b21.ogg"
       && A.battleBgm === A.bgm && A.track === A.bgm
       && (A.windArt || "").includes("card-art-wind-slash.c65a3a8b.webp")
       && (A.elixirArt || "").includes("card-art-flower-elixir.7b632d47.webp"), A);

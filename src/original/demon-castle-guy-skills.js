@@ -106,7 +106,7 @@ window.DemonCastleGuySkills = (() => {
     return roared || !!hit;
   }
 
-  // 【狮子奋迅】「迅猛」标记：基础攻击力按层数线性 +20%（不累乘）；
+  // 【狮子奋迅】「迅猛」标记：基础攻击力按层数线性 +10%（不累乘，658 用户口径）；
   // 每 10 层手牌上限与淫气上限各 +1。基准快照只记一次，避免叠加漂移。
   function furyBase(unit) {
     unit.guyFuryBase ||= { attack: unit.stats?.attack || 0,
@@ -122,7 +122,7 @@ window.DemonCastleGuySkills = (() => {
   function applyFury(unit) {
     const base = furyBase(unit), n = unit.guyFuryMarks || 0;
     if (!unit.stats) return;
-    const bonus = Math.round(base.attack * 0.2 * n);
+    const bonus = Math.round(base.attack * 0.1 * n);
     const gain = Math.floor(n / 10);
     unit.stats.attack = (unit.stats.attack || 0) + bonus - (unit.guyFuryAttackBonus || 0);
     unit.stats.handLimit = (unit.stats.handLimit || 0) + gain - (unit.guyFuryLimitBonus || 0);
@@ -137,7 +137,7 @@ window.DemonCastleGuySkills = (() => {
     unit.guyFuryMarks = (unit.guyFuryMarks || 0) + 1;
     applyFury(unit);
     line(state, unit, "狮子奋迅");
-    log(state, `${unit.name} 发动狮子奋迅，获得第${unit.guyFuryMarks}枚“迅猛”标记，基础攻击力+20%（当前${unit.stats.attack}）。`);
+    log(state, `${unit.name} 发动狮子奋迅，获得第${unit.guyFuryMarks}枚“迅猛”标记，基础攻击力+10%（当前${unit.stats.attack}）。`);
     return true;
   }
   function endTurn(state, unit) { lionRush(state, unit); return true; }

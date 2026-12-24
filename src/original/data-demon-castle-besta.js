@@ -10,7 +10,7 @@ window.GameDataDemonCastleBesta = (() => {
     id: "breaker_besta", name: "破灭者贝丝妲", type: "boss",
     role: "混沌手牌与暗属性追伤", gender: "female", face: "灭", ai: "breaker_besta",
     art: "./assets/demon-castle-enemies/breaker-besta.52e6f816.webp",
-    bgm: "./assets/new-bgm/breaker-besta.b79ed5e5.ogg",
+    bgm: "./assets/new-bgm/breaker-besta.b5babe64.ogg",
     hp: 1300, attack: 60, magic: 77, speed: 70, bloodlust: 1, handLimit: 4,
     drawPerTurn: 2, initialDraw: 2,
     entrance: "我的儿子呀，宝宝，妈妈来找你了♥",

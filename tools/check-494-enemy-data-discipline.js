@@ -91,17 +91,17 @@ check("A5 选怪与反查仍以分组展平为单一路径（villa-test / hall-t
   && has(f.world, "Object.values(window.GameDataWorld.enemies)"));
 
 // ---------- A6 夹具与守护 ----------
-check("A6 493 护栏与注入表在位、494 两项登记 catalog、475 计数 941、468 首期 1 条（628 公告清理口径）",
+check("A6 493 护栏与注入表在位、494 两项登记 catalog、475 计数 981、468 首期 1 条（628 公告清理口径）",
   has(f.guard493, "493 测试战斗选怪护栏") && fs.existsSync(path.join(ROOT, "tools/check-493-injects.js"))
   && has(f.catalog, '"check-494-enemy-data-discipline.js"')
   && has(f.catalog, '"check-494-injects.js"')
-  && has(f.audit475, "C.tests.length === 941")
+  && has(f.audit475, "C.tests.length === 981")
   && has(f.g468, "first.length === 1"));
 
 // ---------- A7 版本戳与公告 ----------
-check("A7 版本戳 20260915-691 / electron 26.0915.691 / 公告仍 150 行含【628 四项复查 / 公告清理】",
-  has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
-  && f.notice.split("\n").length === 6 && has(f.notice, "【628 四项复查 / 公告清理】"));
+check("A7 版本戳两处互校且 ≥734（轮次无关）/ 公告仍 1 期 1 条含【新副本内容】（654 口径）",
+  (() => { const a = (f.html.match(/20260915-(\d+)/) || [])[1] || '', b = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ''; return !!a && a === b && Number(a) >= 734; })()
+  && f.notice.split("\n").length === 6 && has(f.notice, "【新副本内容】"));
 
 console.log(`\n494 怪物数据源纪律护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

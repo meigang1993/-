@@ -41,7 +41,7 @@ const injects = {
   noArt: f => { f.art = f.art.replace(
     '"暗杀": "./assets/generated/cards/card-art-dark-assassination.221b7ab3.webp",', ""); },
   noBudget: f => { f.budget = f.budget.replace(
-    '"assets/new-bgm/breaker-besta.b79ed5e5.ogg":', '"assets/new-bgm/breaker-besta-x.ogg":'); },
+    '"assets/new-bgm/breaker-besta.b5babe64.ogg":', '"assets/new-bgm/breaker-besta-x.ogg":'); },
   noManifest: f => { f.manifest = f.manifest.replace(
     '"demon-castle-besta-card-effects.js",', '"demon-castle-besta-card-effects-x.js",'); },
   noGlobals: f => { f.globals = f.globals.replace('"DemonCastleBestaAI",', '"DemonCastleBestaAIX",'); },

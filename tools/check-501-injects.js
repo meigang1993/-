@@ -6,15 +6,15 @@ const expected = {
 };
 const injects = {
   noBgm: f => { f.future = f.future.replace(
-    '    bgm: "./assets/new-bgm/demon-castle-battle.18cccf0b.ogg",\n', ""); },
+    '    bgm: "./assets/new-bgm/demon-castle-battle.18fcfadd.ogg",\n', ""); },
   noRole: f => { f.enemies = f.enemies.replace(/, role: "[^"]+"/g, ""); },
   noAudioSha: f => { f.budget = f.budget.replace(
-    "18cccf0b9a0836012f1ead089eff29dd29f36ee2ac23ef108f80a1bd65c14d0e",
+    "18fcfadd2ee08538ad8593fc75f4822a6fc04b5602366031d809f35560d1e534",
     "0000000000000000000000000000000000000000000000000000000000000000"); },
   noBudgetPath: f => { f.budget = f.budget.replace(
-    '  "assets/new-bgm/demon-castle-battle.18cccf0b.ogg":\n', '  "assets/new-bgm/other.ogg":\n'); },
+    '  "assets/new-bgm/demon-castle-battle.18fcfadd.ogg":\n', '  "assets/new-bgm/other.ogg":\n'); },
   noPlayableWhitelist: f => { f.bgmPlayable = f.bgmPlayable.replace(
-    '"demon-castle-battle.18cccf0b.ogg"', '"other.ogg"'); },
+    '"demon-castle-battle.18fcfadd.ogg"', '"other.ogg"'); },
   noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noAgents: f => { f.agents = f.agents.replace("- **501 魔王城 BGM", "- **501X 魔王城 BGM"); },
   // 501-sync 后开发日记同时有 §501 修复节与 §501 推送回执节，须全局替换。

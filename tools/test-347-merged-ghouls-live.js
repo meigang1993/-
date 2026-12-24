@@ -245,7 +245,7 @@ const ROOT = path.resolve(__dirname, "..");
   const webp = fs.readFileSync(path.join(ROOT,
     "publish/assets/tenri-enemies/merged-ghouls.8f413ed4.webp"));
   const ogg = fs.readFileSync(path.join(ROOT,
-    "publish/assets/new-bgm/merged-ghouls.c9517ec8.ogg"));
+    "publish/assets/new-bgm/merged-ghouls.e19fed6c.ogg"));
   const repList = JSON.parse(fs.readFileSync(path.join(ROOT,
     "tools/replaced-arts-401.json"), "utf8"));
   const repEntry = repList.entries.find(e => e.new.endsWith(

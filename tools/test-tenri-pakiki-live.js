@@ -16,12 +16,12 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
 // ---------- node 侧：素材逐字节校验（BGM 未压缩 / 立绘 lossless WebP 像素无损） ----------
 const sha = f => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
 const artFile = path.join(ROOT, "publish/assets/tenri-enemies/pakiki.34df257b.webp");
-const bgmFile = path.join(ROOT, "publish/assets/new-bgm/pakiki.fc9e11ec.ogg");
+const bgmFile = path.join(ROOT, "publish/assets/new-bgm/pakiki.4d5df4d0.ogg");
 check("00 立绘 lossless WebP / BGM 与 401 清单 SHA256 一致，BGM 未压缩未转码",
   fs.existsSync(artFile) && fs.existsSync(bgmFile)
   && sha(artFile) === "34df257b446dd3af214249f9c45332da1b116449e77f6135ddfcc7a6f7be2f9e"
-  && sha(bgmFile) === "fc9e11ecfb87bc6836301b7ca94dae516bc586762d31aeec217756e7cc7b1b6f"
-  && fs.statSync(bgmFile).size === 2460325,
+  && sha(bgmFile) === "4d5df4d0d53e238d0091e7d656a646eacd199d99658bf5b68ef8f75bfa6cbd9c"
+  && fs.statSync(bgmFile).size === 979551,
   `webp=${fs.existsSync(artFile) ? fs.statSync(artFile).size : "-"} ogg=${fs.existsSync(bgmFile) ? fs.statSync(bgmFile).size : "-"}`);
 
 (async () => {
@@ -90,7 +90,7 @@ check("00 立绘 lossless WebP / BGM 与 401 清单 SHA256 一致，BGM 未压�
     && boot.p.drawPerTurn === 3 && boot.p.initialDraw === 2 && boot.p.ai === "tenri_pakiki",
     JSON.stringify(boot.p));
   check("03 立绘 lossless WebP / 专属 BGM 路径正确",
-    boot.p?.art?.includes("pakiki.34df257b.webp") && boot.p?.bgm?.includes("pakiki.fc9e11ec.ogg"));
+    boot.p?.art?.includes("pakiki.34df257b.webp") && boot.p?.bgm?.includes("pakiki.4d5df4d0.ogg"));
   check("04 三技能与图标顺序（⚔️快乐梦境 / 🔵贪食之梦 / ⭐梦穴突袭）",
     JSON.stringify(boot.p?.skills) === JSON.stringify([
       ["快乐梦境", "⚔️"], ["贪食之梦", "🔵"], ["梦穴突袭", "⭐"]]),

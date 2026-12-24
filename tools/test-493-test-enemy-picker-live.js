@@ -47,16 +47,17 @@ const SKILLS = ["精华喷射", "替身术", "剑心", "打针"];
     })()`);
     // 573/591 精英领主 + 620 玛薇卡 + 633 凯西姆 + 606 贝丝妲后，魔王城自有分组
     // 4→9（4 普通 + 5 精英领主），选怪列表 50→53；4 只普通怪仍在 index 44~47。
-    ck("A1 53 张敌方角色卡、魔王城 9 只追加末尾、573/591/620/633/606 依次追加",
-      A.cards === 53 && A.n === 53 && A.own === 9
-      && A.tail.join() === "four_general_mavica,four_general_kasim,demon_queen_ein,breaker_besta"
-      && A.newCards.length === 9
+    ck("A1 54 张敌方角色卡、魔王城 10 只追加末尾、573/591/620/633/642/606 依次追加",
+      A.cards === 54 && A.n === 54 && A.own === 10
+      && A.tail.join() === "four_general_kasim,four_general_guy,demon_queen_ein,breaker_besta"
+      && A.newCards.length === 10
       && A.newCards.map(x => x.name).join() === NAMES.concat(
-        "四大将普雷希", "四大将玛薇卡", "四大将凯西姆", "魔后艾恩", "破灭者贝丝妲").join()
-      && A.newCards.map(x => x.idx).join() === "44,45,46,47,48,49,50,51,52" && A.dup === 0, A);
-    ck("A2 自有分组进 enemies keys、既有 index 0 不漂移、版本戳 691",
+        "四大将普雷希", "四大将玛薇卡", "四大将凯西姆", "四大将盖伊", "魔后艾恩", "破灭者贝丝妲").join()
+      && A.newCards.map(x => x.idx).join() === "44,45,46,47,48,49,50,51,52,53" && A.dup === 0, A);
+    ck("A2 自有分组进 enemies keys、既有 index 0 不漂移、版本戳 ≥734（轮次无关）",
       A.poolKeys[A.poolKeys.length - 1] === "demon_castle" && A.first === "mechanical_goblin"
-      && A.meta === "20260915-691", { keys: A.poolKeys, first: A.first, meta: A.meta });
+      && /^20260915-(\d+)$/.test(A.meta) && Number(A.meta.split("-")[1]) >= 734,
+      { keys: A.poolKeys, first: A.first, meta: A.meta });
 
     // 真实点击：先取消默认选中的 index 0，再点 4 只新怪
     await page.locator('[data-test-enemy="0"]').click();
@@ -78,13 +79,15 @@ const SKILLS = ["精华喷射", "替身术", "剑心", "打针"];
         enemies: (b?.enemies || []).map(e => ({ id: e.id, name: e.name,
           skills: (e.skills || []).map(s => s.name), art: e.art, maxHp: e.maxHp,
           bloodlust: e.stats?.bloodlust, handLimit: e.stats?.handLimit })),
-        log: (window.state.log || []).slice(0, 2) };
+        log: (window.state.log || []).slice(0, 2),
+        src: Object.fromEntries((window.GameData?.testEnemies || [])
+          .map(e => [e.id, { hp: e.hp, bloodlust: e.bloodlust, handLimit: e.handLimit }])) };
     })()`);
     ck("A4 真实开战：missionId=demon_castle、4 只新怪全部入场且技能齐备",
       C.hasBattle && C.test === true && C.missionId === "demon_castle"
       && C.enemies.length === 4 && C.enemies.map(e => e.id).join() === IDS.join()
       && C.enemies.map(e => e.skills[0]).join() === SKILLS.join(), C);
-    ck("A5 新怪立绘真实加载 1248×1248、数值按用户稿（难度普通级不缩放）",
+    ck("A5 新怪立绘真实加载 1248×1248、数值与 GameData.testEnemies 同源（648/649 平衡后动态口径）",
       await page.evaluate(`(async () => {
         const arts = (window.state.battle?.enemies || []).map(e => e.art);
         const out = [];
@@ -94,7 +97,8 @@ const SKILLS = ["精华喷射", "替身术", "剑心", "打针"];
         }));
         return out.length === 4 && out.every(x => x.ok && x.w === 1248 && x.h === 1248);
       })()`)
-      && C.enemies[0].maxHp === 400 && C.enemies[2].maxHp === 440
+      && C.enemies.length === 4
+      && C.enemies.every(e => C.src[e.id] && e.maxHp === C.src[e.id].hp)
       && C.enemies[0].bloodlust === 1 && C.enemies[0].handLimit === 5, C.enemies.slice(0, 2));
 
     const D = await page.evaluate(`(() => ({
@@ -106,7 +110,7 @@ const SKILLS = ["精华喷射", "替身术", "剑心", "打针"];
     // battle 键（机械工厂曲）改为 mission.bgm；混合回退与选怪分组反查一字未动。
     ck("A6 纯新怪选 demon_castle、混合回退 machine_factory、501 新曲接线",
       D.pure === "demon_castle" && D.mixed === "machine_factory"
-      && D.trackPure === "./assets/new-bgm/demon-castle-battle.18cccf0b.ogg", D);
+      && D.trackPure === "./assets/new-bgm/demon-castle-battle.18fcfadd.ogg", D);
     ck("Z 全程零 JS 错误", errors.length === 0, errors.slice(0, 4));
   } finally { await browser.close(); }
   const red = R.filter(x => !x[1]);

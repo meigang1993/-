@@ -63,7 +63,7 @@ window.GameUIBattleUnitStatus = (U) => {
     // 642【狮子奋迅】：「迅猛」标记是运行时字段、不进 statuses，必须像【调教】
     // 【暴虐】【诅咒】一样在头像旁公开可见（含完整悬停说明与层数）。
     const fury = unitData.guyFuryMarks > 0 && unitData.hp > 0
-      ? `<span class="status-icon guy-fury-mark" title="迅猛×${U.esc(unitData.guyFuryMarks)}：【狮子奋迅】每枚令基础攻击力+20%；每10枚令手牌上限与淫气上限各+1">迅猛${U.esc(unitData.guyFuryMarks)}</span>` : "";
+      ? `<span class="status-icon guy-fury-mark" title="迅猛×${U.esc(unitData.guyFuryMarks)}：【狮子奋迅】每枚令基础攻击力+10%；每10枚令手牌上限与淫气上限各+1">迅猛${U.esc(unitData.guyFuryMarks)}</span>` : "";
     // 判定已生效的状态不再重复显示"持牌"图标（持牌图标与生效标记会并排出现两次）
     const lockedNames = [];
     if (unitData.skipPlayPhase && unitData.skipPlayReason === "麻痹") lockedNames.push("麻痹");

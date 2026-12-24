@@ -12,9 +12,9 @@ const injects = {
   noBossArt: f => { f.boss = f.boss.replace(
     'art: "./assets/demon-castle-enemies/demon-queen-ein.3b5f358c.webp"', 'art: "",'); },
   noBossBgm: f => { f.boss = f.boss.replace(
-    'bgm: "./assets/new-bgm/demon-queen-ein.01391996.ogg",', ''); },
+    'bgm: "./assets/new-bgm/demon-queen-ein.2f1656b6.ogg",', ''); },
   noBgmWhitelist: f => { f.budget = f.budget.replace(
-    '"assets/new-bgm/demon-queen-ein.01391996.ogg":', '"assets/new-bgm/X.ogg":'); },
+    '"assets/new-bgm/demon-queen-ein.2f1656b6.ogg":', '"assets/new-bgm/X.ogg":'); },
   noConsumablesOf: f => { f.effects = f.effects.replace(
     "const consumables = consumablesOf(actor);",
     'const consumables = (actor.hand || []).filter(c => c && c.type === "consume");'); },

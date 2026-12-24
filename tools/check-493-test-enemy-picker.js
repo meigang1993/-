@@ -160,20 +160,20 @@ check("A6 481/488 静态夹具与 481 实机 B2 同步到 592 无临时池口径
   && has(f.live481, 'B.poolKeys.includes("demon_castle")'));
 
 // ---------- A7 公告 ----------
-check("A7 公告仍 150 行、首期内嵌【628 四项复查 / 公告清理】、468 静态护栏同步 16 条 items",
-  f.notice.split("\n").length === 6 && has(f.notice, "【628 四项复查 / 公告清理】")
+check("A7 公告仍 1 期 1 条（654 新副本内容口径）、468 静态护栏同步 1 条 items",
+  f.notice.split("\n").length === 6 && has(f.notice, "【新副本内容】")
   && has(f.g468, "first.length === 1") && has(f.g468, 'first[0].includes("【628 四项复查 / 公告清理】")'));
 
 // ---------- A8 版本戳 ----------
-check("A8 版本戳 20260915-691 / electron 26.0915.691",
-  has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"'));
+check("A8 版本戳两处互校且 ≥734（轮次无关）",
+  (() => { const a = (f.html.match(/20260915-(\d+)/) || [])[1] || '', b = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ''; return !!a && a === b && Number(a) >= 734; })());
 
 // ---------- A9 catalog 与计数夹具 ----------
-check("A9 QA catalog 登记 493 三项、475 计数 941、492 C2 同步 941",
+check("A9 QA catalog 登记 493 三项、475 计数 981、492 C2 同步 981",
   has(f.catalog, '"check-493-test-enemy-picker.js"')
   && has(f.catalog, '"check-493-injects.js"')
-  && has(f.audit475, "C.tests.length === 941")
-  && has(f.g492, "C.tests.length === 941"));
+  && has(f.audit475, "C.tests.length === 981")
+  && has(f.g492, "C.tests.length === 981"));
 
 // ---------- A10 四处记忆与实机登记 ----------
 check("A10 AGENTS 493 / 开发日记 §493 / 英文契约 493 canonical / 493 实机已登记",

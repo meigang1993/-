@@ -70,9 +70,9 @@ check("A2 两张新牌四处装配 + 两件饰品并入 + 讨伐掉落同源",
   && has(f.relics, 'enemy: "four_general_mavica"'));
 check("A3 立绘/BGM/两张卡图按内容 SHA256 前 8 位命名且 SHA 自洽、卡图登记 76 张",
   exists("publish/assets/demon-castle-enemies/four-general-mavica.68a31a86.webp")
-  && exists("publish/assets/new-bgm/four-general-mavica.c2dec02f.ogg")
+  && exists("publish/assets/new-bgm/four-general-mavica.af8c7b21.ogg")
   && sha8("publish/assets/demon-castle-enemies/four-general-mavica.68a31a86.webp") === "68a31a86"
-  && sha8("publish/assets/new-bgm/four-general-mavica.c2dec02f.ogg") === "c2dec02f"
+  && sha8("publish/assets/new-bgm/four-general-mavica.af8c7b21.ogg") === "af8c7b21"
   && has(f.art, "card-art-wind-slash.c65a3a8b.webp")
   && has(f.art, "card-art-flower-elixir.7b632d47.webp")
   && exists("publish/assets/generated/cards/card-art-wind-slash.c65a3a8b.webp")

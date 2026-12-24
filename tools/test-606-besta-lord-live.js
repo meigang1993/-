@@ -94,7 +94,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && A.besta.dialogue[1].includes("跟妈妈一模一样"), A.lineEntry);
     ck("A3 立绘 / 专属 BGM / 两张 384×384 卡图真实注册到 CardArt.url",
       A.besta.art.includes("breaker-besta.52e6f816.webp")
-      && A.besta.bgm.includes("breaker-besta.b79ed5e5.ogg")
+      && A.besta.bgm.includes("breaker-besta.b5babe64.ogg")
       && A.artUrl["暗杀"].includes("card-art-dark-assassination.221b7ab3.webp")
       && A.artUrl["冰哈酒"].includes("card-art-ice-ha-liquor.b41f4623.webp"), A.artUrl);
     ck("A4 管家手册讨伐目标 / 自由敌池 / 讨伐掉落同源纳入贝丝妲",

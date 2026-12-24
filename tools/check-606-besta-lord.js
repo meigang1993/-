@@ -72,17 +72,17 @@ check("A2 两张新牌四处装配 + 两件饰品并入 GameDataRelics + 讨伐�
   && has(f.relics, 'enemy: "breaker_besta"'));
 check("A3 立绘 / BGM / 两张卡图按内容 SHA256 前 8 位命名且 SHA 自洽 + 74 张卡图登记",
   exists("publish/assets/demon-castle-enemies/breaker-besta.52e6f816.webp")
-  && exists("publish/assets/new-bgm/breaker-besta.b79ed5e5.ogg")
+  && exists("publish/assets/new-bgm/breaker-besta.b5babe64.ogg")
   && sha8("publish/assets/demon-castle-enemies/breaker-besta.52e6f816.webp") === "52e6f816"
-  && sha8("publish/assets/new-bgm/breaker-besta.b79ed5e5.ogg") === "b79ed5e5"
+  && sha8("publish/assets/new-bgm/breaker-besta.b5babe64.ogg") === "b5babe64"
   && exists("publish/assets/generated/cards/card-art-dark-assassination.221b7ab3.webp")
   && exists("publish/assets/generated/cards/card-art-ice-ha-liquor.b41f4623.webp")
   && sha8("publish/assets/generated/cards/card-art-dark-assassination.221b7ab3.webp") === "221b7ab3"
   && sha8("publish/assets/generated/cards/card-art-ice-ha-liquor.b41f4623.webp") === "b41f4623"
   && has(f.art, '"暗杀": "./assets/generated/cards/card-art-dark-assassination.221b7ab3.webp"')
   && has(f.art, '"冰哈酒": "./assets/generated/cards/card-art-ice-ha-liquor.b41f4623.webp"')
-  && has(f.budget, '"assets/new-bgm/breaker-besta.b79ed5e5.ogg"')
-  && has(f.budget, "b79ed5e50d1e57fbd1912d12510c02ae3a122ef2f8439f30b737d1291cf66988"));
+  && has(f.budget, '"assets/new-bgm/breaker-besta.b5babe64.ogg"')
+  && has(f.budget, "b5babe64dc57f750614238d08a38e2e3225c41766f9add24283255ff9e6b93a1"));
 check("A4 六模块装配 publish-bundles.json + runtime-globals 登记",
   ["data-demon-castle-besta.js", "data-demon-castle-besta-cards.js",
     "data-demon-castle-besta-relics.js", "demon-castle-besta-skills.js",

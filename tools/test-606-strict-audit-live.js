@@ -52,7 +52,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && A.scale.speed === 210 && A.relics.join() === "妈妈镰刀,妈妈母乳"
       && A.skills.slice(0, 3).join() === "混沌之力,暗影奇袭,深渊之手"
       && A.relicSkills.some(s => s.name === "妈妈母乳")
-      && A.bgm === "./assets/new-bgm/breaker-besta.b79ed5e5.ogg"
+      && A.bgm === "./assets/new-bgm/breaker-besta.b5babe64.ogg"
       && A.battleBgm === A.bgm && A.track === A.bgm
       && A.cardDefs.暗杀 && A.cardDefs.冰哈酒 && A.cardDefs.dark === "magic"
       && A.cardDefs.curse === true, A);

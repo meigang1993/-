@@ -137,15 +137,15 @@ const injects = {
     .split('art: "./assets/demon-castle-enemies/four-general-kasim.396072ba.webp",')
     .join(""); },
   noKasimBgm: f => { f.kasimData = f.kasimData
-    .split('bgm: "./assets/new-bgm/four-general-kasim.1cb2b504.ogg",')
+    .split('bgm: "./assets/new-bgm/four-general-kasim.331b9390.ogg",')
     .join(""); },
   noKasimComment: f => { f.kasimData = f.kasimData
     .split("637 立绘与 BGM 取自 482/487 魔王城素材合集").join("历史注释"); },
   noBudgetSha: f => { f.budget = f.budget
-    .split('"assets/new-bgm/four-general-kasim.1cb2b504.ogg":')
-    .join('"assets/new-bgm/four-general-kasim-X.1cb2b504.ogg":'); },
+    .split('"assets/new-bgm/four-general-kasim.331b9390.ogg":')
+    .join('"assets/new-bgm/four-general-kasim-X.331b9390.ogg":'); },
   noPlayableSha: f => { f.bgmPlayable = f.bgmPlayable
-    .split('"four-general-kasim.1cb2b504.ogg"').join('"four-general-kasim-X.1cb2b504.ogg"'); },
+    .split('"four-general-kasim.331b9390.ogg"').join('"four-general-kasim-X.331b9390.ogg"'); },
   noLiveG1: f => { f.live = f.live
     .split('ck("G1 数据表已接入凯西姆立绘与专属曲').join('ckX("G1X'); },
   noLiveG2: f => { f.live = f.live

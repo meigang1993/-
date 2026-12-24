@@ -37,12 +37,12 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     });
     ck("A1 领主数据表补上 art / bgm，英雄级两件饰品与 consumablesOf / isEin 真相源装配",
       A.art === "./assets/demon-castle-enemies/demon-queen-ein.3b5f358c.webp"
-      && A.bgm === "./assets/new-bgm/demon-queen-ein.01391996.ogg"
+      && A.bgm === "./assets/new-bgm/demon-queen-ein.2f1656b6.ogg"
       && A.heroic === true && A.relics.join() === "魔后刺剑,魔后宝石"
       && A.consumablesOf === "function" && A.isEin === "function", A);
     ck("A2 battleTrack：含领主落专属曲 / 纯 4 普通怪仍落 mission.bgm / 机械工厂回 battle",
-      A.trackBoss === "./assets/new-bgm/demon-queen-ein.01391996.ogg"
-      && A.trackPure === "./assets/new-bgm/demon-castle-battle.18cccf0b.ogg"
+      A.trackBoss === "./assets/new-bgm/demon-queen-ein.2f1656b6.ogg"
+      && A.trackPure === "./assets/new-bgm/demon-castle-battle.18fcfadd.ogg"
       && A.missionBgm === A.trackPure && A.trackFallback === "battle", A);
     // 立绘真实加载（包内 part1 自带），1248×1248 与其它魔王城立绘同规格
     const img = await page.evaluate(() => new Promise(res => {

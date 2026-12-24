@@ -10,7 +10,7 @@ window.GameDataDemonCastleBoss = [
   { id: "demon_queen_ein", name: "魔后艾恩", type: "boss", role: "暴虐连击与魔眼夺牌",
     gender: "female", face: "艾", ai: "demon_queen_ein",
     art: "./assets/demon-castle-enemies/demon-queen-ein.3b5f358c.webp",
-    bgm: "./assets/new-bgm/demon-queen-ein.01391996.ogg",
+    bgm: "./assets/new-bgm/demon-queen-ein.2f1656b6.ogg",
     hp: 1200, attack: 64, magic: 75, speed: 74, bloodlust: 2, handLimit: 3,
     drawPerTurn: 2, initialDraw: 3,
     entrance: "你们能爬上来，说明四大将对付不了你们呀。余为了复仇需要混沌之力，乖乖的把罗卡尔交出来！",

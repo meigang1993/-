@@ -56,15 +56,20 @@ try {
 } catch (_) { durations = list.map(() => 0); }
 check("A", "A5 全部引用曲目均可被解码（ffprobe duration > 0）", durations.every(d => d > 0),
   `min=${Math.min(...durations).toFixed(2)}s max=${Math.max(...durations).toFixed(2)}s`);
-// 337/347/501/571/597/606/620/637：用户提供的未压缩源素材逐字节接入，单独计量，
-// 与 check-asset-budget.js 的 SHA256 白名单同口径，不挤占既有场景音频预算。
+// 337/347/501/571/597/606/620/637 原为「用户提供的未压缩源素材逐字节接入」；
+// 660 按用户口径把这 10 首高码率曲统一压缩转码并按新内容 SHA256 前 8 位重命名，
+// 与 check-asset-budget.js 的 SHA256 白名单同口径同步为新文件名。集合名沿用历史
+// 口径（501 A4 / 637 A7 等断言按该字符串锁白名单存在），语义已改为压缩后源曲：
+// 压缩后每首均 < 1.75 MiB，A6 豁免实际不再需要，但集合仍逐首点名可防漏接线。
+// 661 无缝闭合：6 首循环边界强信号曲做首尾 50ms 零样本闭合后重编码并同步新名；
+// 艾恩曲的 LOOPSTART/LOOPLENGTH 标签随重编码移除（改整曲循环），B3 由红转绿。
 // 637 补齐 571 普雷希 / 597 魔后艾恩 / 606 贝丝妲 / 620 玛薇卡 / 637 凯西姆
 // 五首精英与领主专属曲（此前白名单滞后，A6 误报超场景上限）。
-const UNCOMPRESSED_SOURCE = new Set(["pakiki.fc9e11ec.ogg", "eva.c7fe06c3.ogg",
-  "merged-ghouls.c9517ec8.ogg", "demon-castle-battle.18cccf0b.ogg",
-  "four-general-preshi.59804ca1.ogg", "demon-queen-ein.01391996.ogg",
-  "breaker-besta.b79ed5e5.ogg", "four-general-mavica.c2dec02f.ogg",
-  "four-general-kasim.1cb2b504.ogg", "four-general-guy.31ab0606.ogg"]);
+const UNCOMPRESSED_SOURCE = new Set(["pakiki.4d5df4d0.ogg", "eva.ed371930.ogg",
+  "merged-ghouls.e19fed6c.ogg", "demon-castle-battle.18fcfadd.ogg",
+  "four-general-preshi.ffee1de4.ogg", "demon-queen-ein.2f1656b6.ogg",
+  "breaker-besta.b5babe64.ogg", "four-general-mavica.af8c7b21.ogg",
+  "four-general-kasim.331b9390.ogg", "four-general-guy.fe66120f.ogg"]);
 check("A", "A6 每首都 < 场景音频上限 1.75 MiB（未压缩源素材按白名单豁免）",
   files.every(p => UNCOMPRESSED_SOURCE.has(path.basename(p))
     || fs.statSync(p).size <= 1750 * 1024));

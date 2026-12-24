@@ -765,7 +765,7 @@ const groups = Object.freeze({
     // 648 副本推荐等级与怪物属性重平衡 / 远古记忆后续出牌
     "check-648-enemy-balance.js",
     "test-648-enemy-balance-live.js",
-    // 649 全副本精英/BOSS 生命 ×2、普通怪 ×1.5
+    // 649 全副本精英/BOSS 生命 ×2、普通怪 ×1.5（659 普通怪 +50% 已撤销，见 659 两项）
     "check-649-hp-boost.js",
     "test-649-hp-boost-live.js",
     // 651 时点快照动态化 / 研究所卡 AI 与商店复查
@@ -787,6 +787,15 @@ const groups = Object.freeze({
     // 656 解锁事件 X / 时停×魔王城全怪 / 盖伊复查
     "check-656-unlock-x-timestop-guy.js",
     "test-656-unlock-x-timestop-guy-live.js",
+    // 658 迅猛 10% 口径 / 魔王城全精英 BOSS 霸王色抗性
+    "check-658-lion-fury-castle-resistance.js",
+    "test-658-lion-fury-castle-resistance-live.js",
+    // 659 撤销普通怪 +50% 生命加成（回 648 基线 0.7），精英/BOSS ×2 保留
+    "check-659-normal-hp-revert.js",
+    "test-659-normal-hp-revert-live.js",
+    // 661 全 BGM 无缝循环：39 首逐首解码核验首尾闭合 + 6 首硬断点曲零样本闭合
+    "check-661-bgm-loop.js",
+    "test-661-bgm-loop-live.js",
     "test-653-breakthrough-conversion-live.js",
     "check-644-guy-recheck.js",
     "check-644-injects.js",

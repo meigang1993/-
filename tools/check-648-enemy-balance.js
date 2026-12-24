@@ -17,7 +17,7 @@ const INJECTS = {
   noBalanceAssembly: x => { x.data = x.data.replace('  enemies: window.GameDataWorld.balanceEnemyStats(window.GameDataWorld.enemies),\n', ''); },
   noTeamText: x => { x.team = x.team.replace('GameData.recommendedLevelText?.(mission) || "推荐等级 —"', '"推荐等级 —"'); },
   noDungeonText: x => { x.dungeon = x.dungeon.replace('GameData.recommendedLevelText?.(mission) || "推荐等级 —"', '"推荐等级 —"'); },
-  noBalanceProfile: x => { x.world = x.world.replace('normal: { hp: 1.05, attack: 0.9, magic: 0.9, speed: 0.95 },', 'normal: { hp: 0.1, attack: 0.1, magic: 0.1, speed: 0.1 },'); },
+  noBalanceProfile: x => { x.world = x.world.replace('normal: { hp: 0.7, attack: 0.9, magic: 0.9, speed: 0.95 },', 'normal: { hp: 0.1, attack: 0.1, magic: 0.1, speed: 0.1 },'); },
   noAncientMemoryScore: x => { x.tactics = x.tactics.replace('return Math.max(100, best + 1);', 'return 100;'); },
 };
 if (REVERT) { if (!INJECTS[REVERT]) throw new Error("未知 REVERT=" + REVERT); INJECTS[REVERT](f); }
@@ -44,8 +44,8 @@ ck("A4 副本内页头部显示推荐等级，且 CSS 有 recommend-level 样式
   && has(f.codexCss, ".team-dungeon h3 .recommend-level"));
 
 // B 重平衡：锚点 = 推荐上限处全角色平均属性，三档压力系数，特色权重 clamp
-ck("B1 enemyBalance 三档压力系数（649 生命加压：普通 1.05、精英 3.2、领主 4.8；输出/速度不变）",
-  has(f.world, "normal: { hp: 1.05, attack: 0.9, magic: 0.9, speed: 0.95 }")
+ck("B1 enemyBalance 三档压力系数（659 普通怪撤销 +50% 回 0.7、649 精英 3.2 / 领主 4.8 保留；输出/速度不变）",
+  has(f.world, "normal: { hp: 0.7, attack: 0.9, magic: 0.9, speed: 0.95 }")
   && has(f.world, "elite: { hp: 3.2, attack: 1.0, magic: 1.0, speed: 1.0 }")
   && has(f.world, "boss: { hp: 4.8, attack: 1.1, magic: 1.1, speed: 1.05 }"));
 ck("B2 balanceEnemyStats 用 CharacterProgression.statsAt 与全角色模板取锚，缺模块时原样返回",

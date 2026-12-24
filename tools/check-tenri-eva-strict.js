@@ -190,11 +190,11 @@ check("A", "A6 两张新卡图登记、card-art 74 张、立绘 lossless WebP �
   && fs.readdirSync(path.join(ROOT, "publish/assets/generated/cards"))
     .filter(f => f.startsWith("card-art-")).length === 74
   && sha("publish/assets/tenri-enemies/eva.ef135ba4.webp").startsWith("ef135ba4")
-  && sha("publish/assets/new-bgm/eva.c7fe06c3.ogg").startsWith("c7fe06c3"));
+  && sha("publish/assets/new-bgm/eva.ed371930.ogg").startsWith("ed371930"));
 check("A", "A7 未压缩 BGM 白名单带 SHA256 硬校验（不压缩、不转码）",
-  src("tools/check-asset-budget.js").includes("eva.c7fe06c3.ogg")
+  src("tools/check-asset-budget.js").includes("eva.ed371930.ogg")
   && src("tools/check-asset-budget.js").includes(
-    "c7fe06c35340ca97b7849c3211cf87c7070c421b7fd6bdbc19ba3ef42993c0d2"));
+    "ed371930ee767348efa826ce4582cf666a8a7c9e2fc4cffad7cc454a0fe42a2c"));
 check("A", "A8 台词数据含登场 + 三技能 + 不可响应台词",
   ["intro", "撕裂伤口", "斯安威斯坦", "斯安威斯坦·不可响应", "魔王千影杀"]
     .every(k => src("src/original/battle-line-data.js").includes(k)));

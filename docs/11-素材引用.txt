@@ -202,7 +202,7 @@
   krow-doctor.ogg                      -> 克罗博士BGM
   invader-chiyo.ogg                    -> 入侵者橘千樱BGM
   mechanical-bull-king.ogg             -> 机械牛头王BGM
-  mechanical-bull-king-annihilation.22a0d6c2.ogg -> 机械牛头王歼灭模式BGM
+  mechanical-bull-king-annihilation.204071ee.ogg -> 机械牛头王歼灭模式BGM
   pursuer-edith.ogg                    -> 内英组杀手伊迪斯BGM
   raff-bgm.ogg                         -> 内英组杀手拉芙BGM
   abe-mike.ogg                         -> 鱼人武士安倍麦克BGM

@@ -54,10 +54,10 @@ check("A2 防行数：5 个新文件与全部被改挂点文件均 ≤189 行",
 check("A3 精英怪数值与用户稿一致、ref=preshi 复用 PreshiSkills、立绘/BGM 在位",
   ["hp: 820", "attack: 51", "magic: 65", "speed: 64", "bloodlust: 1", "handLimit: 4",
    "drawPerTurn: 1", "initialDraw: 1", 'ref: "preshi"',
-   "four-general-preshi.362cfd40.webp", "four-general-preshi.59804ca1.ogg"]
+   "four-general-preshi.362cfd40.webp", "four-general-preshi.ffee1de4.ogg"]
    .every(x => has(f.elite, x))
   && fs.existsSync(path.join(ROOT, "publish/assets/demon-castle-enemies/four-general-preshi.362cfd40.webp"))
-  && fs.existsSync(path.join(ROOT, "publish/assets/new-bgm/four-general-preshi.59804ca1.ogg")));
+  && fs.existsSync(path.join(ROOT, "publish/assets/new-bgm/four-general-preshi.ffee1de4.ogg")));
 check("A4 三技能 + 女王榨取/女王调教 AI 逻辑 + 10 句贝丝妲在队特殊对话",
   ["女王威压", "女王榨取", "女王调教", "限定技", "优先对友方男性角色发动",
    "蓄力+单体【杀】", "specialDialogue"].every(x => has(f.elite + f.skills, x))

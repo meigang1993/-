@@ -130,7 +130,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && A.units[2].hp === 930 && A.units[2].attack === 141
       && A.units[2].magic === 180 && A.units[2].speed === 150
       && !K.art && !K.bgm
-      && A.battleBgm === "./assets/new-bgm/demon-castle-battle.18cccf0b.ogg"
+      && A.battleBgm === "./assets/new-bgm/demon-castle-battle.18fcfadd.ogg"
       && A.track === A.battleBgm, A);
     ck("A4 用户稿未提供专属卡图：两张消耗牌按 type:consume 回退既有愈魔瓶卡图，不编造素材",
       (A.cardArt.flesh || "").includes("card-art-healing-mana-bottle.")

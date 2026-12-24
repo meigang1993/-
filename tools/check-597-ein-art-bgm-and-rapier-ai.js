@@ -34,10 +34,10 @@ const has = (s, x) => !!s && s.includes(x);
 // ── A 静态 ──
 check("A1 领主立绘与专属曲补接线：素材合集同款逐字节接入、art/bgm 同源数据表",
   has(f.boss, "597 补接线") && has(f.boss, 'art: "./assets/demon-castle-enemies/demon-queen-ein.3b5f358c.webp"')
-  && has(f.boss, 'bgm: "./assets/new-bgm/demon-queen-ein.01391996.ogg"')
+  && has(f.boss, 'bgm: "./assets/new-bgm/demon-queen-ein.2f1656b6.ogg"')
   && !has(f.boss, 'art: "",')
-  && has(f.budget, '"assets/new-bgm/demon-queen-ein.01391996.ogg":')
-  && has(f.budget, '"013919967c00694d8d4857d538b4ae77624e29f21aa879141726097466ecba95"')
+  && has(f.budget, '"assets/new-bgm/demon-queen-ein.2f1656b6.ogg":')
+  && has(f.budget, '"2f1656b681a37a2fbb14851afae10266013b1b20e017c0befd113dfba11b93c1"')
   && has(f.bgm, 'enemies.find(e => e.type === "boss" && e.bgm)?.bgm'));
 check("A2 刺剑「有可见消耗牌」单一真相源：consumablesOf 导出、结算/专属AI/canPlay 三处共用",
   has(f.effects, "const consumablesOf = actor => (actor?.hand || [])")
@@ -55,7 +55,7 @@ check("A3 通用 AI 接管：专属决策抢在 relicSkill 之前，且艾恩刺
   && has(f.bossAI, "return { aiMove, rapierMove, isEin };")
   && has(f.bossAI, "if (actor?.intent > 0 || !ctx) return null;"));
 check("A4 实机覆盖用户四问：立绘加载 / 选曲回落 / 无消耗牌置灰 / 淫气耗尽发动 / 通用 AI 出杀",
-  ["demon-queen-ein.3b5f358c.webp", "demon-queen-ein.01391996.ogg",
+  ["demon-queen-ein.3b5f358c.webp", "demon-queen-ein.2f1656b6.ogg",
     "A3 魔后艾恩立绘真实加载", "A2 battleTrack", "A4 没有消耗牌也能发动已修",
     "A6 淫气耗尽", "A7 结算后限一次生效", "A8 通用 AI 已接入", "E1 浏览器零相关 JS 错误"]
     .every(k => has(f.live597, k)));

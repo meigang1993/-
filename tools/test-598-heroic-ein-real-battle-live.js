@@ -57,7 +57,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && A.relicSkills.includes("魔后刺剑"), A);
     ck("A2 立绘真实渲染到战斗单位 .unit-art 且 1248×1248；专属 BGM 落到 battleBgm / battleTrack",
       A.einImg.length === 1 && A.einImg[0].w === 1248
-      && A.bgm === "./assets/new-bgm/demon-queen-ein.01391996.ogg"
+      && A.bgm === "./assets/new-bgm/demon-queen-ein.2f1656b6.ogg"
       && A.battleBgm === A.bgm && A.track === A.bgm, A);
 
     // ── 真实 autoEnemy 端到端：每个场景装配手牌后让产品代码自己决策并结算 ──

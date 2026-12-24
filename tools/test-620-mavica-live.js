@@ -74,7 +74,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && A.fromIds.join() === "elf_ninja,four_general_mavica,elf_ninja", A);
     ck("C3 立绘/BGM/两张专属卡图登记与台词/饰品/卡牌同源",
       (A.elite?.art || "").includes("four-general-mavica.68a31a86.webp")
-      && (A.elite?.bgm || "").includes("four-general-mavica.c2dec02f.ogg")
+      && (A.elite?.bgm || "").includes("four-general-mavica.af8c7b21.ogg")
       && A.art.includes("card-art-wind-slash.c65a3a8b.webp")
       && A.art2.includes("card-art-flower-elixir.7b632d47.webp")
       && A.cards === 2 && A.relics.length === 2

@@ -256,7 +256,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && H.H1.relics.join() === "妈妈镰刀,妈妈母乳"
       && H.H1.relicSkills.includes("妈妈母乳")
       && H.H1.skills.slice(0, 3).join() === "混沌之力,暗影奇袭,深渊之手"
-      && H.H1.bgm === "./assets/new-bgm/breaker-besta.b79ed5e5.ogg"
+      && H.H1.bgm === "./assets/new-bgm/breaker-besta.b5babe64.ogg"
       && H.H1.art === "./assets/demon-castle-enemies/breaker-besta.52e6f816.webp"
       && Object.values(H.H1.chain).every(x => x === "function")
       && /^20260915-\d+$/.test(H.H1.meta), H.H1);

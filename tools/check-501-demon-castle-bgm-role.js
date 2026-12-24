@@ -43,8 +43,8 @@ const check = (name, ok, detail) => {
   console.log(`${ok ? "✅" : "❌"} ${name}` + (!ok && detail ? `  ← ${JSON.stringify(detail).slice(0, 340)}` : ""));
 };
 const has = (s, x) => !!s && s.includes(x);
-const NEW_OGG = "./assets/new-bgm/demon-castle-battle.18cccf0b.ogg";
-const AUDIO_SHA = "18cccf0b9a0836012f1ead089eff29dd29f36ee2ac23ef108f80a1bd65c14d0e";
+const NEW_OGG = "./assets/new-bgm/demon-castle-battle.18fcfadd.ogg";
+const AUDIO_SHA = "18fcfadd2ee08538ad8593fc75f4822a6fc04b5602366031d809f35560d1e534";
 const ROLES = {
   demon_queen_thrall: "弃牌补淫气", elf_ninja: "弃牌防伤",
   dragon_swordsman: "同色不可响应", succubus_nurse: "弃杀治疗",
@@ -58,8 +58,8 @@ check("A1 4 只正式普通怪 role 齐备、选怪卡片与战斗单位模板�
   && has(f.setup, "role: tpl.role || e.role"));
 const audio = path.join(ROOT, "publish", NEW_OGG.replace(/^\.\//, ""));
 const audioBytes = fs.existsSync(audio) ? fs.readFileSync(audio) : Buffer.alloc(0);
-check("A2 魔王城普通战斗曲逐字节接入：4,409,710 B / OggS / SHA256 与素材台账一致",
-  audioBytes.length === 4409710
+check("A2 魔王城普通战斗曲逐字节接入：1,029,952 B / OggS / SHA256 与素材台账一致",
+  audioBytes.length === 1029952
   && audioBytes.subarray(0, 4).toString("latin1") === "OggS"
   && crypto.createHash("sha256").update(audioBytes).digest("hex") === AUDIO_SHA,
   { size: audioBytes.length, sha: crypto.createHash("sha256").update(audioBytes).digest("hex").slice(0, 16) });
@@ -68,15 +68,15 @@ check("A3 demon_castle mission.bgm 指向新曲、注释写明 487 素材包与�
   && has(f.future, "素材合集包") && has(f.future, "487") && has(f.future, "battleTrack")
   && has(f.future, "testBattleMissionId"));
 check("A4 预算 SHA 白名单 / BGM 全量可播放性白名单同步（未压缩源素材豁免口径）",
-  has(f.budget, '"assets/new-bgm/demon-castle-battle.18cccf0b.ogg"')
+  has(f.budget, '"assets/new-bgm/demon-castle-battle.18fcfadd.ogg"')
   && has(f.budget, AUDIO_SHA)
-  && has(f.bgmPlayable, '"demon-castle-battle.18cccf0b.ogg"')
+  && has(f.bgmPlayable, '"demon-castle-battle.18fcfadd.ogg"')
   && has(f.bgmPlayable, "UNCOMPRESSED_SOURCE"));
 const newBgmDir = fs.readdirSync(path.join(ROOT, "publish", "assets", "new-bgm"));
 check("A5 4 只普通怪无专属 BGM、3 首四大将角色曲未接入（台账 482/487 口径）",
   !/bgm:/.test(f.enemies)
   && !newBgmDir.some(x => /凯西姆|盖伊|玛薇卡/.test(x))
-  && newBgmDir.includes("demon-castle-battle.18cccf0b.ogg"));
+  && newBgmDir.includes("demon-castle-battle.18fcfadd.ogg"));
 check("A6 四处同步 / 公告内嵌【628 四项复查 / 公告清理】仍 150 行 / catalog 登记 3 项 / 475 计数 945 / 版本戳 701",
   has(f.agents, "- **501 魔王城 BGM") && has(f.diary, "## §501")
   && has(f.english, "501 demon castle BGM and picker role (canonical)")

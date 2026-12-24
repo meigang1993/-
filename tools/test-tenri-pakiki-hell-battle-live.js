@@ -393,7 +393,7 @@ const ROOT = path.resolve(__dirname, "..");
     A.p?.food === true && A.p?.statuses?.includes("食能")
     && (A.foodLog || []).some(t => /自动获得“食能”/.test(t)), A.foodLog);
   ck("07 BGM 取帕琦琦未压缩 ogg 轨道",
-    /pakiki\.fc9e11ec\.ogg/.test(A.battleBgm || ""), A.battleBgm);
+    /pakiki\.4d5df4d0\.ogg/.test(A.battleBgm || ""), A.battleBgm);
   ck("08 技能栏三条：快乐梦境 + 淫技技师手套(relic) + 快乐玩具",
     (A.skills || []).some(s => s.name === "快乐梦境")
     && (A.skills || []).some(s => s.name === "淫技技师手套" && s.source === "relic")

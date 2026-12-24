@@ -4,7 +4,7 @@
 // data-future-relics.js 末尾并入 GameDataFutureRelics，使 hasHuntDrop /
 // 讨伐任务 / 管家手册自动纳入这位领主。立绘与 BGM 取自「研究所素材」包，
 // 逐字节复制、未压缩未转码（merged-ghouls.8f413ed4.webp /
-// merged-ghouls.c9517ec8.ogg）。资源旧称一律写作「淫气」。
+// merged-ghouls.e19fed6c.ogg）。资源旧称一律写作「淫气」。
 // 摸牌字段沿用本表口径：drawPerTurn / initialDraw 存加成值 N（实摸 2+N / 4+N），
 // 用户稿「每回合摸牌数基础2+2，初始摸牌数基础4+2」故落库 2 / 2。
 window.GameDataTenriGhoulContent = {
@@ -12,7 +12,7 @@ window.GameDataTenriGhoulContent = {
     id: "tenri_merged_ghouls", name: "被合体的食尸鬼少女们", type: "boss",
     role: "六体不死与群尸齐攻领主", gender: "female", face: "合",
     art: "./assets/tenri-enemies/merged-ghouls.8f413ed4.webp",
-    bgm: "./assets/new-bgm/merged-ghouls.c9517ec8.ogg",
+    bgm: "./assets/new-bgm/merged-ghouls.e19fed6c.ogg",
     hp: 440, attack: 37, magic: 34, speed: 52, bloodlust: 1, handLimit: 4,
     drawPerTurn: 2, initialDraw: 2,
     skills: [

@@ -29,50 +29,62 @@ const limits = {
   // 488 用户指令「把资源预算50M测试断言删除」：移除 publishAssetsTotal 总预算
   // 及其断言（后续魔王城素材接入不再受 50 MiB 总上限约束）；347/457/458 三段
   // 增量沿革注释保留，单文件 2 MiB / 长音频 21 MiB / critical 2 MiB 三项子约束不变。
+  // 660 用户指令「把 publish/ 压到 62」：10 首高码率 OGG 统一 libvorbis q0 /
+  // cutoff 9000（44100Hz 2ch）重编码，按压缩后内容 SHA256 前 8 位重命名并全库
+  // 同步引用与夹具；publish/ 由 78.67 MB 降至 57.41 MB（54.75 MiB）。
+  // 单文件 2 MiB / 场景音频 1.75 MiB / 长音频 21 MiB / critical 2 MiB 四项约束不变，
+  // 且 10 首压缩曲现均 < 1.75 MiB，不再需要 per-file/per-scene 豁免。
+  // 661 无缝闭合：全库 39 首引用 BGM 逐首真实解码核验首尾，6 首循环边界有强信号的曲
+  // 做首尾 50ms 零样本闭合后重编码（3 首 660 压缩曲从原曲重新压缩、2 首低码率 OGG
+  // q0/cutoff9000、1 首 MP3 libmp3lame 32k）；白名单内 3 首按新内容 SHA256 前 8 位
+  // 重命名并同步完整 SHA 硬校验。带 LOOPSTART/LOOPLENGTH 的仅研究所无缝曲。
 };
 const audioExtensions = new Set([".m4a", ".mp3", ".ogg", ".wav"]);
-// 用户提供的研究所素材明确要求「BGM 不能压缩，压缩可能导致损坏」，按素材清单
-// SHA256 逐字节原样接入。这类文件单独计量：不挤占既有长音频预算，per-file /
-// per-scene 上限对它豁免，但必须 SHA256 完全匹配，白名单不能拿来塞任意大文件。
-// 其余所有音频（含杰明 jamin.f6fc5ddd.ogg）仍走原有 21 MiB / 1.75 MiB / 2 MiB 约束。
+// 337~642 历史口径曾是「用户提供的 BGM 不能压缩，压缩可能导致损坏」，按素材
+// 清单 SHA256 逐字节原样接入；660 用户明确要求压缩以把 publish/ 压到 62 MB 以下，
+// 这 10 首高码率 OGG 统一重编码并按新内容 SHA256 前 8 位重命名，白名单语义随之
+// 改为「压缩后源曲 SHA256 硬校验」：仍单独计量、不挤占既有长音频预算，必须
+// SHA256 完全匹配，不能拿来塞任意大文件；压缩后每首均 < 1.75 MiB，豁免已无必要。
+// 其余所有音频（含杰明 jamin.f6fc5ddd.ogg 与带 LOOPLENGTH 的研究所无缝曲）
+// 仍走原有 21 MiB / 1.75 MiB / 2 MiB 约束，逐字节未动。
 const UNCOMPRESSED_SOURCE_AUDIO = Object.freeze({
-  "assets/new-bgm/pakiki.fc9e11ec.ogg":
-    "fc9e11ecfb87bc6836301b7ca94dae516bc586762d31aeec217756e7cc7b1b6f",
-  // 337 夏娃重刃 BOSS 战斗曲：同为用户提供的未压缩源素材，逐字节接入。
-  "assets/new-bgm/eva.c7fe06c3.ogg":
-    "c7fe06c35340ca97b7849c3211cf87c7070c421b7fd6bdbc19ba3ef42993c0d2",
+  "assets/new-bgm/pakiki.4d5df4d0.ogg":
+    "4d5df4d0d53e238d0091e7d656a646eacd199d99658bf5b68ef8f75bfa6cbd9c",
+  // 337 夏娃重刃 BOSS 战斗曲：同为用户提供的源素材，660 压缩转码后按新内容 SHA256 前 8 位命名。
+  "assets/new-bgm/eva.ed371930.ogg":
+    "ed371930ee767348efa826ce4582cf666a8a7c9e2fc4cffad7cc454a0fe42a2c",
   // 347 被合体的食尸鬼少女们 BOSS 战斗曲（素材包原始 OGG，无 _min 后缀）：
-  // 逐字节接入，未压缩未转码，SHA256 与素材清单一致。
-  "assets/new-bgm/merged-ghouls.c9517ec8.ogg":
-    "c9517ec8fb8573dd3bf1368dd06d737362f98e967e0cfd64acf70f4265a1def6",
+  // 660 压缩转码，SHA256 与压缩产物一致。
+  "assets/new-bgm/merged-ghouls.e19fed6c.ogg":
+    "e19fed6c82e10417315549b19f710b45ef49a5ec5d4d161a6b958882adfb1d85",
   // 501 魔王城普通战斗曲：487 素材合集包「魔王城普通战斗.ogg」逐字节接入，
-  // 未压缩未转码，SHA256 与素材清单/台账一致（193.75s / 4,409,710 B）。
-  "assets/new-bgm/demon-castle-battle.18cccf0b.ogg":
-    "18cccf0b9a0836012f1ead089eff29dd29f36ee2ac23ef108f80a1bd65c14d0e",
+  // 660 压缩转码（193.75s / 1,029,952 B，原 4,409,710 B），SHA256 与压缩产物一致。
+  "assets/new-bgm/demon-castle-battle.18fcfadd.ogg":
+    "18fcfadd2ee08538ad8593fc75f4822a6fc04b5602366031d809f35560d1e534",
   // 571 四大将普雷希专属曲：482/487 魔王城素材合集「四大将普雷希.ogg」
-  // 逐字节接入，未压缩未转码，SHA256 与素材清单一致（112.45s / 2,320,114 B）。
-  "assets/new-bgm/four-general-preshi.59804ca1.ogg":
-    "59804ca1429343288dc9ea325f01edaffe709f73ddee3e86884a2514873c804a",
+  // 660 压缩转码（112.45s / 722,234 B，原 2,320,114 B），SHA256 与压缩产物一致。
+  "assets/new-bgm/four-general-preshi.ffee1de4.ogg":
+    "ffee1de416d1ee842547c3251d3cd3eef0fe7d2d596bb6264ea28fe5c5043a57",
   // 597 魔后艾恩领主专属曲：482/487 素材合集「魔后艾恩.ogg」逐字节接入，
-  // 未压缩未转码，SHA256 与素材台账一致（5,684,174 B）。
-  "assets/new-bgm/demon-queen-ein.01391996.ogg":
-    "013919967c00694d8d4857d538b4ae77624e29f21aa879141726097466ecba95",
+  // 660 压缩转码（1,631,972 B，原 5,684,174 B），SHA256 与压缩产物一致。
+  "assets/new-bgm/demon-queen-ein.2f1656b6.ogg":
+    "2f1656b681a37a2fbb14851afae10266013b1b20e017c0befd113dfba11b93c1",
   // 606 破灭者贝丝妲领主专属曲：482/487 素材合集「破灭者贝丝妲.ogg」逐字节接入，
-  // 未压缩未转码，SHA256 与素材台账一致（4,214,444 B）。
-  "assets/new-bgm/breaker-besta.b79ed5e5.ogg":
-    "b79ed5e50d1e57fbd1912d12510c02ae3a122ef2f8439f30b737d1291cf66988",
+  // 660 压缩转码（1,137,338 B，原 4,214,444 B），SHA256 与压缩产物一致。
+  "assets/new-bgm/breaker-besta.b5babe64.ogg":
+    "b5babe64dc57f750614238d08a38e2e3225c41766f9add24283255ff9e6b93a1",
   // 620 四大将玛薇卡精英专属曲：482/487 素材合集「四大将玛薇卡.ogg」逐字节接入，
-  // 未压缩未转码，SHA256 与素材台账一致（4,434,000 B）。
-  "assets/new-bgm/four-general-mavica.c2dec02f.ogg":
-    "c2dec02f275ade8f5809cd72234943b457ca7feb1b6f876671696c7e37324f2a",
+  // 660 压缩转码（1,791,053 B，原 4,434,000 B），SHA256 与压缩产物一致。
+  "assets/new-bgm/four-general-mavica.af8c7b21.ogg":
+    "af8c7b2168297e8551d94e8ec5b02fb416b6439f2a142b0bbe4049a623fe3cac",
   // 637 四大将凯西姆精英专属曲：482/487 魔王城素材合集「四大将凯西姆.ogg」
-  // 逐字节接入，未压缩未转码，SHA256 与素材合集一致（2,284,874 B）。
-  "assets/new-bgm/four-general-kasim.1cb2b504.ogg":
-    "1cb2b504b99adad5786f4f3daa2a25d27e8ba68c313f0b4b210d60d4e22a84e1",
+  // 660 压缩转码（698,875 B，原 2,284,874 B），SHA256 与压缩产物一致。
+  "assets/new-bgm/four-general-kasim.331b9390.ogg":
+    "331b9390eebae66dd8336568f4e304d51c5c440de6f2a0f0774aa2a3699cc71a",
   // 642 四大将盖伊精英专属曲：482/487 魔王城素材合集「四大将盖伊.ogg」
-  // 逐字节接入，未压缩未转码，SHA256 与素材合集一致（1,938,858 B）。
-  "assets/new-bgm/four-general-guy.31ab0606.ogg":
-    "31ab060655f5ac5feef4922e90887cf0d0b4310bf3dab2177754c31b57c97350",
+  // 660 压缩转码（761,230 B，原 1,938,858 B），SHA256 与压缩产物一致。
+  "assets/new-bgm/four-general-guy.fe66120f.ogg":
+    "fe66120f9f6b33c028e3efc9fc905bc2faaa298662927e16b17c095caca2ddff",
 });
 
 function criticalAssets() {

@@ -8,7 +8,7 @@ window.GameDataDemonCastleElite = [
   { id: "four_general_preshi", name: "四大将普雷希", type: "elite", role: "调教标记与淫杀连击",
     gender: "female", face: "普", ref: "preshi", ai: "four_general_preshi",
     art: "./assets/demon-castle-enemies/four-general-preshi.362cfd40.webp",
-    bgm: "./assets/new-bgm/four-general-preshi.59804ca1.ogg",
+    bgm: "./assets/new-bgm/four-general-preshi.ffee1de4.ogg",
     hp: 820, attack: 51, magic: 65, speed: 64, bloodlust: 1, handLimit: 4,
     drawPerTurn: 1, initialDraw: 1,
     entrance: "来了啊，要见艾恩先过我这关。",

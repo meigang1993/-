@@ -57,7 +57,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       A.last === "demon_queen_ein" && A.groupLen === 6 && A.lastTest === "demon_queen_ein"
       && A.testEnemies === 50 && !!A.role, { groupLen: A.groupLen, testEnemies: A.testEnemies });
     ck("A2 普雷希专属 BGM 与 573 精英固定组合、501 定位行口径延续",
-      A.bgm === "./assets/new-bgm/four-general-preshi.59804ca1.ogg"
+      A.bgm === "./assets/new-bgm/four-general-preshi.ffee1de4.ogg"
       && A.elitePool.join() === "four_general_preshi,demon_queen_thrall,demon_queen_thrall,succubus_nurse",
       { bgm: A.bgm, pool: A.elitePool });
     ck("A3 管家手册精英解析 + 讨伐任务掉落 + 精英解锁牌同步（devLocked 纪律保留）",

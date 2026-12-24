@@ -12,7 +12,7 @@ window.GameDataDemonCastleMavica = (() => {
     role: "削命毒花与风属性压制", gender: "female", face: "薇",
     ai: "four_general_mavica",
     art: "./assets/demon-castle-enemies/four-general-mavica.68a31a86.webp",
-    bgm: "./assets/new-bgm/four-general-mavica.c2dec02f.ogg",
+    bgm: "./assets/new-bgm/four-general-mavica.af8c7b21.ogg",
     hp: 920, attack: 54, magic: 62, speed: 58, bloodlust: 2, handLimit: 6,
     drawPerTurn: 2, initialDraw: 3,
     entrance: "汝便是艾恩说的未觉醒的混沌之子？很帅呀，符合吾的胃口。",

@@ -196,11 +196,11 @@ const GS = G.W.DemonCastleGuySkills, GC = G.W.DemonCastleGuyCommon;
   const g = b.enemies[0];
   g.playedSlashThisTurn = true;
   const atk0 = g.stats.attack;
-  check("D1 用过杀才叠迅猛、攻击力线性 +20%、上限每 10 枚 +1",
+  check("D1 用过杀才叠迅猛、攻击力线性 +10%（658 口径）、上限每 10 枚 +1",
     GS.endTurn(G.W.state, g) === true && g.guyFuryMarks === 1
-    && g.stats.attack === Math.round(atk0 * 1.2)
+    && g.stats.attack === Math.round(atk0 * 1.1)
     && (() => { for (let i = 0; i < 9; i++) GS.lionRush(G.W.state, g); return true; })()
-    && g.guyFuryMarks === 10 && g.stats.attack === Math.round(atk0 * 3)
+    && g.guyFuryMarks === 10 && g.stats.attack === Math.round(atk0 * 2)
     && g.stats.handLimit === 5 && g.stats.bloodlust === 2);
   const b2 = battle(); state(b2); const g2 = b2.enemies[0];
   check("D2 未用杀 / 时停 / 阵亡均不叠标记",

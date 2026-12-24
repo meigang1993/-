@@ -33,7 +33,7 @@ window.GameDataFutureDungeons = [
     // 4 只正式普通怪无专属 BGM（台账 482/487：4 张立绘无对应 BGM），
     // battleTrack 按「敌人专属曲 → mission.bgm → 默认 battle」回落到此曲；
     // 测试战斗纯选 4 只新怪时由 testBattleMissionId 反查为 demon_castle，同一链生效。
-    bgm: "./assets/new-bgm/demon-castle-battle.18cccf0b.ogg",
+    bgm: "./assets/new-bgm/demon-castle-battle.18fcfadd.ogg",
     route: { type: "fixed-random", layers: 18, rest: [17], boss: [18] },
   },
 ];

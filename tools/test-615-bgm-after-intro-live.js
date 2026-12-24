@@ -130,7 +130,7 @@ async function enterBattle(page, { allies, enemyKind }) {
         && !A.during.log.some(x => x.op === "volume" && x.value > 0.01), A.during);
       ck("A3 对话放行后 BGM 才起播：首次音量抬升晚于 dismiss、最终音量与战斗曲正确",
         A.volumeUpAt && A.dismissedAt && A.volumeUpAt >= A.dismissedAt - 400
-        && A.volume > 0.5 && !A.paused && A.src.endsWith("breaker-besta.b79ed5e5.ogg")
+        && A.volume > 0.5 && !A.paused && A.src.endsWith("breaker-besta.b5babe64.ogg")
         && A.introSfxPending === false && A.locked === false
         && A.audiblePlays.length >= 1, { volumeUpAt: A.volumeUpAt, dismissedAt: A.dismissedAt,
           volume: A.volume, paused: A.paused, src: A.src, audiblePlays: A.audiblePlays.length });
@@ -206,7 +206,7 @@ async function enterBattle(page, { allies, enemyKind }) {
         meta.enemies.join() === "demon_queen_thrall"
         && C.loading.volume === 0 && C.loading.paused
         && C.introSfxPending === false && C.volume > 0.5 && !C.paused
-        && C.src.endsWith("demon-castle-battle.18cccf0b.ogg")
+        && C.src.endsWith("demon-castle-battle.18fcfadd.ogg")
         && C.hallInBattle.length === 0, { loading: C.loading, volume: C.volume,
           paused: C.paused, src: C.src, hallInBattle: C.hallInBattle });
       allErrors.push(...errors);

@@ -134,18 +134,18 @@ const crypto = require("crypto");
 const assetSha = rel => crypto.createHash("sha256")
   .update(fs.readFileSync(path.join(ROOT, "publish", "assets", rel))).digest("hex");
 const artRel = "demon-castle-enemies/four-general-kasim.396072ba.webp";
-const bgmRel = "new-bgm/four-general-kasim.1cb2b504.ogg";
+const bgmRel = "new-bgm/four-general-kasim.331b9390.ogg";
 const artOk = fs.existsSync(path.join(ROOT, "publish", "assets", artRel))
   && assetSha(artRel).startsWith("396072ba");
 const bgmOk = fs.existsSync(path.join(ROOT, "publish", "assets", bgmRel))
-  && assetSha(bgmRel).startsWith("1cb2b504");
+  && assetSha(bgmRel).startsWith("331b9390");
 check("A7 637 凯西姆立绘/BGM 逐字节接入：数据表 art/bgm、文件名即内容 SHA256 前 8 位、双白名单、实机 G 段",
   artOk && bgmOk
   && has(f.kasimData, 'art: "./assets/demon-castle-enemies/four-general-kasim.396072ba.webp"')
-  && has(f.kasimData, 'bgm: "./assets/new-bgm/four-general-kasim.1cb2b504.ogg"')
+  && has(f.kasimData, 'bgm: "./assets/new-bgm/four-general-kasim.331b9390.ogg"')
   && has(f.kasimData, "637 立绘与 BGM 取自 482/487 魔王城素材合集")
-  && has(f.budget, '"assets/new-bgm/four-general-kasim.1cb2b504.ogg"')
-  && has(f.bgmPlayable, '"four-general-kasim.1cb2b504.ogg"')
+  && has(f.budget, '"assets/new-bgm/four-general-kasim.331b9390.ogg"')
+  && has(f.bgmPlayable, '"four-general-kasim.331b9390.ogg"')
   && has(f.live, 'ck("G1 数据表已接入凯西姆立绘与专属曲')
   && has(f.live, 'ck("G2 真实战斗装配')
   && has(f.live, 'ck("G3 战斗单位卡渲染真实立绘')

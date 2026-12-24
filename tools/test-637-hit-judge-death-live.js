@@ -182,7 +182,7 @@ const CHAIN_G = `(async () => {
   // 音频素材真实可解码：file:// 下用原生 Audio 读元数据
   out.audio = await (async () => {
     const a = new Audio();
-    a.src = "./assets/new-bgm/four-general-kasim.1cb2b504.ogg";
+    a.src = "./assets/new-bgm/four-general-kasim.331b9390.ogg";
     return await new Promise(res => {
       const done = ok => res({ canPlay: a.canPlayType("audio/ogg") !== "",
         duration: a.duration, ok });
@@ -263,7 +263,7 @@ const CHAIN_G = `(async () => {
     const G = await page.evaluate(CHAIN_G);
     ck("G1 数据表已接入凯西姆立绘与专属曲（SHA256 前 8 位命名，与 620 玛薇卡同口径）",
       G.data.art === "./assets/demon-castle-enemies/four-general-kasim.396072ba.webp"
-      && G.data.bgm === "./assets/new-bgm/four-general-kasim.1cb2b504.ogg", G.data);
+      && G.data.bgm === "./assets/new-bgm/four-general-kasim.331b9390.ogg", G.data);
     ck("G2 真实战斗装配：凯西姆敌人单位带 art/bgm，battleTrack 选中其专属曲",
       G.unit.found && G.unit.art === G.data.art && G.unit.bgm === G.data.bgm
       && G.unit.track === G.data.bgm && G.unit.battleBgm === G.data.bgm, G.unit);

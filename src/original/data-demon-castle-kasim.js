@@ -13,7 +13,7 @@ window.GameDataDemonCastleKasim = (() => {
     role: "水牢翻面与海神判定压制", gender: "female", face: "凯",
     ai: "four_general_kasim",
     art: "./assets/demon-castle-enemies/four-general-kasim.396072ba.webp",
-    bgm: "./assets/new-bgm/four-general-kasim.1cb2b504.ogg",
+    bgm: "./assets/new-bgm/four-general-kasim.331b9390.ogg",
     hp: 1000, attack: 70, magic: 62, speed: 64, bloodlust: 2, handLimit: 3,
     drawPerTurn: 3, initialDraw: 1,
     entrance: "对不起，虽然恩将仇报，但我不得不听从艾恩大人命令。",

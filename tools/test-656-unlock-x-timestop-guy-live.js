@@ -210,7 +210,7 @@ const CASES = [
   ck('06 盖伊卡牌：远古记忆 ×4 且收尾清零、狂野杀摸杀牌并回淫气',
     g.memory.doubled === 40 && g.memory.layers === 0 && g.wild.drewKill && g.wild.intent === 1, g);
   ck('07 盖伊技能：霸龙斩红压制免淫气、迅猛 10 层不抹外部加成、狂龙之吼翻面',
-    g.dragon.free && g.dragon.possible && g.fury.attack === 300
+    g.dragon.free && g.dragon.possible && g.fury.attack === 200
     && g.fury.handLimit === 7 && g.fury.bloodlust === 3 && g.fury.ext === 50
     && g.fury.marks === 10 && g.roar.faceDown, g);
   ck('08 656 时停下【风杀】不可响应判据失效（对照 live 生效）',

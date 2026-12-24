@@ -159,7 +159,7 @@ const INJECT = {
   // N5 是运行时判据，注入护栏自身源码无效；改注入预算白名单的 SHA，
   // 让 N5 的「源 BGM SHA256 与白名单一致」精准打红（M5 只验存在性不受影响）。
   noLosslessPixelGuard: { "tools/check-asset-budget.js": [[
-    'fc9e11ecfb87bc6836301b7ca94dae516bc586762d31aeec217756e7cc7b1b6f',
+    '4d5df4d0d53e238d0091e7d656a646eacd199d99658bf5b68ef8f75bfa6cbd9c',
     '0000000000000000000000000000000000000000000000000000000000000000']] },
   noSaveCharsRemap: { "src/original/store-migrations.js": [[
     'state.chars = GameData.characters.map(template =>',
@@ -852,7 +852,7 @@ check("M4", "8 处数据表引用全部改成新 WebP 名，8 张新文件都能
 // 总预算 42 → 44 → 50 MiB 为 488 前沿革；488 按用户指令删除 50M 总预算断言，
 // 单文件 / 长音频 / critical 三项子约束不变，增量来源仍写在护栏注释里。
 check("M5", "3 张未压缩源 BGM（SHA256 白名单）仍逐字节保全；457 高清立绘使总预算 42→44 MiB 且注释记增量来源",
-  ["pakiki.fc9e11ec.ogg", "eva.c7fe06c3.ogg", "merged-ghouls.c9517ec8.ogg"]
+  ["pakiki.4d5df4d0.ogg", "eva.ed371930.ogg", "merged-ghouls.e19fed6c.ogg"]
     .every(f => has("tools/check-asset-budget.js", f)
       && exists("publish/assets/new-bgm/" + f))
   && has("tools/check-asset-budget.js", "488 用户指令「把资源预算50M测试断言删除」")
