@@ -51,26 +51,44 @@ window.IvandiCommon = (() => {
     return base;
   };
   // 红黑计数只认四种花色；无花色牌既不计红也不计黑（与 401 无花色牌口径一致）。
-  // 463 用户三次重做稿：弃置所有手牌，按弃置牌里红/黑谁多决定虚拟牌。
-  // cards 即「将被弃置的全部手牌」，duelHand 不过滤 _pendingDraw，判据与
-  // resolveDuel 的弃置范围逐字一致；相等时无法发动（技能按钮置灰），
-  // 红多走【与我一战】攻击力伤害，黑多走【魔法对决】魔力伤害，
+  // 666 用户四次重做稿：不再弃置手牌，改为「手牌数是全场最多」才发动，
+  // 红黑按当前手牌判；cards 即当前全部手牌，duelHand 不过滤 _pendingDraw
+  // （draw() 已 push 进 hand，与 458/464 拼杀判据同纪律）。相等时无法发动
+  // （技能按钮置灰），红多走【与我一战】攻击力伤害，黑多走【魔法对决】魔力伤害，
   // statKey 显式打进虚拟牌供【文武双全】判属性。
-  function duelPreview(unit) {
+  // 666【全场最多手牌】：与 duelHand 同口径算存活单位手牌，并列最多同样计入
+  // （普雷希【女王威压】topHand 同口径）；无 battle 的 VM 夹具不置灰。
+  const duelTopHand = (unit, battle) => {
+    const b = battle || window.state?.battle;
+    if (!b || !unit) return true;
+    const all = (b.allies || []).concat(b.enemies || []);
+    // 单位不属于这场战斗（夹具 / 跨 battle 载荷 / 存档恢复中的临时单位）时
+    // 不与别人的手牌比，避免把另一场战斗的手牌数串进来造成假置灰。
+    if (!all.some(item => item && item.uid === unit.uid)) return true;
+    const others = all.filter(item => item && item.hp > 0 && item.uid !== unit.uid);
+    if (!others.length) return true;
+    return duelHand(unit).length >= Math.max(...others.map(item => duelHand(item).length));
+  };
+  function duelPreview(unit, battle) {
     const cards = duelHand(unit);
     const redCount = cards.filter(red).length;
     const blackCount = cards.filter(black).length;
-    const canActivate = cards.length > 0 && redCount !== blackCount;
+    // battle 由调用方显式传入（UI 置灰 / canPlay / 结算各自持有自己的 battle），
+    // 不退回全局 window.state：否则夹具、存档恢复与跨 battle 载荷会串到另一场
+    // 战斗的单位手牌上，出现「红多本可发动却被判手牌非全场最多」的假置灰。
+    const top = duelTopHand(unit, battle);
+    const canActivate = top && cards.length > 0 && redCount !== blackCount;
     const redWins = redCount > blackCount;
     return {
-      cards, red: redCount, black: blackCount, canActivate, redWins,
+      cards, red: redCount, black: blackCount, top, canActivate, redWins,
       virtualName: redWins ? D()?.DUEL_RED : D()?.DUEL_BLACK,
       statKey: redWins ? "attack" : "magic",
-      reason: !cards.length ? "没有手牌可以弃置"
-        : redCount === blackCount ? "弃置的红色牌与黑色牌数量相等，无法发动" : "可发动",
+      reason: !top ? "手牌数不是全场最多，无法发动"
+        : !cards.length ? "没有手牌"
+          : redCount === blackCount ? "红色牌与黑色牌数量相等，无法发动" : "可发动",
     };
   }
-  const canDuel = unit => duelPreview(unit).canActivate;
+  const canDuel = (unit, battle) => duelPreview(unit, battle).canActivate;
   // 虚拟牌走 CardUtils.fromEntity（自带 virtual:true），extra 里的下划线字段
   // 在 clean 之后 spread，会原样保留，供伤害载荷透传到【文武双全】。
   const virtualCard = (name, statKey, ownerUid) =>
@@ -79,6 +97,6 @@ window.IvandiCommon = (() => {
       _ivandiOwnerUid: ownerUid, noIntentCost: true,
     });
   return { D, hasSkill, isIvandi, stopped, visibleHand, duelHand, red, black,
-    stat, log, line, safeDiscard, syncMagic, growthStatKey, duelPreview,
-    canDuel, virtualCard };
+    stat, log, line, safeDiscard, syncMagic, growthStatKey, duelTopHand,
+    duelPreview, canDuel, virtualCard };
 })();

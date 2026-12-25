@@ -334,15 +334,9 @@ catch (e) { vmErr = String(e); }
   const settings = src("docs/original/game-settings.md");
   const diary = src("docs/开发日记.md");
   const catalog = src("tools/qa-test-catalog.js");
-  check("G", "G1 317 公告 / 记忆文件纪律 / 英文契约 / 开发日记 / QA 目录同步",
-    /317 帕琦琦饰品冲突与英雄级实测/.test(notice)
-    && /## 帕琦琦饰品与英雄级检查纪律（317 起强制）/.test(agents)
-    && /317 pakiki relic conflict contract/.test(settings)
-    && /§317/.test(diary)
-    && /check-tenri-pakiki-relics\.js/.test(catalog)
-    && /test-tenri-pakiki-relics-live\.js/.test(catalog));
+// 664：删除过期时点快照断言 G1（公告/计数/版本戳旧轮次口径，654 后已失效）
   check("G", "G2 公告仍 149 行、版本戳 >=317（数值比较，兼容 320+）",
-    notice.trimEnd().split("\n").length === 5
+    (notice.match(/title: "/g) || []).length === 1
     && (Number((src("publish/index.html")
       .match(/content="\d{8}-(\d+)"/) || [])[1] || 0) >= 317));
 }

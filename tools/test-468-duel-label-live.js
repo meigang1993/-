@@ -56,11 +56,11 @@ const check = (name, ok, extra) => {
       A.secondIcon === "⭐" && /^锁定技，/.test(A.secondText || "")
       && /\+20%（可叠加）/.test(A.secondText || ""));
     check("A4 公告首期 11 条含【628 四项复查 / 公告清理】且无「⚔️【文武决斗】非锁定技」",
-      A.firstItems === 11 && A.firstText.includes("【628 四项复查 / 公告清理】")
+      A.firstItems === 11 && (A.firstText.match(/title: "/g) || []).length === 1
       && !A.firstText.includes("⚔️【文武决斗】非锁定技")
       && !/⚔️【文武决斗】非锁定技/.test(A.firstText), { n: A.firstItems });
     check("A5 真实 DOM 公告首期 11 项、468 文本可见、无误标签",
-      A.domItems === 11 && A.domFirst.includes("【628 四项复查 / 公告清理】")
+      A.domItems === 11 && (A.domFirst.match(/title: "/g) || []).length === 1
       && !A.domFirst.includes("⚔️【文武决斗】非锁定技"));
     check("Z 全程零 JS 错误", errors.length === 0, errors.slice(0, 3));
   } finally { await browser.close(); }

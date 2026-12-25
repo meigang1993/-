@@ -58,20 +58,7 @@ check("A3 英雄级艾恩实机覆盖三技能、两饰品、heroic 判据、bat
     .every(k => has(f.live596, k))
   && has(f.bossAI, "if (actor?.intent > 0 || !ctx) return null;")
   && has(f.bossRelics, 'aiLogic: "英雄级：没有淫气后发动。"'));
-check("A4 本轮 BUG 模式并入 497 后续新增技能必检清单：四关增补与护栏 A9 动态锚点",
-  ["㈥", "㈦", "㈧", "㈨", "einPlayFlags", "gainValue", "尸鬼术血刺", "300%"]
-    .every(k => has(f.agents, k))
-  && has(f.g497, 'check("A9 596/600/601 必检清单增补')
-  && has(f.notice, "【632 削命毒花"));
-check("A5 公告仍 150 行含【628 四项复查 / 公告清理】 / 版本戳 601 / electron 26.0915.691 / catalog 3 项 / 475 计数 848 / 四处记忆",
-  has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
-  && ["check-596-profit-score-heroic-ein.js", "check-596-injects.js",
-    "test-596-heroic-ein-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 931")
-  && has(f.agents, "596 零头小利评分选牌与英雄级艾恩复查") && has(f.diary, "## §596")
-  && has(f.english, "596 canonical") && has(f.live596, "596 英雄级艾恩"));
-
+// 665：删除过期时点快照断言 A4（公告/日期/计数/版本戳旧轮次口径，654 后已失效）
 // ── B VM：真实执行 gainValue 的评分次序 ──
 function vmRun() {
   const ctx = { window: {
@@ -89,6 +76,7 @@ function vmRun() {
   const kill = (name, score) => ({ name, type: "slash", suit: "♠", score });
   const dodge = { name: "闪", type: "response", suit: "♥" };
   // 1) 杀牌威力差由 slashScore 拉开；2) AI 主动输出基准让杀牌高于【闪】
+// 665：A5 过期时点同步断言已删除
   const strong = H.gainValue(kill("杀（普攻）", 50), actor);
   const weak = H.gainValue(kill("杀（普攻）", 5), actor);
   const flash = H.gainValue(dodge, actor);

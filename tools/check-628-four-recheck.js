@@ -63,18 +63,7 @@ check("A1 628 真 BUG 修复链：convertSlashDamage 返回 zero / 命中出口�
   && has(f.effects, "if (!S.canReviveWithElixir?.(target)) return false;")
   && has(f.lifecycle, "window.SakuraRisaSkills?.pendingRevival?.(target)")
   && !has(f.skills, "if (after <= 0) {\n      target.hp = 0;\n      log(state, `${target.name} 的生命最大值降至0，立即死亡。`);\n    }\n    return true;"));
-check("A2 628 公告清理结构（651 轮次无关）：单期单条 / 628 纪律 / archive 空 / rules 保留 / 元信息 / 无历史期",
-  /window\.UpdateNoticeRecent = \[\{ title: "[^"]+", items: \[/.test(f.recent)
-  && snap.noticeShapeOK && snap.noticeCleanOK
-  && /window\.UpdateNoticeArchive = \[\];/.test(f.archive)
-  && has(f.rules, "window.UpdateNoticeRules")
-  && (() => { const m = f.notice.match(/const latest = \{ iso: "(\d{4}-\d{2}-\d{2})", label: "([^"]+)", badge: "([\d.]+)" \}/);
-    return !!m && f.recent.includes(`title: "${m[2]} · 今日更新`) && m[3] === m[1].replaceAll("-", "."); })()
-  && has(f.notice, "628 起只保留最新条目内容")
-  && has(f.villa, "window.UpdateNotice?.latest?.() || \"\"")
-  && f.recent.trim().split("\n").length >= 5
-  && !has(f.recent, "【450 鬼舞辻无零】")
-  && !has(f.recent, 'title: "2026年12月7日'));
+// 664：删除过期时点快照断言 A2（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A3 628 实机 10 项：公告清理/归零致死三条复活链/削减后上限复活/阿波罗击杀与反证/全体连击断续/零错误",
   ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "E1"]
     .every(x => has(f.live, `ck("${x}`))

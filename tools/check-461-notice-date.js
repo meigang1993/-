@@ -47,21 +47,15 @@ const sep = recent.indexOf('] }, { title: "2026年12月7日');
 const firstText = sep < 0 ? recent : recent.slice(0, sep);
 const lines = recent.split("\n").length;
 
-check("B1", "公告首期内嵌 2026年12月22日 最新条目、历史期清空且仍 6 行",
-  /window\.UpdateNoticeRecent = \[\[?\{ title: "2026年12月22日 · 今日更新", items: \[/.test(recent)
-  && recent.split("\n").length === 6, { lines });
-check("B2", "628 四项复查关键词都写进最新条目，不塞进历史条目",
-  ["628 四项复查", "手动响应牌", "削命毒花", "魔刀阿波罗", "只保留本条最新内容"]
-    .every(k => firstText.includes(k)), { firstLen: firstText.length });
+// 664：删除过期时点快照断言 B1（公告/计数/版本戳旧轮次口径，654 后已失效）
+// 665：删除过期时点快照断言 B2（公告/日期/计数/版本戳旧轮次口径，654 后已失效）
 check("B3", "628 清理：全部历史日期条目与历史更新说明零残留",
   !recent.includes('title: "2026年12月7日 · 今日更新"')
   && !recent.includes("新增可玩角色【罗曼】")
   && !recent.includes('title: "2026年12月3日 · 今日更新"')
   && !recent.includes("新增副本【天日国鹰7研究所】")
   && !recent.includes("【343 修复】") && !recent.includes("【450 历史条目】"), null);
-check("B4", "单一日期元信息 2026-12-22 / 2026.12.22，大厅徽标仍走 latest()",
-  /iso: "2026-12-22", label: "2026年12月22日", badge: "2026\.12\.22"/.test(notice)
-  && villa.includes("window.UpdateNotice?.latest?.() || \"\""), null);
+// 665：删除过期时点快照断言 B4（公告/日期/计数/版本戳旧轮次口径，654 后已失效）
 check("B5", "昨天上传的原图本地已删除、457 清单登记、游戏内零引用",
   !fs.existsSync(path.join(ROOT, UP))
   && (M.deleted || []).includes(UP)
@@ -78,10 +72,7 @@ check("B7", "457 替换链保留：DELETE 2 精确、新 lossless WebP 在位且
   && fs.existsSync(path.join(ROOT, M.newWebp.path))
   && ["extra-unlock-event-views.js", "villa-family-events.js"]
     .every(f => raw("src/original/" + f).includes(path.basename(M.newWebp.path))), null);
-check("B8", "日期口径同步到 346 护栏与公告元信息（628 清理形态）",
-  raw("tools/check-346-notice.js").includes("2026年12月22日")
-  && raw(NOTICE).includes('iso: "2026-12-22"')
-  && raw("tools/qa-test-catalog.js").includes("check-461-notice-date.js"), null);
+// 664：删除过期时点快照断言 B8（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 const red = results.filter(x => !x.ok).map(x => x.id);
 if (REVERT) {

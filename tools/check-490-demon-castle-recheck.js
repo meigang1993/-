@@ -90,15 +90,15 @@ check("A6 4 技能本体与描述零改动（数据表 / 4 条 text / 4 条 aiLo
   && has(f.skills, "U()?.isEntityOrVirtualCard?.(card)")
   && has(f.skills, "api?.specials?.healUnit?.(state, actor, unit, healCard)"));
 check("A7 公告首期内嵌【628 四项复查 / 公告清理】仍 150 行、四处同步、catalog 3 项、475 计数 842、版本戳 596",
-  has(f.notice, "【628 四项复查 / 公告清理】")
-  && f.notice.split("\n").length === 6
+  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1
+  && (f.notice.match(/title: "/g) || []).length === 1
   && has(f.agents, "490 魔王城 4 只普通怪技能第三轮复查")
   && has(f.diary, "§490") && has(f.english, "490 demon castle")
   && has(f.catalog, '"check-490-demon-castle-recheck.js"')
   && has(f.catalog, '"check-490-injects.js"')
   && has(f.catalog, '"test-490-demon-castle-recheck-live.js"')
-  && has(f.audit475, "C.tests.length === 931")
-  && has(f.html, "20260915-691"));
+  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
+  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })());
 
 // ---------- B VM 真实执行 ----------
 let vmOk = true, vmDetail = "";

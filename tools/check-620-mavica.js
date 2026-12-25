@@ -90,7 +90,9 @@ check("A4 六模块登记 manifest 且分组顺序正确（数据表 startup / �
         < m["battle-skills"].indexOf("demon-castle-mavica-card-effects.js"); })());
 check("A5 怪物池/讨伐/管家手册同源：两组精英等概率 + eliteGroup 共用同一真相源",
   has(f.dungeon, "four_general_mavica: window.GameDataDemonCastleMavicaGroup")
-  && has(f.dungeon, "window.GameDataDemonCastleEliteGroup,\n      window.GameDataDemonCastleMavicaGroup]")
+  && [...f.dungeon.matchAll(/sample\(\[([\s\S]*?)\], state\)/g)]
+    .some(m => m[1].includes("window.GameDataDemonCastleEliteGroup")
+      && m[1].includes("window.GameDataDemonCastleMavicaGroup"))
   && has(f.world, "window.GameDataDemonCastleElite || []")
   && has(f.coverage, '"data-demon-castle-mavica-cards.js"')
   && has(f.tactics, "if (card.flowerElixir)"));
@@ -154,7 +156,7 @@ check("A8 三句技能台词与登场台词写入台词表、公告内嵌【628 
   has(f.lines, "four_general_mavica:") && has(f.lines, "中了吾的毒，活不了多久，嘿嘿。")
   && has(f.lines, "飞叶快刀威力，汝可否承受？")
   && has(f.lines, "吾之身体，能吸收任何药草。")
-  && has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
+  && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
   && has(f.agents, "620 四大将玛薇卡") && has(f.diary, "## §620")
   && has(f.english, "620 canon"));
 check("A9 catalog 与 475 计数夹具登记本轮两项",

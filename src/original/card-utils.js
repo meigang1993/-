@@ -141,11 +141,11 @@ window.CardUtils = (() => {
     const shifted = window.WithererSkills?.displayCard?.(actor, card) || card;
     return window.UnderwaterTrainSkills?.displayBiteCard?.(state, actor, shifted) || shifted;
   }
-  // 459/460 原牌攻击类型：模板优先，自定义技能牌按副本 / _entitySourceCard 的 scale 兜底。
+  // 459/460/667 原牌攻击类型：模板优先，_entitySourceCard 的 scale 兜底；speed（【风杀】）与 magic/attack 同键，剥字段虚拟牌不再误判 attack。
   const originalStatKey = card => {
     const s = (index().get(card?.name) || index().get(card?._entitySourceCard?.name)
       || card?._entitySourceCard || card)?.scale;
-    return s === "magic" || s === "attack" ? s : null;
+    return s === "magic" || s === "attack" || s === "speed" ? s : null;
   };
   const virtualStatKey = card => originalStatKey(card) || (card.type === "slash" || isKillCard(card) ? "attack" : "magic");
   function damageStatKey(actor, card) {

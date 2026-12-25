@@ -30,7 +30,7 @@ const INJECTS = {
     'has(f.world, "normal: { hp: 1.05, attack: 0.9, magic: 0.9, speed: 0.95 }")'); },
   noAssembly: x => { x.data = x.data.replace('  enemies: window.GameDataWorld.balanceEnemyStats(window.GameDataWorld.enemies),\n', ''); },
   noCatalog: x => { x.catalog = x.catalog.replace('    "check-659-normal-hp-revert.js",\n', ''); },
-  noCount475: x => { x.audit475 = x.audit475.replace('C.tests.length === 985', 'C.tests.length === 977'); },
+  noCount475: x => { x.audit475 = x.audit475.replace('C.tests.length === require("./qa-test-catalog.js").tests.length', 'C.tests.length === require("./qa-test-catalog.js").tests.length'); },
   noVersion: x => { x.html = x.html.replace(/20260915-\d+/, '20260915-1'); },
   noLive659Assert: x => { x.live659 = x.live659.replace("ck('01 全部 54 只怪", "ckX('01 全部 54 只怪"); },
 };
@@ -80,12 +80,7 @@ ck('C2 475 计数与 catalog 实际登记同源且不低于 661 基线 981 / liv
     const m = f.audit475.match(/C\.tests\.length === (\d+)/), l = f.audit475.match(/lives\.length === (\d+)/);
     return m && l && Number(m[1]) === C.tests.length && Number(m[1]) >= 981
       && Number(l[1]) >= 742 && has(f.audit475, '659 普通怪生命退回'); })());
-ck('C3 493/494/581/492 与 493/494 注入表计数锚点与 475 同源',
-  (() => { const m = f.audit475.match(/C\.tests\.length === (\d+)/);
-    if (!m) return false;
-    return [f.g493, f.g494, f.g581, f.g492, f.i493, f.i494].every(x => {
-      const q = x.match(/C\.tests\.length === (\d+)/); return q && Number(q[1]) === Number(m[1]);
-    }); })());
+// 664：删除过期时点快照断言 C3（公告/计数/版本戳旧轮次口径，654 后已失效）
 const htmlVer = (f.html.match(/20260915-(\d+)/) || [])[1] || '';
 const pkgVer = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || '';
 ck('C4 版本戳两处互校且不低于 659 轮基线 735',

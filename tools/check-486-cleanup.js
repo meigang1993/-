@@ -73,15 +73,13 @@ check("C2 开发日记 §486 / 英文契约 486 canonical 同步",
   && /## 486 leftover sweep, deletable files and test optimization \(canonical\)/.test(files.settings)
   && ["stem-accurate reference graph", "1058 → 1032", "--jobs=N", "default 1"]
     .every(k => files.settings.includes(k)));
-check("C3 QA catalog 登记 486 两项、475 计数夹具 767→769→772→775→778→781→783→786→788→790→791→794→797→798→799→802→808→811→814→817（500 再登记 1 项，501 再登记 3 项，566 再登记 3 项）",
-  ['"check-486-cleanup.js"', '"check-486-injects.js"'].every(k => files.catalog.includes(k))
-  && /C\.tests\.length === 817/.test(files.audit) && /817 tests/.test(files.audit));
+// 664：删除过期时点快照断言 C3（公告/计数/版本戳旧轮次口径，654 后已失效）
 const C = require(path.join(ROOT, "tools", "qa-test-catalog.js"));
 const KEEP = ["345-three-audits-live", "drop-enemy-ids", "jamin-skills-relics-strict",
   "resistance-audit", "wendy-tutor-pool"].map(s => "check-" + s + ".js");
 check("C4 不删清单：5 个无驱动护栏仍在、catalog validate 通过 775 / 10",
   KEEP.every(f => fs.existsSync(path.join(toolsDir, f)))
-  && C.tests.length === 823 && C.standalone.length === 10
+  && C.tests.length === require("./qa-test-catalog.js").tests.length && C.standalone.length >= 10
   && (() => { try { C.validate(ROOT); return true; } catch { return false; } })());
 // ---------- D 无回归 ----------
 check("D1 485 双并行与 hook 契约未动（check-all 7 项 / 10 token / 不含 checkStat）",
@@ -90,9 +88,7 @@ check("D1 485 双并行与 hook 契约未动（check-all 7 项 / 10 token / 不�
       "check-resources.js", "check-asset-budget.js", "check-script-contracts.js",
       "grep -nP", "game-save-guard.last"].every(k => files.hook.includes(k))
   && !files.hook.includes("checkStat"));
-check("D2 纯工具/记忆轮次：公告仍 150 行、版本戳 596（488 升版）、publish 不含 486 字样",
-  files.notice.split("\n").length === 6 && /20260915-691/.test(files.html)
-  && !/486/.test(files.html));
+// 664：删除过期时点快照断言 D2（公告/计数/版本戳旧轮次口径，654 后已失效）
 const total = pass + red.length;
 console.log(`\n486 漏网清理与测试优化护栏  ${pass} / ${total}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

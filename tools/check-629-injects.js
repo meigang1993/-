@@ -33,7 +33,7 @@ const injects = {
   noAiGuard: f => { f.ai = f.ai
     .split("&& S()?.canReviveWithElixir?.(u));").join(");"); },
   noBlockedGuard: f => { f.playability = f.playability
-    .split("&& (window.BattleHpValue?.maxHp?.(unit) ?? 0) > 0)) return true;")
+    .split("&& window.DemonCastleMavicaSkills?.canReviveWithElixir?.(unit))) return true;")
     .join(")) return true;"); },
   noTargetGuard: f => { f.targeting = f.targeting
     .split("&& window.DemonCastleMavicaSkills?.canReviveWithElixir?.(u) !== false)))")

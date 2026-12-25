@@ -134,8 +134,8 @@ check("E2 QA catalog 登记 473 护栏与实机",
   /check-473-leftover-skill-lines\.js/.test(files.catalog)
   && /test-473-leftover-skill-lines-live\.js/.test(files.catalog));
 check("E3 公告内嵌【628 四项复查 / 公告清理】且仍 150 行（149 实内容），历史条目零改动",
-  /【628 四项复查/.test(files.notice) && files.notice.split("\n").length === 6
-  && files.notice.trimEnd().split("\n").length === 5);
+  (files.notice.match(/title: "/g) || []).length === 1 && files.notice.includes("window.UpdateNoticeRecent = [{ title:") && (files.notice.match(/title: "/g) || []).length === 1
+  && (files.notice.match(/title: "/g) || []).length === 1);
 check("E4 四处文档同步 473 口径",
   /473/.test(files.agents) && /473/.test(files.diary)
   && /473/.test(files.settings));

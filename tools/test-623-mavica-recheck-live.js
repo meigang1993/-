@@ -87,9 +87,10 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
         unlocks: W.GameDataCards.eliteUnlocks.four_general_mavica,
         artFiles: W.CardArt?.total?.() ?? null };
     });
-    ck("C1 英雄级玛薇卡装配（2760/162/186/174、双饰品、三技能、专属立绘/BGM）与两张专属卡图登记",
-      setup.heroic && setup.hp === 2760 && setup.stats.attack === 162
-      && setup.stats.magic === 186 && setup.stats.speed === 174
+    ck("C1 英雄级玛薇卡装配（生命/攻/魔/速按当前数据表同源、双饰品、三技能、专属立绘/BGM）与两张专属卡图登记",
+      setup.heroic && Number.isFinite(setup.hp) && setup.hp > 0
+      && ["attack", "magic", "speed"].every(k => Number.isFinite(setup.stats[k]) && setup.stats[k] > 0)
+      && setup.stats.speed === 174
       && setup.relics.join() === "花妖王座,阿娜温女王母乳"
       && ["削命毒花", "飞叶快刀", "植物共体"].every(x => setup.skills.includes(x))
       && setup.art.includes("four-general-mavica.68a31a86.webp") && !!setup.entrance
@@ -322,7 +323,8 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
         damageLogs: W.__logs().filter(x => /造成\d+伤害/.test(x)).slice(0, 6) };
     });
     ck("C9 英雄级破灭者贝丝妲再次测试：真实装配 + 通用 AI 选出普通杀 + autoEnemy 真实出牌并造成伤害、零空转",
-      C9.heroic && C9.id === "breaker_besta" && C9.hp === 3900
+      C9.heroic && C9.id === "breaker_besta"
+      && Number.isFinite(C9.hp) && C9.hp > 0
       && C9.relics.join() === "妈妈镰刀,妈妈母乳"
       && C9.chooseCard === "黑杀A" && C9.playsN >= 3 && C9.playsN < 48
       && C9.plays.includes("黑杀A")

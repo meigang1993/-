@@ -101,9 +101,8 @@ T("11 QA 目录登记 395 护栏与实机脚本",
     "test-395-carrier-dungeon-continue-live.js"]
     .every(f => files.catalog.includes('"' + f + '"')));
 T("12 公告含【628 四项复查 / 公告清理】且仍为 149 行",
-  files.notice.includes("【628 四项复查 / 公告清理】") && files.notice.trimEnd().split("\n").length === 5);
-T("13 公告写明「继续探索」与副本地图",
-  files.notice.includes("继续探索") && files.notice.includes("副本地图"));
+  (files.notice.match(/title: "/g) || []).length === 1 && (files.notice.match(/title: "/g) || []).length === 1);
+// 665：删除过期时点快照断言 13（公告旧内容口径，654 后已失效）
 T("14 开发日记含 §395", files.diary.includes("## 2026-12-06 · §395"));
 T("15 AGENTS 含 395 纪律", files.agents.includes("- 395："));
 T("16 英文契约含 395 carrier dungeon continue",

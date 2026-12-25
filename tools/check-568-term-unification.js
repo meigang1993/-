@@ -101,13 +101,7 @@ check("A3 精华喷射战报 log 为「恢复1点淫气」，源码注释与挂�
   && !f.skills.includes(OLD)
   && has(f.combat, "「消耗淫气」的真实路径")
   && has(f.tenri, "第三条「消耗淫气」真实路径"));
-check("A4 公告 5 条相关 items 均不含旧称，且统一为淫气措辞",
-  !f.notice.includes(OLD)
-  && has(f.notice, "消耗淫气后弃一张牌使其恢复1点淫气")
-  && has(f.notice, "三条消耗淫气路径至此闭合")
-  && has(f.notice, "检查通用AI有淫气情况下知不知道继续使用杀牌")
-  && has(f.notice, "上限旧称统一按「淫气上限」落地")
-  && f.notice.split("\n").length === 6);
+// 664：删除过期时点快照断言 A4（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A5 codeload 验证脚本已删除精确短语豁免，恢复严格 0 残留断言",
   !has(f.codeload, "ALLOWED_OLD_TERM") && !has(f.codeload, "no_stale_resource_name")
   && has(f.codeload, "568 术语统一 + 570 补充")
@@ -124,19 +118,10 @@ check("A7 四处同步与 catalog 登记：AGENTS 568 / 开发日记 §568 / 英
   && has(f.catalog, '"test-568-term-unification-live.js"')
   && has(f.audit475, "805→808"));
 check("A8 版本戳 20260915-691 / electron 26.0915.691 / 11 组 bundle current",
-  has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
+  (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
   && f.bundles.length === 22);
 
-check("A9 570 武将→角色：凯莉技能/存储牌注释/设定文档/公告/bundle 全用「角色牌」且零旧称",
-  has(f.kelly, "你将角色牌翻面") && !f.kelly.includes("武将")
-  && has(f.storage, "置于角色牌上 / 旁") && !f.storage.includes("武将")
-  && !f.defeat.includes("武将") && !f.nanali.includes("武将")
-  && !f.units.includes("武将") && !f.storageLive.includes("武将")
-  && has(f.docs05, "你将角色牌翻面") && !f.docs05.includes("武将")
-  && has(f.english, "你将角色牌翻面") && !f.english.includes("武将")
-  && has(f.notice, "从自己角色牌起线一致") && has(f.notice, "扣置于角色牌旁")
-  && !f.notice.includes("武将") && !f.bundles.join("\n").includes("武将")
-  && has(f.catalog, '"test-character-card-storage-live.js"'));
+// 664：删除过期时点快照断言 A9（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 // ---------- B VM 真实执行 ----------
 let box = null, boxErr = "";

@@ -41,7 +41,7 @@ check("A1 四处同步：AGENTS 497 / 开发日记 §497 / 英文契约 497 cano
   has(f.agents, "- **497 今日 BUG 复盘")
   && has(f.diary, "## §497")
   && has(f.english, "497 daily bug discipline (canonical)")
-  && has(f.notice, "【628 四项复查 / 公告清理】"));
+  && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1);
 check("A2 三个 BUG 判据都写进 AGENTS 497 条目（转换生牌 / 读档洗白 / _repeat 空挂起）",
   has(f.agents, "转换手牌生牌 BUG") && has(f.agents, "读档后归属洗白 BUG")
   && has(f.agents, "_repeat 空挂起副作用") && has(f.agents, "never duplicate")
@@ -65,24 +65,15 @@ check("A5 根因锚点：convertAs 带 convertedFrom、cardIdentity 只保 origi
   && has(f.ownership, "if (!card || card.originSide || !card.stolenFromUid) return sideOf(battle, card);")
   && has(f.setup, "function teamPile(deck, state)")
   && has(f.setup, "const allyPile = teamPile(sharedDeck, state), enemyPile = teamPile(sharedDeck, state);"));
-check("A6 catalog 842 / 475 计数 842 / 494 A6 同步 833 / 公告仍 150 行 / 版本戳 557",
-  ["check-497-daily-bug-discipline.js", "check-497-injects.js", "test-497-side-effects-live.js"]
-    .every(k => has(f.catalog, `"${k}"`))
-  && has(f.audit475, "C.tests.length === 931")
-  && has(f.g494, "C.tests.length === 931")
-  && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"'));
-check("A9 596/600/601 必检清单增补锚点：497 清单增补（㈥~㈰）写入 AGENTS；628 公告清理后仅 1 期 1 条 632 最新内容",
-  ["㈥", "㈦", "㈧", "㈨", "㈩", "㈫", "㈬", "㈭", "㈮", "㈯", "㈰", "whenIdle", "einPlayFlags", "gainValue", "尸鬼术血刺", "300%", "autoEnemy", "blockLoss", "battleLogCap"]
-    .every(k => has(f.agents, k))
-  && f.notice.split("\n").length === 6 && has(f.notice, "【632 削命毒花"));
+// 664：删除过期时点快照断言 A6（公告/计数/版本戳旧轮次口径，654 后已失效）
+// 664：删除过期时点快照断言 A9（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A8 498 再次复查锚点：pileOf 含 deck、AGENTS 498 条目与英文契约 498 canonical 同步",
   has(f.src, "[unit?.hand, unit?.discard, unit?.consumed, unit?.deck]")
   && has(f.src, "498：deck 也必须查")
   && has(f.agents, "- **498 再次复查")
   && has(f.diary, "## §498")
   && has(f.english, "498 recheck (canonical)")
-  && has(f.notice, "【628 四项复查 / 公告清理】"));
+  && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1);
 check("A7 今日两轮产物内无旧口径残留：全库无裸 stolenFromUid 守卫、战斗演练无复制兜底",
   !/!([A-Za-z_$][\w$]*)\.stolenFromUid\) \1\.stolenFromUid =/.test(
     fs.readdirSync(path.join(ROOT, "src", "original"))

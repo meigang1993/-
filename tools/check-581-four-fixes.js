@@ -74,10 +74,10 @@ check("A6 非锁定技反击面板按钮收成 flex 紧凑宽度（不被 grid �
   && has(f.overlays, ".counter-trigger-actions button { flex: 0 0 auto; min-width: 96px; max-width: 180px; }"));
 check("A7 版本戳两处互校且 ≥734（轮次无关）/ 公告内嵌【新副本内容】仍 1 期 1 条 / catalog 登记 3 项 / 475 计数 981",
   (() => { const a = (f.html.match(/20260915-(\d+)/) || [])[1] || '', b = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ''; return !!a && a === b && Number(a) >= 734; })() && has(f.notice, "【新副本内容】")
-  && f.notice.split("\n").length === 6
+  && (f.notice.match(/title: "/g) || []).length === 1
   && ["check-581-four-fixes.js", "check-581-injects.js", "test-581-four-fixes-live.js"]
     .every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 985")
+  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
   && has(f.catalog, '"test-581-relic-grey-live.js"'));
 check("A8 实机覆盖四项修复与零 JS 错误断言",
   ["A1 点击饰品技能栏", "B1 【闪】抵消", "B2 真实命中", "C1 所有非锁定技", "D1 黑色【杀】"]

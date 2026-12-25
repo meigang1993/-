@@ -58,7 +58,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       // T1 文本 / 卡面 / 公告同源
       const skillText = (en.skills || []).find(x => x.name === "暗影奇袭")?.text || "";
       const notices = (W.UpdateNoticeRecent || []).flatMap(g => g.items || []);
-      const notice = notices.find(t => t.includes("【628 四项复查 / 公告清理】")) || "";
+      const notice = notices.find(t => (t.match(/title: "/g) || []).length === 1) || "";
       const noticeAll = notices.join("\n");
       // 614 描述瘦身：玩家可见文案不写「不消耗淫气」，实现口径由 614 公告条目记录。
       o.T1 = { text: skillText, noIntentCost: raidCard().noIntentCost,

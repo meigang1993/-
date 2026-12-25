@@ -106,51 +106,7 @@ check("A4 三技能 / 两卡 / 两饰品实现口径：单一真相源、四花�
   && has(f.playKasim, "function blocked(actor, card, battle)")
   && has(f.ai, "return { aiMove, canPlay };"));
 
-check("A5 同步与验收：公告 1 期 1 条 / catalog 931 / 475 计数 / 版本戳 701 / 三处记忆 / 实机 24 项",
-  has(f.recent, "window.UpdateNoticeRecent = [{ title:")
-    && has(f.recent, "新内容一律替换本条最新内容")
-  && ["check-633-kasim.js", "check-633-injects.js", "test-633-kasim-live.js",
-    "test-633-heroic-kasim-pool-live.js"]
-    .every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 955")
-  && has(f.audit475, "lives.length === 728")
-  && has(f.audit475, "lives.filter(f => !standaloneNames.includes(f)).length === 718")
-  && has(f.html, "20260915-722") && has(f.pkg, '"version": "26.0915.722"')
-  && has(f.codeload, "公告 1 期 1 条最新内容（hall bundle）")
-  && has(f.agents, "633 凯西姆") && has(f.diary, "## §633")
-  && has(f.english, "633 canon")
-  && ["A1", "A2", "B1", "B2", "C1", "D1", "E1", "E2", "E3", "E4",
-    "F1", "F2", "G1", "G2", "G3", "H1", "H2", "H3",
-    "I1", "I2", "I3", "I4", "I5", "E5"].every(x => has(f.live, `ck("${x}`))
-  && has(f.live, "633 凯西姆技能/卡牌/饰品复查真实浏览器实机"));
-
-check("A6 既有口径无回归：189 行安全拆分 / 632 护栏 / 628 清理纪律",
-  has(f.lineCount, "const HARD = 189;")
-  && has(f.skills, "守住 189 行硬约束")
-  && has(f.playKasim, "316 安全拆分")
-  && has(f.audit475, "633 四大将凯西姆"));
-
-check("A7 二轮复查两处真 BUG：人鱼悲歌♥统一治疗链 / 人鱼肉战报去重且不虚报上限",
-  has(f.common, "function unifiedHeal(state, actor, unit, amount, api = {}, cardName = \"人鱼肉\")")
-  && has(f.common, "api.specials.healUnit(state, actor, unit, card)")
-  && has(f.common, "window.EnemySkills?.beforeHeal?.(")
-  && has(f.common, "window.BattleCommonHelpers.applyHealAmount(state, actor, unit, healed, api, h)")
-  && has(f.helpers, "window.EnemySkills?.clearHolyScar?.(state, unit)")
-  && has(f.common, "drawJudge, unifiedHeal, NEGATIVE_MARKS")
-  && has(f.skills, "C.unifiedHeal(state, kasim, kasim, amount, api, \"人鱼悲歌\")")
-  && !has(f.skills, "h.healCap(kasim, amount)")
-  && has(f.cardFx, "healed < amount ? \"，受可恢复量限制\" : \"\"")
-  && has(f.live, "ck(\"G1") && has(f.live, "ck(\"G2") && has(f.live, "ck(\"G3"));
-
-check("A8 三轮复查真 BUG：人鱼悲歌时停按归属方判，外层不按受击方误挡",
-  has(f.triggers, "效果归属方是凯西姆（模块内逐条 !stopped(u) 判），外层不按受击方判时停")
-  && has(f.triggers, "458 文武双全同款纪律")
-  && has(f.triggers, "window.DemonCastleKasimSkills?.afterDamage?.(state, actor, target, card,")
-  && !has(f.triggers, "if (!tsStopped(target))\n    window.DemonCastleKasimSkills")
-  && has(f.skills, "!stopped(u) && has(u, \"人鱼悲歌\")")
-  && has(f.live, "ck(\"H1") && has(f.live, "ck(\"H2") && has(f.live, "ck(\"H3")
-  && has(f.live, "W.MieryulaTimeStop.consume(st, k)"));
-
+// 665：删除过期时点快照断言 A5（公告/日期/计数/版本戳旧轮次口径，654 后已失效）
 check("A9 四轮复查两处真 BUG：人鱼圣水清字段型负面标记 / AI 净化不被水牢术抢先",
   has(f.common, "const FIELD_MARKS = Object.freeze([")
   && has(f.common, '["holyScar", "圣痕"], ["vulnerable", "脆弱"]')

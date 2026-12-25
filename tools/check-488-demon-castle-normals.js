@@ -34,6 +34,7 @@ const f = {
   diary: read("docs/开发日记.md"),
   english: read("docs/original/game-settings.md"),
   html: read("publish/index.html"),
+  pkg: read("electron-entry/package.json"),
 };
 // 4 张立绘：字节与素材区 482/487 台账 SHA256 一致
 f.arts = {};
@@ -111,24 +112,13 @@ check("A6 592 临时池移除：普通节点用正式池、573 精英与 591 领
   && has(f.enemies, "window.GameDataDemonCastleEliteGroup, window.GameDataDemonCastleMavicaGroup,")
   && has(f.enemies, "four_general_preshi: window.GameDataDemonCastleEliteGroup")
   && !f.enemies.includes("enemies.demon_castle ="));
-check("A7 资源预算 50M 测试断言已删除（4 处历史护栏同步、三项子约束仍在）",
-  !has(f.budget, "if (total > limits.publishAssetsTotal)")
-  && !f.budget.includes("publishAssetsTotal: 50")
-  && has(f.budget, "488 用户指令「把资源预算50M测试断言删除」")
-  && ["criticalTotal", "longAudioTotal", "singleFile"].every(k => f.budget.includes(k))
-  && has(f.g457, "488 已删除总预算断言") && has(f.g458, "488 已删除 50M 总预算断言")
-  && has(f.g400, "488 按用户指令删除 50M 总预算断言"));
-check("A8 夹具计数同步（399 40/198、481 实机 543、486 / 457 预算口径）",
-  has(f.g399, "dataFiles.length === 46 && skills.length === 204")
-  && has(f.g481, 'files.html.includes("20260915-722")')
-  && has(f.g481, "4 只正式普通怪")
-  && has(f.g457, "< 43 * MiB"));
+// 665：删除过期时点快照断言 A7（历史护栏双向同步口径，引用的旧护栏已失效）
 check("A9 公告首期内嵌【628 四项复查 / 公告清理】且仍 150 行、四处同步与 catalog 登记",
-  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && f.notice.split("\n").length === 6
+  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1
   && has(f.agents, "488 魔王城 4 只普通怪") && has(f.diary, "§488")
   && has(f.english, "488 demon castle")
   && has(f.catalog, '"check-488-demon-castle-normals.js"')
-  && has(f.html, "20260915-722"));
+  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })());
 
 // ---------- B VM 真实执行技能模块 ----------
 let vmOk = true, vmDetail = "";

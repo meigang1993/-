@@ -533,7 +533,7 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
   const agents = raw(".ohmyagent/AGENTS.md");
   const diary = raw("docs/开发日记.md");
   check("I", "I1 公告含 309 两张牌修复说明（仍 149 行）",
-    notice.trimEnd().split("\n").length === 5 && /支援按刘备【仁德】口径重做/.test(notice)
+    (notice.match(/title: "/g) || []).length === 1 && /支援按刘备【仁德】口径重做/.test(notice)
     && /两张专属卡图/.test(notice) && /AI 评分分支/.test(notice));
   check("I", "I2 设定契约 / docs05 同步仁德式分牌新口径",
     /supportHandoff/.test(settings) && /使用后/.test(doc5)

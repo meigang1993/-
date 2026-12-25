@@ -60,11 +60,11 @@ check("A3 断续链本体未另起炉灶：hitTarget 动态读 gatlingRepeats / 
   && has(f.hitResume, "const hitCard = { ...pending.card };")
   && has(f.hitResume, "function resumeDemonInvasion"));
 check("A4 公告仍 150 行含【628 四项复查 / 公告清理】 / 版本戳 598 / electron 26.0915.691 / catalog 3 项 / 475 计数 845 / 四处记忆",
-  has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
+  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
+  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
   && ["check-595-ein-continuation.js", "check-595-injects.js",
     "test-595-ein-continuation-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 931")
+  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
   && has(f.agents, "595 艾恩链断续复查") && has(f.diary, "## §595")
   && has(f.english, "595 second audit") && has(f.live, "595 艾恩链断续复查实机"));
 

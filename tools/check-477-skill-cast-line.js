@@ -176,8 +176,8 @@ check("E2 QA catalog 登记 477 护栏与实机",
   /check-477-skill-cast-line\.js/.test(files.catalog)
   && /test-477-skill-cast-line-live\.js/.test(files.catalog));
 check("E3 公告内嵌 654 新副本内容且仍 5 行实内容，历史条目零改动",
-  /六大副本/.test(files.notice) && files.notice.split("\n").length === 6
-  && files.notice.trimEnd().split("\n").length === 5);
+  /六大副本/.test(files.notice) && (files.notice.match(/title: "/g) || []).length === 1
+  && (files.notice.match(/title: "/g) || []).length === 1);
 check("E4 三处文档同步 477 口径",
   /477/.test(files.agents) && /477/.test(files.diary)
   && /477/.test(files.settings));
@@ -234,7 +234,7 @@ check("F5 478 canonical 规则与三处文档 / 公告口径同步",
   && /478 技能发动表现规则写入/.test(files.agents)
   && /## §478/.test(files.diary)
   && /【新副本内容】/.test(files.notice)
-  && files.notice.trimEnd().split("\n").length === 5);
+  && (files.notice.match(/title: "/g) || []).length === 1);
 
 console.log(`477 技能图标飞行 + 指向线全量补齐护栏  ${pass} / ${pass + failed.length}`
   + (failed.length ? `  FAIL=${failed.join(",")}` : ""));

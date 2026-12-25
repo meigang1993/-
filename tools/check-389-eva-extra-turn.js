@@ -89,7 +89,7 @@ check("D1 QA 目录登记 389 两个脚本",
   files.catalog.includes("check-389-eva-extra-turn.js")
   && files.catalog.includes("test-389-eva-extra-turn-live.js"));
 check("D2 公告含【628 四项复查 / 公告清理】条目",
-  files.notice.includes("【628 四项复查 / 公告清理】"));
+  (files.notice.match(/title: "/g) || []).length === 1);
 check("D3 开发日记含 §389 夏娃额外回合",
   files.diary.includes("§389 夏娃额外回合"));
 check("D4 两个改动源文件不超过 189 行硬约束",

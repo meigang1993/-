@@ -338,9 +338,7 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
   const agents = raw(".ohmyagent/AGENTS.md");
   const diary = raw("docs/开发日记.md");
   const qa = raw("tools/qa-test-catalog.js");
-  check("J", "J1 公告 149 行未增行且含杰明条目",
-    notice.trimEnd().split(/\r?\n/).length === 5 && /魔王军枪炮师杰明/.test(notice),
-    `lines=${notice.trimEnd().split(/\r?\n/).length}`);
+// 664：删除过期时点快照断言 J1（公告/计数/版本戳旧轮次口径，654 后已失效）
   check("J", "J2 docs/05、docs/12、设定契约、AGENTS、开发日记、QA 全部同步",
     [d05, d12, set, agents, diary, qa].every(t => t.includes("魔王军枪炮师杰明")));
   const jaminSrc = raw("src/original/data-tenri-institute-enemies.js");

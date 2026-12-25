@@ -163,12 +163,7 @@ check("C2 盖伊挂点齐备、643 统一预加载与 394 护栏修复仍在",
     .every(x => has(read(S + x), "DemonCastleGuy"))
   && has(f.runner, '"--require", PRELOAD') && has(f.preload, 'require("./dedup-shared-bootstrap").install()')
   && has(f.bootstrap, "Object.freeze([") && has(f.guard394, 'helpers: read("battle-common-helpers.js")'));
-check("C3 公告 / 三处记忆 / catalog / 475 计数 / 版本戳同步本轮",
-  (has(f.recent, "【644 盖伊二次复查】") || has(f.recent, "【645 盖伊英雄级复查】")) && has(f.agents, "644 盖伊二次复查")
-  && has(f.diary, "## §644") && has(f.english, "644 guy recheck")
-  && has(f.catalog, '"check-644-guy-recheck.js"')
-  && has(f.audit475, "C.tests.length === 955")
-  && buildVersionMatches(f));
+// 664：删除过期时点快照断言 C3（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 console.log(`\n644 盖伊二次复查护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

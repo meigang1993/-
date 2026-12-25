@@ -1,8 +1,8 @@
-// 458 ⚔️【文武决斗】（463 用户三次重做稿）：出牌阶段限一次，弃置所有手牌，
-// 按弃置牌里红/黑谁多指定敌方一名角色，红多→虚拟【与我一战】、
-// 黑多→虚拟【魔法对决】。红黑相等时无法发动。464 用户口径「先摸再拼」：
-// 发动时双方各摸 1 张，再走标准 BattleSystem.useCard 链（决斗轮流打杀同步结算）；
-// 否则弃空手牌后伊万迪无牌可拼，红黑两分支都 100% 自己挨打、敌方零伤害。
+// 458 ⚔️【文武决斗】（666 用户四次重做稿）：出牌阶段限一次，手牌数为全场
+// 最多时可发动，不再弃置手牌；按当前手牌红/黑谁多指定敌方一名角色，
+// 红多→虚拟【与我一战】、黑多→虚拟【魔法对决】，红黑相等时无法发动。
+// 666 用户口径「结算完毕后各摸一张」：摸牌回到标准 BattleSystem.useCard 链
+// 之后（决斗轮流打杀同步结算），不再前置；不弃牌故拼杀不会被饿死。
 // 虚拟牌走 CardUtils.fromEntity 从实体模板克隆，判据字段与实体牌天然同步。
 // 结算伤害（含决斗拼杀获胜的那一下）归属本次发动且打在敌方身上时，
 // 把 usedIvandiDuel 清回 false —— 同一出牌阶段可再次发动。
@@ -15,7 +15,7 @@ window.IvandiDuel = (() => {
     if (c.stopped(actor)) {
       c.log(state, `${actor.name} 被时停，无法发动文武决斗。`); return false;
     }
-    const p = c.duelPreview(actor);
+    const p = c.duelPreview(actor, b);
     if (!p.canActivate) {
       c.log(state, `${actor.name} 无法发动文武决斗：${p.reason}。`); return false;
     }
@@ -35,29 +35,28 @@ window.IvandiDuel = (() => {
       return false;
     }
     v._skipHandMove = true;
-    // 463：弃置所有手牌是发动成本，必须在虚拟牌结算前付清。判据取 duelPreview
-    // 的 cards（含 _pendingDraw），与重建后的 hand 逐字对齐；走 403 全库弃牌
-    // 纪律 safeDiscard（还原转换态 + clean 运行时标记）+ 飞入出牌区动画，
-    // 重建手牌后清掉失效选牌索引并同步魔力增幅（402 血之狂暴同款）。
-    const discarded = p.cards.slice();
-    const discardSet = new Set(discarded);
-    actor.hand = (actor.hand || []).filter(card => !discardSet.has(card));
-    b.selectedCardIndex = null; b.selectedCostCardIndex = null;
-    b.selectedSkillCard = null; b.discardPick = null;
-    if (discarded.length)
-      window.BattleCards?.putMany?.(b, actor, discarded.map(c.safeDiscard),
-        "discard", { showDiscard: true });
-    c.syncMagic(state, actor);
-    c.log(state, `${actor.name} 弃置所有手牌（${discarded.length}张：红${p.red}／黑${p.black}），`
+    // 666：发动成本「弃置所有手牌」已取消，红黑按当前手牌判（duelPreview 同源）。
+    c.log(state, `${actor.name} 手牌红${p.red}张／黑${p.black}张，`
       + `视为对${target.name}使用一张虚拟【${p.virtualName}】。`);
     // 限一次标记先占用；造成伤害后由 resetOnDamage 清回 false（每次发动只重置一次）。
     actor.usedIvandiDuel = true;
     c.line(state, actor, "文武决斗");
-    c.log(state, `${actor.name} 发动文武决斗，弃置的红色牌${p.red}张／黑色牌${p.black}张`
+    c.log(state, `${actor.name} 发动文武决斗，红色牌${p.red}张／黑色牌${p.black}张`
       + `，红黑${p.red > p.black ? "红" : "黑"}较多。`);
-    // 464【先摸再拼】：摸牌提前到虚拟牌结算之前，让弃空手牌的伊万迪与目标
-    // 都有牌参与拼杀。抽出的张数不等于到手张数（吸魔邪眼会把牌转交给别人），
-    // 实际到手数 = drawn - redirected；阵亡者不摸牌（与 card-effects.js 同口径）。
+    const ok = useCard(state, actor, target, v);
+    // 全库 useCard 成功路径返回 undefined（不是 true）：resolveCard 末尾的
+    // continueAfterCounter 没有 return。battle.locked 时三段结算入口会静默吞掉
+    // 虚拟牌，此时不能写「结算完毕」、不摸牌，更不能白吞一次次数。
+    if (ok === false || b.locked) {
+      actor.usedIvandiDuel = false;
+      window.BattleLines?.clearSkillCaption?.(state, actor, "文武决斗");
+      c.log(state, `${actor.name} 的文武决斗未能结算，本次发动取消，`
+        + `不消耗使用次数（手牌不弃置、双方不摸牌）。`);
+      return false;
+    }
+    // 666【结算完毕后各摸一张】：摸牌回到虚拟牌结算之后，不再参与本次拼杀。
+    // 抽出的张数不等于到手张数（吸魔邪眼会把牌转交给别人），实际到手数
+    // = drawn - redirected；阵亡者不摸牌（与 card-effects.js 同口径）。
     const drawnA = actor.hp > 0 ? (draw?.(actor, 1, b) ?? []) : [];
     const drawnT = target.hp > 0 ? (draw?.(target, 1, b) ?? []) : [];
     const F = window.BattleDrawFeedback;
@@ -71,21 +70,8 @@ window.IvandiDuel = (() => {
         || F?.action?.(u, 1, cards) || "未摸到牌";
       return `${u.name}未能摸牌（${reason}）`;
     };
-    c.log(state, `文武决斗发动，拼杀前各摸一张：${part(actor, drawnA, actor.hp > 0)}，`
+    c.log(state, `文武决斗结算完毕，双方各摸一张：${part(actor, drawnA, actor.hp > 0)}，`
       + `${part(target, drawnT, target.hp > 0)}。`);
-    const ok = useCard(state, actor, target, v);
-    // 全库 useCard 成功路径返回 undefined（不是 true）：resolveCard 末尾的
-    // continueAfterCounter 没有 return。battle.locked 时三段结算入口会静默吞掉
-    // 虚拟牌，此时不能写「结算完毕」，更不能白吞一次次数（摸牌已前置完成）。
-    if (ok === false || b.locked) {
-      actor.usedIvandiDuel = false;
-      window.BattleLines?.clearSkillCaption?.(state, actor, "文武决斗");
-      c.log(state, `${actor.name} 的文武决斗未能结算，本次发动取消，`
-        + `不消耗使用次数（已弃置的手牌不返还，拼杀前摸到的牌保留）。`);
-      return false;
-    }
-    // 464：摸牌已前置到拼杀之前，此处只收口结算战报，不再重复摸牌。
-    c.log(state, "文武决斗结算完毕。");
     return true;
   }
   // 伤害钩子：damageCopy 会 spread 虚拟牌的下划线字段，故决斗「拼杀获胜」那条

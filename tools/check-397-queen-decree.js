@@ -138,7 +138,7 @@ check("A10", "存档稳定点与跨存档压缩都登记 4 个一次性标记",
   ["awaitingQueenDecreeUid", "queenDecree", "queenDecreeSkipUid", "queenDecreeExtraUid"]
     .every(k => files.saveKeys.includes(`"${k}"`) && files.compact.includes(`"${k}"`)));
 check("A11", "公告与三份设定文档同步",
-  files.notice.includes("【628 四项复查 / 公告清理】")
+  (files.notice.match(/title: "/g) || []).length === 1
   && files.settings.includes("兽女王之命 (397)")
   && files.doc03.includes("1. 兽女王之命（触发）"));
 check("A12", "QA 目录登记静态与实机脚本",

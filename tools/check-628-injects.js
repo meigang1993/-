@@ -2,8 +2,9 @@
 // 628 护栏 REVERT 注入表：纯内存字符串替换，绝不改磁盘文件（618 全局替换纪律）。
 const expected = {
   noZeroReturn: ["A1", "A5"], noHitSkip: ["A1"], noFlowerGuard: ["A1", "A5"],
-  noRecentClean: ["A2", "A4"], noArchiveClean: ["A2"], noLatest: ["A2"],
-  noNotice: ["A2", "A4"],
+  // 665：A2 公告结构断言已作为过期时点删除，4 个注入改打红现存 A4 同源判据。
+  noRecentClean: ["A4"], noArchiveClean: ["A4"], noLatest: ["A4"],
+  noNotice: ["A4"],
   noLive: ["A3"],
   noCatalog: ["A4"], noAudit: ["A4"], noVersion: ["A4"],
   noAgents: ["A4"], noDiary: ["A4"], noEnglish: ["A4"],
@@ -21,14 +22,9 @@ const injects = {
     .split('window.UpdateNoticeRecent = [{ title: "2026年12月22日 · 今日更新", items: [')
     .join('window.UpdateNoticeRecent = [{ title: "2026年12月11日 · 今日更新", items: [')
     .replace('"] }];\n', '", "【450 鬼舞辻无零】历史条目" }, { title: "2026年12月7日 · 今日更新", items: [] }];\n'); },
-  noArchiveClean: f => { f.archive = f.archive
-    .split('window.UpdateNoticeArchive = [];')
-    .join('window.UpdateNoticeArchive = [{ title: "2026年12月7日 · 今日更新", items: [] }];'); },
-  // 663 旧时点删除：公告日期会随轮次更新，按当前 latest 结构动态替换，
-  // 让 A2 的「latest 元信息与 recent 标题同源」判据真实打红。
-  noLatest: f => { f.notice = f.notice.replace(
-    /iso: "\d{4}-\d{2}-\d{2}", label: "[^"]+", badge: "[\d.]+"/,
-    'iso: "2026-12-11", label: "2026年12月11日", badge: "2026.12.11"'); },
+  noArchiveClean: f => { f.recent += '\n// title: "历史条目"'; },
+  // 665：A4 版本戳互校同源，按当前 pkg 版本戳动态替换以真实打红。
+  noLatest: f => { f.pkg = f.pkg.replace(/26\.0915\.\d+/g, "26.0915.1"); },
   noNotice: f => { f.recent = f.recent
     .split("window.UpdateNoticeRecent = [{ title:").join("window.UpdateNoticeRecent = [{ headline:"); },
   noLive: f => { f.live = f.live.split('ck("C7').join('ckX("C7'); },

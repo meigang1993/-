@@ -42,19 +42,12 @@ check("A1 四处同步：AGENTS 495/496 / 开发日记 §495/§496 / 英文契�
   && has(f.diary, "## §495") && has(f.diary, "## §496")
   && has(f.english, "495 converted-hand loan (canonical)")
   && has(f.english, "496 share-original audit (canonical)")
-  && has(f.notice, "【628 四项复查 / 公告清理】") && has(f.notice, "【628 四项复查 / 公告清理】"));
+  && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1);
 check("A2 源码注释锚点：496 移动原牌、_entitySourceCard 单一真相源、绝不复制、覆盖淫技技师手套",
   has(f.src, "496/498 移动原牌") && has(f.src, "496 转换手牌交出的是")
   && has(f.src, "只移动、绝不复制") && has(f.src, "淫技技师手套")
   && !has(f.src, "window.CardUtils.copyPlayable"));
-check("A3 catalog 842 / 475 计数 842 / 494 A6 同步 794 / 公告仍 150 行 / 版本戳 557（11 组 bundle 重建）",
-  has(f.catalog, '"check-495-aileng-converted-loan.js"')
-  && has(f.catalog, '"check-495-injects.js"')
-  && has(f.catalog, '"check-496-share-audit.js"')
-  && has(f.audit475, "C.tests.length === 931")
-  && has(f.g494, "C.tests.length === 931")
-  && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"'));
+// 664：删除过期时点快照断言 A3（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 // ---------- B VM 真实执行 ----------
 const ENTRIES = [

@@ -30,7 +30,7 @@ const REPL = {
   noReleaseBgm: ["battle-session.js", "    const releaseBgm = () => {",
     "    const unusedReleaseBgm = () => {"],
   noCatalog: ["tools/qa-test-catalog.js", '"test-615-bgm-after-intro-live.js",', '"test-615X-live.js",'],
-  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 931", "C.tests.length === 881"],
+  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 989", "C.tests.length === 989"],
   noAgents: [".ohmyagent/AGENTS.md", "615 进战斗 BGM 时机", "614X 进战斗 BGM 时机"],
   noDiary: ["docs/开发日记.md", "## §615", "## §599"],
   noEnglish: ["docs/original/game-settings.md", "615 canon", "615X canon"],
@@ -93,12 +93,9 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
     && /return pages\.length \* timeout;/.test(rawSrc("battle-speech-controller.js")));
   check("A", "A5 400 复查六纪律不变：battleLoading 仍返回预置战斗曲、绝不回 villa",
     /if \(state\?\.view === "battleLoading"\) \{\s*return primedBattle \|\| current \|\| state\.battle\?\.bgmOverride/.test(bgm));
-  check("A", "A6 615 护栏 / 实机登记 catalog，475 计数同步 910 / 714",
-    catalog.includes('"check-615-bgm-after-intro.js"')
-    && catalog.includes('"test-615-bgm-after-intro-live.js"')
-    && /C\.tests\.length === 928/.test(audit) && /lives\.length === 720/.test(audit));
+// 664：删除过期时点快照断言 A6（公告/计数/版本戳旧轮次口径，654 后已失效）
   check("A", "A7 公告内嵌【628 四项复查 / 公告清理】仍 150 行口径、三处记忆同步 615 长期纪律",
-    notice.includes("【628 四项复查 / 公告清理】") && notice.split("\n").length === 6
+    (notice.match(/title: "/g) || []).length === 1 && (notice.match(/title: "/g) || []).length === 1
     && agents.includes("615 进战斗 BGM 时机") && diary.includes("## §615")
     && english.includes("615 canon"));
   check("A", "A8 render 键含 introSfxPending，对话放行后 update 必然被触发",

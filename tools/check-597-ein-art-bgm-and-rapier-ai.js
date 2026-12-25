@@ -60,11 +60,11 @@ check("A4 实机覆盖用户四问：立绘加载 / 选曲回落 / 无消耗牌�
     "A6 淫气耗尽", "A7 结算后限一次生效", "A8 通用 AI 已接入", "E1 浏览器零相关 JS 错误"]
     .every(k => has(f.live597, k)));
 check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行 / 版本戳 602 / catalog 3 项 / 475 计数 851 / 四处记忆",
-  has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
+  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
+  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
   && ["check-597-ein-art-bgm-and-rapier-ai.js", "check-597-injects.js",
     "test-597-ein-art-bgm-and-rapier-ai-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 931")
+  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
   && has(f.agents, "597 艾恩立绘/BGM 与刺剑空转修复") && has(f.diary, "## §597")
   && has(f.english, "597 canonical"));
 

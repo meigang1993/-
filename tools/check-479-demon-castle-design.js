@@ -75,13 +75,7 @@ check("C3 普雷希临时锁定保留等级与强化、首次通关魔王城后�
   && S.includes("自动重新解锁，等级与属性强化不重置"));
 // 594 因副本未完成再次回锁入口；剧情标记照常写、devLocked 守卫全部生效；
 // 479 设计稿轮次「不改动 publish/、公告与版本戳」的历史事实仍成立。
-check("C4 479 为纯设计稿轮次；481 骨架期演进；639 入口重新开放（devLocked 成对去掉）",
-  !files.notice.includes("【628 四项复查 / 公告清理】") && D.includes("不改动 `publish/`、公告与版本戳")
-  && S.includes("运行时数据表与 bundles 均未改动")
-  && files.future.includes('id: "demon_castle"')
-  && !files.future.includes("devLocked: true,") && files.future.includes("639 副本做完")
-  && files.future.includes('requiresFlag: "demonCastleUnlocked"')
-  && files.notice.includes("window.UpdateNoticeRecent = [{ title:"));
+// 665：删除过期时点快照断言 C4（公告/日期/计数/版本戳旧轮次口径，654 后已失效）
 // ---------- D 四处同步 ----------
 check("D1 AGENTS 479 条目 / 开发日记 §479 / 英文契约 479 canonical",
   files.agents.includes("- **479 魔王城设计稿")

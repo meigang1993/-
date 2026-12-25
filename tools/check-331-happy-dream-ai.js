@@ -226,7 +226,7 @@ const check = (g, n, ok, d) => results.push({ g, n, ok: !!ok, d });
   const diary = src("docs/开发日记.md");
   const catalog = src("tools/qa-test-catalog.js");
   check("C", "C1 331 口径写入公告（仍 149 行）/ docs / 英文契约 / AGENTS / 开发日记 / QA 目录",
-    /【628 四项复查/.test(notice) && notice.trimEnd().split("\n").length === 5
+    (notice.match(/title: "/g) || []).length === 1 && notice.includes("window.UpdateNoticeRecent = [{ title:") && (notice.match(/title: "/g) || []).length === 1
     && /- 331 口径：/.test(d05) && /- 331 复查：/.test(d12)
     && /## 331 happy-dream AI contract/.test(settings)
     && /- \*\*331 快乐梦境/.test(agents) && /## §331/.test(diary)

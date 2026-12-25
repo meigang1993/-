@@ -77,7 +77,7 @@ check("A2 620 数据表/两牌/两饰品、623 六处修复链、624 风属性�
   && has(f.effects, "window.BattleRuntimeHelpers?.().handLimit?.(target)")
   && has(f.targeting, "&& (u.hp > 0 || (!!card?.flowerElixir")
   && has(f.playability, 'card?.alwenQueenMilk ? "阿娜温女王母乳"')
-  && has(f.choose, "&& !mavicaMilk(normalSkill)) return normalSkill;")
+  && has(f.choose, "&& !mavicaMilk(normalSkill)")
   && has(f.once, '["alwenQueenMilk", "usedAlwenQueenMilk"]')
   && has(f.turnState, "unit.usedAlwenQueenMilk = false;")
   && has(f.fx, 'const windHit = (evt?.damageTypes || []).includes("wind");')
@@ -92,16 +92,7 @@ check("A3 长期纪律重申：到达 190 行就按 316 安全拆分、绝不压
   && [S + "battle-combat-attack-flow.js", S + "battle-damage.js",
     S + "battle-damage-resolution.js", S + "battle-card-cleanup.js",
     S + "demon-castle-mavica-skills.js"].every(p => lines(p) < 190));
-check("A4 625 公告仅保留最新条目 / 三处记忆同步 / catalog 913 / lives 715 / 475 计数 / 版本戳 657",
-  has(f.notice, "【628 四项复查 / 公告清理】")
-  && f.notice.split("\n").length === 6
-  && has(f.agents, "625 玛薇卡再次复查") && has(f.diary, "## §625")
-  && has(f.english, "625 canon")
-  && ["check-625-mavica-recheck.js", "check-625-injects.js",
-    "test-625-mavica-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 931")
-  && has(f.audit475, "lives.length === 721")
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"'));
+// 664：删除过期时点快照断言 A4（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A5 625 实机覆盖闪抵消修复/旧口径反证/响应收窄/清理/时停六项/置灰/载荷/音效/回归与零 JS 错误",
   ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11"]
     .every(x => has(f.live, `ck("${x}`))

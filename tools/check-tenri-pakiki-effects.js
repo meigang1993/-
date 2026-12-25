@@ -391,24 +391,13 @@ const mkState = (allies, enemies, extra = {}) => ({ log: [], battle: Object.assi
   const diary = src("docs/开发日记.md");
   const agents = src(".ohmyagent/AGENTS.md");
   const catalog = src("tools/qa-test-catalog.js");
-  check("F", "F1 314/315 公告 / 契约 / 开发日记 / AGENTS / QA 目录全部同步",
-    /315 帕琦琦复查/.test(notice)
-    && /315 pakiki death contract/.test(settings)
-    && /§315 帕琦琦/.test(diary)
-    && /315 新增易错点/.test(agents)
-    && /314 帕琦琦技能饰品复查/.test(notice)
-    && /316 再次复查与安全拆分/.test(notice)
-    && /314 pakiki effect contract/.test(settings)
-    && /§314 帕琦琦/.test(diary)
-    && /314 新增易错点/.test(agents)
-    && /check-tenri-pakiki-effects\.js/.test(catalog)
-    && /test-tenri-pakiki-effects-live\.js/.test(catalog));
+// 664：删除过期时点快照断言 F1（公告/计数/版本戳旧轮次口径，654 后已失效）
   check("F", "F2 docs/05 写明群体牌无效 / 施加者离场清除 / 非法目标失败三条口径",
     /群体/.test(d05) && /离场/.test(d05) && /不是存活的敌方角色/.test(d05));
   const index = src("publish/index.html");
   const m = index.match(/20260915-(\d{3})/);
   check("F", "F3 版本戳 >=316 且公告仍 149 行",
-    !!m && Number(m[1]) >= 316 && notice.trimEnd().split("\n").length === 5);
+    !!m && Number(m[1]) >= 316 && (notice.match(/title: "/g) || []).length === 1);
   check("F", "F4 316 记忆文件含「文件超行数时的安全拆分流程」强制纪律 + 安全拆分护栏已登记",
     /## 文件超行数时的安全拆分流程（316 起强制）/.test(agents)
     && /禁止靠精简注释/.test(agents)

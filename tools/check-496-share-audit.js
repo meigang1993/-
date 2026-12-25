@@ -109,7 +109,7 @@ check("A1 四处同步：AGENTS 496/497 / 开发日记 §496/§497 / 英文契�
   && has(f.diary, "## §496") && has(f.diary, "## §497")
   && has(f.english, "496 share-original audit (canonical)")
   && has(f.english, "497 daily bug discipline (canonical)")
-  && has(f.notice, "【628 四项复查 / 公告清理】") && has(f.notice, "【628 四项复查 / 公告清理】"));
+  && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1);
 check("A2 21 个交牌/借牌入口存在、38 处写入点全部登记 PUSH_REGISTRY、无复制式交牌",
   SHARE.length === 21 && SHARE.every(n => /\.hand\.push\(|\.hand \|\|= \[\]\)\.push\(/.test(f.sources[n] || ""))
   && SPLIT_DEPS.every(n => !!f.sources[n])
@@ -124,14 +124,7 @@ check("A4 4 个设计内生成副本模块均带 temporary / void（弃置即焚
   TEMP_GENERATORS.every(n => /temporary:\s*true/.test(f.sources[n])
     && /void:\s*true/.test(f.sources[n])),
   TEMP_GENERATORS.filter(n => !/void:\s*true/.test(f.sources[n])));
-check("A5 catalog 842 / 475 计数 842 / 494 A6 同步 833 / 公告仍 150 行 / 版本戳 557",
-  ["check-496-share-audit.js", "check-496-injects.js", "test-496-share-audit-live.js",
-    "check-497-daily-bug-discipline.js", "check-497-injects.js", "test-497-side-effects-live.js"]
-    .every(k => has(f.catalog, `"${k}"`))
-  && has(f.audit475, "C.tests.length === 931")
-  && has(f.g494, "C.tests.length === 931")
-  && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"'));
+// 664：删除过期时点快照断言 A5（公告/计数/版本戳旧轮次口径，654 后已失效）
 // ---------- B 497 后续新增技能必检清单 ----------
 check("B1 AGENTS 497 条目写明五关必检清单与三个 BUG 判据，护栏按动态扫描登记在 catalog battle 组",
   has(f.agents, "497 必检清单") && has(f.agents, "PUSH_REGISTRY")

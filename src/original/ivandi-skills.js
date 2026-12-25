@@ -22,6 +22,6 @@ window.IvandiSkills = (() => {
       window.IvandiDuel.resetOnDamage(state, actor, target, card, hpLoss, blockLoss),
     afterDamage: (state, actor, target, card, hpLoss, blockLoss) =>
       window.IvandiGrowth.afterDamage(state, actor, target, card, hpLoss, blockLoss),
-    duelPreview: unit => window.IvandiCommon.duelPreview(unit),
+    duelPreview: (unit, battle) => window.IvandiCommon.duelPreview(unit, battle),
   };
 })();

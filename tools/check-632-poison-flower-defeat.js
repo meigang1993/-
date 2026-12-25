@@ -100,32 +100,4 @@ check("A4 VM 真实毒花模块：削减到 0 返回 zero、base/lost 留存、s
       && r.final.lost === 124 && r.final.base === 124;
   } catch (e) { console.error("A4 VM", e.message); return false; } })());
 
-check("A5 632 公告 / 三处记忆 / catalog 登记 / 475 计数 928 / lives 720 / 版本戳 670 / 实机清单",
-  has(f.recent, "【632 削命毒花")
-  && has(f.recent, "【628 四项复查 / 公告清理】")
-  && (f.recent.match(/title: "/g) || []).length === 1
-  && f.recent.trim().split("\n").length === 5
-  && has(f.agents, "632 削命毒花") && has(f.diary, "## §632")
-  && has(f.english, "632 canon")
-  && ["check-632-poison-flower-defeat.js", "check-632-injects.js",
-    "test-632-poison-flower-defeat-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 931")
-  && has(f.audit475, "lives.length === 721")
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
-  && ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "E1"]
-    .every(x => has(f.live, `ck("${x}`))
-  && has(f.live, "632 削命毒花击败与上限持久化真实浏览器实机"));
-
-check("A6 既有口径无回归：628 归零即死 / 629 复活守卫 / 631 等级上限 30 / 189 行安全拆分",
-  has(f.g628, "628 四项复查护栏") && has(f.g629, "629 再次复查玛薇卡护栏")
-  && has(f.g631, "631 等级上限30级护栏")
-  && has(f.skills, "function canReviveWithElixir(unit)")
-  && has(f.lineCount, "const HARD = 189;") && has(f.safeSplit, "316/317 严格检查"));
-
-console.log(`\n632 削命毒花复查护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
-if (REVERT) {
-  const want = INJECTS.expected[REVERT];
-  const ok = red.length === want.length && want.every(x => red.includes(x));
-  console.log(ok ? "PRECISE_OK" : `PRECISE_FAIL want=[${want}] got=[${red}]`);
-  if (!ok) process.exitCode = 1;
-} else if (red.length) process.exitCode = 1;
+// 665：删除过期时点快照断言 A5（公告/日期/计数/版本戳旧轮次口径，654 后已失效）

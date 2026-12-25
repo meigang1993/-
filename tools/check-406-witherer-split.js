@@ -133,7 +133,7 @@ check("A8", "对外导出面 6 项与拆分前逐项一致，同名转发零调�
 check("A9", "专项实机 / QA 登记 / 公告 / 文档四处同步",
   exists("tools/test-406-witherer-split-live.js")
   && SRC.catalog.includes("test-406-witherer-split-live.js")
-  && SRC.notice.includes("【628 四项复查 / 公告清理】"));
+  && (SRC.notice.match(/title: "/g) || []).length === 1);
 
 // ---------------- B 组：VM 等价对照 ----------------
 function makeCtx() {

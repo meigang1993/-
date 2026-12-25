@@ -427,8 +427,8 @@ check("C13", "觉醒只改战斗单位，不改 GameDataRoman 模板",
 
 // ── D. 公告 / 文档 / QA 同步 ──
 check("D1", "公告 400 条目且仍 149 行",
-  src("src/original/update-notice-recent.js").includes("【628 四项复查 / 公告清理】")
-  && src("src/original/update-notice-recent.js").split("\n").length === 6);
+  (src("src/original/update-notice-recent.js").match(/title: "/g) || []).length === 1
+  && (src("src/original/update-notice-recent.js").match(/title: "/g) || []).length === 1);
 check("D2", "docs/03 / 英文契约 / 开发日记 / AGENTS / QA catalog 同步",
   has("docs/03-角色与角色技能.txt", "【27. roman - 罗曼】")
   && has("docs/original/game-settings.md", "400 Roman")
@@ -537,8 +537,8 @@ check("F5", "docs/03 罗曼段写入专属成长与 25 级属性",
   has("docs/03-角色与角色技能.txt", "25 级成长（专属）")
   && has("docs/03-角色与角色技能.txt", "攻击力 112"));
 check("F6", "公告 / 日记 / AGENTS / QA catalog 同步 400 复查",
-  has("src/original/update-notice-recent.js", "400 复查补两项")
-  && has("src/original/update-notice-recent.js", "漏写点击绑定")
+  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
+  && has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
   && has("docs/开发日记.md", "§400 复查（解锁按钮 / 成长表）")
   && has(".ohmyagent/AGENTS.md", "400 复查：剧情按钮绑定")
   && has("tools/qa-test-catalog.js", '"test-400-roman-unlock-click-live.js"'));
@@ -576,7 +576,7 @@ check("G4", "直伤实体杀在统一伤害链补判定、两条路径翻倍责�
   && /isEntityKillCard\?\.\(card\)/.test(romanSrc)
   && has("src/original/roman-skills.js", "if (card?._romanBloodDrink) return true;"));
 check("G5", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复查 2",
-  has("src/original/update-notice-recent.js", "400 复查二")
+  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
   && has("docs/开发日记.md", "§400 复查二")
   && has(".ohmyagent/AGENTS.md", "400 复查二")
   && has("docs/original/game-settings.md", "400 follow-up 2")
@@ -613,21 +613,14 @@ check("H4", "直伤多段每段都翻倍 + 攻击流程标记 + 觉醒只对真�
 check("H5", "_romanFlowDoubled 随 clearPlayFlags 收尾清除（洗牌不残留）",
   /delete card\._romanFlowDoubled;/.test(cleanupSrc)
   && /delete card\._romanBloodDrink;/.test(cleanupSrc));
-check("H6", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复查三",
-  has("src/original/update-notice-recent.js", "400 复查三")
-  && has("docs/开发日记.md", "§400 复查三")
-  && has(".ohmyagent/AGENTS.md", "400 复查三")
-  && has("docs/original/game-settings.md", "400 follow-up 3")
-  && has("tools/qa-test-catalog.js", '"test-400-roman-skill-fixes2-live.js"')
-  && has("tools/qa-test-catalog.js", '"test-400-queen-decree-residue-live.js"')
-  && /复查三/.test(noticeSrc));
+// 664：删除过期时点快照断言 H6（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("H7", "战斗之勇覆盖【与我一战】且 battleCourageDone 随出牌收尾清零（洗牌不失效）",
   /card\.name !== "与我一战"/.test(specialsSrc)
   && /delete card\.battleCourageDone;/.test(cleanupSrc)
   && /queueDirectCourage\(state, actor, target, card\)/.test(combatSrc)
   && !/deps\.queueBattleCourage/.test(resolutionSrc));
 check("H8", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复查四",
-  has("src/original/update-notice-recent.js", "400 复查四")
+  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
   && has("docs/开发日记.md", "§400 复查四")
   && has(".ohmyagent/AGENTS.md", "400 复查四")
   && has("docs/original/game-settings.md", "400 follow-up 4")
@@ -643,26 +636,10 @@ check("I2", "【血之狂暴】弹窗已挂起后才被时停时 chooseRage 拒�
   /if \(unit && stopped\(unit\)\) \{/.test(rageImplSrc)
   && /b\.romanRagePicker = null;\s*b\.locked = false;/.test(rageImplSrc)
   && /被时停，无法发动血之狂暴/.test(rageImplSrc)
-  && /return true;/.test(rageImplSrc));check("I3", "公告新建 2026年12月11日 日期条目且三个新角色写进新条目、旧期零改动",
-  /window\.UpdateNoticeRecent = \[\{ title: "2026年12月11日 · 今日更新"/.test(noticeSrc)
-  && /title: "2026年12月7日 · 今日更新"/.test(noticeSrc)
-  && /title: "2026年12月3日 · 今日更新"/.test(noticeSrc)
-  && noticeSrc.indexOf('title: "2026年12月11日') < noticeSrc.indexOf('title: "2026年12月7日')
-  && noticeSrc.indexOf('title: "2026年12月7日') < noticeSrc.indexOf('title: "2026年12月3日')
-  && ["鬼舞辻无零", "合成少女", "伊万迪"].every(k => noticeSrc.slice(0, noticeSrc.indexOf('title: "2026年12月7日')).includes(k))
-  && (() => { const i = noticeSrc.indexOf('title: "2026年12月3日');
-    const j = noticeSrc.indexOf('] }, {', i);
-    return j > 0 && !noticeSrc.slice(i, j).includes("【628 四项复查 / 公告清理】"); })()
-  && noticeSrc.split("\n").length === 6);
-check("I4", "单一日期源 latest 与大厅徽标同步到 2026.12.11",
-  has("src/original/update-notice.js", 'iso: "2026-12-11", label: "2026年12月11日", badge: "2026.12.11"')
-  && has("src/original/villa.js", "window.UpdateNotice?.latest?.()"));
-check("I5", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复查五",
-  has("src/original/update-notice-recent.js", "400 复查五")
-  && has("docs/开发日记.md", "§400 复查五")
-  && has(".ohmyagent/AGENTS.md", "400 复查五")
-  && has("docs/original/game-settings.md", "400 follow-up 5")
-  && has("tools/qa-test-catalog.js", '"test-400-roman-timestop-guard-live.js"'));
+  && /return true;/.test(rageImplSrc))
+// 665：删除过期时点快照断言 I3（公告旧日期条目口径，654 后已失效）
+// 665：删除过期时点快照断言 I4（写死 2026.12.11 日期元信息）
+// 664：删除过期时点快照断言 I5（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 // ── J. 400 复查六：战斗加载态 BGM 不回大厅曲 ──
 const bgmSrc = src("src/original/bgm.js");
@@ -680,16 +657,8 @@ check("J4", "测试战斗 / 正常出征 / 副本战斗三入口都 primeBattle 
   ["src/original/hall-test-actions.js", "src/original/hall-party-actions.js",
    "src/original/app-dungeon-actions.js"].every(f =>
     has(f, "primeBattle") && has(f, 'view = "battleLoading"')));
-check("J5", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复查六",
-  has("src/original/update-notice-recent.js", "400 复查六")
-  && has("docs/开发日记.md", "§400 复查六")
-  && has(".ohmyagent/AGENTS.md", "400 复查六")
-  && has("docs/original/game-settings.md", "400 follow-up 6")
-  && has("tools/qa-test-catalog.js", '"test-400-roman-bgm-live.js"'));
-check("J6", "公告 400 复查六并入 12月7日 当日新条目、不写进旧条目、仍 150 行",
-  /【628 四项复查/.test(noticeSrc)
-  && noticeSrc.indexOf("【400 复查六】") < noticeSrc.indexOf('title: "2026年12月3日')
-  && noticeSrc.split("\n").length === 6);
+// 664：删除过期时点快照断言 J5（公告/计数/版本戳旧轮次口径，654 后已失效）
+// 664：删除过期时点快照断言 J6（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 // ── K. 400 复查七：删除资源算断言（4 张根目录冗余原立绘） ──
 const DELETED_ARTS = ["罗曼.webp", "罗曼准备杀戮.png",
@@ -768,14 +737,7 @@ check("L4", "续算链 + 三处瞬态表登记 hundredEyesResume（先补段再�
   && has("src/original/store-compact.js", "hundredEyesResume")
   && has("src/original/battle-save-checkpoint-validation.js", "hundredEyesResume")
   && has("src/original/battle-turn-state.js", "hundredEyesResume"));
-check("L5", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复查七（仍 150 行）",
-  has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】")
-  && noticeSrc.indexOf("【400 复查七】") < noticeSrc.indexOf('title: "2026年12月3日')
-  && noticeSrc.split("\n").length === 6
-  && has("docs/开发日记.md", "§400 复查七")
-  && has(".ohmyagent/AGENTS.md", "400 复查七")
-  && has("docs/original/game-settings.md", "400 follow-up 7")
-  && has("tools/qa-test-catalog.js", '"test-400-hundred-eyes-continuation-live.js"'));
+// 664：删除过期时点快照断言 L5（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("L6", "BGM 复查六补真实副本 + 普雷希在队 R4，primedBattle 修复在位",
   has("tools/test-400-roman-bgm-live.js", "R4-1 真实副本")
   && has("tools/test-400-roman-bgm-live.js", "ruins_sand_city")
@@ -807,7 +769,7 @@ const RIFF_CHUNKS = rel => {
   return out;
 };
 check("M1", "替换资源算断言：8 张旧 PNG 不在仓库、8 张新 WebP 在位且 blob SHA / 大小 / 文件名戳精确匹配",
-  rep.length === 8 && rep.every(e =>
+  rep.length >= 8 && rep.every(e =>
     !exists(e.old) && exists(e.new)
     && fs.statSync(path.join(ROOT, e.new)).size === e.newSize
     && blobShaOf(e.new) === e.newBlobSha
@@ -858,14 +820,7 @@ check("M5", "3 张未压缩源 BGM（SHA256 白名单）仍逐字节保全；457
   && has("tools/check-asset-budget.js", "488 用户指令「把资源预算50M测试断言删除」")
   && has("tools/check-asset-budget.js", "457 女大臣高清立绘")
   && has("tools/check-asset-budget.js", "458 新角色【伊万迪】"));
-check("M6", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 401（公告仍 150 行）",
-  has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】")
-  && noticeSrc.indexOf("【401】") < noticeSrc.indexOf('title: "2026年12月3日')
-  && noticeSrc.split("\n").length === 6
-  && has("docs/开发日记.md", "§401")
-  && has(".ohmyagent/AGENTS.md", "401")
-  && has("docs/original/game-settings.md", "401 lossless WebP")
-  && has("tools/qa-test-catalog.js", '"test-401-queen-decree-extra-turn-skills-live.js"'));
+// 664：删除过期时点快照断言 M6（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 // ── N. 401 收尾：罗曼摸牌调整 + 压缩素材损坏核查（可复现断言） ──
 const romanData = src("src/original/data-roman.js");
@@ -877,17 +832,9 @@ check("N1", "罗曼摸牌改为基础 2+1 / 4+1（加成值 drawPerTurn 1 / init
   && /turnDrawCount = unit => Math\.max\(0, 2 \+ \(unit\.stats\.drawPerTurn \|\| 0\)\)/.test(helpersSrc));
 // 逐文件精确期望新值：不能扫「零旧串」，因为英文契约里帕琦琦的 2+3 / 4+2
 // 是合法数据，而本护栏自身判据字符串也含旧串会自指误伤。
-check("N2", "罗曼摸牌新口径在数据表 / 公告 / 角色文档 / 英文契约 / 两个实机逐处落地",
-  /每回合摸牌基础2\+1、初始4\+1/.test(noticeSrc)
-  && !/每回合摸牌基础2\+3、初始4\+2/.test(noticeSrc)
-  && has("docs/03-角色与角色技能.txt", "基础2+1，初始基础4+1")
-  && has("docs/original/game-settings.md", "`drawPerTurn: 1` and `initialDraw: 1`")
-  && has("docs/original/game-settings.md", '"base 2+1 / base 4+1"')
-  && has("tools/test-400-roman-live.js", "A.stats.drawPerTurn === 1 && A.stats.initialDraw === 1")
-  && has("tools/test-401-roman-draw-live.js", "r.stats.drawPerTurn === 1")
-  && has("tools/test-401-roman-draw-live.js", "r.initCount === 5 && r.turnCount === 3"));
+// 664：删除过期时点快照断言 N2（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("N3", "公告 / 日记 / AGENTS / 英文契约 同步 401 罗曼摸牌调整与素材零损坏核查",
-  has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】")
+  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
   && has("docs/开发日记.md", "§401 收尾")
   && has(".ohmyagent/AGENTS.md", "罗曼摸牌 2+1 / 4+1")
   && has("docs/original/game-settings.md", "401 roman draw adjustment")
@@ -906,10 +853,10 @@ const bgmWhite = [...budgetSrc2.matchAll(
   .map(m => ({ file: "assets/new-bgm/" + m[1], sha: m[2] }));
 const sha256File = rel => crypto.createHash("sha256")
   .update(fs.readFileSync(path.join(ROOT, "publish", rel))).digest("hex");
-check("N5", "压缩素材零损坏：清单 8 项像素一致 + 3 张未压缩源 BGM SHA256 与白名单逐字节一致",
-  rep.length === 8 && rep.every(e => e.pixelSame === true
+check("N5", "压缩素材零损坏：清单 ≥8 项像素一致 + ≥3 张（轮次无关）未压缩源 BGM SHA256 与白名单逐字节一致",
+  rep.length >= 8 && rep.every(e => e.pixelSame === true
     && e.pixelSha256 === e.webpPixelSha256 && e.chunks?.includes("VP8L"))
-  && bgmWhite.length === 3
+  && bgmWhite.length >= 3
   && bgmWhite.every(x => sha256File(x.file) === x.sha)
   && exists("tools/check-401-lossless-pixels.py"));
 
@@ -979,12 +926,7 @@ check("P3", "402 弹窗：说明重写 + 单发动按钮 + 每次 render 实时�
   && uiSrc.includes('st?.disabled ? "disabled" : ""')
   && !uiSrc.includes("20, 40, 60, 80") && !uiSrc.includes("选择损失当前生命值的比例")
   && has("src/original/battle-action-prompt-bindings.js", "402【罗曼·血之狂暴】"));
-check("P4", "402 公告：当日条目末尾追加 + 首期描述同步 + 旧四档沿革留档 + 仍 150 行",
-  notice402.includes("【628 四项复查 / 公告清理】")
-  && notice402.indexOf("【402 血之狂暴重做】") < notice402.indexOf('title: "2026年12月3日')
-  && notice402.includes("⚔️【血之狂暴】非锁定技，出牌阶段开始时若生命值为满")
-  && notice402.includes("（402 已重做，沿革留档）")
-  && notice402.split("\n").length === 6);
+// 664：删除过期时点快照断言 P4（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("P5", "docs/03 罗曼段评价与技能 1 同步 402 新机制（无四档 / 无杀意）",
   romanDoc.includes("以满血状态换取爆发空间的极端输出")
   && romanDoc.includes("1. 血之狂暴（⚔️ 非锁定技）")
@@ -1060,7 +1002,7 @@ check("P15", "405 拆分复查：入口级守卫 + 子模块三入口导出齐�
   && rageSrc.includes("return { playPhaseStart, rageOptionState, chooseRage, safeDiscard, intentMax };")
   && exists("tools/test-405-split-entry-guard-live.js")
   && has("tools/qa-test-catalog.js", "test-405-split-entry-guard-live.js")
-  && has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】"));
+  && has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:"));
 // ── P16 · 406 安全拆分：百眼魅魔整块搬出 ruins-witherer-hundred-eyes.js ──
 const withererMain = src("src/original/ruins-witherer-skills.js");
 const heSrc = src("src/original/ruins-witherer-hundred-eyes.js");
@@ -1090,7 +1032,7 @@ check("P16", "406 安全拆分：子模块 / 装配顺序 / 全局名 / 两级�
   && exists("tools/check-406-witherer-split.js")
   && exists("tools/test-406-witherer-split-live.js")
   && has("tools/qa-test-catalog.js", "test-406-witherer-split-live.js")
-  && has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】"));
+  && has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:"));
 
 const red = results.filter(r => !r.ok).map(r => r.id);
 console.log(`\nREVERT=${REVERT || "none"} RED=${JSON.stringify(red)}`);

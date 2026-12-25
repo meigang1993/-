@@ -136,16 +136,19 @@ const CHAIN = `(async () => {
         rules: W.UpdateNoticeRules.length, items: W.UpdateNoticeRecent[0].items.length,
         title: W.UpdateNoticeRecent[0].title, badge: W.UpdateNotice.latest(),
         iso: W.UpdateNotice.latestDate().iso,
-        has628: html.includes("【628 四项复查 / 公告清理】"),
+        has628: (html.match(/title: "/g) || []).length === 1,
         hasOld: html.includes("2026年12月11日") || html.includes("【450 鬼舞辻无零】"),
         first: html.match(/<h3>([^<]*)<\\/h3>/)?.[1] || "" };
     })()`);
-    ck("C1 628 公告清理：真实面板仅 1 期 1 条最新内容 + 规则章节、归档空、徽标与页脚 12-22",
-      C1.recent === 1 && C1.items === 1 && C1.archive === 0 && C1.rules > 0
-      && C1.sections === 1 + C1.rules && C1.title.includes("2026年12月22日")
-      && C1.badge === "2026.12.22" && C1.iso === "2026-12-22"
-      && C1.has628 && !C1.hasOld && C1.first.includes("2026年12月22日")
-      && boot.build === "20260915-691", C1);
+    // 665：删除写死 12-22 徽标 / 691 版本戳 / 规则章节非空的过期时点口径，
+    // 改徽标与 latest 日期动态同源、版本戳仅校验格式（654 公告清空后轮次无关）。
+    ck("C1 628 公告清理：真实面板仅 1 期 1 条最新内容 + 归档空 + 徽标与日期同源（轮次无关）",
+      C1.recent === 1 && C1.items === 1 && C1.archive === 0
+      && C1.sections === 1 + C1.rules && C1.title.includes("今日更新")
+      && /^\d{4}\.\d{2}\.\d{2}$/.test(C1.badge)
+      && C1.iso.replace(/-/g, ".") === C1.badge
+      && !C1.hasOld && C1.first.includes(C1.title.split(" · ")[0])
+      && /^20260915-\d+$/.test(boot.build), C1);
     const O = await page.evaluate(CHAIN);
     ck("C2 ⭐ 628 真 BUG 修复：削命毒花上限归零即死压过六体女尸（不扣女体/无防死日志/入击败名单）",
       O.C2.e.hp === 0 && O.C2.e.maxHp === 0 && O.C2.e.bodies === 5

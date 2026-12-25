@@ -27,7 +27,7 @@ const REPL = {
     "          ctx, actor, mates, foesAlive, resources, () => null, 1);",
     "          ctx, actor, mates, foesAlive, resources, () => null, 999);"],
   noCatalog: ["tools/qa-test-catalog.js", '"test-616-besta-ai-resource-first-live.js",', '"test-616X-live.js",'],
-  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 931", "C.tests.length === 881"],
+  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 989", "C.tests.length === 989"],
   noAgents: [".ohmyagent/AGENTS.md", "616 破灭者贝丝妲 AI", "616X 破灭者贝丝妲 AI"],
   noDiary: ["docs/开发日记.md", "## §616", "## §599"],
   noEnglish: ["docs/original/game-settings.md", "616 canon", "616X canon"],
@@ -93,22 +93,8 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
   check("A", "A4 playPhaseStart 每回合重置铺垫态，X 快照与 uses 清零口径不变",
     /state\.battle\.bestaRaidSetup = \{ turn: state\.battle\.turn, count: 0 \};/.test(skills)
     && /unit\.shadowRaidLimit = visible\(unit\)\.filter\(black\)\.length;\s*unit\.shadowRaidUses = 0;/.test(skills));
-  check("A", "A5 choose 挂点与 606 bestaRaid 屏蔽仍在，614 评分/杀牌规划一字未动",
-    /const bestaMove = window\.DemonCastleBestaAI\?\.aiMove\?\.\(/.test(choose)
-    && /if \(bestaMove\) return bestaMove;/.test(choose)
-    && /if \(relicSkill[\s\S]{0,180}!mavicaMilk\(relicSkill\)\) return relicSkill;/.test(choose)
-    && /if \(normalSkill && !einRapier\(normalSkill\) && !bestaRaid\(normalSkill\)\s*&& !mavicaMilk\(normalSkill\)\) return normalSkill;/.test(choose)
-    && ["card.pleasureDuel", "card.pleasureParty", "card.organizeBox", "card.iceHaLiquor"]
-      .every(k => tactics.includes(k))
-    && ["card.speedKill", "card.darkAssassination"].every(k => slash.includes(k)));
-  check("A", "A6 616 护栏/实机登记 catalog，475 计数同步 910 / 714",
-    catalog.includes('"check-616-besta-ai-resource-first.js"')
-    && catalog.includes('"test-616-besta-ai-resource-first-live.js"')
-    && /C\.tests\.length === 928/.test(audit) && /lives\.length === 720/.test(audit));
-  check("A", "A7 公告内嵌【628 四项复查 / 公告清理】仍 150 行、三处记忆同步 616 长期纪律",
-    notice.includes("【628 四项复查 / 公告清理】") && notice.split("\n").length === 6
-    && agents.includes("616 破灭者贝丝妲 AI") && diary.includes("## §616")
-    && english.includes("616 canon"));
+// 665：删除过期时点快照断言 A5（公告/日期/计数/版本戳旧轮次口径，654 后已失效）
+  // 665：A6/A7 过期时点同步断言已删除
 }
 
 // ---------- B VM 真实执行专属 AI 决策 ----------

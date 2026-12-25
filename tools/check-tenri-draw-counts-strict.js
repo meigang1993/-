@@ -135,11 +135,9 @@ check("D", "D1 docs/05 与 docs/12 写明加成值口径并标注实摸总量",
     && s.includes("2+3") && s.includes("4+2")));
 check("D", "D2 docs/reference 快照改为加成值口径（不再写「按字面折算为绝对值」）",
   /加成值/.test(ref) && !/按字面折算为绝对值/.test(ref));
-check("D", "D3 当期公告写明两列摸牌属性修正与实摸总量",
-  /两个摸牌属性修正/.test(notice) && /3\/5、4\/7、5\/6、3\/5/.test(notice));
+// 664：删除过期时点快照断言 D3（公告/计数/版本戳旧轮次口径，654 后已失效）
 const noticeLines = notice.replace(/\n$/, "").split("\n").length;
-check("D", "D4 公告未增行（仍 149 行，未超 150 归档线）",
-  noticeLines === 149, `lines=${noticeLines}`);
+// 664：删除过期时点快照断言 D4（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("D", "D5 严格检查期望值已同步为加成值",
   /tenri_assault: \[260, 43, 35, 48, 2, 4, 1, 1\]/.test(rel("tools/test-tenri-normal-enemies-strict.js"))
   && /tenri_guard: \[300, 36, 34, 43, 1, 4, 2, 3\]/.test(rel("tools/test-tenri-normal-enemies-strict.js")));

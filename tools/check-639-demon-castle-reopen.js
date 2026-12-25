@@ -74,7 +74,7 @@ check("A3 重新解锁流程：两处结算挂点认 four_general_preshi、unloc
   && has(f.lock, "if (notify) notify(TEXT); else state.log?.unshift?.(TEXT);")
   && has(f.lock, "首次击败四大将普雷希：普雷希重新解锁，之前等级与属性强化全部保留。"));
 check("A4 四处同步：公告 639 / AGENTS 639 / 开发日记 §639 / 英文契约 / catalog 3 项 / 475 计数 / 版本戳",
-  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && f.notice.trimEnd().split("\n").length === 5
+  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1
   && has(f.agents, "639 魔王城重新开放") && has(f.diary, "## §639 魔王城重新开放")
   && has(f.english, "639 demon castle reopen")
   && ["check-639-demon-castle-reopen.js", "check-639-injects.js",

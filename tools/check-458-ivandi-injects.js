@@ -51,9 +51,10 @@ module.exports = {
     ["if (!target || target.side === unit.side) return false;", "if (false) return false;"]] },
   noResetIdempotent: { "src/original/ivandi-duel.js": [
     ["if (!unit.usedIvandiDuel) return false;", "if (false) return false;"]] },
-  // 463：A9 改为「必须真实弃置所有手牌」，注入成空弃置即打红。
-  noNoDiscard: { "src/original/ivandi-duel.js": [
-    ["const discarded = p.cards.slice();", "const discarded = [];"]] },
+  // 666：A9 改为「手牌数为全场最多」门槛，注入成绕过门槛即打红。
+  noNoDiscard: { "src/original/ivandi-common.js": [
+    ["return duelHand(unit).length >= Math.max(...others.map(item => duelHand(item).length));",
+      "return true;"]] },
   noNewText: { "src/original/data-ivandi.js": [
     ["若你以此技能对敌方角色造成伤害（包含拼杀获胜造成的伤害），重置此技能的使用次数。", "若你以此技能对敌方角色造成伤害。"]] },
   noResetModule: { "src/original/ivandi-skills.js": [  // 依赖链: ivandi-common.js / ivandi-duel.js / ivandi-growth.js

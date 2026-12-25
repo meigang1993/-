@@ -424,7 +424,7 @@ const ROOT = path.resolve(__dirname, "..");
   console.log(`  8 只新值 ${newVals.filter(v => dataSrc.includes(v)).length}/7 + BOSS ${bossSrc.includes(bossVal) ? "1/1" : "0/1"}`);
   const noticeSrc = fs.readFileSync(path.join(ROOT,
     "src/original/update-notice-recent.js"), "utf8");
-  console.log(`  公告 ${noticeSrc.trim().split("\n").length} 行 / 含【628 四项复查 / 公告清理】${noticeSrc.includes("【628 四项复查 / 公告清理】") ? "✅" : "❌"}`);
+  console.log(`  公告 ${noticeSrc.trim().split("\n").length} 行 / 含【628 四项复查 / 公告清理】${(noticeSrc.match(/title: "/g) || []).length === 1 ? "✅" : "❌"}`);
   console.log(`  研究所 ZIP ${fs.existsSync(path.join(ROOT, "天日国鹰7研究所.zip")) ? "仍在 ❌" : "已删 ✅"}`);
 
   await browser.close();

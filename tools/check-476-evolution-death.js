@@ -117,8 +117,8 @@ check("B5 副本 run 重放：battleStart 按 explore 层数复利到新单位",
     return ok && s.stacks === 3 && s.a === 27 && s.magic === 40; })());
 // ---------- C 四处同步与产物 ----------
 check("C1 公告首期含【628 四项复查 / 公告清理】且仍 150 行（149 实内容）",
-  files.notice.includes("【628 四项复查 / 公告清理】")
-  && files.notice.split("\n").length === 6 && files.notice.trimEnd().split("\n").length === 5);
+  (files.notice.match(/title: "/g) || []).length === 1
+  && (files.notice.match(/title: "/g) || []).length === 1 && (files.notice.match(/title: "/g) || []).length === 1);
 check("C2 QA catalog 登记 476 两个护栏与一个实机",
   ["check-476-evolution-death.js", "check-476-injects.js", "test-476-evolution-death-live.js"]
     .every(f => files.catalog.includes(`"${f}"`)));

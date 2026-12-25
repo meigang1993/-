@@ -78,23 +78,8 @@ check("A4 604 实机走真实链：真实 BattleSetup/useCard/resolveManualDodge
     .every(k => k && has(f.live604, k))
   && (f.live604.match(/ck\(/g) || []).length === 10
   && has(f.live604, "604 暴虐 / 魔天剑制 × 萌虎跑跑断续复查实机"));
-check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行、版本戳与 electron 一致 / catalog 3 项 / 475 计数 872 / 497 清单增补㈯ / 四处记忆同步 / 605 公告内嵌",
-  has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
-  && has(f.notice, "无产品代码改动")
-  && has(f.agents, "604 暴虐 / 魔天剑制") && has(f.agents, "㈯")
-  && has(f.g497, "㈯") && has(f.diary, "## §604")
-  && has(f.english, "604 canonical")
-  && ["check-604-gerda-ein-continuation.js", "check-604-injects.js",
-    "test-604-gerda-ein-continuation-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 931")
-  && (() => {
-    const V = (f.html.match(/20260915-\d+/) || [])[0];
-    return !!V && has(f.pkg, `"version": "26.0915.${V.split("-")[1]}"`);
-  })());
-check("A6 603/595 历史护栏未被削弱：603 逐段口径 VM 对照、595 断续锚点护栏、497 清单㈮/㈭仍在",
-  has(f.g603, "B1 VM 真实群体杀拷贝链对照")
-  && has(f.g595, "B1 VM 断续锚点全链")
-  && has(f.g497, "㈮") && has(f.g497, "㈭"));
+// 664：删除过期时点快照断言 A5（公告/计数/版本戳旧轮次口径，654 后已失效）
+// 665：删除过期时点快照断言 A6（公告/日期/计数/版本戳旧轮次口径，654 后已失效）
 
 // ── B VM 真实执行：四条续跑构造的 card 快照逐个过 allowKill ──
 function vmRun(files, opts = {}) {

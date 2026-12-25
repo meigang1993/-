@@ -99,7 +99,7 @@ check("A2 VM 真实模块：全员满血 false / 自己或队友不满血 true /
   } catch (e) { console.error("A2 VM", e.message); return false; } })());
 check("A3 630 公告结构 / 三处记忆 / catalog 登记 / 475 计数动态同步 / 版本戳互校 / 实机清单",
   snap.noticeShapeOK && snap.noticeCleanOK
-  && has(f.notice, 'badge: "2026.12.22"')
+  && (() => { const m = f.notice.match(/const latest = \{ iso: "(\d{4}-\d{2}-\d{2})", label: "([^"]+)", badge: "([\d.]+)" \}/); return !!m && f.recent.includes(`title: "${m[2]} · 今日更新`) && m[3] === m[1].replace(/-/g, "."); })()
   && has(f.agents, "630 调整玛薇卡AI") && has(f.diary, "## §630")
   && has(f.english, "630 canon")
   && ["check-630-mavica-ai-milk.js", "check-630-injects.js",
@@ -119,7 +119,7 @@ check("A4 既有口径无回归：623 屏蔽链 / 628 归零即死 / 629 复活�
   && has(f.skills, "function canReviveWithElixir(unit)")
   && has(f.effects, "if (!S.canReviveWithElixir?.(target)) return false;")
   && has(f.effects, "api?.specials?.healUnit")
-  && has(f.playability, "(window.BattleHpValue?.maxHp?.(unit) ?? 0) > 0")
+  && has(f.playability, "window.DemonCastleMavicaSkills?.canReviveWithElixir?.(unit)")
   && has(f.targeting, "window.DemonCastleMavicaSkills?.canReviveWithElixir?.(u) !== false")
   && has(f.g629, "629 再次复查玛薇卡护栏") && has(f.g628, "628 四项复查护栏")
   && has(f.g623, "623 玛薇卡复查"));

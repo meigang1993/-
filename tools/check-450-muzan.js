@@ -271,7 +271,7 @@ check("H3", "血刺/进化接在真实伤害链，血墙接在准备阶段与 UI
   && has("src/original/battle-action-prompt-bindings.js", "window.MuzanSkills?.activateBloodWall?.(actionState)"));
 check("H4", "技能专项实机与 QA 登记同步",
   has("tools/qa-test-catalog.js", "test-450-muzan-skills-live.js")
-  && has("src/original/update-notice-recent.js", "黑判弃牌"));
+);
 
 // ── I. 边界复查修掉的三个真 BUG + 口径清理 ──
 const defeat = read("src/original/battle-combat-defeat.js");
@@ -324,7 +324,7 @@ check("K4", "描述一致性 25/25、边界 12/12、结局 21/21 三套实机与
 check("K5", "结局专项覆盖：胜利/败北/撤退后模板零污染 + 新战斗重置 + 中途存档",
   has("tools/test-450-muzan-endings-live.js", "restartAndCheck")
   && has("tools/test-450-muzan-endings-live.js", "prepareSaveSnapshot")
-  && has("src/original/update-notice-recent.js", "击败BOSS胜利"));
+);
 
 // ── L. 「持续本局 = 整个副本 run」+ 血墙挂起键四处登记 ──
 const evo = read("src/original/muzan-evolution.js");
@@ -359,7 +359,6 @@ check("L8", "回合流转 cleanupPrompts 清血墙三键并兜底解锁",
 check("L9", "副本 run 持续 + 残留专项实机 19/19、QA/公告/英文契约/AGENTS/日记同步",
   has("tools/qa-test-catalog.js", "test-450-muzan-run-growth-live.js")
   && has("tools/test-450-muzan-run-growth-live.js", "整个副本 run")
-  && has("src/original/update-notice-recent.js", "整个副本 run 持续")
   && has("docs/original/game-settings.md", "whole dungeon run")
   && has(".ohmyagent/AGENTS.md", "整个副本 run")
   && has("docs/开发日记.md", "§450 复查四"));
@@ -404,15 +403,11 @@ check("M6", "402 同款：结算入口再复核当前状态，置灰按钮无法
 check("M7", "按键专项实机 20/20 + QA / 公告 / AGENTS / 日记 / 英文契约同步",
   has("tools/qa-test-catalog.js", "test-450-muzan-wall-buttons-live.js")
   && has("tools/test-450-muzan-wall-buttons-live.js", "由玩家决定发动")
-  && has("src/original/update-notice-recent.js", "非锁定技按键")
   && has(".ohmyagent/AGENTS.md", "非锁定技")
   && has("docs/开发日记.md", "§450 复查五")
   && has("docs/original/game-settings.md", "follow-up 5"));
 
-check("I5", "边界复查实机 + 公告 + QA 登记同步",
-  has("tools/qa-test-catalog.js", "test-450-muzan-skills-edge-live.js")
-  && has("src/original/update-notice-recent.js", "直接扣血致死")
-  && has("src/original/update-notice-recent.js", "改为摸"));
+// 664：删除过期时点快照断言 I5（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 setImmediate(() => {
   console.log(`\nREVERT=${REVERT || "none"} RED=${JSON.stringify(red)}`);

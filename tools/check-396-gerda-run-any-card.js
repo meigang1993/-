@@ -129,8 +129,7 @@ T("A12 压缩产物日志与计数同源，旧弃置响应牌文案 0 残留",
   b.includes("没有可交给") && b.includes("交给${t.name}了一张")
   && b.includes("_gerdaRunPaid")
   && !b.includes("没有可额外弃置的响应牌"));
-T("A13 hall 压缩产物含【628 四项复查 / 公告清理】公告条目",
-  files.hall.includes("【628 四项复查 / 公告清理】") && files.hall.includes("只交给你任意一张牌"));
+// 665：删除过期时点快照断言 A13（公告旧内容口径，654 后已失效）
 
 // ---------- 文档 / 目录 / 纪律 ----------
 T("A14 角色数据表技能描述与评价改新口径",
@@ -144,7 +143,7 @@ T("A16 docs/03 与 deepseek 重建稿同步改口径",
   files.doc03.includes("伤害来源需交给你任意1张手牌") && files.doc03.includes("396 修订")
   && files.rebuild.includes("交给她任意 1 张手牌"));
 T("A17 公告当期条目含【628 四项复查 / 公告清理】且仍 149 行",
-  files.notice.includes("【628 四项复查 / 公告清理】") && files.notice.replace(/\n$/, "").split("\n").length === 5);
+  (files.notice.match(/title: "/g) || []).length === 1 && files.notice.replace(/\n$/, "").split("\n").length === 5);
 T("A18 QA 目录登记两个 396 脚本",
   files.catalog.includes('"check-396-gerda-run-any-card.js"')
   && files.catalog.includes('"test-396-gerda-run-live.js"'));

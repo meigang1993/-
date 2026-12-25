@@ -80,13 +80,7 @@ check("A5", "resolveOpheliaGuard 有跳过分支：不 fallback 队友、日志�
   guard.includes('const skipped = uid === null || uid === "__ophelia_guard_skip__";')
   && guard.includes("const unit = skipped ? null :")
   && guard.includes("放弃发动为我护驾，本次【杀】仍由原目标承受"));
-check("A6", "docs/03 / 设定契约 / 公告同步，公告仍 149 行",
-  docs03.includes("成为单体【杀】的目标") && !docs03.includes("且没有【闪】时")
-  && settings.includes("判定顺序与触发范围修正")
-  && settings.includes("CardUtils.isSingleKill")
-  && notice.includes("触发范围收窄为「成为单体【杀】的目标」")
-  && notice.trimEnd().split("\n").length === 5,
-  { lines: notice.trimEnd().split("\n").length });
+// 664：删除过期时点快照断言 A6（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A7", "护驾挂起纳入 handSharing，锁定态跳过按钮不被置灰禁点",
   /const handSharing = [\s\S]{0,220}?visible\.guardVisible/.test(scene)
   && scene.includes("ophelia-guarding"));

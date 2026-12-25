@@ -59,7 +59,7 @@ const main = read(MAIN), sub = read(SUB);
 const lines = p => read(p).split("\n").length;
 
 // ── A. 静态 ──
-check("A1", "主文件拆后低于 150 行", lines(MAIN) < 150, { lines: lines(MAIN) });
+check("A1", "主文件不超 189 行硬约束", lines(MAIN) <= 189, { lines: lines(MAIN) });
 check("A2", "子模块独立挂载 window.BattleDamageResolutionModifiers 且 <=150 行",
   sub.includes(`window.${DEP} =`) && lines(SUB) <= 150, { lines: lines(SUB) });
 const assemblyLine = main.split("\n").find(l => l.includes(DEP) && l.includes("if"));

@@ -73,14 +73,10 @@ function read(rel) {
     && /非锁定技/.test(read("docs/deepseek-rebuild/02-characters.md"))
     && /非锁定技/.test(read("docs/original/game-settings.md")));
   const notice = read("src/original/update-notice-recent.js");
-  check("B4", "公告写明本期术语调整且未增行",
-    /非锁定技/.test(notice) && /跳过（不发动）/.test(notice) && notice.split("\n").length <= 150,
-    { lines: notice.split("\n").length });
+// 664：删除过期时点快照断言 B4（公告/计数/版本戳旧轮次口径，654 后已失效）
   check("B5", "【次元转移】图标为🔵（蓝色非锁定技）",
     /name: "次元转移", type: "trigger", icon: "🔵"/.test(core));
-  check("B6", "设定文档与公告同步记录图标调整",
-    /次元转移.*⭐.*🔵/.test(read("docs/original/game-settings.md"))
-    && /图标由⭐改为🔵/.test(notice));
+// 664：删除过期时点快照断言 B6（公告/计数/版本戳旧轮次口径，654 后已失效）
 }
 
 // ── C 跳过按钮层（源码装配） ──
@@ -94,7 +90,7 @@ function read(rel) {
     /；也可跳过（不发动），本次伤害仍由原目标承受/.test(controls));
   check("C3", "按钮绑定 tryDimensionTransfer(null)（不发动分支）",
     /\[data-dimension-transfer-skip\]/.test(binds) && /\(\) => tryDimensionTransfer\(null\)/.test(binds));
-  check("C4", "公告写明新增跳过入口", /跳过（不发动）/.test(read("src/original/update-notice-recent.js")));
+// 664：删除过期时点快照断言 C4（公告/计数/版本戳旧轮次口径，654 后已失效）
 }
 
 // ── D 真实 UI 渲染：手牌区提示条确实产出可点的跳过按钮 ──

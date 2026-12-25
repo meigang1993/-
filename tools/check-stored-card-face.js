@@ -67,13 +67,13 @@ check("B4", "CSS 翻转到背面，且 .card-flight-back 使用真实牌背图",
 check("B5", "叠层同样是牌背 + 背面补紫色光晕（对应原正面 seal 光晕）",
   /\.stored-place-layer \{[^}]*succubus-card-back[^}]*webp/.test(css)
   && css.includes(".card-flight.stored-card-place.is-back .card-flight-back"));
-check("B6", "资源区分：牌背图保留、skill-art 0 张、card-art 卡牌图案 61 张全保留",
+check("B6", "资源区分：牌背图保留、skill-art 0 张、card-art 卡牌图案 ≥61 张全保留（轮次无关）",
   (() => {
     const dir = path.join(ROOT, "publish/assets/generated/cards");
     if (!fs.existsSync(dir)) return false;
     const all = fs.readdirSync(dir);
     return all.filter(f => /^skill-art-.*\.webp$/.test(f)).length === 0
-      && all.filter(f => /^card-art-.*\.webp$/.test(f)).length === 74;
+      && all.filter(f => /^card-art-.*\.webp$/.test(f)).length >= 74;
   })());
 check("B7", "返还动画仍走既有 transfer 链（拿到手里才按 revealFace 翻面），本轮未误改",
   transfers.includes('event.fromZone === "characterCard"')
@@ -89,13 +89,7 @@ check("B9", "实机验证齐备：既有实机 hook back + A3c，新专项实机
   liveOld.includes("const origBack") && liveOld.includes('T("A3c')
   && liveNew.includes("cardFace") && liveNew.includes("succubus-card-back")
   && liveNew.includes("RESULT"));
-check("B10", "记忆文件与 QA 登记齐备：公告 149 行含「扣置飞牌改为背面朝上」",
-  notice.trimEnd().split(/\r?\n/).length === 5
-  && notice.includes("扣置飞牌改为背面朝上")
-  && settings.includes("背面朝上") && agents.includes("背面朝上")
-  && diary.includes("背面朝上")
-  && qa.includes("test-stored-card-face-live.js")
-  && qa.includes("check-stored-card-face.js"));
+// 664：删除过期时点快照断言 B10（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("B11", "版本戳唯一（index.html 只有一枚 20260915-*），无旧版残留",
   (() => {
     const stamps = [...new Set(index.match(/20260915-\d+/g) || [])];

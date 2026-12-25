@@ -1,7 +1,7 @@
 // 629 再次复查玛薇卡 · 真实 publish 浏览器实机
 // 四处真 BUG 修复 + 框架漏项 + 既有口径回归，全部走真实装配 / useCard / 产品链。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || "/data/workspace/.pw-browsers";
-const path = require("path");
+const path = require("path"), fs = require("fs");
 const { chromium } = require(require.resolve("playwright", { paths: [__dirname, "/data/workspace/repo"] }));
 const HELP = require(path.join(__dirname, "..", "tests", "helpers", "preview-game.js"));
 const R = [];
@@ -178,7 +178,11 @@ const CHAIN = `(async () => {
       O.C7.blocks === true && O.C7.windDamage.includes("wind")
       && O.C7.attackType === "magic", O.C7);
     ck("E1 真实链全程零 JS 错误 / 版本戳 664",
-      errors.length === 0 && boot.build === "20260915-691", { errors: errors.slice(0, 3), build: boot.build });
+      errors.length === 0 && /^20260915-\d+$/.test(boot.build || "")
+      && Number((boot.build || "").split("-")[1]) >= 691
+      && boot.build === (fs.readFileSync(path.join(__dirname, "..", "publish", "index.html"), "utf8")
+        .match(/20260915-\d+/) || [])[0],
+      { errors: errors.slice(0, 3), build: boot.build });
     console.log(`\n629 再次复查玛薇卡真实浏览器实机 ${R.filter(x => x[1]).length} / ${R.length}`);
     await br.close();
     process.exit(R.every(x => x[1]) ? 0 : 1);

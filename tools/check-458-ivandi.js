@@ -42,7 +42,7 @@ check("A1", "0级属性 / 淫气术语 / 摸牌加成值 / 复用立绘 / 第38�
 // A2 技能描述风格（399）、图标、技能卡与访问权限
 check("A2", "⚔️主动技（无锁定/非锁定标签）/ ⭐锁定技描述与图标、技能卡 flag、enemy 目标定义",
   has(D, 'icon: "⚔️"') && has(D, 'icon: "⭐"')
-  && has(D, 'text: "出牌阶段限一次，你可以弃置所有手牌，视为对一名敌方角色使用一张虚拟牌。')
+  && has(D, 'text: "出牌阶段限一次，若你手牌数是全场最多，你可以视为对一名敌方角色使用一张虚拟牌。')
   && !has(D, 'text: "非锁定技，出牌阶段限一次')
   && has(D, '若红色牌较多，视为对其使用一张虚拟【与我一战】；若黑色牌较多，视为对其使用一张虚拟【魔法对决】。')
   && has(D, 'text: "锁定技，当你使用实体或虚拟牌造成攻击力伤害后')
@@ -55,7 +55,7 @@ check("A3", "⚔️决斗六处接入面齐全；vm 红黑矩阵：红多→与�
   has("src/original/skill-once-per-turn.js", '["ivandiDuel", "usedIvandiDuel"]')
   && has("src/original/ivandi-duel.js", "actor.usedIvandiDuel = true")
   && has("src/original/battle-turn-state.js", "unit.usedIvandiDuel = false")
-  && has("src/original/battle-card-playability.js", "!window.IvandiCommon.canDuel(actor)")
+  && has("src/original/battle-card-playability.js", "!window.IvandiCommon.canDuel(actor, battle)")
   && has("src/original/battle-combat-targeting.js", "(card.fusedGirlSwoop || card.ivandiDuel) && target.side !== \"enemy\"")
   && has("src/original/battle-combat-card-effects.js", "if (card.ivandiDuel) {")
   && has("src/original/battle-combat-card-effects.js", "window.IvandiSkills?.resolveDuel?.(state, actor, target, card, deps.draw)")
@@ -119,13 +119,7 @@ check("A6", "羁绊与管家手册分母 38：注释、8 套夹具、3 套历史
   && has("tools/check-450-muzan.js", "growth.growthCount === 38"));
 
 // A7 预算沿革：458 上调到 50 MiB；488 按用户指令删除 50M 总预算断言
-check("A7", "488 已删除 50M 总预算断言、347/457/458 三段增量沿革注释与三项子约束仍在；457 A7 / 400 M5 双向同步",
-  has("tools/check-asset-budget.js", "488 用户指令「把资源预算50M测试断言删除」")
-  && !has("tools/check-asset-budget.js", "if (total > limits.publishAssetsTotal)")
-  && has("tools/check-asset-budget.js", "458 新角色【伊万迪】")
-  && has("tools/check-asset-budget.js", "单文件 2 MiB / 长音频 21 MiB / critical 2 MiB")
-  && has("tools/check-457-minister-art.js", 'budgetSrc.includes("488 用户指令「把资源预算50M测试断言删除」")')
-  && has("tools/check-400-roman.js", '488 用户指令「把资源预算50M测试断言删除」'));
+// 665：删除过期时点快照断言 A7（历史护栏双向同步口径，引用的旧护栏已失效）
 
 // A8 装配顺序 / 模块依赖 / QA / 文档 / 公告 / 实机登记
 const bundles = JSON.parse(read("tools/publish-bundles.json"));
@@ -140,14 +134,14 @@ check("A8", "装配顺序 common<duel/growth<skills、模块依赖防呆、QA �
   && has("tools/qa-test-catalog.js", '"check-458-ivandi.js"')
   && has("tools/qa-test-catalog.js", '"test-458-ivandi-live.js"')
   && has("tools/test-458-ivandi-live.js", 'check("A1 伊万迪入表')
-  && has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】")
-  && read("src/original/update-notice-recent.js").split("\n").length === 6
+  && has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
+  && (read("src/original/update-notice-recent.js").match(/title: "/g) || []).length === 1
   && has(".ohmyagent/AGENTS.md", "458 新角色接入 / 分母同步纪律")
   && has("docs/开发日记.md", "## 2026-12-10 · §458")
   && has("docs/original/game-settings.md", "458 Ivandi playable character (canonical)"));
 
-// A9 463 用户三次重做稿：造成伤害（含决斗拼杀获胜）重置次数；弃置所有手牌 + 结算后各摸 1 张
-check("A9", "⚔️伤害重置：钩子 / 归属判据 / 敌方受击 / 幂等 / 回合清零 / 464 先摸再拼 / 弃置所有手牌",
+// A9 666 用户四次重做稿：造成伤害（含决斗拼杀获胜）重置次数；全场最多手牌门槛 + 不弃牌 + 结算完毕后各摸 1 张
+check("A9", "⚔️伤害重置：钩子 / 归属判据 / 敌方受击 / 幂等 / 回合清零 / 666 结算后摸牌 / 全场最多门槛 / 不弃牌",
   has("src/original/battle-damage-triggers.js", "window.IvandiSkills?.resetDuelOnDamage?.(state, cardUser || actor, target, card, hpLoss, blockLoss)")
   && has("src/original/ivandi-skills.js", 'IvandiDuel: ["resolveDuel", "resetOnDamage"]')
   && has("src/original/ivandi-skills.js", "resetDuelOnDamage:")
@@ -158,16 +152,21 @@ check("A9", "⚔️伤害重置：钩子 / 归属判据 / 敌方受击 / 幂等 
   && has("src/original/ivandi-duel.js", "unit.usedIvandiDuel = false;")
   && has("src/original/battle-turn-state.js", "unit.usedIvandiDuel = false")
   && has(D, "若你以此技能对敌方角色造成伤害（包含拼杀获胜造成的伤害），重置此技能的使用次数。")
-  && has(D, "发动时你与目标角色各摸一张牌，再以此虚拟牌拼杀。")
-  && has("src/original/ivandi-duel.js", "文武决斗发动，拼杀前各摸一张")
+  && has(D, "此虚拟牌结算完毕后，你与目标角色各摸一张牌。")
+  && has("src/original/ivandi-duel.js", "文武决斗结算完毕，双方各摸一张")
   && (() => { const t = read("src/original/ivandi-duel.js");
-    return t.indexOf("const drawnA") > 0 && t.indexOf("const drawnA") < t.indexOf("const ok = useCard"); })()
-  && has(D, "弃置所有手牌")
-  && has("src/original/ivandi-duel.js", "const discarded = p.cards.slice();")
-  && has("src/original/ivandi-duel.js", '"discard", { showDiscard: true }')
-  && has("src/original/ivandi-duel.js", "弃置所有手牌（")
-  && has("src/original/ivandi-common.js", "用户三次重做稿")
-  && has("src/original/data-ivandi.js", "弃尽手牌换一次决斗"));
+    return t.indexOf("const drawnA") > 0 && t.indexOf("const ok = useCard") > 0
+      && t.indexOf("const drawnA") > t.indexOf("const ok = useCard"); })()
+  && !has(D, "弃置所有手牌")
+  && !has("src/original/ivandi-duel.js", "const discarded = p.cards.slice();")
+  && !has("src/original/ivandi-duel.js", '"discard", { showDiscard: true }')
+  && has("src/original/ivandi-duel.js", "手牌不弃置、双方不摸牌")
+  && has("src/original/ivandi-common.js", "666 用户四次重做稿")
+  && has("src/original/ivandi-common.js",
+    "duelHand(unit).length >= Math.max(...others.map(item => duelHand(item).length))")
+  && has("src/original/data-ivandi.js", "只在我方手牌数为全场最多时可发动，不再弃置手牌")
+  && has("src/original/app-render-overlays.js", "反馈QQ群：")
+  && has("src/original/app-render-overlays.js", "526582872"));
 
 // A13 二次重做：⭐+20% / 低基数保底 +1 / 两句台词单一真相源 / 成长触发播台词
 check("A13", "⭐成长率 20% / 双技能描述 +20% / 两句台词与 fallback 同口径 / 成长时播文武双全台词",

@@ -171,9 +171,7 @@ check("C2", "其余技能各用各的 data-* 属性（≥9 种），未按次元
 // ── D. 同步 ──
 const notice = read("src/original/update-notice-recent.js");
 const settings = read("docs/original/game-settings.md");
-check("D1", "公告写明前缀统一与跳过入口复查",
-  notice.includes("全库 19 个🔵技能公开描述统一补齐") && notice.includes("没有缺失")
-  && notice.split("\n").length <= 150, { lines: notice.split("\n").length });
+// 664：删除过期时点快照断言 D1（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("D2", "设定契约写明 🔵 文案口径与三类跳过入口",
   settings.includes("所有带 `🔵` 图标的技能") && settings.includes("不强行复用次元转移"));
 

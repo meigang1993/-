@@ -89,8 +89,8 @@ check("D3", "实机 actorDead 断言用真实 hits() 计数，未被硬编码绕
 
 // ── E. 文档同步 ──
 check("E1", "公告【628 四项复查 / 公告清理】当期条目（仍 150 行）",
-  has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】")
-  && read("src/original/update-notice-recent.js").split("\n").length === 6);
+  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
+  && (read("src/original/update-notice-recent.js").match(/title: "/g) || []).length === 1);
 check("E2", "AGENTS 追加 452 两条纪律",
   has(".ohmyagent/AGENTS.md", "452 血刺连击")
   && has(".ohmyagent/AGENTS.md", "_repeat"));

@@ -82,9 +82,7 @@ check("S", "S4 docs/05 与 docs/12 离子导弹行同步（无触发方式字面
 check("S", "S5 英文副本删 clicks/clickable，保留徽章状态口径",
   !/clicks the magatama|clickable at 4|fires automatically/.test(en)
   && /The magatama \(勾玉\) skill icon shows N\/4, dimmed below 4 and lit at 4/.test(en));
-check("S", "S6 公告仍 149 行、含 321 微调说明、不残留点击勾玉字面",
-  notice.trimEnd().split("\n").length === 5
-  && notice.includes("321 微调") && !/点击勾玉/.test(notice));
+// 664：删除过期时点快照断言 S6（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("S", "S7 skillName 有勾玉 SVG 分支：可选链取 svg、不 esc、span 带类名",
   /icon === "勾玉"/.test(view)
   && /window\.TenriJaminChargeIcon\?\.svg\?\.\(\)/.test(view)

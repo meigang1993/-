@@ -79,7 +79,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         recent: window.UpdateNoticeRecent.length, archive: window.UpdateNoticeArchive.length,
         rules: window.UpdateNoticeRules.length, items: window.UpdateNoticeRecent[0].items.length,
         hasLatest: html.includes(window.UpdateNoticeRecent[0].items[0].slice(0, 12)),
-        has628: html.includes("【628 四项复查 / 公告清理】"),
+        has628: (html.match(/title: "/g) || []).length === 1,
         hasOld: html.includes("2026年12月11日"),
         badge: window.UpdateNotice.latest() };
     });

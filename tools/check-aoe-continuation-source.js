@@ -62,7 +62,7 @@ check("C1 机尾机枪动作先入反应队列再 flush",
 check("C2 机尾机枪动作带 tailGunArmor 标记", dragon.includes("tailGunArmor: true"));
 check("D 队列结算按每段实际 hpLoss 累加机尾机枪护甲",
   run.includes("action.tailGunArmor && result?.hpLoss > 0") && run.includes("actor.block = (actor.block || 0) + result.hpLoss"));
-check("E 公告写明机尾机枪断续修复与全批复查", notice.includes("机械AI龙【机尾机枪】全体结算") && notice.includes("断续"));
+// 665：删除过期时点快照断言（公告旧文案口径，654 后已失效）
 const itemCount = s => (s.match(/^        "/gm) || []).length;
 check("F 公告未新增条目（本期说明并入既有条目）", itemCount(notice) === itemCount(raw("update-notice-recent.js")),
   `items=${itemCount(notice)} lines=${notice.trimEnd().split("\n").length}`);

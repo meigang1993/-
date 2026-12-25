@@ -12,8 +12,8 @@ const P = {
 };
 const INJECT = {
   restorePrefix: { [P.DATA]: [[
-    'text: "出牌阶段限一次，你可以弃置所有手牌',
-    'text: "非锁定技，出牌阶段限一次，你可以弃置所有手牌']] },
+    'text: "出牌阶段限一次，若你手牌数是全场最多',
+    'text: "非锁定技，出牌阶段限一次，若你手牌数是全场最多']] },
   restoreNoticeLabel: { [P.NOTICE]: [[
     '⚔️【文武决斗】', '⚔️【文武决斗】非锁定技，']] },
   no468Notice: { [P.NOTICE]: [[
@@ -22,11 +22,11 @@ const INJECT = {
     'dataFiles.length === 37 && skills.length === 195',
     'dataFiles.length === 32 && skills.length === 185']] },
   no458Guard: { [P.G458]: [[
-    `&& has(D, 'text: "出牌阶段限一次，你可以弃置所有手牌，视为对一名敌方角色使用一张虚拟牌。')`,
-    `&& has(D, 'text: "非锁定技，出牌阶段限一次，你可以弃置所有手牌，视为对一名敌方角色使用一张虚拟牌。')`]] },
+    `&& has(D, 'text: "出牌阶段限一次，若你手牌数是全场最多，你可以视为对一名敌方角色使用一张虚拟牌。')`,
+    `&& has(D, 'text: "非锁定技，出牌阶段限一次，若你手牌数是全场最多，你可以视为对一名敌方角色使用一张虚拟牌。')`]] },
   no458Live: { [P.LIVE458]: [[
-    'const WANT_TEXT = "出牌阶段限一次，你可以弃置所有手牌',
-    'const WANT_TEXT = "非锁定技，出牌阶段限一次，你可以弃置所有手牌']] },
+    'const WANT_TEXT = "出牌阶段限一次，若你手牌数是全场最多',
+    'const WANT_TEXT = "非锁定技，出牌阶段限一次，若你手牌数是全场最多']] },
   noQa: { [P.QA]: [['"check-468-duel-label.js"', '"check-466-blood-wall-prompt.js"']] },
   noDocs: {
     [P.AGENTS]: [['468 文武决斗描述标签（', '467 出包分卷长期纪律（']],

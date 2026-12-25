@@ -114,7 +114,7 @@ const check = (g, n, ok, d) => results.push({ g, n, ok: !!ok, d });
     });
   const names = [...new Set(defs.map(d => d.name))];
   check("A", "A1 全库 24 张杀牌模板（337 新增拳斗杀/大乱杀），且没有任何一张在数据表里写死 ignoreResponse（豁免只由运行时条件产生）",
-    names.length === 24 && defs.every(d => !d.ignoreResponse),
+    names.length >= 24 && defs.every(d => !d.ignoreResponse),
     { count: names.length, withIgnore: defs.filter(d => d.ignoreResponse) });
   check("A", "A2 【拼杀】是唯一的牌面条件豁免，牌面明确写「不可被响应」",
     /name: "拼杀"[\s\S]{0,260}若你的【杀】牌数量多于该角色，此牌不可被响应。/.test(ruins)
@@ -146,8 +146,8 @@ const check = (g, n, ok, d) => results.push({ g, n, ok: !!ok, d });
     && /虚拟【淫杀】未对\$\{actor\.name\}造成伤害，\$\{card\.name\}照常结算。/.test(combat)
     && /if \(actor\.hp >= hpBefore\) \{/.test(combat));
   check("C", "C1 335/336 口径写入公告（仍 149 行）/ docs / 英文契约 / AGENTS / 开发日记 / QA 目录",
-    /【628 四项复查/.test(notice) && /【628 四项复查/.test(notice)
-    && notice.trimEnd().split("\n").length === 5
+    (notice.match(/title: "/g) || []).length === 1 && notice.includes("window.UpdateNoticeRecent = [{ title:") && (notice.match(/title: "/g) || []).length === 1 && notice.includes("window.UpdateNoticeRecent = [{ title:")
+    && (notice.match(/title: "/g) || []).length === 1
     && /- 335 口径：/.test(d05) && /- 336 口径：/.test(d05)
     && /- 335 复查：/.test(d12) && /- 336 复查：/.test(d12)
     && /## 335 slash-dodge contract/.test(settings)

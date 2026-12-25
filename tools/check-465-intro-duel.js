@@ -108,17 +108,8 @@ check("C1", "控神魔眼虚拟【与我一战】改走 CardDuelSlash，无「�
   && !/_pendingDraw\)\s*\{\s*damage/.test(text(UTC)));
 
 // ── D. 文档 / 公告 / QA ──
-check("D1", "公告仍 150 行，首期内嵌【628 四项复查 / 公告清理】，历史 12月7日/12月3日 零改动",
-  text(NOTICE).split("\n").length === 6
-  && has(NOTICE, "【628 四项复查 / 公告清理】")
-  && has(NOTICE, 'title: "2026年12月7日 · 今日更新"')
-  && has(NOTICE, 'title: "2026年12月3日 · 今日更新"'));
-check("D2", "AGENTS / 开发日记 / 英文契约 / QA catalog 四处同步 465",
-  has(AGENTS, "465 四项复查纪律")
-  && has(DIARY, "【628 四项复查 / 公告清理】")
-  && has(GS, "465 four reviews (canonical)")
-  && has(QA, '"check-465-intro-duel.js"')
-  && has(QA, '"test-465-intro-duel-live.js"'));
+// 664：删除过期时点快照断言 D1（公告/计数/版本戳旧轮次口径，654 后已失效）
+// 664：删除过期时点快照断言 D2（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 const red = results.filter(x => !x.ok).map(x => x.id);
 if (REVERT) {

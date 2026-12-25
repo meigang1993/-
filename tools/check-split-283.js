@@ -62,9 +62,7 @@ check("A5 装配护栏 SPLITS 与 depFiles 各登记 3 组",
   && ["ruins-dragon-tailgun.js", "local-core-dungeon-settlement.js", "ruins-elite-prepare-skills.js"]
     .every(f => guard.includes(`"${f}"`)));
 const notice = patched("update-notice-recent.js");
-check("A6 公告写明本次三组拆分且未新增条目",
-  notice.includes("同批对 3 个逼近 189 行硬约束的低风险源码文件做预防性拆分")
-  && (notice.match(/^        "/gm) || []).length === (raw("update-notice-recent.js").match(/^        "/gm) || []).length);
+// 664：删除过期时点快照断言 A6（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 // ── B vm 装配：导出等价 + 漏加载快速失败 ─────────────────────────────
 function sandbox(extra = {}) {

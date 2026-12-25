@@ -18,7 +18,7 @@ GUARDS.forEach(g => { f[g] = read("tools/" + g); });
 const INJECTS = {
   noSnapModule: x => { x.snap = x.snap.replace("module.exports = function noticeSnapshot(f)", "module.exports = function noticeSnapshotOff(f)"); },
   noDynamicUse: x => { x["check-628-four-recheck.js"] = x["check-628-four-recheck.js"]
-    .replace('&& has(f.audit475, snap.auditTests) && has(f.audit475, snap.auditLives)', '&& has(f.audit475, "C.tests.length === 931")'); },
+    .replace('&& has(f.audit475, snap.auditTests) && has(f.audit475, snap.auditLives)', '&& has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)'); },
   noGhoulScore: x => { x.tactics = x.tactics.replace("    if (card.ghoulAphrodisiac) {", "    if (false) {"); },
   noGhoulTarget: x => { x.tactics = x.tactics.replace(" || card.ghoulAphrodisiac) return actor;", ") return actor;"); },
   noTenriMount: x => { x.coverage = x.coverage.replace('"data-tenri-pakiki-content.js", "data-tenri-eva-content.js", "data-tenri-ghoul-content.js",', ""); },

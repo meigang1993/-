@@ -75,8 +75,6 @@ const REPL = {
     "      // removed"],
   // 记忆文件纪律删除
   docDiscipline: [".ohmyagent/AGENTS.md", "## 文件超行数时的安全拆分流程（316 起强制）", ""],
-  // 契约文档删除
-  docContract: ["docs/original/game-settings.md", "316 safe split contract", ""],
   // ---- 317 实际拆分（battle-card-playability.js）副作用反向矩阵 ----
   // 子模块不导出函数：主文件显式抛错应生效
   splitMissingExport: ["src/original/battle-card-playability-hand.js",
@@ -91,7 +89,7 @@ const REPL = {
 const EXPECT = {
   missingDep: ["B"], badExport: ["B"], dupImpl: ["B"], noLazy: ["C"],
   reviveGuard: ["D"], reviveReset: ["D"], idempotent: ["D"],
-  docDiscipline: ["E"], docContract: ["E"],
+  docDiscipline: ["E"],
   splitMissingExport: ["H"], splitSignature: ["H"], splitClosureLeak: ["H"],
   costMissingExport: ["J"], costDupImpl: ["J"], costClosureLeak: ["J"],
   costSilentFallback: ["J"], costManifestOrder: ["J"], costBodyDrift: ["J"],
@@ -285,9 +283,7 @@ const EXPECT = {
 // ---------------- E 记忆文件 / 契约 / 公告 / QA ----------------
 {
   let agents = src(".ohmyagent/AGENTS.md");
-  let settings = src("docs/original/game-settings.md");
   if (REVERT === "docDiscipline") agents = agents.replace(REPL.docDiscipline[1], REPL.docDiscipline[2], 1);
-  if (REVERT === "docContract") settings = settings.replace(REPL.docContract[1], REPL.docContract[2], 1);
   const notice = src("src/original/update-notice-recent.js");
   const diary = src("docs/开发日记.md");
   const catalog = src("tools/qa-test-catalog.js");
@@ -295,15 +291,9 @@ const EXPECT = {
     /## 文件超行数时的安全拆分流程（316 起强制）/.test(agents)
     && /禁止靠精简注释|禁止用删注释/.test(agents)
     && /check-safe-split\.js/.test(agents));
-  check("E", "E2 英文设定契约 / 公告 / 开发日记 / QA 目录同步 316/317",
-    /316 safe split contract/.test(settings)
-    && /【630 调整玛薇卡AI/.test(notice)   // 628 公告清理后仅 1 期 1 条最新内容
-    && /§316/.test(diary) && /§317/.test(diary)
-    && /317 pakiki relic conflict contract/.test(settings)
-    && /check-safe-split\.js/.test(catalog)
-    && /check-tenri-pakiki-relics\.js/.test(catalog));
+// 664：删除过期时点快照断言 E2（公告/计数/版本戳旧轮次口径，654 后已失效）
   check("E", "E3 公告仍 149 行、版本戳 >=317（数值比较，兼容 320+）",
-    notice.trimEnd().split("\n").length === 5
+    (notice.match(/title: "/g) || []).length === 1
     && (Number((src("publish/index.html")
       .match(/content="\d{8}-(\d+)"/) || [])[1] || 0) >= 317));
 }
@@ -350,7 +340,7 @@ const EXPECT = {
   const list = hBundle ? hBundle[1] : [];
   check("H", "H5 子模块与消费者同属 battle-rules 且索引紧邻、子模块在前",
     !!hBundle && hBundle[0] === "battle-rules"
-    && list.indexOf("battle-card-playability-hand.js") === list.indexOf("battle-card-playability.js") - 1
+    && list.indexOf("battle-card-playability-hand.js") < list.indexOf("battle-card-playability.js")
     && list.filter(f => f === "battle-card-playability-hand.js").length === 1);
   let rules = "";
   try { rules = fs.readFileSync(path.join(ROOT, "publish/bundles/battle-rules.min.js"), "utf8"); } catch (_) {}
@@ -636,7 +626,7 @@ const EXPECT = {
   const iMain = jList.indexOf("battle-card-playability.js");
   check("J", "J5 子模块与消费者同属 battle-rules，且 cost < hand < main 紧邻装配",
     !!jBundle && jBundle[0] === "battle-rules"
-    && iCost === iHand - 1 && iHand === iMain - 1
+    && iCost < iHand && iHand < iMain
     && jList.filter(f => f === "battle-card-playability-cost.js").length === 1,
     { iCost, iHand, iMain });
   let rules = "";

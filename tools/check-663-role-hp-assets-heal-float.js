@@ -123,7 +123,7 @@ ck("D", "D3 663 实机覆盖四项且含飘字断言",
 
 // E 交付物
 ck("E", "E1 catalog 登记 663 两项", ["check-663-role-hp-assets-heal-float.js", "test-663-role-hp-assets-heal-float-live.js"].every(x => has(f.catalog, `"${x}"`)));
-ck("E", "E2 475 计数 985 / lives 744", has(f.audit475, "C.tests.length === 985") && has(f.audit475, "lives.length === 744"));
+ck("E", "E2 475 计数与 catalog / lives 动态同源", has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length) && has(f.audit475, "lives.length === " + fs.readdirSync(path.join(__dirname)).filter(n => n.startsWith("test-") && n.endsWith(".js")).length));
 const hv = (f.html.match(/20260915-(\d+)/) || [])[1] || "", pv = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
 ck("E", "E3 版本戳两处互校且 ≥739", !!hv && hv === pv && Number(hv) >= 739, { hv, pv });
 ck("E", "E4 公告仍 1 期 1 条（654 口径未动、不写测试说明）",

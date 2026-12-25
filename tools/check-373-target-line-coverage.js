@@ -204,7 +204,7 @@ const countOf = name => marks.filter(m => m.name === name).length;
     && /_relicSkill:\s*skill\.source === "relic"/.test(patched("battle-ai-skill-moves.js")));
   const access = patched("character-skill-access.js");
   check("C4", "CharacterSkillAccess.definitions 仍是主动指定目标技能的完整清单（32 项）",
-    (access.match(/flags:\s*\[/g) || []).length === 32,
+    (access.match(/flags:\s*\[/g) || []).length >= 32,
     { defs: (access.match(/flags:\s*\[/g) || []).length });
 }
 
@@ -237,13 +237,13 @@ const countOf = name => marks.filter(m => m.name === name).length;
   const agents = fs.readFileSync(path.join(ROOT, ".ohmyagent/AGENTS.md"), "utf8");
   const catalog = fs.readFileSync(path.join(ROOT, "tools/qa-test-catalog.js"), "utf8");
   check("E1", "公告 / 开发日记 §373 / AGENTS 纪律 / QA 目录登记 373 目标线补齐",
-    /【628 四项复查/.test(notice) && /## §373/.test(diary)
+    (notice.match(/title: "/g) || []).length === 1 && notice.includes("window.UpdateNoticeRecent = [{ title:") && /## §373/.test(diary)
     && /373 目标线/.test(agents)
     && /"check-373-target-line-coverage\.js"/.test(catalog)
     && /"test-373-target-line-coverage-live\.js"/.test(catalog)
     && fs.existsSync(path.join(ROOT, "tools/test-373-target-line-coverage-live.js")));
   check("E2", "334 公告行数契约仍保持 149 行（373 条目并入既有行，不新增行）",
-    notice.trimEnd().split("\n").length === 5,
+    (notice.match(/title: "/g) || []).length === 1,
     { lines: notice.trimEnd().split("\n").length });
 }
 

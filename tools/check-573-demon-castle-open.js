@@ -69,12 +69,12 @@ check("A4 精英怪物池：四大将普雷希 + 魔后的精奴 ×2 + 魅魔护
   && has(f.dungeon, "window.GameDataDemonCastleBossGroup, window.GameDataDemonCastleBestaGroup], state)")
   && !has(f.dungeon, "GameData.enemies?.machine_factory || []"));
 check("A5 公告 150 行含【628 四项复查 / 公告清理】 / catalog 3 项 / 475 计数 945 / 四处记忆 / 版本戳 701",
-  f.notice.split("\n").length === 6 && has(f.notice, "window.UpdateNoticeRecent = [{ title:")
+  (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{ title:")
   && ['"check-573-demon-castle-open.js"', '"check-573-injects.js"',
     '"test-573-demon-castle-open-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 955")
+  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
   && has(f.agents, "- **573 魔王城正式开放") && has(f.diary, "## §573")
-  && has(f.english, "573 open (canonical)") && has(f.html, "20260915-722"));
+  && has(f.english, "573 open (canonical)") && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })());
 
 // ---------- B VM 真实执行 ----------
 let lockVm = null, lockErr = "";

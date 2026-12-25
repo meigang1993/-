@@ -60,6 +60,10 @@ window.DemonCastleMavicaSkills = (() => {
     log(state, `${actor.name} 的削命毒花把${loss}点伤害改为削减${target.name}的生命最大值（${before}→${after}，累计削减${target.maxHpLost}）。`);
     if (after <= 0) {
       target.hp = 0;
+      // 664 用户口径「秘药不能复活被毒花杀死的角色」：归零即死是「上限消失」，
+      // 打显式标记而非只看 maxHp>0。否则任何后续复活/存档/治疗链把 maxHp 写回
+      // （如增援部队满血复活友军）就会绕过 629 守卫，让秘药复活本场已无法恢复的死者。
+      target.poisonFlowerDeath = true;
       log(state, `${target.name} 的生命最大值降至0，立即死亡。`);
       // 628：上限归零即死压过一切复活/防死类技能（六体女尸 / 不死食尸鬼 /
       // 快速复生）。返回 "zero" 让命中出口跳过 preventDeath，否则会白扣 1 枚
@@ -153,8 +157,10 @@ window.DemonCastleMavicaSkills = (() => {
   // 629【花妖秘药】复活条件单一真相源：死者且生命最大值仍大于 0。
   // 628 归零即死压过复活类技能后，专用结算 / AI / 置灰 / 目标判据四处必须同源，
   // 否则 AI 或玩家会反复点一张对 0 上限死者注定发动失败的秘药（490 剑心同款空转）。
+  // 664：额外排除 poisonFlowerDeath（被削命毒花归零即死），即使后续链路把 maxHp
+  // 写回也不得用秘药复活；上限未归零、只被削过上限的死者仍按削减后 maxHp 复活（628 C5）。
   function canReviveWithElixir(unit) {
-    return !!unit && unit.hp <= 0 && (H()?.maxHp?.(unit) ?? 0) > 0;
+    return !!unit && unit.hp <= 0 && (H()?.maxHp?.(unit) ?? 0) > 0 && !unit.poisonFlowerDeath;
   }
 
   // 【风杀】：指定目标时若速度大于目标，此【杀】不可响应（可被【闪】抵消口径不变）。

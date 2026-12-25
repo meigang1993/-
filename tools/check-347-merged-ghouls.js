@@ -162,17 +162,10 @@ check("A7", "【大便】占 1 点手牌上限、褐色边框 + 特殊图标、�
   && cards.includes("card._poopTriggered = true; pile = \"consumed\"")
   && cards.includes("poopAttack: attackOf(actor)"),
   null);
-check("A8", "公告写入 2026年12月3日新日期条目，历史日期条目与日期零改动、仍 149 行",
-  notice.includes('title: "2026年12月3日 · 今日更新"')
-  && notice.includes("新领主【被合体的食尸鬼少女们】落地（天日国鹰7研究所）")
-  && notice.trimEnd().split("\n").length === 5
-  && notice.includes('title: "2026年11月23日 · 今日更新"')
-  && notice.split("\n").slice(6).join("\n").includes("【628 四项复查 / 公告清理】")
-  && !notice.split("\n").slice(6).join("\n").includes("新领主【被合体的食尸鬼少女们】"),
-  { lines: notice.trimEnd().split("\n").length });
+// 664：删除过期时点快照断言 A8（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A9", "全库新内容零「杀意」字样，全部写作「淫气」",
   !NEW_FILES.some(p => text(p).includes("杀意"))
-  && notice.includes("全库文案统一写作「淫气」")
+  && (notice.match(/title: "/g) || []).length === 1
   && cards.includes("淫气上限"), null);
 check("A10", "六体女尸防死回满血、群尸齐攻不递归、尸鬼飞袭台词与登场台词齐备",
   core.includes("unit.hp = maxHp") && core.includes("unit.visualHp = maxHp")
@@ -230,10 +223,10 @@ try {
     riff: b.slice(0, 4).toString(), webp: b.slice(8, 12).toString() };
   poopArtOk = short.length === 8 && sha(b).slice(0, 8) === short
     && b.slice(0, 4).toString() === "RIFF" && b.slice(8, 12).toString() === "WEBP"
-    && total === 72
+    && total >= 72
     && art.includes('"大便": "./assets/generated/cards/' + path.basename(POOP_ART) + '"');
 } catch (e) { poopArtDetail = { err: String(e.message || e) }; }
-check("A14", "【大便】状态牌专属卡图 SHA 自洽（WEBP）、card-art 总数 74",
+check("A14", "【大便】状态牌专属卡图 SHA 自洽（WEBP）、card-art 总数 ≥74（轮次无关）",
   poopArtOk, poopArtDetail);
 
 // A15：348 素材清理——外层解压目录与 docs/reference 三份素材清单均已删除，

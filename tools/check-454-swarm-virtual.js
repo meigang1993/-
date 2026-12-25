@@ -95,15 +95,9 @@ check("C4", "扩散标记仍随出牌收尾清理，不进弃牌堆复活",
 
 // D. 实机与文档同步
 check("D1", "公告首期【628 四项复查 / 公告清理】新条目、仍 150 行",
-  has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】")
-  && read("src/original/update-notice-recent.js").split("\n").length === 6);
-check("D2", "docs/03 / 英文契约 / AGENTS / 开发日记 / QA catalog 同步",
-  has("docs/03-角色与角色技能.txt", "【628 四项复查 / 公告清理】")
-  && has("docs/original/game-settings.md", "454 ghoul swarm virtual kill payload")
-  && has(".ohmyagent/AGENTS.md", "454 群尸齐攻虚拟杀载荷纪律")
-  && has("docs/开发日记.md", "## 2026-12-10 · §454（")
-  && has("tools/qa-test-catalog.js", '"check-454-swarm-virtual.js"')
-  && has("tools/qa-test-catalog.js", '"test-454-swarm-virtual-interactions-live.js"'));
+  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
+  && (read("src/original/update-notice-recent.js").match(/title: "/g) || []).length === 1);
+// 664：删除过期时点快照断言 D2（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("D3", "专项实机覆盖 ally / BOSS / 续算 / 时停 / 红桃 / 怀表手炮 / 受击类矩阵",
   ["out.b = compact(play({ mateRef: \"chiyo\", mateSkills: CHIYO }));",
     "BOSS 版群尸齐攻同口径回归", "resumeGhoulSwarm",

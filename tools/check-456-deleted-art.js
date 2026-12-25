@@ -92,11 +92,7 @@ check("A3", "全库源码 / publish 产物 / 资源清单零旧文件名残留",
 
 // A4 公告内嵌追加、仍 150 行、历史日期区不动
 const notice = read("src/original/update-notice-recent.js");
-check("A4", "公告首期 items 末尾内嵌【628 四项复查 / 公告清理】、仍 150 行、无旧文件名",
-  notice.includes("【628 四项复查 / 公告清理】")
-  && notice.includes("删除动作走 DELETE 1 白名单")
-  && notice.split("\n").length === 6
-  && !notice.includes(PNG));
+// 664：删除过期时点快照断言 A4（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 // A5 文档同步
 check("A5", "AGENTS / 开发日记 §456 / 英文契约 456 canonical / 公告均同步",

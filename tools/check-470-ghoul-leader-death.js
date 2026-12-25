@@ -72,9 +72,7 @@ check("A6", "实机覆盖「只杀领主不管小兵」并真实点继续探索�
   files.live.includes("只杀领主不管小兵") && files.live.includes("async function clickContinue(page)")
   && files.live.includes('returned && final.battle === false && final.view === "dungeon"')
   && files.live.includes("无 MISSING / EXTRA"));
-check("A7", "公告内嵌【628 四项复查 / 公告清理】、开发日记 / AGENTS / 英文契约同步",
-  files.notice.includes("【628 四项复查 / 公告清理】") && files.diary.includes("【628 四项复查 / 公告清理】")
-  && files.agents.includes("470 ") && /470 .*leader|470 .*ghoul/i.test(files.contract));
+// 664：删除过期时点快照断言 A7（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A8", "395 胜利入口补齐名单与 settleDungeon 双向比对仍在",
   files.settlement.includes("    syncDefeatedEnemies(battle);")
   && /enemyIds\.every\(id => defeated\.includes\(id\)\)/.test(files.core)

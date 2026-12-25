@@ -96,7 +96,7 @@ ck("B", "B3 exploration 战斗撤退仍按既有守卫不动", (() => {
 
 // C 交付物
 ck("C", "C1 catalog 登记 662 两项", ["check-662-test-battle-exit.js", "test-662-test-retreat-button-live.js"].every(x => has(f.catalog, `"${x}"`)));
-ck("C", "C2 475 计数 983 / lives 743", has(f.audit475, "C.tests.length === 985") && has(f.audit475, "lives.length === 744"));
+ck("C", "C2 475 计数与 catalog / lives 动态同源", has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length) && has(f.audit475, "lives.length === " + fs.readdirSync(path.join(__dirname)).filter(n => n.startsWith("test-") && n.endsWith(".js")).length));
 const hv = (f.html.match(/20260915-(\d+)/) || [])[1] || "", pv = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
 ck("C", "C3 版本戳两处互校且 ≥738", !!hv && hv === pv && Number(hv) >= 738, { hv, pv });
 ck("C", "C4 公告仍 1 期 1 条（654 口径未动，不写测试说明）",

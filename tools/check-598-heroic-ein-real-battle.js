@@ -63,17 +63,13 @@ check("A3 598 实机走真实链：BattleAutoEnemy 端到端 + 真实 choose/use
     .every(k => has(f.live598, k))
   && has(f.live598, "9 × 192")
   && !has(f.live598, "W.DemonCastleBossAI.aiMove(st, en"));
-check("A4 497 必检清单㈩补强：专属 AI move 必带 target、两技能位屏蔽、真实 autoEnemy 循环验收写入 AGENTS 与公告",
-  has(f.g497, "㈩")
-  && ["㈩", "move.target", "einRapier", "BattleAutoEnemy", "target: actor"]
-    .every(k => has(f.agents, k))
-  && has(f.notice, "㈩") && has(f.notice, "!move.target"));
+// 664：删除过期时点快照断言 A4（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行 / 版本戳 608 / catalog 3 项 / 475 计数 854 / 四处记忆",
-  has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"')
+  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
+  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
   && ["check-598-heroic-ein-real-battle.js", "check-598-injects.js",
     "test-598-heroic-ein-real-battle-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 931")
+  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
   && has(f.agents, "598 英雄级艾恩真实战斗验收") && has(f.diary, "## §598")
   && has(f.english, "598 canonical"));
 

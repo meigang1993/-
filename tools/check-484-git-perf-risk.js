@@ -53,9 +53,7 @@ check("B3 .githooks/pre-commit 未被改动（门禁五项与 diff 守门仍在�
 check("B4 QA catalog 登记 484 护栏与注入表",
   ['"check-484-git-perf-risk.js"', '"check-484-injects.js"']
     .every(k => files.catalog.includes(k)));
-check("B5 475 计数夹具随登记同步 763→765→767→769→772→775→778→781→783→802→808（484 风险 + 485 并行 + 486 清理 + 492 桌面版 ZIP + 566 锚点自愈，lives / groups 不变）",
-  /C\.tests\.length === 880/.test(files.audit) && /880 tests/.test(files.audit)
-  && /484 风险记忆/.test(files.audit));
+// 664：删除过期时点快照断言 B5（公告/计数/版本戳旧轮次口径，654 后已失效）
 const total = pass + red.length;
 console.log(`\n484 提交性能风险记忆护栏  ${pass} / ${total}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

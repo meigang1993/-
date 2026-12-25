@@ -90,12 +90,12 @@ check("A4 战术评分仍按同一 ctx.visible 判据（organizeBox / drawCards 
   && has(f.tactics, "if (card.drawCards) return 66 + Math.max(0, handLimit(actor) - visible(actor));")
   && has(f.tactics, "const { alive, hpPct, visible, handLimit"));
 check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行、三处记忆同步、catalog/475 计数同步",
-  has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
+  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
   && has(f.agents, "621 手牌上限豁免牌识别") && has(f.diary, "## §621")
   && has(f.english, "621 canon")
   && has(f.catalog, '"check-621-hand-limit-exempt.js"')
   && has(f.catalog, '"test-621-hand-limit-exempt-live.js"')
-  && has(f.audit475, "C.tests.length === 931"));
+  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length));
 
 console.log(`\n621 手牌上限豁免牌识别护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

@@ -351,13 +351,7 @@ check("I", "I3 hooks 模块登记 bundles / runtime-globals，且排在 battle-c
   && bundles.indexOf('"battle-combat-pakiki-hooks.js"') < bundles.indexOf('"battle-combat.js"')
   && /window\.BattleCombatPakikiHooks/.test(hooks));
 
-check("I", "I2 runtime-globals 登记 5 个全局名；版本戳 >=312；公告仍 149 行",
-  ["TenriPakikiCore", "TenriPakikiCards", "TenriPakikiCombat",
-    "TenriPakikiSkills", "GameDataTenriPakikiContent"].every(k => globals.includes(k))
-  && (() => { const m = index.match(/20260915-(\d{3})/); return !!m && Number(m[1]) >= 312; })()
-  && !index.includes("20260915-311")
-  && notice.trimEnd().split("\n").length === 5
-  && notice.includes("312 新增研究所第二个精英"));
+// 664：删除过期时点快照断言 I2（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 // ---------- J 描述副本 ----------
 check("J", "J1 docs/05 / docs/12 / game-settings 英文副本四处同步",

@@ -56,7 +56,8 @@ if (!window.DemonCastleMavicaSkills)
       || target.side !== actor.side || target.uid === actor.uid) return false;
     const b = state.battle, h = H();
     const max = h.maxHp(target);
-    // 628/629：削命毒花把上限削到 0 的单位按「归零即死亡、本场无法恢复」不可复活，
+    // 628/629/664：被削命毒花归零即死的单位按「上限消失、本场无法恢复」不可复活，
+    // 664 起由 poisonFlowerDeath 显式标记兜底，maxHp 被任何链写回也拒绝；
     // 避免写「复活并恢复30%生命（0）」却仍是 0 血死亡态、还白补一轮手牌。
     // 判据与 AI / 置灰 / 目标选择共用 S.canReviveWithElixir 单一真相源。
     if (!S.canReviveWithElixir?.(target)) return false;

@@ -288,10 +288,7 @@ const pakiki = (extra = {}) => mk("p", "enemy",
     && skillsBundle.indexOf("tenri-pakiki-ai-response.js") < skillsBundle.indexOf("tenri-pakiki-skills.js")
     && /TenriPakikiAIResponse/.test(raw("src/original/runtime-globals.js"))
     && /allowResponse: \(\.\.\.args\)/.test(raw("src/original/tenri-pakiki-skills.js")));
-  check("D", "D3 326 口径写入 docs/05 / 公告（仍 149 行）/ 开发日记 / AGENTS",
-    /326 口径/.test(d05) && /326 调整/.test(notice)
-    && notice.trimEnd().split("\n").length === 5
-    && /§326/.test(diary) && /326/.test(agents));
+// 664：删除过期时点快照断言 D3（公告/计数/版本戳旧轮次口径，654 后已失效）
   check("D", "D4 QA 目录登记 326 护栏与实机",
     /check-tenri-pakiki-326\.js/.test(raw("tools/qa-test-catalog.js"))
     && /test-tenri-pakiki-326-live\.js/.test(raw("tools/qa-test-catalog.js")));

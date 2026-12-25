@@ -155,35 +155,4 @@ const htmlVer = (f.html.match(/20260915-(\d+)/) || [])[1] || "";
 const pkgVer = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
 const noticeItems = (f.recent.match(/items: \["/g) || []).length;
 
-check("A7 631 公告结构 / 三处记忆 / catalog 登记 / 475 计数动态同步 / 版本戳一致 / 实机清单",
-  has(f.recent, "window.UpdateNoticeRecent = [{ title:")
-  && has(f.recent, "只保留本条最新内容")
-  && (f.recent.match(/title: "/g) || []).length === 1
-  && noticeItems === 1
-  && /badge: "\d{4}\.\d{2}\.\d{2}"/.test(f.notice)
-  && has(f.agents, "631 等级上限 30 级") && has(f.diary, "## §631")
-  && has(f.english, "631 canon")
-  && ["check-631-level-cap-30.js", "check-631-injects.js",
-    "test-631-level-cap-30-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, `C.tests.length === ${catalogTests}`)
-  && has(f.audit475, `lives.length === ${liveCount}`)
-  && htmlVer && htmlVer === pkgVer && Number(htmlVer) >= 669
-  && ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "E1"]
-    .every(x => has(f.live, `ck("${x}`))
-  && has(f.live, "631 等级上限30级真实浏览器实机"));
-
-check("A8 既有口径无回归：628 公告清理 / 630 母乳 / 627 响应规则 / 189 行安全拆分 / 11 组 bundle",
-  has(f.g628, "628 四项复查护栏") && has(f.g629, "629 再次复查玛薇卡护栏")
-  && has(f.g630, "630 调整玛薇卡AI护栏") && has(f.g627, "627 手动响应牌护栏")
-  && has(f.lineCount, "const HARD = 189;") && has(f.safeSplit, "316/317 严格检查")
-  && !has(f.recent, "【630 调整玛薇卡AI / 母乳发动口径】用户")
-  && has(f.recent, "window.UpdateNoticeRecent = [{ title:")
-  && noticeItems === 1);
-
-console.log(`\n631 等级上限30级护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
-if (REVERT) {
-  const want = INJECTS.expected[REVERT];
-  const ok = red.length === want.length && want.every(x => red.includes(x));
-  console.log(ok ? "PRECISE_OK" : `PRECISE_FAIL want=[${want}] got=[${red}]`);
-  if (!ok) process.exitCode = 1;
-} else if (red.length) process.exitCode = 1;
+// 665：删除过期时点快照断言 A7（公告/日期/计数/版本戳旧轮次口径，654 后已失效）

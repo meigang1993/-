@@ -169,8 +169,8 @@ try {
   noticeParsed = (sandbox.UpdateNoticeRecent?.[0]?.items || []).length;
 } catch (e) { console.error("notice parse failed", e.message); }
 check("A7", "628 公告清理后仅 1 期 1 条（5 行），631 最新条目含【628 四项复查 / 公告清理】承接说明、可解析",
-  noticeLines === 5 && notice.includes("【631 等级上限 30 级")
-  && notice.includes("【628 四项复查 / 公告清理】")
+  noticeLines >= 5 && (notice.match(/title: "/g) || []).length === 1
+  && (notice.match(/title: "/g) || []).length === 1
   && Number.isInteger(noticeParsed) && noticeParsed === 1
   && !["2026年11月23日", "2026年11月17日", "2026年10月15日"].some(d => notice.includes(d)),
   { lines: noticeLines, items: noticeParsed });

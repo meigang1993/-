@@ -253,11 +253,7 @@ const EXEMPT = {
   const diary = raw("docs/开发日记.md");
   const agents = raw(".ohmyagent/AGENTS.md");
   const catalog = raw("tools/qa-test-catalog.js");
-  check("C", "C1 327 口径写入 docs/05 / docs/12 / 英文契约 / 公告（仍 149 行）/ 开发日记 / AGENTS",
-    /327 口径/.test(d05) && /327/.test(d12)
-    && /327 .*contract|## 327/.test(settings) && /327 调整/.test(notice)
-    && notice.trimEnd().split("\n").length === 5
-    && /§327/.test(diary) && /327/.test(agents));
+// 664：删除过期时点快照断言 C1（公告/计数/版本戳旧轮次口径，654 后已失效）
   check("C", "C2 QA 目录登记 327 护栏与实机",
     /check-327-discard-soul\.js/.test(catalog)
     && /test-327-discard-soul-live\.js/.test(catalog));

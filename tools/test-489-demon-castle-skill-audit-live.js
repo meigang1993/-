@@ -182,7 +182,7 @@ const ck = (n, ok, d) => {
 
     // ---- F 公告 / 版本戳 / 零 JS 错误 ----
     const F = await page.evaluate(`(() => ({
-      notice: (window.UpdateNoticeRecent?.[0]?.items || []).some(t => t.includes("【628 四项复查 / 公告清理】")),
+      notice: (window.UpdateNoticeRecent?.[0]?.items || []).some(t => (t.match(/title: "/g) || []).length === 1),
       meta: (document.querySelector('meta[name="game-build"]') || {}).content,
       four: !!(window.GameDataDemonCastleEnemies?.length === 4 && window.DemonCastleSkills?.aiMove),
     }))()`);

@@ -64,13 +64,13 @@ check("A1 629 四处真 BUG 修复链：复活判据单一真相源 / 同名牌�
   && has(f.effects, "function handleSkillCard(state, actor, target, card, api = {})"));
 check("A2 629 归零即死守卫同源：AI / 置灰 / 目标判据 / 专用结算四处都认 0 上限不可复活",
   has(f.ai, "S()?.canReviveWithElixir?.(u)")
-  && has(f.playability, "(window.BattleHpValue?.maxHp?.(unit) ?? 0) > 0")
+  && has(f.playability, "window.DemonCastleMavicaSkills?.canReviveWithElixir?.(unit)")
   && has(f.targeting, "window.DemonCastleMavicaSkills?.canReviveWithElixir?.(u) !== false")
   && has(f.effects, "if (!S.canReviveWithElixir?.(target)) return false;")
   && !has(f.ai, ".find(u => u && u.hp <= 0 && u.uid !== actor.uid);"));
 check("A3 629 公告结构 / 三处记忆 / catalog 登记 / 475 计数动态同步 / 版本戳互校 / 实机清单",
   snap.noticeShapeOK && snap.noticeCleanOK
-  && has(f.notice, 'badge: "2026.12.22"')
+  && (() => { const m = f.notice.match(/const latest = \{ iso: "(\d{4}-\d{2}-\d{2})", label: "([^"]+)", badge: "([\d.]+)" \}/); return !!m && f.recent.includes(`title: "${m[2]} · 今日更新`) && m[3] === m[1].replace(/-/g, "."); })()
   && has(f.agents, "629 再次复查玛薇卡") && has(f.diary, "## §629")
   && has(f.english, "629 canon")
   && ["check-629-mavica-recheck.js", "check-629-injects.js",

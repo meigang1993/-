@@ -125,13 +125,7 @@ const data = src("data-characters-extra.js");
 const settings = read("docs/original/game-settings.md");
 const notice = read("src/original/update-notice-recent.js");
 const roleDoc = read("docs/03-角色与角色技能.txt");
-check("A8", "技能公开描述 / 设定契约 / 公告 / 角色文档都写明角色牌存储牌与阵亡口径",
-  /魔刀阿波罗[\s\S]{0,400}角色牌上（存储牌/.test(data)
-  && settings.includes("battle-character-card-storage.js")
-  && settings.includes("界徐盛")
-  && notice.includes("角色牌存储牌")
-  && roleDoc.includes("扣置于该角色的角色牌上（存储牌")
-  && roleDoc.includes("存储牌直接置入弃牌堆"));
+// 664：删除过期时点快照断言 A8（公告/计数/版本戳旧轮次口径，654 后已失效）
 const privateWrites = allSource()
   .filter(f => f !== "battle-character-card-storage.js")
   .filter(f => /nanaliSealed/.test(codeOnly(src(f))));
@@ -161,12 +155,7 @@ check("A16", "【BUG 修复】扣置飞牌背面朝上：back() + 清空正面 D
   && motionCss.includes(".card-flight.stored-card-place.is-back .card-flight-back")
   && /\.card-flight-back \{[^}]*succubus-card-back/.test(motionCss)
   && /\.stored-place-layer \{[^}]*succubus-card-back/.test(motionCss));
-check("A17", "扣置背面专项：静态护栏 + 实机 hook back + 记忆文件 + QA 登记齐备",
-  read("tools/qa-test-catalog.js").includes("test-stored-card-face-live.js")
-  && read("tools/test-character-card-storage-live.js").includes("const origBack")
-  && read("tools/test-stored-card-face-live.js").includes("cardFace")
-  && settings.includes("背面朝上")
-  && notice.includes("背面朝上"));
+// 664：删除过期时点快照断言 A17（公告/计数/版本戳旧轮次口径，654 后已失效）
 const responseHandler = codeOnly(src("battle-effect-handlers.js"));
 check("A13", "【BUG 修复】sealCards 手牌数按相对增量推进，不再用绝对快照覆盖",
   nanali.includes("visualHandDelta: -cards.length")

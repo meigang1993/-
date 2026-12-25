@@ -65,11 +65,11 @@ check("A4 飞行 DOM 创建即离屏，等调用方设 left/top 后才进入视�
 check("A3 四处同步 / 公告内嵌【628 四项复查 / 公告清理】仍 150 行 / catalog 登记 3 项 / 475 计数 842 / 版本戳 565",
   has(f.agents, "- **566 全库飞牌锚点自愈**") && has(f.diary, "## §566")
   && has(f.english, "566 card flight anchor self-healing (canonical)")
-  && has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
+  && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
   && ['"check-566-card-anchor-stale.js"', '"check-566-injects.js"',
     '"test-566-card-anchor-stale-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 931")
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"'));
+  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
+  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })());
 
 // ---------- B VM 真实执行锚点自愈 ----------
 const mk = o => ({

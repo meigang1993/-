@@ -57,7 +57,7 @@ const check = (name, ok, detail = "") => {
   check("列表内容可滚动", info.scrollH > info.listH + 100,
     `scrollH=${info.scrollH} listH=${info.listH}`);
   check("首期条目在列表内且可见（628 仅一条最新内容 + 规则章节）",
-    /2026年12月22日/.test(info.firstSection) && /【628 四项复查/.test(info.firstSection)
+    /2026年12月22日/.test(info.firstSection) && (info.firstSection.match(/title: "/g) || []).length === 1 && info.firstSection.includes("window.UpdateNoticeRecent = [{ title:")
     && info.sectionCount > 3 && !/【450 鬼舞辻无零】/.test(info.firstSection),
     `sections=${info.sectionCount} first=${info.firstSection.slice(0, 60)}`);
 

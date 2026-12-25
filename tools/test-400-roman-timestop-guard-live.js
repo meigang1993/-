@@ -32,8 +32,8 @@ const check = (name, ok, extra) => {
         first: A[0]?.title, firstItems: A[0]?.items?.length || 0,
         second: A[1]?.title,
         firstText: (A[0]?.items || []).join(" | "),
-        secondHasRoman: (A[1]?.items || []).join("").includes("【628 四项复查 / 公告清理】"),
-        thirdHasRoman: (A[2]?.items || []).join("").includes("【628 四项复查 / 公告清理】"),
+        secondHasRoman: (A[1]?.items || [])(.join("").match(/title: "/g) || []).length === 1,
+        thirdHasRoman: (A[2]?.items || [])(.join("").match(/title: "/g) || []).length === 1,
         h3: h3.slice(0, 3), footer: (html.match(/<time[^>]*>[^<]*<\\/time>/) || [])[0] || "",
         hallBadge: document.body.innerText.includes("2026.12.11") };
     })()`);

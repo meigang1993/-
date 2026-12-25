@@ -210,9 +210,10 @@ async function unlockChain() {
         const first = { hp: E.hp, myHp: IV.hp, atk: IV.stats.attack,
           mag: IV.stats.magic,
           hand: IV.hand.length, foeHand: E.hand.length, used: !!IV.usedIvandiDuel,
-          // 464：摸牌提前到拼杀之前，战报不再是「结算完毕：…摸1张牌」。
-          drawLog: /文武决斗发动，拼杀前各摸一张：[^。]+。/.test(log1),
-          preDrawLog: /文武决斗发动，拼杀前各摸一张/.test(log1),
+          // 666：摸牌回到虚拟牌结算之后，不再有「拼杀前各摸一张」。
+          drawLog: /文武决斗结算完毕，双方各摸一张：[^。]+。/.test(log1),
+          noPreDrawLog: !/拼杀前各摸一张/.test(log1),
+          noDiscardLog: !/弃置所有手牌/.test(log1),
           growthLineLog: /发动技能【文武双全】/.test(log1) };
         let replay = null;
         if (opt.replay) {
@@ -1055,14 +1056,14 @@ async function unlockChain() {
       R.grey.equal?.usable === false
       && /红色牌与黑色牌数量相等/.test(R.grey.equal?.reason || "")
       && R.grey.empty?.usable === false
-      && /没有手牌可以弃置/.test(R.grey.empty?.reason || "")
+      && /没有手牌/.test(R.grey.empty?.reason || "")
       && R.grey.red?.usable === true, R.grey);
 
-    check("A4 文武决斗结算：弃置全部 3 张手牌（入堆 1 次）、双方各摸 1 张、虚拟牌载荷正确",
+    check("A4 文武决斗结算：不弃牌（3 张手牌保留、弃牌堆零写入）、结算完毕后各摸 1 张、虚拟牌载荷正确",
       R.duel.ok === true && R.duel.err === ""
       && R.duel.used === true
-      && R.duel.handLeft === 0 && R.duel.putCalls === 1
-      && R.duel.logs.some(t => /弃置所有手牌（3张：红2／黑1）/.test(t))
+      && R.duel.handLeft === 3 && R.duel.putCalls === 0
+      && !R.duel.logs.some(t => /弃置所有手牌/.test(t))
       && R.duel.draws.length === 2
       && R.duel.draws[0].uid === "iva" && R.duel.draws[0].n === 1
       && R.duel.draws[1].uid === "ene" && R.duel.draws[1].n === 1
@@ -1074,17 +1075,17 @@ async function unlockChain() {
       && R.duel.captured?.from === "iva" && R.duel.captured?.to === "ene"
       && R.duel.lines === 1
       && R.duel.logs.some(t => /发动文武决斗/.test(t))
-      && R.duel.logs.some(t => /文武决斗发动，拼杀前各摸一张：伊万迪摸1张牌，敌A摸1张牌/.test(t))
-      && R.duel.logs.findIndex(t => /文武决斗发动，拼杀前各摸一张/.test(t))
-        < R.duel.logs.findIndex(t => /文武决斗结算完毕/.test(t)), R.duel);
+      && R.duel.logs.some(t => /文武决斗结算完毕，双方各摸一张：伊万迪摸1张牌，敌A摸1张牌/.test(t))
+      && R.duel.logs.findIndex(t => /文武决斗结算完毕，双方各摸一张/.test(t))
+        > R.duel.logs.findIndex(t => /发动文武决斗/.test(t)), R.duel);
 
-    check("A5 真实 publish useCard 链：虚拟【与我一战】造成伤害 → 成长 + 重置 + 拼杀前摸牌 + 同回合连发",
+    check("A5 真实 publish useCard 链：虚拟【与我一战】造成伤害 → 成长 + 重置 + 结算后摸牌 + 同回合连发",
       R.liveDuel.played !== false && R.liveDuel.err === ""
       && R.liveDuel.log.includes("发动文武双全")
       && /重置【文武决斗】的使用次数/.test(R.liveDuel.log)
       && R.liveDuel.used === false
       && R.liveDuel.drawLog === true
-      && R.liveDuel.hand === 1   // 464：弃尽手牌后拼杀前各摸 1 张，手牌只剩这 1 张
+      && R.liveDuel.hand === 3   // 666：不弃牌，牌堆空时结算后摸不到牌
       && R.liveDuel.hp < R.liveDuel.before.hp
       && R.liveDuel.atk > R.liveDuel.before.atk
       && R.liveDuel.replay?.played !== false && R.liveDuel.replay?.err === ""
@@ -1134,9 +1135,9 @@ async function unlockChain() {
 
     // 464 用户口径「先摸再拼」：摸牌已提前到 useCard 之前，弃置的牌经
     // reshuffle 洗回牌堆后能立刻摸回来参与拼杀，463 稿「100% 反噬」不再成立。
-    check("A9 先摸再拼：弃置牌洗回后我方有杀可拼、拼杀获胜、敌方掉血、重置次数",
+    check("A9 666 结算后摸牌：我方有杀可拼、拼杀获胜、敌方掉血、重置次数",
       R.clashWin.played !== false && R.clashWin.err === ""
-      && /文武决斗发动，拼杀前各摸一张/.test(R.clashWin.log || "")
+      && /文武决斗结算完毕，双方各摸一张/.test(R.clashWin.log || "")
       && /在与我一战中打出/.test(R.clashWin.log || "")
       && R.clashWin.hp < R.clashWin.before.hp
       && R.clashWin.myHp === R.clashWin.before.myHp
@@ -1147,7 +1148,7 @@ async function unlockChain() {
     check("A10 拼杀胜负与重置次数严格一致：敌方挨打必重置、我方挨打必不重置",
       R.clashLose.played !== false && R.clashLose.err === ""
       && R.clashLose.drawLog === true
-      && /文武决斗发动，拼杀前各摸一张/.test(R.clashLose.log || "")
+      && /文武决斗结算完毕，双方各摸一张/.test(R.clashLose.log || "")
       && (R.clashLose.hp < R.clashLose.before.hp
         ? R.clashLose.used === false
           && /重置【文武决斗】的使用次数/.test(R.clashLose.log || "")
@@ -1162,18 +1163,20 @@ async function unlockChain() {
       && R.armorHit.drawLog === true
       && R.armorHit.hp === R.armorHit.before.hp, R.armorHit);
 
-    const WANT_TEXT = "出牌阶段限一次，你可以弃置所有手牌，视为对一名敌方角色使用一张虚拟牌。"
-      + "若你弃置的红色牌与黑色牌数量相等，此技能无法发动。"
+    const WANT_TEXT = "出牌阶段限一次，若你手牌数是全场最多，你可以视为对一名敌方角色使用一张虚拟牌。"
+      + "若你红色牌与黑色牌数量相等，此技能无法发动。"
       + "若红色牌较多，视为对其使用一张虚拟【与我一战】；若黑色牌较多，视为对其使用一张虚拟【魔法对决】。"
-      + "发动时你与目标角色各摸一张牌，再以此虚拟牌拼杀。"
+      + "此虚拟牌结算完毕后，你与目标角色各摸一张牌。"
       + "若你以此技能对敌方角色造成伤害（包含拼杀获胜造成的伤害），重置此技能的使用次数。";
-    check("A12 技能描述按 463 三次重做稿 + 464 先摸再拼 + 468 去标签逐字落库；三处文案在位",
+    check("A12 技能描述按 666 四次重做稿 + 468 去标签逐字落库；三处文案在位",
       own.text === WANT_TEXT
-      && /弃置所有手牌/.test(own.text || "")
-      && /弃置所有手牌/.test(own.cardText || "")
-      && /弃置所有手牌/.test(own.evaluation || "")
-      && /各摸一张牌/.test(own.text || "")
-      && /各摸一张牌/.test(own.cardText || "")
+      && /若你手牌数是全场最多/.test(own.text || "")
+      && !/弃置所有手牌/.test(own.text || "")
+      && /手牌数为全场最多/.test(own.cardText || "")
+      && !/弃置/.test(own.cardText || "")
+      && /不再弃置手牌/.test(own.evaluation || "")
+      && /结算完毕后/.test(own.text || "")
+      && /结算完毕后/.test(own.cardText || "")
       && /重置此技能的使用次数/.test(own.cardText || ""),
       { text: own.text, cardText: own.cardText });
 
@@ -1187,13 +1190,13 @@ async function unlockChain() {
       && !/摸0张牌/.test(R.boundary.sealed.log || "")
       && R.boundary.sealed.draws.length === 2, R.boundary.sealed);
 
-    check("A16 useCard 返回 false：摸牌已前置不返还、不消耗次数、显式失败收口",
+    check("A16 useCard 返回 false：不弃牌、不摸牌、不消耗次数、显式失败收口",
       R.boundary.useCardFalse.ok === false
       && R.boundary.useCardFalse.used === false
-      && R.boundary.useCardFalse.draws.length === 2   // 464：摸牌在 useCard 之前完成
+      && R.boundary.useCardFalse.draws.length === 0   // 666：摸牌在 useCard 之后，失败不摸
       && /未能结算.*不消耗使用次数/.test(R.boundary.useCardFalse.log || "")
-      && /拼杀前摸到的牌保留/.test(R.boundary.useCardFalse.log || "")
-      && !/不摸牌、不消耗/.test(R.boundary.useCardFalse.log || ""),
+      && /手牌不弃置、双方不摸牌/.test(R.boundary.useCardFalse.log || "")
+      && !/拼杀前各摸一张/.test(R.boundary.useCardFalse.log || ""),
       R.boundary.useCardFalse);
 
     check("A17 虚拟牌生成失败：不吞掉本回合一次机会、写出未发动战报",
@@ -1202,20 +1205,21 @@ async function unlockChain() {
       && /文武决斗未发动/.test(R.boundary.fromEntityNull.log || ""),
       R.boundary.fromEntityNull);
 
-    check("A18 464 先摸再拼：摸牌时双方均存活，阵亡发生在拼杀里、不再给死者补摸",
+    check("A18 666 结算后摸牌：阵亡者不补摸，存活者各摸 1 张",
       R.death.foeDies.foeHand === 0
-      && /文武决斗发动，拼杀前各摸一张/.test(R.death.foeDies.log || "")
-      && !/已阵亡不摸牌/.test(R.death.foeDies.log || "")
-      && R.death.selfDies.hand === 0
-      && /文武决斗发动，拼杀前各摸一张/.test(R.death.selfDies.log || "")
+      && /文武决斗结算完毕，双方各摸一张/.test(R.death.foeDies.log || "")
+      && /已阵亡不摸牌/.test(R.death.foeDies.log || "")
+      && R.death.selfDies.hand >= 3
+      && /文武决斗结算完毕，双方各摸一张/.test(R.death.selfDies.log || "")
       && !/已阵亡不摸牌/.test(R.death.selfDies.log || ""),
       R.death);
 
-    check("A19 拼杀前摸的牌带 _pendingDraw 可立即参与拼杀；红黑判据仍计入 pending 牌",
+    check("A19 _pendingDraw 计入红黑与手牌数；结算后补摸的牌进入下次连发判据",
       R.linkage.eqCan === false && R.linkage.newCan === true
       && R.linkage.newRed === 2 && R.linkage.newBlack === 1
-      // 摸到的牌已在拼杀里打出，故真实手牌为空、真实判据不可发动
-      && R.linkage.myHand === 0 && R.linkage.realCan === false,
+      // 666：不弃牌，结算后摸到的牌带 _pendingDraw 留在手牌里
+      && R.linkage.myHand === 4 && R.linkage.pending === 1
+      && R.linkage.realCan === true,
       R.linkage);
 
     check("A20 红多/黑多两种决斗：成长归属与拼杀胜负严格一致，挨打不反向成长",
@@ -1224,21 +1228,20 @@ async function unlockChain() {
         const win = x.hp < x.before.hp;
         const lose = x.myHp < x.before.myHp;
         return x.err === ""
-          && /文武决斗发动，拼杀前各摸一张/.test(x.log || "")
+          && /文武决斗结算完毕，双方各摸一张/.test(x.log || "")
           && (win ? /发动文武双全/.test(x.log || "")
             : lose && !/发动文武双全/.test(x.log || ""))
           && (!lose || (x.atk === x.before.atk && x.mag === x.before.mag));
       }), R.clashLoseGrowth);
 
-    check("A21 battle.locked 吞掉虚拟牌：摸牌已前置不返还、不吞次数、写「本次发动取消」",
+    check("A21 battle.locked 吞掉虚拟牌：不弃牌、不摸牌、不吞次数、写「本次发动取消」",
       R.lockedInner.ok === false && R.lockedInner.err === ""
-      && R.lockedInner.used === false && R.lockedInner.draws.length === 2
+      && R.lockedInner.used === false && R.lockedInner.draws.length === 0
       && /本次发动取消，不消耗使用次数/.test(R.lockedInner.log || "")
-      && /拼杀前摸到的牌保留/.test(R.lockedInner.log || "")
-      && /弃置所有手牌/.test(R.lockedInner.log || "")
-      && /已弃置的手牌不返还/.test(R.lockedInner.log || "")
+      && /手牌不弃置、双方不摸牌/.test(R.lockedInner.log || "")
+      && !/弃置所有手牌/.test(R.lockedInner.log || "")
       && !/文武决斗结算完毕/.test(R.lockedInner.log || "")
-      && !/不摸牌、不消耗/.test(R.lockedInner.log || ""),
+      && !/拼杀前各摸一张/.test(R.lockedInner.log || ""),
       R.lockedInner);
 
     check("A22 失败路径清掉「文武决斗」字幕，不残留假发动提示",
@@ -1275,7 +1278,7 @@ async function unlockChain() {
 
     check("A25 吸魔邪眼转交摸牌：按实际到手数写战报，不虚报「摸1张牌」",
       R.redirect.ok === true && R.redirect.err === ""
-      && R.redirect.myHand === 0   // 463：弃尽手牌 + 摸到的牌被转交
+      && R.redirect.myHand === 3   // 666：不弃牌，摸到的牌被转交
       && /伊万迪未能摸牌（摸到的牌被吸魔邪眼转交）/.test(R.redirect.log || "")
       && !/伊万迪摸1张牌/.test(R.redirect.log || "")
       && /吸魔邪眼转交给敌A/.test(R.redirect.log || "")
@@ -1291,8 +1294,8 @@ async function unlockChain() {
     check("A27 真实 DOM 点击链：技能按钮 → 选中【文武决斗】→ 点敌方 → 发动 / 伤害 / 成长 / 重置",
       DOM.btnCount >= 1 && DOM.foeCount >= 1 && DOM.err === ""
       && DOM.selected.name === "文武决斗" && DOM.selected.ivandi === true
-      && DOM.foeHp === 196 && DOM.attack === 5 && DOM.hand === 1
-      && /弃置所有手牌（3张：红2／黑1）/.test(DOM.log || "")
+      && DOM.foeHp === 196 && DOM.attack === 5 && DOM.hand === 3
+      && /手牌红2张／黑1张/.test(DOM.log || "")
       && /与我一战对敌A造成4伤害/.test(DOM.log || "")
       && /重置【文武决斗】的使用次数/.test(DOM.log || "")
       && /文武决斗结算完毕/.test(DOM.log || ""),

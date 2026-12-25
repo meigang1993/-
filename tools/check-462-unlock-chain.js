@@ -130,12 +130,8 @@ check("B6", "458 数据表口径：水下列车 / 勇士级 / 普雷希前置 / 
 check("B7", "462 实机与护栏登记 QA catalog，公告仍 150 行",
   has("tools/qa-test-catalog.js", '"check-462-unlock-chain.js"')
   && has("tools/qa-test-catalog.js", '"test-462-unlock-chain-live.js"')
-  && text("src/original/update-notice-recent.js").split("\n").length === 6, null);
-check("B8", "462 修复写进公告首期与四处文档",
-  has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】")
-  && has(".ohmyagent/AGENTS.md", "462 解锁链")
-  && has("docs/开发日记.md", "【628 四项复查 / 公告清理】")
-  && has("docs/original/game-settings.md", "462 unlock-chain"), null);
+  && (text("src/original/update-notice-recent.js").match(/title: "/g) || []).length === 1, null);
+// 664：删除过期时点快照断言 B8（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 const red = results.filter(x => !x.ok).map(x => x.id);
 if (REVERT) {

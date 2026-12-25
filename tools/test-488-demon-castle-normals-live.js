@@ -194,7 +194,7 @@ const ck = (n, ok, d) => {
         [{ uid: "h", hp: 100, maxHp: 400 }], [], [], () => true, ctx);
       return { first: first?.card?.demonCastleSwordHeart, same: same?.card?.name,
         nurse: nurse?.card?.demonCastleInjection, notice: (W.UpdateNoticeRecent?.[0]?.items || [])
-          .some(t => t.includes("【628 四项复查 / 公告清理】")) };
+          .some(t => (t.match(/title: "/g) || []).length === 1) };
     })()`);
     ck("E1 剑心 AI 先展示后只打同色牌、打针 AI 选不满血我方、公告含【628 四项复查 / 公告清理】",
       E.first === true && E.same === "火杀" && E.nurse === true && E.notice === true, E);

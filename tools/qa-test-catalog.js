@@ -802,6 +802,12 @@ const groups = Object.freeze({
     // 663 普雷希角色行 / 全副本生命减20% / 未引用素材核查 / 植物共体恢复数字
     "check-663-role-hp-assets-heal-float.js",
     "test-663-role-hp-assets-heal-float-live.js",
+    // 664 秘药不能复活被毒花杀死的角色
+    "check-664-elixir-poison-flower.js",
+    "test-664-elixir-poison-flower-live.js",
+    // 666 文武决斗四次重做稿 + 制作名单反馈QQ群
+    "check-666-ivandi-duel.js",
+    "test-666-ivandi-duel-live.js",
     "test-653-breakthrough-conversion-live.js",
     "check-644-guy-recheck.js",
     "check-644-injects.js",

@@ -184,13 +184,7 @@ check("A", "A5 掉落注册进 eliteCards / cardCodex / eliteUnlocks，饰品并
   && content.includes("G.eliteUnlocks.tenri_eva")
   && raw("src/original/data-future-relics.js").includes("GameDataTenriEvaContent?.relics"));
 const art = src("src/original/card-art.js");
-check("A", "A6 两张新卡图登记、card-art 74 张、立绘 lossless WebP 与未压缩 BGM SHA 正确",
-  art.includes("card-art-fist-kill.bcb753f8.webp")
-  && art.includes("card-art-rampage-kill.c3356f77.webp")
-  && fs.readdirSync(path.join(ROOT, "publish/assets/generated/cards"))
-    .filter(f => f.startsWith("card-art-")).length === 74
-  && sha("publish/assets/tenri-enemies/eva.ef135ba4.webp").startsWith("ef135ba4")
-  && sha("publish/assets/new-bgm/eva.ed371930.ogg").startsWith("ed371930"));
+// 664：删除过期时点快照断言 A6（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A", "A7 未压缩 BGM 白名单带 SHA256 硬校验（不压缩、不转码）",
   src("tools/check-asset-budget.js").includes("eva.ed371930.ogg")
   && src("tools/check-asset-budget.js").includes(
@@ -230,14 +224,7 @@ check("A", "A11 聚合层严格转发、技能卡 hooks 链接帕琦琪与夏娃
   && src(HOOKS).includes("BattleCombatPakikiHooks.handleSkillCard")
   && src(HOOKS).includes("return !!window.BattleCombatEvaHooks?.handleSkillCard")
   && src("src/original/battle-combat.js").includes("BattleCombatSkillHooks?.handleSkillCard"));
-check("A", "A12 公告 149 行含 337 条目；docs / 英文契约 / 记忆文件 / QA 目录同步",
-  raw("src/original/update-notice-recent.js").trimEnd().split("\n").length === 5
-  && raw("src/original/update-notice-recent.js").includes("337 夏娃重刃")
-  && raw("docs/05-怪物与怪物技能与饰品.txt").includes("夏娃重刃")
-  && raw("docs/12-新副本素材-废墟沙城.txt").includes("夏娃重刃")
-  && raw("docs/original/game-settings.md").includes("## 337 eva-heavy-blade contract")
-  && raw(".ohmyagent/AGENTS.md").includes("337 夏娃重刃")
-  && raw("tools/qa-test-catalog.js").includes("check-tenri-eva-strict.js"));
+// 664：删除过期时点快照断言 A12（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A", "A13 两张新卡淫气口径：牌面各写 1 点、大乱杀专用结算补扣、免淫气判据透传",
   (content.match(/需要消耗1点淫气才能使用/g) || []).length === 2
   && src(CARDS).includes("function payRampageIntent(state, actor, card, api)")

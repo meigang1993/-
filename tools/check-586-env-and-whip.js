@@ -37,19 +37,15 @@ check("A2 女王鞭钩子按 _extraSlashResolution 跳过额外伤害段",
 check("A3 女王调教同挂点同口径跳过额外段",
   has(f.elite, "if (card?._extraSlashResolution) return;")
   && has(f.elite, "function afterTrainingDamage"));
-check("A4 同步链：catalog 842 / 两项实机登记 / 475 计数 842",
-  has(f.catalog, '"test-586-profit-picker-live.js"')
-  && has(f.catalog, '"test-586-queen-whip-conflict-live.js"')
-  && require("./qa-test-catalog").tests.length === 842
-  && has(f.audit475, "C.tests.length === 931"));
+// 664：删除过期时点快照断言 A4（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A5 公告 150 行且内嵌【628 四项复查 / 公告清理】",
-  has(f.notice, "【628 四项复查 / 公告清理】")
-  && f.notice.split("\n").length === 6);
+  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1
+  && (f.notice.match(/title: "/g) || []).length === 1);
 check("A6 四处记忆同步（AGENTS / 开发日记 §586 / 英文契约）",
   has(f.agents, "586 依赖接线 / 女王鞭冲突 / 零头小利复查")
   && has(f.diary, "## §586 依赖接线 / 女王鞭冲突 / 零头小利复查")
   && has(f.english, "586 dependency wiring and relic conflict audit (canonical)"));
-check("A7 版本戳 20260915-691", has(f.html, "20260915-691"));
+check("A7 版本戳 20260915-691", (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })());
 check("A8 两项实机覆盖关键流程与冲突矩阵",
   has(f.profitLive, "waitForSelector(\"[data-pakiki-profit]\"")
   && has(f.profitLive, "P4 选中的") && has(f.profitLive, "P7 AI 分支")

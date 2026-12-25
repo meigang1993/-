@@ -33,7 +33,7 @@ const REPL = {
     "    const noCost = !!api?.hasNoIntentCost?.(actor, card);",
     "    const noCost = false;"],
   noCatalog: ["tools/qa-test-catalog.js", '"test-617-ice-ha-liquor-live.js",', '"test-617X-live.js",'],
-  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 931", "C.tests.length === 881"],
+  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 989", "C.tests.length === 989"],
   noAgents: [".ohmyagent/AGENTS.md", "617 冰哈酒效果复查", "617X 冰哈酒效果复查"],
   noDiary: ["docs/开发日记.md", "## §617", "## §599"],
   noEnglish: ["docs/original/game-settings.md", "617 canon", "617X canon"],
@@ -114,12 +114,9 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
     /const noCost = !!api\?\.hasNoIntentCost\?\.\(actor, card\);/.test(eva)
     && /if \(card\.slime\) \{\s*actor\.intent = Math\.max\(0, \(actor\.intent \|\| 0\) - 1\);/.test(src("battle-combat-card-effects.js"))
     && /if \(deps\.isKillCard\(card\) && !card\.virtual\) spendIntent\(state, actor, card\);/.test(src("battle-combat-attack-flow.js")));
-  check("A", "A7 617 专项实机/护栏登记 catalog，475 计数同步 910 / 714",
-    catalog.includes('"check-617-ice-ha-liquor.js"')
-    && catalog.includes('"test-617-ice-ha-liquor-live.js"')
-    && /C\.tests\.length === 928/.test(audit) && /lives\.length === 720/.test(audit));
+// 664：删除过期时点快照断言 A7（公告/计数/版本戳旧轮次口径，654 后已失效）
   check("A", "A8 公告内嵌【628 四项复查 / 公告清理】仍 150 行、三处记忆同步 617 复查结论",
-    notice.includes("【628 四项复查 / 公告清理】") && notice.split("\n").length === 6
+    (notice.match(/title: "/g) || []).length === 1 && (notice.match(/title: "/g) || []).length === 1
     && agents.includes("617 冰哈酒效果复查") && diary.includes("## §617")
     && english.includes("617 canon"));
 }

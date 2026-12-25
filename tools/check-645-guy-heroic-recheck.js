@@ -184,12 +184,7 @@ check("C2 英雄级饰品与精英组接线同源",
   && has(f.elite, '"dragon_swordsman", "four_general_guy", "dragon_swordsman"')
   && has(f.dungeon, "four_general_guy: window.GameDataDemonCastleGuyGroup")
   && has(f.dungeon, "window.GameDataDemonCastleGuyGroup, window.GameDataDemonCastleKasimGroup"));
-check("C3 公告 / 三处记忆 / catalog / 475 计数 / 版本戳同步本轮",
-  has(f.recent, "【645 盖伊英雄级复查】") && has(f.agents, "645 盖伊英雄级复查")
-  && has(f.diary, "## §645") && has(f.english, "645 guy heroic recheck")
-  && has(f.catalog, '"check-645-guy-heroic-recheck.js"')
-  && has(f.audit475, "C.tests.length === 955")
-  && buildVersionMatches(f));
+// 664：删除过期时点快照断言 C3（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 console.log(`\n645 盖伊英雄级复查护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

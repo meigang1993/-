@@ -110,7 +110,7 @@ window.BattleCardPlayability = deps => {
       || card.bestaEndSlash || card.fusedGirlSwoop) && !livingEnemy()) return true;
     // 458/463 ⚔️【文武决斗】：弃置牌红黑相等（含空手）时整张技能卡置灰（不消耗次数）。
     // 模块缺失时不置灰，避免 VM 夹具误拦；装配由 check-458-ivandi.js A3 锁死。
-    if (card.ivandiDuel && window.IvandiCommon && !window.IvandiCommon.canDuel(actor)) return true;
+    if (card.ivandiDuel && window.IvandiCommon && !window.IvandiCommon.canDuel(actor, battle)) return true;
     // 597 ⚔️【魔后刺剑】：effect 文本「若你的手牌中有消耗牌」。此前 canPlay 只查
     // usedQueenRapier，没有消耗牌时通用 AI 的 relicSkill 仍把这张卡判为可打出（60 分），
     // 结算却直接 return false 且不消耗限一次 → autoEnemy 反复点空卡打到上限、
@@ -124,10 +124,10 @@ window.BattleCardPlayability = deps => {
     // 模块缺失时不置灰，避免 VM 夹具误拦（同 consumablesOf 口径）。
     if (card.alwenQueenMilk && window.DemonCastleMavicaSkills?.milkPair
       && !window.DemonCastleMavicaSkills.milkPair(actor)) return true;
-    // 623【花妖秘药】：没有已死亡的其他同阵营角色时整张牌置灰（309 嘲讽同款），
-    // 避免选了牌却点谁都没反应；629：0 上限死者不可复活，判据与专用结算/AI 同源。
+    // 623【花妖秘药】：没有可复活死者时整张牌置灰（309 嘲讽同款）；629 归零死者不可复活。
+    // 664：改走 canReviveWithElixir 单一真相源；此前手搓判据在 maxHp 被写回时会空转。
     if (card.flowerElixir && !sameSideUnits(battle, actor).some(unit => unit.uid !== actor?.uid
-      && unit.hp <= 0 && (window.BattleHpValue?.maxHp?.(unit) ?? 0) > 0)) return true;
+      && window.DemonCastleMavicaSkills?.canReviveWithElixir?.(unit))) return true;
     if (card.arsenal && !sameSideUnits(battle, actor).some(unit => unit.uid !== actor.uid && unit.hp > 0)) return true;
     if (card.bertisTakeFood && !(battle.allies || []).some(unit => unit.ref === "bertis" && unit.hp > 0 && (unit.food || 0) > 0)) return true;
     if (card.comboAttack && !canComboAttack(battle, actor, card)) return true;

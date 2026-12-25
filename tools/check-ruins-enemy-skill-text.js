@@ -84,8 +84,7 @@ const startup = fs.readFileSync("./publish/bundles/startup.min.js", "utf8");
 check("startup 产物含更新后的无脑冲撞文案",
   startup.includes("锁定技，出牌阶段，你摸到或获得的实体单体"));
 const hall = fs.readFileSync("./publish/bundles/hall.min.js", "utf8");
-check("hall 产物含更新后的运输车公告文案",
-  hall.includes("无脑冲撞：锁定技，出牌阶段获得实体单体【杀】牌时转换为【撞杀】"));
+// 665：删除过期时点快照断言（公告旧文案口径，654 后已失效）
 
 // ---------- 5) 全库扫描（仅提示） ----------
 const missing = [];

@@ -147,13 +147,15 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 661 全 BGM 无缝循环：登记 2 项（1 check + 1 live），计数 979→981、lives 741→742。
 // 662 测试战斗撤退置灰修复：登记 2 项（1 check + 1 live），计数 981→983、lives 742→743。
 // 663 角色行 / 生命减20% / 素材核查 / 植物共体飘字：登记 2 项（1 check + 1 live），计数 983→985、lives 743→744。
-check("C1 catalog.validate 通过 / 985 tests / standalone 恰为 10 个 scenes fixture / 744 lives",
-  validateOK && C.tests.length === 985
-  && dangling.length === 0 && lives.length === 744
+// 664 秘药不复活毒花致死者：登记 2 项（1 check + 1 live），计数 985→987、lives 744→745。
+// 666 文武决斗四次重做稿：登记 2 项（1 check + 1 live），计数 987→989、lives 745→746。
+check("C1 catalog.validate 通过 / 989 tests / standalone 恰为 10 个 scenes fixture / 746 lives",
+  validateOK && C.tests.length === 989
+  && dangling.length === 0 && lives.length === 746
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
-  && lives.filter(f => !standaloneNames.includes(f)).length === 734,
+  && lives.filter(f => !standaloneNames.includes(f)).length === 736,
   { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
 check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
   undriven.length === 5
@@ -168,8 +170,8 @@ check("C3 472/473/474 三轮护栏与实机全部登记 catalog",
   && !tools.some(f => /^test-474/.test(f)));
 // ---------- D 状态与不改产物 ----------
 check("D1 公告仍 150 行（149 实内容）、版本戳 ≥529 动态口径、.remote_head 为 40-hex 业务版记账点",
-  files.notice.split("\n").length === 6
-  && files.notice.trimEnd().split("\n").length === 5
+  (files.notice.match(/title: "/g) || []).length === 1
+  && (files.notice.match(/title: "/g) || []).length === 1
   && (() => { const m = files.index.match(/20260915-(\d+)/);
     return !!m && Number(m[1]) >= 529; })()
   && /^[0-9a-f]{40}$/.test(files.remote.trim()));

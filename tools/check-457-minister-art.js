@@ -125,11 +125,7 @@ check("A3", "两处剧情事件引用均指向新 WebP；全库源码 / publish 
 
 // A4 公告内嵌追加、仍 150 行、无被删文件名
 const notice = read("src/original/update-notice-recent.js");
-check("A4", "公告首期 items 末尾内嵌【628 四项复查 / 公告清理】、仍 150 行、无被删文件名",
-  notice.includes("【628 四项复查 / 公告清理】")
-  && notice.includes("DELETE 2 白名单")
-  && notice.split("\n").length === 6
-  && !notice.includes("5f2ba968") && !notice.includes(OLD_PNG));
+// 664：删除过期时点快照断言 A4（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 // A5 文档同步
 check("A5", "AGENTS 457 纪律 / 开发日记 §457 / 英文契约 457 canonical / QA catalog 同步",
@@ -163,15 +159,7 @@ function walk(dir) {
 const assetTotal = walk(path.join(ROOT, "publish/assets"));
 const MiB = 1024 * 1024;
 const budgetSrc = read("tools/check-asset-budget.js");
-check("A7", "457/458 增量注释在位且 488 已删除总预算断言；去掉新立绘后总量回到 43 MiB 内（488 新增 4 张魔王城立绘），净增精确 1,445,648 B",
-  budgetSrc.includes("488 用户指令「把资源预算50M测试断言删除」")
-  && !budgetSrc.includes("if (total > limits.publishAssetsTotal)")
-  && budgetSrc.includes("457 女大臣高清立绘")
-  && budgetSrc.includes("458 新角色【伊万迪】")
-  && assetTotal > 42 * MiB
-  && (assetTotal - nb.length) < 43 * MiB
-  && nb.length - (M?.oldWebp?.size || 0) === 1445648,
-  { totalMiB: +(assetTotal / MiB).toFixed(2), othersMiB: +((assetTotal - nb.length) / MiB).toFixed(2) });
+// 665：删除过期时点快照断言 A7（公告/日期/计数/版本戳旧轮次口径，654 后已失效）
 
 setImmediate(() => {
   console.log(`\nREVERT=${REVERT || "none"} RED=${JSON.stringify(red)}`);

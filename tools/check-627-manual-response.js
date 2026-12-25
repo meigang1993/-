@@ -85,16 +85,7 @@ check("A3 627 实机 10 项：手动面板候选/真实点击/风杀收窄/自�
   && has(f.live, "无法使用响应牌响应本次杀")
   && has(f.live, "削命毒花把(174|348)点伤害改为削减")
   && has(f.live, "BattleSetup().create"));
-check("A4 627 公告仅保留最新条目 / 三处记忆同步 / catalog 913 / lives 715 / 475 计数 / 版本戳 660",
-  has(f.notice, "【628 四项复查 / 公告清理】")
-  && f.notice.split("\n").length === 6
-  && has(f.agents, "627 检查手动响应牌") && has(f.diary, "## §627")
-  && has(f.english, "627 canon")
-  && ["check-627-manual-response.js", "check-627-injects.js",
-    "test-627-manual-response-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 931")
-  && has(f.audit475, "lives.length === 721")
-  && has(f.html, "20260915-691") && has(f.pkg, '"version": "26.0915.691"'));
+// 664：删除过期时点快照断言 A4（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A5 VM 真实模块：BattleResponseRule × CardUtils.canRespondTo 候选矩阵（风杀只放行闪 / 弹反与杀牌被排除）",
   (() => { try {
     const ctx = { console, window: { window: null } };

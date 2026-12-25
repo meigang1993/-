@@ -82,11 +82,7 @@ check("A4 601 实机走真实链：drain + MutationObserver 量测飞牌 DOM、�
     .every(k => has(f.live601, k))
   && has(f.live601, "obs.observe(document.body, { childList: true })")
   && (f.live601.match(/ck\("/g) || []).length === 10);
-check("A5 497 必检清单增补㈬：长局列表必须与存档校验上限同源、验收须刷真实链到上界并验存档、公告内嵌【628 四项复查 / 公告清理】仍 150 行",
-  has(f.agents, "601 回归魔眼移牌动画与牌局记录上限复查")
-  && has(f.agents, "㈬") && has(f.g497, "㈬")
-  && has(f.notice, "【628 四项复查 / 公告清理】") && f.notice.split("\n").length === 6
-  && has(f.notice, "INVALID_SAVE_STRUCTURE") && has(f.notice, "牌堆摸完"));
+// 664：删除过期时点快照断言 A5（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A6 版本戳与 electron 一致 / catalog 3 项 / 475 计数 863 / 四处记忆",
   (() => {
     const V = (f.html.match(/20260915-\d+/) || [])[0];
@@ -94,7 +90,7 @@ check("A6 版本戳与 electron 一致 / catalog 3 项 / 475 计数 863 / 四处
   })()
   && ["check-601-magic-eye-flight-and-battlelog.js", "check-601-injects.js",
     "test-601-magic-eye-flight-and-battlelog-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 931")
+  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
   && has(f.agents, "601 回归魔眼移牌动画与牌局记录上限复查") && has(f.diary, "## §601")
   && has(f.english, "601 canonical"));
 

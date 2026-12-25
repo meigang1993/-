@@ -62,7 +62,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
         codex: names.map(n => W.GameData.cardCodex.some(c => c.name === n)),
         unlocks: { preshi: W.GameData.eliteUnlocks.four_general_preshi,
           ein: W.GameData.eliteUnlocks.demon_queen_ein },
-        notice: W.UpdateNoticeRecent.some(g => g.items.some(x => x.includes("【628 四项复查 / 公告清理】"))) };
+        notice: W.UpdateNoticeRecent.some(g => g.items.some(x => (x.match(/title: "/g) || []).length === 1)) };
     });
     ck("A2 CardArt 四张专属图各就位、互不重复且不等于类型兜底、图鉴与掉落登记同源",
       new Set(B.urls).size === 4

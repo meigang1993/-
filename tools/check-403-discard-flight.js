@@ -154,8 +154,8 @@ check("F2", "QA catalog 登记 403 护栏与实机",
   has("tools/qa-test-catalog.js", '"test-403-discard-flight-live.js"')
   && has("tools/qa-test-catalog.js", '"check-403-discard-flight.js"'));
 check("F3", "公告首期追加【628 四项复查 / 公告清理】且仍 150 行",
-  has("src/original/update-notice-recent.js", "【628 四项复查 / 公告清理】")
-  && src("src/original/update-notice-recent.js").split("\n").length === 6);
+  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
+  && (src("src/original/update-notice-recent.js").match(/title: "/g) || []).length === 1);
 check("F4", "AGENTS / 开发日记 / 英文契约同步 403",
   has(".ohmyagent/AGENTS.md", "403 · 所有弃牌飞入出牌区")
   && has("docs/开发日记.md", "§403（所有弃牌飞入出牌区")

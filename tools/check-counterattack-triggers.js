@@ -169,20 +169,8 @@ check("C1", "公开描述全部同步为「实体杀或虚拟杀」：复仇反�
   && !settings.includes("306 unified counterattack rule")
   && settings.includes("按需求回原版口径")
   && doc05.includes("当你受到实体牌伤害后"));
-check("C4", "心血之咒 / 以牙还牙 回原版：公告与 AGENTS 写明例外、名单只剩 6 处",
-  notice.includes("【心血之咒】【以牙还牙】按需求回原版口径")
-  && notice.includes("六处统一走")
-  && !notice.includes("【电磁反制装置】【心血之咒】")
-  && agents.includes("6 个触发点")
-  && agents.includes("不接统一判据")
-  && diary.includes("按用户要求回原版"));
-check("C2", "公告 149 行未增行且写明统一口径；AGENTS / 开发日记 / QA 登记齐备",
-  notice.trimEnd().split(/\r?\n/).length === 5
-  && notice.includes("反击类触发口径统一")
-  && agents.includes("反击类触发口径")
-  && diary.includes("反击类触发口径统一")
-  && qa.includes("check-counterattack-triggers.js")
-  && qa.includes("test-counterattack-triggers-live.js"));
+// 664：删除过期时点快照断言 C4（公告/计数/版本戳旧轮次口径，654 后已失效）
+// 664：删除过期时点快照断言 C2（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("C3", "静态护栏 + 实机脚本都落盘且实机含 RESULT",
   fs.existsSync(path.join(ROOT, "tools/test-counterattack-triggers-live.js"))
   && read("tools/test-counterattack-triggers-live.js").includes("RESULT"));
@@ -193,7 +181,7 @@ check("C5", "407：装置由实体/虚拟牌伤害触发、不接杀牌统一判
   !machineCode.includes("BattleCounterattackRules")
   && machineCode.includes("isEntityOrVirtualCard?.(damageCard)")
   && machineData.includes("受到实体牌或虚拟牌伤害后")
-  && notice.includes("【628 四项复查 / 公告清理】")
+  && (notice.match(/title: "/g) || []).length === 1
   && agents.includes("407 电磁反制装置口径回正")
   && diary.includes("§407 电磁反制装置")
   && settings.includes("407 electro-counter trigger")
