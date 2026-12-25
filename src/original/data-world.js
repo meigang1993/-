@@ -42,10 +42,13 @@ window.GameDataWorld = {
   // 649 生命值专项加压：精英 / 领主 ×2（+100%）、普通怪 ×1.5（+50%）。
   // 659 按用户口径撤销普通怪那 +50%：0.7→1.05 回退到 0.7（÷1.5），
   // 精英 / 领主 ×2 保留；攻击 / 魔力 / 速度三档系数与 648 完全一致，只动生命值。
+  // 663 用户「把所有副本怪物生命值减少20%」：三档当前值统一 ×0.8
+  // 0.7→0.56、3.2→2.56、4.8→3.84，相对 648 基线为 0.8 / 1.6 / 1.6 倍；
+  // 攻击 / 魔力 / 速度、特色权重、难度倍率仍一字不动。
   enemyBalance: Object.freeze({
-    normal: { hp: 0.7, attack: 0.9, magic: 0.9, speed: 0.95 },
-    elite: { hp: 3.2, attack: 1.0, magic: 1.0, speed: 1.0 },
-    boss: { hp: 4.8, attack: 1.1, magic: 1.1, speed: 1.05 },
+    normal: { hp: 0.56, attack: 0.9, magic: 0.9, speed: 0.95 },
+    elite: { hp: 2.56, attack: 1.0, magic: 1.0, speed: 1.0 },
+    boss: { hp: 3.84, attack: 1.1, magic: 1.1, speed: 1.05 },
   }),
   recommendedLevelText(mission) {
     const range = this.recommendedLevels?.[mission?.id];

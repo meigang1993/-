@@ -47,9 +47,9 @@ const ck = (n, ok, d) => { if (ok) pass += 1; else red.push(n); console.log(`${o
       R.total += rows.length;
       R.byMission[id] = { n: rows.length,
         hpExact: rows.every(x => x.hp === x.expectHp),
-        baseExact: rows.filter(x => x.type === 'normal').every(x => x.hp === x.baseHp),
-        revertOK: rows.filter(x => x.type === 'normal').every(x => x.hp > 0 && Math.abs(x.boostHp / x.hp - 1.5) <= 0.02),
-        eliteBossOK: rows.filter(x => x.type !== 'normal').every(x => Math.abs(x.hp / x.baseHp - 2) <= 0.02),
+        baseExact: rows.filter(x => x.type === 'normal').every(x => Math.abs(x.hp / x.baseHp - 0.8) <= 0.02),
+        revertOK: rows.filter(x => x.type === 'normal').every(x => x.hp > 0 && Math.abs(x.boostHp / x.hp - 1.875) <= 0.03),
+        eliteBossOK: rows.filter(x => x.type !== 'normal').every(x => Math.abs(x.hp / x.baseHp - 1.6) <= 0.02),
         othersExact: rows.every(x => x.othersExact),
         byType: Object.fromEntries(['normal', 'elite', 'boss'].map(t => {
           const l = rows.filter(x => x.type === t);
@@ -70,14 +70,14 @@ const ck = (n, ok, d) => { if (ok) pass += 1; else red.push(n); console.log(`${o
   });
   await br.close();
   const errs = HELP.relevantErrors(errors);
-  ck('01 全部 54 只怪生命值精确等于「角色成长锚点 × 运行态系数 × 特色权重」，系数 0.7 / 3.2 / 4.8',
-    R.total === 54 && R.coef.normal.hp === 0.7 && R.coef.elite.hp === 3.2 && R.coef.boss.hp === 4.8
+  ck('01 全部 54 只怪生命值精确等于「角色成长锚点 × 运行态系数 × 特色权重」，系数 0.56 / 2.56 / 3.84',
+    R.total === 54 && R.coef.normal.hp === 0.56 && R.coef.elite.hp === 2.56 && R.coef.boss.hp === 3.84
     && Object.values(R.byMission).every(m => m.hpExact),
     { total: R.total, coef: R.coef, hpExact: Object.fromEntries(Object.entries(R.byMission).map(([k, m]) => [k, m.hpExact])) });
-  ck('02 普通怪生命恰回 648 基线，相对 649 加压版退回 1/1.5（即撤销 +50%）',
+  ck('02 663 后普通怪为 648 基线 ×0.8、相对 649 加压版 1/1.875',
     Object.values(R.byMission).every(m => m.baseExact && m.revertOK),
     Object.fromEntries(Object.entries(R.byMission).map(([k, m]) => [k, m.byType.normal])));
-  ck('03 精英/BOSS 生命仍为 648 基线 ×2（+100%），三档输出/速度系数不变',
+  ck('03 精英/BOSS 生命为 648 基线 ×1.6（663 减20%），三档输出/速度系数不变',
     Object.values(R.byMission).every(m => m.eliteBossOK && m.othersExact)
     && R.coef.normal.attack === 0.9 && R.coef.normal.magic === 0.9 && R.coef.normal.speed === 0.95
     && R.coef.elite.attack === 1 && R.coef.elite.magic === 1 && R.coef.elite.speed === 1
@@ -95,6 +95,6 @@ const ck = (n, ok, d) => { if (ok) pass += 1; else red.push(n); console.log(`${o
     && R.testEnemies.len === 54 && R.testEnemies.worldLen === 54 && R.testEnemies.statsMatch,
     { scaling: R.scaling, testEnemies: R.testEnemies });
   ck('06 零 JS 错误', errs.length === 0, errs);
-  console.log(`659 普通怪生命退回实机  ${pass} / ${pass + red.length}`);
+  console.log(`659 撤销 / 663 全档减20% 实机  ${pass} / ${pass + red.length}`);
   process.exit(red.length ? 1 : 0);
 })().catch(e => { console.error('FATAL', e); process.exit(1); });

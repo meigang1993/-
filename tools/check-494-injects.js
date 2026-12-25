@@ -24,7 +24,7 @@ const injects = {
   noGuard493: f => { f.guard493 = f.guard493.replace("493 测试战斗选怪护栏", "493X 测试战斗选怪护栏"); },
   noCatalog494: f => { f.catalog = f.catalog.replace(
     '"check-494-enemy-data-discipline.js",', '"check-494-enemy-data-disciplineX.js",'); },
-  noCounts788: f => { f.audit475 = f.audit475.replace("C.tests.length === 983", "C.tests.length === 786"); },
+  noCounts788: f => { f.audit475 = f.audit475.replace("C.tests.length === 985", "C.tests.length === 786"); },
   noVersion552: f => { f.html = f.html.replace(/20260915-\d+/g, "20260915-549"); },
   noNotice150: f => { f.notice += "\n// extra line to break 6"; },
 };

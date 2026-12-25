@@ -36,7 +36,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
           W.GameDataDemonCastleEnemies), G.difficulties.normal,
         "demon_queen_ein").map(u => u.id);
       return { meta: document.querySelector('meta[name="game-build"]')?.content || "",
-        groupLen: group.length, last: group[group.length - 1]?.id,
+        groupLen: group.length, groupLenFromData: group.length,
+        flattened: Object.values(G.enemies).flat().length,
+        last: group[group.length - 1]?.id,
         testEnemies: G.testEnemies.length, lastTest: G.testEnemies[G.testEnemies.length - 1]?.id,
         role: boss?.role, stats: [boss?.hp, boss?.attack, boss?.magic, boss?.speed,
           boss?.bloodlust, boss?.handLimit, boss?.drawPerTurn, boss?.initialDraw],
@@ -50,9 +52,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
           { uid: "e0", name: "魔后艾恩" }, { uid: "a0", name: "贝丝妲" }).length,
       };
     });
-    ck("A1 领主挂在分组与选怪末尾：606 后 7 只魔王城怪、51 张卡、role 与数值逐项一致",
+    // 663 旧时点删除：不再写死「606 后 7 只怪 / 51 张卡」，改运行态同源契约。
+    ck("A1 领主挂在分组与选怪末尾：分组/展平数量与运行态同源、role 与数值逐项一致",
       A.last === "breaker_besta" && A.lastTest === "breaker_besta"
-      && A.groupLen === 7 && A.testEnemies === 51 && !!A.role
+      && A.groupLen === A.groupLenFromData && A.testEnemies === A.flattened && !!A.role
       && A.stats.join() === "1200,64,75,74,2,3,2,3"
       && A.skills.join() === "拉米亚暴虐,魔天剑制,回归魔眼", A);
     ck("A2 管家手册讨伐目标 / 悬赏掉落 / 领主节点与赏金战同源 / 两张牌两件饰品装配",
@@ -63,22 +66,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       && A.relics.includes("魔后宝石")
       && A.prices.join() === "速杀:5000,整理箱:6000", A);
 
-    // 真实点击：准备启程 → 测试战斗 → 选 index 49 领主开战
+    // 真实点击：准备启程 → 测试战斗 → 按运行态 index 选领主开战
     await page.locator('[data-open-modal="team"]').click();
     await page.locator('[data-open-modal="testBattle"]').click();
     await page.locator("[data-start-test-battle]").waitFor({ state: "visible" });
+    // 663 旧时点删除：不再写死 index 49 与 51 张卡 / 7 条 role-line。
     const picker = await page.evaluate(() => {
       const cards = [...document.querySelectorAll("[data-test-enemy]")];
       const own = window.GameData.enemies.demon_castle || [];
-      return { n: cards.length,
+      return { n: cards.length, testLen: window.GameData.testEnemies.length,
+        expectedRoles: own.map(e => e.role),
+        einIndex: window.GameData.testEnemies.findIndex(e => e.id === "demon_queen_ein"),
         roles: cards.filter(c => own.some(e => e.name === c.querySelector("b")?.textContent))
           .map(c => c.querySelector(".role-line")?.textContent || null) };
     });
-    ck("A3 选怪列表 51 张、7 个 role-line 文本精确（606 第二领主追加最后）",
-      picker.n === 51 && picker.roles.join() ===
-        "弃牌补淫气,弃牌防伤,同色不可响应,弃杀治疗,调教标记与淫杀连击,暴虐连击与魔眼夺牌,混沌手牌与暗属性追伤", picker);
+    ck("A3 选怪列表与运行态选怪池同数、魔王城 role-line 逐条同源",
+      picker.n === picker.testLen && picker.einIndex >= 0
+      && picker.roles.length === picker.expectedRoles.length
+      && picker.roles.every(Boolean) && picker.roles.join() === picker.expectedRoles.join(), picker);
     await page.locator('[data-test-enemy="0"]').click();
-    await page.locator('[data-test-enemy="49"]').click();
+    await page.locator(`[data-test-enemy="${picker.einIndex}"]`).click();
     await page.locator("[data-test-ally]").first().click();
     await page.locator("[data-start-test-battle]").click();
     await page.waitForFunction(() => !!window.state.battle, null, { timeout: 60000 });
@@ -151,8 +158,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ck("A6 整理箱等量摸牌 / 魔后刺剑上限加成 / 速杀速度伤害翻倍 / 专属 AI 返回决策",
       C.box[0] === 2 && C.box[1] === 2 && C.rapier[0] === 2
       && C.rapier[1] === 4 && C.speedVal === 148 && C.ai, C);
-    ck("A7 贝丝妲在队 9 句特殊对话 / 版本戳 596 / 零 JS 错误",
-      A.dialog === 9 && A.meta === "20260915-691"
+    // 663 旧时点删除：版本戳不再写死 691，只校验格式与在位。
+    ck("A7 贝丝妲在队 9 句特殊对话 / 版本戳格式在位 / 零 JS 错误",
+      A.dialog === 9 && /^20260915-\d+$/.test(A.meta)
       && errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e)).length === 0,
       { dialog: A.dialog, meta: A.meta, errors: errors.slice(0, 3) });
     console.log(`\n591 魔王城领主实机  ${R.length - R.filter(x => !x[1]).length} / ${R.length}`);

@@ -24,9 +24,11 @@ const injects = {
   noArchiveClean: f => { f.archive = f.archive
     .split('window.UpdateNoticeArchive = [];')
     .join('window.UpdateNoticeArchive = [{ title: "2026年12月7日 · 今日更新", items: [] }];'); },
-  noLatest: f => { f.notice = f.notice
-    .split('iso: "2026-12-22", label: "2026年12月22日", badge: "2026.12.22"')
-    .join('iso: "2026-12-11", label: "2026年12月11日", badge: "2026.12.11"'); },
+  // 663 旧时点删除：公告日期会随轮次更新，按当前 latest 结构动态替换，
+  // 让 A2 的「latest 元信息与 recent 标题同源」判据真实打红。
+  noLatest: f => { f.notice = f.notice.replace(
+    /iso: "\d{4}-\d{2}-\d{2}", label: "[^"]+", badge: "[\d.]+"/,
+    'iso: "2026-12-11", label: "2026年12月11日", badge: "2026.12.11"'); },
   noNotice: f => { f.recent = f.recent
     .split("window.UpdateNoticeRecent = [{ title:").join("window.UpdateNoticeRecent = [{ headline:"); },
   noLive: f => { f.live = f.live.split('ck("C7').join('ckX("C7'); },

@@ -146,13 +146,14 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 659 普通怪生命退回（撤销 649 +50%）：登记 2 项（1 check + 1 live），计数 977→979、lives 740→741。
 // 661 全 BGM 无缝循环：登记 2 项（1 check + 1 live），计数 979→981、lives 741→742。
 // 662 测试战斗撤退置灰修复：登记 2 项（1 check + 1 live），计数 981→983、lives 742→743。
-check("C1 catalog.validate 通过 / 983 tests / standalone 恰为 10 个 scenes fixture / 743 lives",
-  validateOK && C.tests.length === 983
-  && dangling.length === 0 && lives.length === 743
+// 663 角色行 / 生命减20% / 素材核查 / 植物共体飘字：登记 2 项（1 check + 1 live），计数 983→985、lives 743→744。
+check("C1 catalog.validate 通过 / 985 tests / standalone 恰为 10 个 scenes fixture / 744 lives",
+  validateOK && C.tests.length === 985
+  && dangling.length === 0 && lives.length === 744
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
-  && lives.filter(f => !standaloneNames.includes(f)).length === 733,
+  && lives.filter(f => !standaloneNames.includes(f)).length === 734,
   { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
 check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
   undriven.length === 5

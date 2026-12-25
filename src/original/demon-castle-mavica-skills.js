@@ -113,6 +113,9 @@ window.DemonCastleMavicaSkills = (() => {
       m.hp = h.clean(Math.min(h.maxHp(m), before + h.clean(healed)));
       const real = h.clean(m.hp - before);
       if (real <= 0) continue;
+      // 663：同步恢复也要显示恢复数字。此链直接写 hp 不走 applyHeal（避免递归），
+      // 常规治疗由调用方 pushFloat，植物共体的受益者此前只有战报、没有飘字。
+      window.BattleSystem?.pushFloat?.(b, m.uid, "heal", real);
       line(window.state, m, "植物共体");
       log(window.state, `${m.name} 的植物共体触发，随${unit?.name || "队友"}恢复${real}点生命。`);
     }

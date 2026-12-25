@@ -22,7 +22,7 @@ const ck = (n, ok, d) => { if (ok) pass += 1; else red.push(n); console.log(`${o
     const W = window, G = W.GameData, GW = W.GameDataWorld, P = W.CharacterProgression;
     const keys = ['hp', 'attack', 'magic', 'speed'], charKey = { hp: 'maxHp', attack: 'attack', magic: 'magic', speed: 'speed' };
     const OLD = { normal: 0.7, elite: 1.6, boss: 2.4 };
-    const RATIO = { normal: 1, elite: 2, boss: 2 };
+    const RATIO = { normal: 0.8, elite: 1.6, boss: 1.6 }; // 663 全档减 20% 后相对 648 基线
     const chars = W.GameDataCharacters;
     const ref = (id, k) => chars.reduce((s, t) => s + P.statsAt(t, GW.recommendedLevels[id][1])[charKey[k]], 0) / chars.length;
     const R = { coef: G.enemyBalance, total: 0, byMission: {}, scaling: {}, testEnemies: {}, notices: {} };
@@ -71,26 +71,26 @@ const ck = (n, ok, d) => { if (ok) pass += 1; else red.push(n); console.log(`${o
   });
   await br.close();
   const errs = HELP.relevantErrors(errors);
-  ck('01 三档生命系数恰为 0.7 / 3.2 / 4.8（659 撤销普通怪 +50%），输出与速度系数保持 648 原值',
-    R.coef.normal.hp === 0.7 && R.coef.elite.hp === 3.2 && R.coef.boss.hp === 4.8
+  ck('01 三档生命系数恰为 0.56 / 2.56 / 3.84（659 撤销普通怪 +50%），输出与速度系数保持 648 原值',
+    R.coef.normal.hp === 0.56 && R.coef.elite.hp === 2.56 && R.coef.boss.hp === 3.84
     && R.coef.normal.attack === 0.9 && R.coef.normal.magic === 0.9 && R.coef.normal.speed === 0.95
     && R.coef.elite.attack === 1 && R.coef.elite.magic === 1 && R.coef.elite.speed === 1
     && R.coef.boss.attack === 1.1 && R.coef.boss.magic === 1.1 && R.coef.boss.speed === 1.05, R.coef);
   ck('02 全部 54 只怪生命值精确等于「角色成长锚点 × 新系数 × 特色权重」',
     R.total === 54 && Object.values(R.byMission).every(m => m.hpExact),
     Object.fromEntries(Object.entries(R.byMission).map(([k, m]) => [k, m.hpExact])));
-  ck('03 精英/BOSS 生命 ×2（+100%）、普通怪回到 648 基线（撤销 +50%），四舍五入容差 ≤2%',
+  ck('03 663 全档减20%：相对 648 基线 0.8 / 1.6 / 1.6（四舍五入容差 ≤2%）',
     Object.values(R.byMission).every(m => m.ratioOK),
     Object.fromEntries(Object.entries(R.byMission).map(([k, m]) => [k, { ratioOK: m.ratioOK, min: m.minRatio, max: m.maxRatio }])));
   ck('04 攻击力/魔力/速度逐只与 648 公式完全一致（本轮只动生命值）',
     Object.values(R.byMission).every(m => m.othersExact),
     Object.fromEntries(Object.entries(R.byMission).map(([k, m]) => [k, m.othersExact])));
-  ck('05 六副本三档生命均值仍逐副本递增；精英/BOSS 加压、普通怪回落 648 基线',
+  ck('05 六副本三档生命均值仍逐副本递增；精英/BOSS 加压、普通怪为 648 基线的 0.8',
     ['normal', 'elite', 'boss'].every(t => {
       const v = Object.values(R.byMission).map(m => m.byType[t].hp),
         old = Object.values(R.byMission).map(m => m.byType[t].oldHp);
       return v.every((x, i) => i === 0 || x > v[i - 1])
-        && (t === 'normal' ? v.every((x, i) => Math.abs(x - old[i]) <= 1)
+        && (t === 'normal' ? v.every((x, i) => Math.abs(x / old[i] - 0.8) <= 0.02)
           : v.every((x, i) => x > old[i]));
     }), Object.fromEntries(Object.entries(R.byMission).map(([k, m]) => [k, m.byType])));
   ck('06 难度倍率仍叠加（普通 100% / 英雄 300%），测试战斗选怪同步同一份数值',
@@ -101,6 +101,6 @@ const ck = (n, ok, d) => { if (ok) pass += 1; else red.push(n); console.log(`${o
     R.notices.levels.join() === 'machine_factory:1-5,underwater_train:6-10,orc_dungeon:11-15,ruins_sand_city:16-20,tenri_institute:21-25,demon_castle:26-30'
     && R.notices.teamTags === 36, R.notices);
   ck('08 零 JS 错误', errs.length === 0, errs);
-  console.log(`649 生命加压 / 659 撤销普通怪 +50% 实机  ${pass} / ${pass + red.length}`);
+  console.log(`649 生命加压 / 659 撤销 / 663 全档减20% 实机  ${pass} / ${pass + red.length}`);
   process.exit(red.length ? 1 : 0);
 })().catch(e => { console.error('FATAL', e); process.exit(1); });

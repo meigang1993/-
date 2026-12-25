@@ -9,7 +9,7 @@ const HELP = require(path.join(__dirname, "..", "tests", "helpers", "preview-gam
 const ROOT = path.resolve(__dirname, "..");
 const NEW_OGG = "./assets/new-bgm/demon-castle-battle.18fcfadd.ogg";
 const ROLES = ["弃牌补淫气", "弃牌防伤", "同色不可响应", "弃杀治疗",
-  "调教标记与淫杀连击", "削命毒花与风属性压制", "水牢翻面与海神判定压制",
+  "女王威压与女王调教", "削命毒花与风属性压制", "水牢翻面与海神判定压制",
   "霸龙斩压制与迅猛成长", "暴虐连击与魔眼夺牌", "混沌手牌与暗属性追伤"];
 const NAMES = ["魔后的精奴", "精灵忍者", "龙人剑士", "魅魔护士",
   "四大将普雷希", "四大将玛薇卡", "四大将凯西姆", "四大将盖伊", "魔后艾恩", "破灭者贝丝妲"];

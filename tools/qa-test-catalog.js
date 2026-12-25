@@ -799,6 +799,9 @@ const groups = Object.freeze({
     // 662 测试战斗撤退后「开始战斗」置灰修复：单一真相源出口
     "check-662-test-battle-exit.js",
     "test-662-test-retreat-button-live.js",
+    // 663 普雷希角色行 / 全副本生命减20% / 未引用素材核查 / 植物共体恢复数字
+    "check-663-role-hp-assets-heal-float.js",
+    "test-663-role-hp-assets-heal-float-live.js",
     "test-653-breakthrough-conversion-live.js",
     "check-644-guy-recheck.js",
     "check-644-injects.js",

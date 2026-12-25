@@ -77,14 +77,25 @@ check("A5 4 只普通怪无专属 BGM、3 首四大将角色曲未接入（台�
   !/bgm:/.test(f.enemies)
   && !newBgmDir.some(x => /凯西姆|盖伊|玛薇卡/.test(x))
   && newBgmDir.includes("demon-castle-battle.18fcfadd.ogg"));
-check("A6 四处同步 / 公告内嵌【628 四项复查 / 公告清理】仍 150 行 / catalog 登记 3 项 / 475 计数 945 / 版本戳 701",
+// 663 按用户「把旧时点删除」：移除 628 公告 150 行 / 475 计数 945(955) / 版本戳 701(722)
+// 这类写死旧时点的快照锚点，改轮次无关动态同源口径（651/631/659/661/662 同款）。
+check("A6 四处同步 / 公告 1 期 1 条 / catalog 登记 3 项 / 475 计数与 catalog 同源 / 版本戳两处互校（轮次无关）",
   has(f.agents, "- **501 魔王城 BGM") && has(f.diary, "## §501")
   && has(f.english, "501 demon castle BGM and picker role (canonical)")
-  && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && f.notice.split("\n").length === 6
+  && has(f.notice, "window.UpdateNoticeRecent = [{ title:")
+  && (f.notice.match(/title:/g) || []).length === 1
   && ['"check-501-demon-castle-bgm-role.js"', '"check-501-injects.js"',
     '"test-501-demon-castle-bgm-role-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === 955")
-  && has(f.html, "20260915-722") && has(f.pkg, '"version": "26.0915.722"'));
+  && (() => {
+    const C = require("./qa-test-catalog.js");
+    const m = f.audit475.match(/C\.tests\.length === (\d+)/);
+    return m && Number(m[1]) === C.tests.length && Number(m[1]) >= 955;
+  })()
+  && (() => {
+    const hv = (f.html.match(/20260915-(\d+)/) || [])[1] || "";
+    const pv = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
+    return !!hv && hv === pv && Number(hv) >= 722;
+  })());
 
 // ---------- B VM 真实执行选曲链 ----------
 let box = null, boxErr = "";
@@ -103,7 +114,13 @@ try {
   ctx.window.GameDataMachineFactoryEnemies = [{ id: "mechanical_goblin", type: "normal" }];
   ctx.window.GameDataUnderwaterTrainEnemies = [{ id: "shark_pirate_crew", type: "normal" }];
   ctx.window.GameDataRuinsSandCityEnemies = [{ id: "noble_soldier", type: "normal" }];
-  ctx.window.GameDataTenriInstitute = { enemies: [{ id: "tenri_guard", type: "normal" }] };
+  // 663 旧时点夹具清理：future-dungeons 条件展开需要 tenri 的 mission 对象，
+  // 此前只给 enemies 导致 GameDataFutureDungeons 里混入 undefined，
+  // data-world.js 的 recommendedLevel forEach 抛错、B1/B2 整组假红。
+  ctx.window.GameDataTenriInstitute = {
+    enemies: [{ id: "tenri_guard", type: "normal" }],
+    mission: { id: "tenri_institute", name: "天日国鹰7研究所", kind: "dungeon" },
+  };
   ctx.window.GameDataFutureEnemies = { orc_dungeon: [{ id: "orc_king_bondi", type: "boss" }] };
   // 真实数据表 → 真实 mission 表 → 真实选曲模块，注入表替换 f 文本即行为级反向
   for (const [code, name] of [

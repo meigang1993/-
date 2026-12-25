@@ -3295,3 +3295,18 @@ electron 26.0915.587, notice 150 lines, catalog 830. Package round does not push
 - Base `31024ce7` (661-sync, 2265 blobs), main commit `e27abeeb` (tree `33009e9d`, 2267 blobs, PUT 29 / DELETE 0 / same 2234). `expected_base` locked, dry-run passed, five safety assertions all zero.
 - Channels: whole-tree DIFF/MISSING/EXTRA 0; contents 18/18; codeload 51,313,438 B / 308 files byte-identical, CONTENT_ASSERT 16/16, `ARCHIVE_SHA256 14ba8895…e6435`.
 - Pushed the 662 test-battle retreat fix plus the 661 packaging round's 480/492 guard baselines, catalog 983 / lives 743, the 661 guard D2 dynamic check and three memory receipts. Pre/post gates green (check:all 7/7, guard 12/12 + 7 REVERT, live 8/8, 475 11/11, 628 6/6, 92 REVERT injections precise). Stamp `20260915-738`, notice body unchanged, 11 bundles current. No package this round.
+
+## 663 role line, hp cut, asset audit, symbiosis heal float (canonical)
+
+- `four_general_preshi.role` changed from "调教标记与淫杀连击" (described the 魅魔女王母乳 relic's virtual 淫杀 generation) to "女王威压与女王调教" — the elite's own skills. 501/591 live role assertions synced.
+- `enemyBalance` hp coefficients scaled by 0.8: normal 0.7→0.56, elite 3.2→2.56, boss 4.8→3.84 (0.8 / 1.6 / 1.6 relative to the 648 baseline). Attack/magic/speed, feature weights and difficulty multipliers unchanged; 648/649/659 historical guards and lives synced to the 663 ratios.
+- Asset audit: `check-resources` reports 387 refs / 253 assets / 6 reserved; each of the 253 asset basenames appears in product text and the real-browser run had zero 404s / failed asset requests. No orphan assets, no deletions.
+- 【植物共体】heal number bug: `afterAnyHeal` writes hp directly (no `applyHeal`, avoiding recursion) so only the log lacked the受益者 float. Added `BattleSystem.pushFloat(b, m.uid, "heal", real)`; the real chain now shows one heal float for the original target and one for Mavica.
+- Verified: guard 16/16 + 9 REVERT, live 7/7, check:all 7/7, qa:quick green, 101 REVERT injections precise, 11 bundles current. Stamp `20260915-739`, catalog 985 / lives 744, notice body unchanged.
+
+## 663 stale-timepoint cleanup (canonical)
+
+- Removed the stale timepoint anchors called out in the previous round: `check-501` A6 (628 notice 150 lines / 475 count 945 / stamp 701) replaced by round-independent checks (1 notice entry, 475 count synced with catalog, html/pkg stamp parity); its VM harness now supplies `GameDataTenriInstitute.mission` so `data-world.js` no longer throws on an undefined mission; `check-501-injects` noNotice/noVersion use dynamic anchors. `test-591-demon-castle-boss-live.js` no longer hardcodes 7 castle enemies / 51 picker cards / index 49 / stamp 691 — uses runtime flatten counts, `own.map(e => e.role)`, `findIndex(demon_queen_ein)` and a stamp format check.
+- Same-class leftovers cleaned: `check-643` C2 + `check-643-injects` (643/644/645 notice titles, count 955, stamp 722), `check-628-injects` noLatest (2026-12-22).
+- Verified: 501 8/8 + 12 REVERT, 591 7/7, 643 6/6 + 11, 628 6/6 + 18, 663 16/16 + 9, 101 + 41 REVERT injections precise, check:all 7/7, qa:quick green. Product source and publish untouched; stamp `20260915-739`, catalog 985 / lives 744.
+- The remaining 146 historical timepoint-snapshot guards that are red by default (mostly "notice still 149/150 lines" after the 654 notice cleanup) are the long-standing baseline documented since 660/661 and were intentionally left out of scope.

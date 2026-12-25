@@ -77,7 +77,7 @@ check("A7 版本戳两处互校且 ≥734（轮次无关）/ 公告内嵌【新�
   && f.notice.split("\n").length === 6
   && ["check-581-four-fixes.js", "check-581-injects.js", "test-581-four-fixes-live.js"]
     .every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === 983")
+  && has(f.audit475, "C.tests.length === 985")
   && has(f.catalog, '"test-581-relic-grey-live.js"'));
 check("A8 实机覆盖四项修复与零 JS 错误断言",
   ["A1 点击饰品技能栏", "B1 【闪】抵消", "B2 真实命中", "C1 所有非锁定技", "D1 黑色【杀】"]
