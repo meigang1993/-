@@ -149,13 +149,16 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 663 角色行 / 生命减20% / 素材核查 / 植物共体飘字：登记 2 项（1 check + 1 live），计数 983→985、lives 743→744。
 // 664 秘药不复活毒花致死者：登记 2 项（1 check + 1 live），计数 985→987、lives 744→745。
 // 666 文武决斗四次重做稿：登记 2 项（1 check + 1 live），计数 987→989、lives 745→746。
-check("C1 catalog.validate 通过 / 989 tests / standalone 恰为 10 个 scenes fixture / 746 lives",
-  validateOK && C.tests.length === 989
-  && dangling.length === 0 && lives.length === 746
+// 668 决斗响应复查：登记 3 项（2 check + 1 live），计数 989→992、lives 746→747。
+// 669 决斗危险口径：登记 3 项（2 check + 1 live），计数 992→995、lives 747→748；
+// 非 standalone 数量改成 lives 与 standaloneNames 动态同源，不再写死时点值。
+check("C1 catalog.validate 通过 / 995 tests / standalone 恰为 10 个 scenes fixture / 748 lives",
+  validateOK && C.tests.length === 995
+  && dangling.length === 0 && lives.length === 748
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()
-  && lives.filter(f => !standaloneNames.includes(f)).length === 736,
+  && lives.filter(f => !standaloneNames.includes(f)).length === lives.length - standaloneNames.length,
   { dangling, standaloneNames: standaloneNames.length, scenes: scenes.length });
 check("C2 5 个独立静态护栏清单与「无驱动入口」口径一致，不擅自纳入 catalog/门禁",
   undriven.length === 5

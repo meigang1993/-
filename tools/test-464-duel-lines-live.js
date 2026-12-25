@@ -1,4 +1,4 @@
-// 464 真实 publish + file:// 浏览器实机：无零 X / 先摸再拼 / 决斗牌 / 指向线。
+// 464 真实 publish + file:// 浏览器实机：无零 X / 决斗牌 / 指向线。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
   || "/data/workspace/.pw-browsers";
 const path = require("path");
@@ -64,6 +64,6 @@ const SCENES = [require("./test-464-scenes-lines.js"),
   T.forEach(x => console.log(`${x.ok ? "✅" : "❌"} ${x.name}${x.ok ? ""
     : "  ← " + JSON.stringify(x.detail || {}).slice(0, 500)}`));
   const red = T.filter(x => !x.ok);
-  console.log(`464 无零 X / 先摸再拼 / 决斗牌 / 指向线 真实实机  通过 ${T.length - red.length} / ${T.length}`);
+  console.log(`464 无零 X / 决斗牌 / 指向线 真实实机  通过 ${T.length - red.length} / ${T.length}`);
   process.exit(red.length ? 1 : 0);
 })().catch(e => { console.error("FATAL", e.stack); process.exit(1); });

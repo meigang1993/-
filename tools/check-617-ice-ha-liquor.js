@@ -33,7 +33,7 @@ const REPL = {
     "    const noCost = !!api?.hasNoIntentCost?.(actor, card);",
     "    const noCost = false;"],
   noCatalog: ["tools/qa-test-catalog.js", '"test-617-ice-ha-liquor-live.js",', '"test-617X-live.js",'],
-  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 989", "C.tests.length === 989"],
+  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 995", "C.tests.length === 995"],
   noAgents: [".ohmyagent/AGENTS.md", "617 冰哈酒效果复查", "617X 冰哈酒效果复查"],
   noDiary: ["docs/开发日记.md", "## §617", "## §599"],
   noEnglish: ["docs/original/game-settings.md", "617 canon", "617X canon"],

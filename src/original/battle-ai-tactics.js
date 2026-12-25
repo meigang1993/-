@@ -52,8 +52,8 @@ window.BattleAITactics = (() => {
     if (card.discardTarget) { const own = statusHolder(team, actor), t = own || withHand(foes); return t ? (own ? 112 : 82 + (hasDodge(t) && ensureSlash?.() ? 18 : 0)) : 0; }
     if (card.stealCard) { const own = statusHolder(team, actor), t = own || withHand(foes); return t ? (own ? 108 : 78 + keyCount(t) * 5) : 0; }
     if (card.magicBullet) return magicBulletTarget(actor, foes, card) ? 84 : 0;
-    if (card.magicDuel) return magicDuelTarget(ctx, foes) ? 76 : 0;
-    if (card.duel) return duelTarget(ctx, actor, foes) ? 92 : 0;
+    if (card.magicDuel) return magicDuelTarget(ctx, foes, card) ? 76 : 0;
+    if (card.duel) return duelTarget(ctx, actor, foes, card) ? 92 : 0;
     if (card.soulChain) { const slash = ensureSlash?.(true), fresh = aliveFoes.filter(u => !u.soulChain); return aliveFoes.length >= 2 && fresh.length && slash && (actor.intent || 0) >= 1 ? 82 + slashScore(actor, slash, slashTarget(actor, foes, actor.hand || [], true)) / 4 : 0; }
     if (card.borrowSlash) { const partner = borrowPartner(actor, team); return partner && aliveFoes.length ? (partner.hand.some(ctx.singleKill) ? 82 : 48) : 0; }
     if (card.demonInvasion) return aliveFoes.length >= 2 ? 118 : aliveFoes.length ? 72 : 0;
@@ -122,8 +122,10 @@ window.BattleAITactics = (() => {
     if (card.hybridAttack) return hybridDamageScore(ctx, actor, card, aliveFoes);
     return 0;
   }
-  function duelTarget(ctx, actor, foes) { return ctx.topBy(ctx.alive(foes).filter(u => !ctx.hasBasicKill(u) || ctx.hasBasicKill(actor)), u => (ctx.hasBasicKill(u) ? -20 : 20) - ctx.visible(u)); }
-  function magicDuelTarget(ctx, foes) { return ctx.topBy(ctx.alive(foes).filter(u => !ctx.hasMagicKill(u)), u => -ctx.visible(u)); }
+  // 668 决斗目标判据与结算链 CardDuelSlash 同源；无决斗牌载荷时保留旧 hasBasicKill/hasMagicKill 启发式。
+  const canClash = (ctx, u, card, old) => window.CardDuelSlash?.duelSlashNeed?.(card) ? (u?.hand || []).some(c => window.CardDuelSlash.isDuelSlash(c, card)) : old(u);
+  function duelTarget(ctx, actor, foes, card) { const can = u => canClash(ctx, u, card, ctx.hasBasicKill); return ctx.topBy(ctx.alive(foes).filter(u => !can(u) || can(actor)), u => (can(u) ? -20 : 20) - ctx.visible(u)); }
+  function magicDuelTarget(ctx, foes, card) { const can = u => canClash(ctx, u, card, ctx.hasMagicKill); return ctx.topBy(ctx.alive(foes).filter(u => !can(u)), u => -ctx.visible(u)); }
   function tacticMove(ctx, actor, team, foes, hand, ensureSlash, minScore = 1) {
     const aliveFoes = ctx.alive(foes);
     const bias = window.RuinsWithererSkills?.aiTacticBonus?.(actor) || 0;
@@ -175,8 +177,8 @@ window.BattleAITactics = (() => {
     if (card.statusKey) return statusTarget(ctx.alive(foes), card);
     if (card.discardTarget || card.stealCard) return statusHolder(team, actor) || ctx.withHand(foes);
     if (card.magicBullet) return ctx.magicBulletTarget(actor, foes, card);
-    if (card.magicDuel) return magicDuelTarget(ctx, foes);
-    if (card.duel) return duelTarget(ctx, actor, foes);
+    if (card.magicDuel) return magicDuelTarget(ctx, foes, card);
+    if (card.duel) return duelTarget(ctx, actor, foes, card);
     // XX型凋零者1312号：优先对男性角色造成伤害（AI逻辑）。
     const withererTarget = window.RuinsWithererSkills?.aiTacticTarget?.(ctx, actor, foes);
     if (withererTarget) return withererTarget;

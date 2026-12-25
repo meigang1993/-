@@ -31,7 +31,7 @@ const REPL = {
     "      canPlay: (a, c) => !!c && !(c.type === \"slash\" && !c.noIntentCost\n        && (a.intent || 0) <= 0),",
     "      canPlay: () => false,"],
   noCatalog: ["tools/qa-test-catalog.js", '"test-618-ai-intent-free-live.js",', '"test-618X-live.js",'],
-  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 989", "C.tests.length === 989"],
+  noAudit475: ["tools/check-475-memory-test-audit.js", "C.tests.length === 995", "C.tests.length === 995"],
   no617Sync: ["tools/check-617-ice-ha-liquor.js", "/unlockable \\? 86 : 0/.test(tactics)", "/false/.test(tactics)"],
   no614Sync: ["tools/check-614-besta-ai-and-raid-count.js",
     '["      return unlockable ? 86 : 0;", "      return 0;"],', '["/*noop*/", "/*noop*/"],'],

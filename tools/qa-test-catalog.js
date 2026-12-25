@@ -808,6 +808,14 @@ const groups = Object.freeze({
     // 666 文武决斗四次重做稿 + 制作名单反馈QQ群
     "check-666-ivandi-duel.js",
     "test-666-ivandi-duel-live.js",
+    // 668 文武决斗两类杀响应复查 + AI 决斗目标口径同源
+    "check-668-duel-response.js",
+    "check-668-injects.js",
+    "test-668-duel-response-live.js",
+    // 669 攻击力/魔力单体杀响应决斗、虚拟牌同步、文武决斗危险链
+    "check-669-duel-danger.js",
+    "check-669-injects.js",
+    "test-669-duel-danger-live.js",
     "test-653-breakthrough-conversion-live.js",
     "check-644-guy-recheck.js",
     "check-644-injects.js",

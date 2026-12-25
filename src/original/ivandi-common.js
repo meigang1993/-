@@ -91,9 +91,13 @@ window.IvandiCommon = (() => {
   const canDuel = (unit, battle) => duelPreview(unit, battle).canActivate;
   // 虚拟牌走 CardUtils.fromEntity（自带 virtual:true），extra 里的下划线字段
   // 在 clean 之后 spread，会原样保留，供伤害载荷透传到【文武双全】。
+  // 669：duelStatKey 与实体模板同源显式打进虚拟牌，红多→攻击力单体杀拼
+  // 【与我一战】、黑多→魔力单体杀拼【魔法对决】；剥字段形态也不退化成
+  // 「无需拼杀直接打伤害」，文武决斗始终走真实拼杀链、有反噬危险。
   const virtualCard = (name, statKey, ownerUid) =>
     window.CardUtils?.fromEntity?.(name, {
       ivandiDuelVirtual: true, _ivandiStatKey: statKey,
+      duelStatKey: statKey,
       _ivandiOwnerUid: ownerUid, noIntentCost: true,
     });
   return { D, hasSkill, isIvandi, stopped, visibleHand, duelHand, red, black,
