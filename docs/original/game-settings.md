@@ -3310,3 +3310,9 @@ electron 26.0915.587, notice 150 lines, catalog 830. Package round does not push
 - Same-class leftovers cleaned: `check-643` C2 + `check-643-injects` (643/644/645 notice titles, count 955, stamp 722), `check-628-injects` noLatest (2026-12-22).
 - Verified: 501 8/8 + 12 REVERT, 591 7/7, 643 6/6 + 11, 628 6/6 + 18, 663 16/16 + 9, 101 + 41 REVERT injections precise, check:all 7/7, qa:quick green. Product source and publish untouched; stamp `20260915-739`, catalog 985 / lives 744.
 - The remaining 146 historical timepoint-snapshot guards that are red by default (mostly "notice still 149/150 lines" after the 654 notice cleanup) are the long-standing baseline documented since 660/661 and were intentionally left out of scope.
+
+## 663 push receipt (canonical)
+
+- Base `ceffe20b` (662-sync, 2267 blobs), main commit `727d73ce` (tree `c8cdd288`, 2269 blobs, PUT 36 / DELETE 0 / same 2229). `expected_base` locked, dry-run passed, five safety assertions all zero.
+- Channels: whole-tree DIFF/MISSING/EXTRA 0; contents 26/26; codeload 51,314,419 B / 308 files byte-identical, CONTENT_ASSERT 16/16, `ARCHIVE_SHA256 2d8a2695…e9357cd4`.
+- Pushed the 663 four-item round plus the stale-timepoint cleanup (501/591/643/628 round-independent guards) and three memory receipts. Pre/post gates green (check:all 7/7, qa:quick, 101 + 41 REVERT injections precise, 663 guard 16/16 + live 7/7, 501 8/8, 591 7/7). Stamp `20260915-739`, notice body unchanged, 11 bundles current. No package this round.
