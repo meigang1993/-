@@ -56,11 +56,12 @@ check("A6 592 三项登记 catalog、bundle 内领主固定组合在、实机覆
 check("A2 自有分组同源：demon_castle 分组 = 4 普通 + 精英 + 领主，选怪与模板仍同源",
   has(f.world, "demon_castle: window.GameDataDemonCastleEnemies.concat(window.GameDataDemonCastleElite || [], window.GameDataDemonCastleBoss || [])")
   && has(f.world, "Object.values(window.GameDataWorld.enemies)"));
-check("A3 四张专属卡图注册、384×384 lossless 口径、文件名 SHA8 自洽、card-art 总数 76",
+check("A3 四张专属卡图注册、文件名 SHA8 自洽、card-art 目录与 card-art.js 注册同源（≥76）",
   (() => {
     const files = fs.readdirSync(path.join(ROOT, "publish/assets/generated/cards"))
       .filter(x => /^card-art-.*\.webp$/.test(x));
-    if (files.length !== 76) return false;
+    const registered = new Set(f.art.match(/\.\/assets\/generated\/cards\/card-art-[^"']+\.webp/g) || []);
+    if (files.length < 76 || registered.size !== files.length) return false;
     return Object.entries(ARTS).every(([name, file]) => {
       if (!has(f.art, `"${name}": "./assets/generated/cards/${file}"`)) return false;
       const p = path.join(ROOT, CARDS, file);
@@ -75,7 +76,7 @@ check("A4 四张牌仍按 571/591 四处同源装配，掉落与商店不受卡�
   && has(f.cards571, "C.eliteUnlocks.four_general_preshi")
   && has(f.cards591, "C.eliteUnlocks.demon_queen_ein")
   && ["速杀", "整理箱"].every(x => has(f.cards591, x)));
-check("A5 公告内嵌【628 四项复查 / 公告清理】仍 150 行、版本戳 701 / electron 26.0915.691 / catalog 3 项 / 四处记忆",
+check("A5 公告仍 1 期 1 条（654 口径）、版本戳两处互校、catalog 3 项 / 四处记忆",
   has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1
   && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
   && ["check-592-demon-castle-pool-and-card-art.js", "check-592-injects.js",
@@ -88,8 +89,8 @@ function poolVm() {
   const normals = ["demon_queen_thrall", "elf_ninja", "dragon_swordsman", "succubus_nurse"];
   const own = normals.map(id => ({ id, type: "normal" }))
     .concat([{ id: "four_general_preshi", type: "elite" }, { id: "four_general_mavica", type: "elite" },
-      { id: "four_general_kasim", type: "elite" }, { id: "demon_queen_ein", type: "boss" },
-      { id: "breaker_besta", type: "boss" }]);
+      { id: "four_general_guy", type: "elite" }, { id: "four_general_kasim", type: "elite" },
+      { id: "demon_queen_ein", type: "boss" }, { id: "breaker_besta", type: "boss" }]);
   const ctx = { window: {
     state: { random: 1 }, RelicSystem: {},
     GameDataDemonCastleEnemies: normals.map(id => ({ id, type: "normal" })),
@@ -98,8 +99,12 @@ function poolVm() {
     GameDataDemonCastleEliteGroup: ["four_general_preshi", "demon_queen_thrall", "demon_queen_thrall", "succubus_nurse"],
     GameDataDemonCastleBossGroup: ["demon_queen_ein"],
     GameDataDemonCastleMavicaGroup: ["elf_ninja", "four_general_mavica", "elf_ninja"],
+    // 642 盖伊组：dungeon-enemies.js 精英随机与赏金固定组都读它，夹具漏装会
+    // 让 elite 分支把 undefined 传给 fixedGroup 直接抛 "reading 'map'"。
+    GameDataDemonCastleGuyGroup: ["dragon_swordsman", "four_general_guy", "dragon_swordsman"],
     GameDataDemonCastleKasimGroup: ["dragon_swordsman", "four_general_kasim", "succubus_nurse"],
     GameDataDemonCastleBestaGroup: ["breaker_besta"],
+    Onboarding: { active: () => false },
   }, GameData: {
     difficulties: { normal: { enemyRelics: false } },
     enemies: { demon_castle: own, machine_factory: [{ id: "mecha_minotaur", type: "normal" }, { id: "pursuer_edis", type: "boss" }] },
@@ -121,7 +126,8 @@ function poolVm() {
   const bounty = G.eliteGroup(own, ctx.GameData.difficulties.normal, "four_general_preshi", ctx.window.state).map(e => e.id);
   return { ownIds: own.map(e => e.id), normalsOut, all, elite, boss, from, bounty, mf, okNormal,
     groups: [ctx.window.GameDataDemonCastleEliteGroup,
-      ctx.window.GameDataDemonCastleMavicaGroup, ctx.window.GameDataDemonCastleKasimGroup] };
+      ctx.window.GameDataDemonCastleMavicaGroup, ctx.window.GameDataDemonCastleGuyGroup,
+      ctx.window.GameDataDemonCastleKasimGroup] };
 }
 let vmOut = null, vmErr = "";
 try { vmOut = poolVm(); } catch (e) { vmErr = String(e.message).slice(0, 200); }

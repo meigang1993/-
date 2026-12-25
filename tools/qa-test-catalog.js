@@ -816,6 +816,9 @@ const groups = Object.freeze({
     "check-669-duel-danger.js",
     "check-669-injects.js",
     "test-669-duel-danger-live.js",
+    // 671 补齐魔王城最后 4 张掉落牌专属卡图、12 张全覆盖
+    "check-671-demon-castle-card-art.js",
+    "test-671-demon-castle-card-art-live.js",
     "test-653-breakthrough-conversion-live.js",
     "check-644-guy-recheck.js",
     "check-644-injects.js",

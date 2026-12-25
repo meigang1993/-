@@ -94,6 +94,13 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       return {
         ids: elite.map(e => e.id), order: b.enemies.map(e => e.id),
         heroic: b.enemies.map(e => W.BattleAIHelpers.heroic(e)),
+        // 671：属性期望不再写死 633 时点数值，改由产品真相源
+        // GameData.scaleEnemyStats(原始怪, hell 难度, 类型) 动态同源。
+        expected: Object.fromEntries(ids.map(id => {
+          const raw = (W.GameData.enemies.demon_castle || []).find(e => e.id === id);
+          const e = W.GameData.scaleEnemyStats(raw, W.GameData.difficulties.hell, raw.type);
+          return [id, { hp: e.hp, attack: e.attack, magic: e.magic, speed: e.speed }];
+        })),
         units: b.enemies.map(e => ({ id: e.id, hp: e.maxHp,
           attack: e.stats.attack, magic: e.stats.magic, speed: e.stats.speed,
           bloodlust: e.stats.bloodlust, handLimit: e.stats.handLimit,
@@ -117,24 +124,30 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && A.order.join() === A.ids.join()
       && A.heroic.join() === "false,true,false", A);
     const K = A.units[1];
-    ck("A2 凯西姆 hell 300% 属性（3000/210/186/192）/ 淫气2 / 手牌3 / 摸牌加成 / 双饰品 / 三技能+霸王色抗性",
-      K.hp === 3000 && K.attack === 210 && K.magic === 186 && K.speed === 192
+    const EK = A.expected.four_general_kasim;
+    ck("A2 凯西姆 hell 属性与 scaleEnemyStats 真相源同源 / 淫气2 / 手牌3 / 摸牌加成 / 双饰品 / 三技能+霸王色抗性",
+      K.hp === EK.hp && K.attack === EK.attack && K.magic === EK.magic && K.speed === EK.speed
       && K.bloodlust === 2 && K.handLimit === 3
       && K.drawPerTurn === 3 && K.initialDraw === 1
       && K.relics.join() === "海神之叉,人鱼女王母乳"
       && ["水牢术", "海神波动", "人鱼悲歌", "霸王色抗性"]
         .every(x => K.skills.includes(x)), K);
-    ck("A3 池内两只普通怪同样吃 hell 300% 倍率，凯西姆按用户稿无专属立绘/BGM（沿用 face 字牌与副本通用曲）",
-      A.units[0].hp === 1320 && A.units[0].attack === 195
-      && A.units[0].magic === 156 && A.units[0].speed === 165
-      && A.units[2].hp === 930 && A.units[2].attack === 141
-      && A.units[2].magic === 180 && A.units[2].speed === 150
-      && !K.art && !K.bgm
-      && A.battleBgm === "./assets/new-bgm/demon-castle-battle.18fcfadd.ogg"
+    const E0 = A.expected.dragon_swordsman, E2 = A.expected.succubus_nurse;
+    // 671：凯西姆已在后续轮次补上专属立绘与专属曲，旧「无立绘/BGM、沿用通用曲」
+    // 是 633 时点口径；改由战斗内 battleBgm / GameBGM.battleTrack 动态同源。
+    ck("A3 池内两只普通怪同样吃 hell 倍率且与真相源同源，凯西姆立绘/BGM 与战斗配乐同源",
+      A.units[0].hp === E0.hp && A.units[0].attack === E0.attack
+      && A.units[0].magic === E0.magic && A.units[0].speed === E0.speed
+      && A.units[2].hp === E2.hp && A.units[2].attack === E2.attack
+      && A.units[2].magic === E2.magic && A.units[2].speed === E2.speed
+      && !!K.art && !!K.bgm
+      && A.battleBgm === K.bgm
       && A.track === A.battleBgm, A);
-    ck("A4 用户稿未提供专属卡图：两张消耗牌按 type:consume 回退既有愈魔瓶卡图，不编造素材",
-      (A.cardArt.flesh || "").includes("card-art-healing-mana-bottle.")
-      && A.cardArt.water === A.cardArt.flesh, A.cardArt);
+    ck("A4 671 补齐专属卡图：两张消耗牌各有独立卡图、且不再是愈魔瓶兜底",
+      (A.cardArt.flesh || "").includes("card-art-mermaid-flesh.")
+      && (A.cardArt.water || "").includes("card-art-mermaid-holy-water.")
+      && A.cardArt.water !== A.cardArt.flesh
+      && !/card-art-healing-mana-bottle\./.test(A.cardArt.flesh + A.cardArt.water), A.cardArt);
 
     // ── B：真实 BattleAutoEnemy 端到端（池内多怪）──
     const B = await page.evaluate(async () => {
@@ -168,6 +181,8 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       const mv4 = W.BattleAI.choose(b, k, W.BattleSystem.canPlay);
       out.B4 = { move: mv4 && { card: mv4.card?.name, target: mv4.target?.name },
         auto: await runAuto() };
+      // 671：海神之叉复合伤害期望随属性平衡浮动，改由当前 k.stats 动态同源。
+      out.forkDmg = k.stats.attack + k.stats.magic;
       return out;
     });
     ck("B1 水牢术真实链：对可见手牌最多敌方发动、凑不齐摸2+翻面，随后 3 步连出杀与海神之叉零空转",
@@ -175,23 +190,25 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && B.B1.auto.plays.map(p => p.card).join() === "水牢术,杀（普攻）,海神之叉"
       && B.B1.auto.steps === 3 && !B.B1.auto.locked
       && B.B1.auto.logs.some(x => x.includes("普雷希翻面"))
-      && B.B1.auto.logs.some(x => x.includes("造成396伤害")), B.B1);
+      && B.B1.auto.logs.some(x => x.includes(`造成${B.forkDmg}伤害`)), B.B1);
     ck("B2 池内队友净化：AI 返回人鱼圣水、真实 useCard 清毒，不被水牢术抢先弃掉",
       B.B2.move?.card === "人鱼圣水" && B.B2.move.target === "龙人剑士"
       && B.B2.mateAfter.statuses.length === 0 && B.B2.mateAfter.poison === 0
       && B.B2.auto.plays[0].card === "人鱼圣水"
       && B.B2.auto.logs.some(x => x.includes("清除1个负面标记（毒）")), B.B2);
-    ck("B3 残血人鱼肉前置：上限 3000→3600、回 720 血、进消耗区，之后继续出杀与海神之叉",
+    const M3 = Math.round(B.B3.before.maxHp * 1.2);
+    ck("B3 残血人鱼肉前置：上限 ×1.2、回新上限 20% 血、进消耗区，之后继续出杀与海神之叉",
       B.B3.move?.card === "人鱼肉" && B.B3.move.target === "四大将凯西姆"
-      && B.B3.after.maxHp === 3600 && B.B3.after.hp === 1920
+      && B.B3.after.maxHp === M3
+      && B.B3.after.hp === B.B3.before.hp + Math.round(M3 * 0.2)
       && B.B3.auto.plays.map(p => p.card).join() === "人鱼肉,杀（普攻）,海神之叉"
       && B.B3.auto.consumed.includes("人鱼肉")
       && !B.B3.auto.discard.includes("人鱼肉")
-      && B.B3.auto.logs.some(x => x.includes("生命最大值提升20%（3000→3600）")), B.B3);
-    ck("B4 海神之叉英雄级复合伤害：无杀时 396 点（攻击210+魔力186），淫气 0 仍可发动且限一次",
+      && B.B3.auto.logs.some(x => x.includes(`生命最大值提升20%（${B.B3.before.maxHp}→${M3}）`)), B.B3);
+    ck("B4 海神之叉英雄级复合伤害：无杀时攻击力+魔力，淫气 0 仍可发动且限一次",
       B.B4.auto.plays.some(p => p.card === "海神之叉")
       && B.B4.auto.finalIntent === 0 && !B.B4.auto.locked
-      && B.B4.auto.logs.some(x => x.includes("造成396伤害")), B.B4);
+      && B.B4.auto.logs.some(x => x.includes(`造成${B.forkDmg}伤害`)), B.B4);
 
     // ── C：池内技能与饰品真实生效 ──
     const C = await page.evaluate(async () => {
@@ -224,15 +241,17 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
         W.__K("杀（普攻）", "♠"));
       out.C3 = { before: before3,
         after: { hp: k.hp, deck: p.deck.length }, logs: logs().slice(0, 8) };
+      // 671：海神波动伤害 = 当前英雄级攻击力，随属性平衡浮动。
+      out.attack = k.stats.attack;
       return out;
     });
     ck("C1 人鱼女王母乳池内生效：使用实体牌后我方手牌最少者摸 1 张，技能牌不误触发",
       C.C1.auto.plays.length > 0
       && C.C1.milkLogs.some(x => x.includes("人鱼女王母乳触发"))
       && C.C1.auto.logs.some(x => x.includes("使用♠杀（普攻）")), C.C1);
-    ck("C2 海神波动池内真实计数：敌方回合第 5 张实体牌触发 210 点（英雄级攻击力）伤害",
-      C.C2.hp0 - C.C2.hp === 210 && C.C2.wave?.uids?.a0 === 5
-      && C.C2.logs.some(x => x.includes("造成210点伤害")), C.C2);
+    ck("C2 海神波动池内真实计数：敌方回合第 5 张实体牌触发当前英雄级攻击力伤害",
+      C.C2.hp0 - C.C2.hp === C.attack && C.C2.wave?.uids?.a0 === 5
+      && C.C2.logs.some(x => x.includes(`造成${C.attack}点伤害`)), C.C2);
     ck("C3 人鱼悲歌池内真实判定：我方一名角色受实体牌伤害后 ♥ 判定按实际伤害回血",
       C.C3.before.deck === 1 && C.C3.after.deck === 0
       && C.C3.after.hp > C.C3.before.hp

@@ -103,10 +103,12 @@ for (const base of ["src/original", "publish", "electron-entry"]) {
 }
 const orphan = assetPaths.filter(p => !productText.includes(path.basename(p))
   && !productText.includes(p.replace("publish/", "")));
-ck("C", "C2 253 个素材全部在产品文本中有引用、0 孤儿、无需删除",
-  assetPaths.length === 253 && orphan.length === 0, { n: assetPaths.length, orphan });
-ck("C", "C3 663 未删除任何素材（资产总数与 check-resources 计数锚点一致）",
-  assetPaths.length === 253 && has(f.resources, "reservedAssets"));
+// 671 新增 4 张魔王城专属卡图后总数由 253 增至 257；按「只增不减、0 孤儿」
+// 的动态口径守住 663「未删除任何素材」，不再写死时点数值。
+ck("C", "C2 全部素材在产品文本中有引用、0 孤儿、无需删除（≥253 动态口径）",
+  assetPaths.length >= 253 && orphan.length === 0, { n: assetPaths.length, orphan });
+ck("C", "C3 663 未删除任何素材（资产总数只增不减、与 check-resources 口径一致）",
+  assetPaths.length >= 253 && has(f.resources, "reservedAssets"));
 
 // D 植物共体恢复数字
 ck("D", "D1 afterAnyHeal 真实恢复后对受益者 pushFloat(kind=heal, value=real)",

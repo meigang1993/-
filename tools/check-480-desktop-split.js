@@ -69,9 +69,9 @@ try {
 } catch (e) { zipOk = false; zipDetail = String(e.message).slice(0, 120); }
 check("A3 四个 ZIP 各自独立可解压（真实 ZipFile.testzip 通过）",
   zipOk && DIS.includes("单独就能解压"), zipDetail);
-// 667：桌面版 ZIP 解压出的 app.asar 与 667 asar 原件逐字节一致（按实测同步）。
+// 667：桌面版 ZIP 解压出的 app.asar 与 670 asar 原件逐字节一致（按实测同步）。
 // 538 / 549 的分片与 SHA 留档在 PACKAGING_DISCIPLINE.md 的 480 历史章节。
-const bak = "/data/workspace/deliveries_backup/667-split/app.asar";
+const bak = "/data/workspace/deliveries_backup/670-split/app.asar";
 const orig = fs.readFileSync(bak);
 const dz = zips.find(f => /桌面版/.test(f));
 let asarFromZip = Buffer.alloc(0);
@@ -82,15 +82,15 @@ if (dz) {
       path.join(D, dz)], { maxBuffer: 80 * 1024 * 1024 }));
   } catch (e) { /* 留到断言里报红 */ }
 }
-check("A4 桌面版 ZIP 解压 app.asar 等于 667 asar 原件且 SHA256 一致",
+check("A4 桌面版 ZIP 解压 app.asar 等于 670 asar 原件且 SHA256 一致",
   !!dz && asarFromZip.equals(orig)
-  && sha(asarFromZip) === "93ecead2ee6516e7df4b918dde5867027fe5d22b7cf8143a6b46f50708141fed",
+  && sha(asarFromZip) === "386c4a3b95d48e5b519dba468fba5220093a9af29d168c15b751d33fc214a643",
   { zip: dz, joined: asarFromZip.length, orig: orig.length, sha: sha(asarFromZip) });
 // 576 清理垃圾后的最小备份口径：549-slices / 538 历史备份已移除，
 // 只保留上一版三件 ZIP 与当前版 asar 原件；480 切片例外撤销的历史留档不动。
-check("A5 576 清理后最小备份：旧 661 四件在 deliveries_backup/661/、667 asar 原件在 667-split",
-  fs.readdirSync("/data/workspace/deliveries_backup/661").length === 4
-  && fs.existsSync("/data/workspace/deliveries_backup/667-split/app.asar")
+check("A5 576 清理后最小备份：旧 667 四件在 deliveries_backup/667/、670 asar 原件在 667-split",
+  fs.readdirSync("/data/workspace/deliveries_backup/667").length === 4
+  && fs.existsSync("/data/workspace/deliveries_backup/670-split/app.asar")
   && !fs.existsSync("/data/workspace/deliveries_backup/549-slices"));
 // ---------- B 长期口径已记住 ----------
 check("B1 纪律核心三句：只有 ZIP 能 2 个压缩包 / 桌面版不是压缩包 / 按 50M 字节切片",

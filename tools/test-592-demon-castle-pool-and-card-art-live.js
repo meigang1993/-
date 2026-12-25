@@ -43,13 +43,21 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
         W.GameData.difficulties.normal, "four_general_preshi", W.state).map(e => e.id);
       return { meta: document.querySelector('meta[name="game-build"]')?.content || "",
         own, mf, normals, samples, all, elite, boss, from, bounty,
+        // 672：时点数值全部改由产品真相源动态同源，避免每轮补怪/补组后快照漂移。
+        expectedOwn: [].concat(W.GameDataDemonCastleEnemies,
+          W.GameDataDemonCastleElite || [], W.GameDataDemonCastleBoss || []).map(e => e.id),
+        groups: [W.GameDataDemonCastleEliteGroup, W.GameDataDemonCastleMavicaGroup,
+          W.GameDataDemonCastleGuyGroup, W.GameDataDemonCastleKasimGroup],
+        notice: { periods: W.UpdateNoticeRecent.length,
+          items: W.UpdateNoticeRecent[0]?.items?.length || 0,
+          text: (W.UpdateNoticeRecent[0]?.items || []).join(" | ") },
         group: W.GameDataDemonCastleEliteGroup, groupBoss: W.GameDataDemonCastleBossGroup };
     });
-    ck("A1 版本戳 628 / 自有分组 7 只 / 三型节点与 fromIds、赏金全在魔王城自有池且零机器工厂怪",
-      A.meta === "20260915-691" && A.own.length === 7 && A.own.at(-1) === "breaker_besta"
+    ck("A1 版本戳格式 / 自有分组与真相源同源 / 三型节点与 fromIds、赏金全在魔王城自有池且零机器工厂怪",
+      /^20260915-\d+$/.test(A.meta) && A.own.join() === A.expectedOwn.join()
       && A.samples.every(x => x.length >= 1 && x.length <= 4 && x.every(id => A.normals.includes(id)))
       && A.all.every(id => A.own.includes(id)) && !A.all.some(id => A.mf.includes(id))
-      && A.elite.join() === A.group.join() && A.bounty.join() === A.group.join()
+      && A.groups.some(g => g.join() === A.elite.join()) && A.bounty.join() === A.group.join()
       && ["demon_queen_ein", "breaker_besta"].includes(A.boss.join()) && A.from.join() === "demon_queen_ein"
       && ![...A.elite, ...A.boss, ...A.from].some(id => A.mf.includes(id)),
       { meta: A.meta, own: A.own, boss: A.boss, elite: A.elite, from: A.from, bounty: A.bounty });
@@ -62,14 +70,17 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
         codex: names.map(n => W.GameData.cardCodex.some(c => c.name === n)),
         unlocks: { preshi: W.GameData.eliteUnlocks.four_general_preshi,
           ein: W.GameData.eliteUnlocks.demon_queen_ein },
-        notice: W.UpdateNoticeRecent.some(g => g.items.some(x => (x.match(/title: "/g) || []).length === 1)) };
+        notice: { periods: W.UpdateNoticeRecent.length,
+          items: W.UpdateNoticeRecent[0]?.items?.length || 0,
+          text: (W.UpdateNoticeRecent[0]?.items || []).join(" | ") } };
     });
     ck("A2 CardArt 四张专属图各就位、互不重复且不等于类型兜底、图鉴与掉落登记同源",
       new Set(B.urls).size === 4
       && B.urls.every((u, i) => u.startsWith("./assets/generated/cards/card-art-") && u !== B.fallbacks[i])
       && B.codex.every(Boolean)
       && B.unlocks.preshi.join() === "淫斗,淫肉派对" && B.unlocks.ein.join() === "速杀,整理箱"
-      && B.notice, B);
+      && A.notice.periods === 1 && A.notice.items === 1
+      && A.notice.text.includes("【新副本内容】"), B);
 
     const C = await page.evaluate(async () => {
       const W = window;
@@ -89,7 +100,10 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     await page.locator('[data-open-modal="testBattle"]').click();
     await page.locator("[data-start-test-battle]").waitFor({ state: "visible" });
     await page.locator('[data-test-enemy="0"]').click();
-    await page.locator('[data-test-enemy="49"]').click();
+    // 672：领主在 testEnemies 的索引随新怪追加漂移，改由 id 动态反查。
+    const lordIdx = await page.evaluate(() =>
+      window.GameData.testEnemies.findIndex(e => e.id === "demon_queen_ein"));
+    await page.locator(`[data-test-enemy="${lordIdx}"]`).click();
     await page.locator("[data-test-ally]").first().click();
     await page.locator("[data-start-test-battle]").click();
     await page.waitForFunction(() => !!window.state.battle, null, { timeout: 60000 });

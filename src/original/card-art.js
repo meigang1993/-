@@ -86,6 +86,12 @@ window.CardArt = (() => {
     // 620 四大将玛薇卡掉落【风杀】【花妖秘药】两张专属卡图（384×384 去水印）。
     "风杀": "./assets/generated/cards/card-art-wind-slash.c65a3a8b.webp",
     "花妖秘药": "./assets/generated/cards/card-art-flower-elixir.7b632d47.webp",
+    // 671 补齐魔王城最后 4 张掉落牌专属卡图（暗黑厚涂、384×384、去水印后按内容 SHA256 前 8 位命名）：
+    // 633 凯西姆【人鱼肉】【人鱼圣水】、642 盖伊【远古记忆】【狂野杀】此前只走类型兜底图。
+    "人鱼肉": "./assets/generated/cards/card-art-mermaid-flesh.2113c3c6.webp",
+    "人鱼圣水": "./assets/generated/cards/card-art-mermaid-holy-water.eee653ec.webp",
+    "远古记忆": "./assets/generated/cards/card-art-ancient-memory.91810cd8.webp",
+    "狂野杀": "./assets/generated/cards/card-art-wild-slash.07661112.webp",
   });
   const fallback = Object.freeze({
     slash: "杀（普攻）",

@@ -4,7 +4,8 @@
 // 【远古记忆】机制参考「蓄力」（下一张战术牌伤害翻倍，层数可叠加）；
 // 【狂野杀】是标准实体单体【杀】，伤害走 scale:"attack"，其余效果由
 // demon-castle-guy-card-effects.js 的 afterCardPlayed / afterDamage 挂点落地。
-// 用户稿未提供专属卡图：CardArt 按 type 回退既有同类型卡图，不编造素材引用。
+// 671：两张牌补齐专属卡图（384×384 暗黑厚涂、去水印、按内容 SHA256 前 8 位命名），
+// 已在 card-art.js 注册；此前用户稿未给素材，暂按 type 回退既有同类型卡图。
 window.GameDataDemonCastleGuyCards = (() => {
   const suits = { "♥": 1, "♦": 1, "♣": 1, "♠": 1 };
   const defs = [

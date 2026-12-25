@@ -3,7 +3,8 @@
 // 让商店、掉落、卡牌图鉴与讨伐任务（BountyRewards.hasHuntDrop）同时生效。
 // 两张都是消耗牌：专用结算见 demon-castle-kasim-card-effects.js，
 // 由 BattleCombatSkillHooks.handleSkillCard 单一转发（347「包装既有 API」口径）。
-// 用户稿未提供专属卡图：CardArt 按 type:"consume" 回退既有愈魔瓶卡图，不编造素材引用。
+// 671：两张牌补齐专属卡图（384×384 暗黑厚涂、去水印、按内容 SHA256 前 8 位命名），
+// 已在 card-art.js 注册；此前用户稿未给素材，暂按 type:"consume" 回退愈魔瓶卡图。
 window.GameDataDemonCastleKasimCards = (() => {
   const suits = { "♥": 1, "♦": 1, "♣": 1, "♠": 1 };
   const defs = [
