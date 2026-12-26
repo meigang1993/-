@@ -65,6 +65,8 @@ window.EdisSkills = (() => {
       const before = visible(target);
       if (b.animQueue) job.card._pendingDraw = true;
       target.hand.push(job.card);
+      // 684 从其他角色处获得的牌：与 giveCards/stealCard 同口径转发灵巧。
+      window.NoaCharmSkills?.onHandGained?.(state, target, actor, [job.card]);
       b.animQueue?.push({ type: "gainCards", uid: target.uid, side: target.side, fromUid: actor?.uid, count: 1, cards: [job.card] });
       window.BattleLines?.skill(state, target, "拷贝魔眼", actor);
       window.BattleLog.add(state, `${target.name} 的拷贝魔眼复制了${job.card.name}（手牌${before}→${before + 1}）。`);

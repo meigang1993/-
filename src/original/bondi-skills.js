@@ -87,6 +87,8 @@ window.BondiSkills = (() => {
     if (!entity.stolenFromUid && !entity.originSide) entity.stolenFromUid = sourceUserUid(units, actor, sourceCard);
     if (state.battle.animQueue) entity._pendingDraw = true;
     target.hand.push(entity);
+    // 684 获得其他角色用过的牌：与【知识吸收】同口径转发灵巧。
+    window.NoaCharmSkills?.onHandGained?.(state, target, actor, [entity]);
     state.battle.animQueue?.push({ type: "gainCards", fromZone: "public", uid: target.uid, side: target.side, count: 1, cards: [entity] });
     window.BattleLines?.skill(state, target, "以牙还牙", actor);
     // 473：与【心血之咒】同款的「受实体牌伤害后」被动发动，373 补线时漏掉；

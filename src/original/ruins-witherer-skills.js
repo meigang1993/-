@@ -72,6 +72,8 @@ window.RuinsWithererSkills = (() => {
     if (!candidate.stolenFromUid && !candidate.originSide) candidate.stolenFromUid = target.uid;
     if (state.battle?.animQueue) candidate._pendingDraw = true;
     actor.hand.push(candidate);
+    // 684 偷牌链统一挂点：获得其他角色手牌触发【盗贼灵巧】。
+    window.NoaCharmSkills?.onHandGained?.(state, actor, target, [candidate]);
     state.battle.animQueue?.push({
       type: "stealCard", fromUid: target.uid, fromSide: target.side,
       toUid: actor.uid, toSide: actor.side, count: 1, cards: [candidate],

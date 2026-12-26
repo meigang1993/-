@@ -78,6 +78,8 @@ window.WendySkills = (() => {
     line(state, actor, "解答迷惑", self ? null : target);
     if (battle.animQueue) card._pendingDraw = true;
     target.hand.push(card);
+    // 684 交牌类技能统一挂点：交给自己时 from===unit 由灵巧守卫自动不触发。
+    window.NoaCharmSkills?.onHandGained?.(state, target, actor, [card]);
     if (self) {
       battle.animQueue?.push({
         type: "gainCards", uid: target.uid, side: target.side,

@@ -104,7 +104,32 @@ window.GameStoreCompact = (() => {
            magic: safeNumber(c?.enhanceLevel), speed: safeNumber(c?.enhanceLevel) };
     return { id:c.id, locked:!!c.locked, level:safeNumber(c.level), exp:safeNumber(c.exp), hp:safeNumber(c.hp), enhance };
   }
+  // 681 归属收口：compactCard 只留 name/suit/originSide，stolenFromUid 是运行时
+  // uid、压缩存档必然剥除；而 CardOwnership.fix 原本只在 BattleCards.put（首次入堆
+  // 结算）时固化 originSide。偷取/转交后还在手牌里、从未入堆的敌方来源牌一旦落盘，
+  // 读档就变成无归属牌，打出时回落 holder 阵营 —— 敌方牌永久变成我方资源。
+  // 压缩前统一固化一次，与 put 同源且幂等，覆盖怪盗神影手、异次元搬运等全库移牌链。
+  function fixBattleOwnership(data) {
+    const b = data?.battle;
+    if (!b || !window.CardOwnership?.fix) return;
+    const units = [...(b.allies || []), ...(b.enemies || [])];
+    // checkpoint 落盘路径会 detachPiles，把两侧共享堆收进 battle.checkpointPiles；
+    // 与压缩路径共用同一函数，覆盖后读档即使原主 uid 不在场也能按阵营归还。
+    const piles = [...new Set([
+      ...units.map(u => u.pileStats),
+      b.checkpointPiles?.ally, b.checkpointPiles?.enemy,
+    ].filter(Boolean))];
+    const lists = [
+      ...units.flatMap(u => [u.hand, u.deck, u.discard, u.consumed]),
+      ...piles.flatMap(pile => [pile.deck, pile.discard, pile.consumed]),
+      b.played,
+    ];
+    lists.forEach(list => (Array.isArray(list) ? list : []).forEach(card => {
+      if (card) window.CardOwnership.fix(b, card);
+    }));
+  }
   function compactSaveData(data) {
+    fixBattleOwnership(data);
     stripTransientUiState(data);
     data.chars = (data.chars || []).map(compactCharacter);
     data.deck = compactCards(data.deck, false);
@@ -136,6 +161,6 @@ window.GameStoreCompact = (() => {
   }
   return {
     stripTemporaryCards, stripTransientUiState, stripBattleTransientCards,
-    compactSaveData,
+    fixBattleOwnership, compactSaveData,
   };
 })();

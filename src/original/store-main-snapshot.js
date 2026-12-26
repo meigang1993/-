@@ -31,6 +31,11 @@ window.GameStoreMainSnapshot = ({ meta }) => {
       // 但瞬时动画/挂起态与压缩路径同口径清空，避免运行时 uid 随存档固化。
       window.GameStoreCompact.stripBattleTransientCards(battle);
       data.battle = battle;
+      // 681：checkpoint 的 battle 是整块深拷贝、不走 compactCards，压缩链的
+      // fixBattleOwnership 因 snapshot.battle 已被 delete 看不到它。挂回后补跑
+      // 一次（幂等），把偷取/转交后未入堆的牌固化成阵营级 originSide，避免
+      // 读档后只剩运行时 stolenFromUid、原主离场就回落 holder 造成牌库失衡。
+      window.GameStoreCompact.fixBattleOwnership(data);
     }
     if (!validateRaw(data)) throw invalidSnapshot();
     return data;

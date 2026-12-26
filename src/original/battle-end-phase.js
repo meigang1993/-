@@ -39,7 +39,9 @@ window.BattleEndPhase = deps => {
       // 任何一步返回 false 都会挂起后续步骤，而 floatingCover 在不满足条件时返回 false。
       () => { if (unit?.ref === "wendy") window.WendyCadicisSkills?.floatingCover?.(state, unit, { pushFloat: combat.pushFloat }); return true; },
       () => window.NoaSideEffectSkills?.endTurn?.(state, unit, { damage: combat.damage, pushFloat: combat.pushFloat }),
-      // 【淫气改造】只在出牌阶段（phase 4）生效，结束阶段不补牌/不弃牌。
+      // 683 注释口径修正：【四次元背包】在结束阶段补牌并递增手牌上限；
+      // 真正「只在出牌阶段（phase 4）生效、结束阶段不补牌/不弃牌」的是【淫气改造】，
+      // 其挂点在 battle-turn-input 的 balanceHand，不在本步骤列表里。
       () => window.DargalisSkills?.endTurn?.(state, unit, { draw }),
       () => window.VirtualDragonSwordSkills?.endTurn?.(state, unit,
         { damage: combat.damage, draw }),

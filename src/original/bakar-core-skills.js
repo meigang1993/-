@@ -46,6 +46,8 @@ window.BakarCoreSkills = (() => {
         // 捕获入侵=借：牌仍属原巴卡尔单位
         if (!gained.stolenFromUid && !gained.originSide) gained.stolenFromUid = actor.uid;
         unit.hand.push(gained);
+        // 684 交牌类技能统一挂点：从其他单位处获得牌，令【盗贼灵巧】可触发。
+        window.NoaCharmSkills?.onHandGained?.(state, unit, actor, [gained]);
         state.battle.animQueue?.push({
           type: "gainCards",
           uid: unit.uid,

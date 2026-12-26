@@ -22,6 +22,8 @@ window.CatherineAbsorbSkills = ({
         if (!gained.stolenFromUid && !gained.originSide) gained.stolenFromUid = actor.uid;
         if (battle.animQueue) gained._pendingDraw = true;
         unit.hand.push(gained);
+        // 684 凯瑟琳【知识吸收】：获得友方用过的牌同属「获得其他角色的手牌」。
+        window.NoaCharmSkills?.onHandGained?.(state, unit, actor, [gained]);
         window.BattleCards?.syncStatusCards?.(unit);
         battle.animQueue?.push({
           type: "gainCards", uid: unit.uid, side: unit.side,

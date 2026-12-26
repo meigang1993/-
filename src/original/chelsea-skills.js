@@ -73,7 +73,7 @@ window.ChelseaSkills = (() => {
       if (!card.stolenFromUid && !card.originSide) card.stolenFromUid = victim.uid;
       if (b.animQueue) card._pendingDraw = true;
       unit.hand.push(card);
-      window.NoaCharmSkills?.onHandGained?.(state, unit);
+      window.NoaCharmSkills?.onHandGained?.(state, unit, victim, [card]);
       window.BattleCards?.syncStatusCards?.(unit);
       b.animQueue?.push({ type: "stealCard", fromUid: victim.uid, fromSide: victim.side,
         toUid: unit.uid, toSide: unit.side, count: 1, cards: [card] });
@@ -87,10 +87,24 @@ window.ChelseaSkills = (() => {
     else if (typeof render === "function") render();
     return true;
   }
+  // 683 全库统一挂点：NoaCharmSkills.onHandGained 是既有「从其他角色获得手牌」
+  // 的唯一转发点，各转交链把来源与实体牌一并传入；逐张走 afterGainCard。
+  // card._chelseaDexDone 保证与三条显式链（怪盗神影手 / 异次元搬运 / gainCard）
+  // 天然去重，679 修过的「每次拿牌重复台词与图标飞行」不会回潮；入堆时由
+  // BattleCards.put 剥除，重洗后再被交来仍能触发。
+  function onHandGained(state, unit, from, cards) {
+    if (!from || !cards) return;
+    (Array.isArray(cards) ? cards : [cards])
+      .forEach(c => afterGainCard(state, unit, from, c));
+  }
   function afterGainCard(state, unit, from, card) {
     const core = C();
     if (!core || !isChelsea(unit) || !has(unit, "盗贼灵巧")
       || !from || from.uid === unit.uid) return;
+    if (card) {
+      if (!(unit.hand || []).includes(card) || card._chelseaDexDone) return;
+      card._chelseaDexDone = true;
+    }
     core.draw(state, unit, 1);
     core.record(state, `${unit.name}的盗贼灵巧发动，获得${from.name}的手牌后摸一张牌。`);
     core.line(state, unit, "盗贼灵巧");
@@ -106,5 +120,5 @@ window.ChelseaSkills = (() => {
     return true;
   }
   return { drawHalf, beginDrawPhase, takeFrom, resolvePhantomPick, afterGainCard,
-    finish, autoTake, openPick, picker, isChelsea };
+    onHandGained, finish, autoTake, openPick, picker, isChelsea };
 })();

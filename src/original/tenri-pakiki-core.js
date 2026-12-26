@@ -111,7 +111,7 @@ window.TenriPakikiCore = (() => {
     unit.pakikiFood = false;
     pakiki.pakikiFood = true;
     mark(pakiki, "食能");
-    window.NoaCharmSkills?.onHandGained?.(window.state, pakiki);
+    window.NoaCharmSkills?.onHandGained?.(window.state, pakiki, unit, cards);
     window.BattleCards?.syncStatusCards?.(pakiki);
     window.BattleCards?.afterHandLost?.(state?.battle, unit);
     // 322：这是「角色间移牌」（敌方全部手牌 → 帕琦琦），必须走 giveCards 的

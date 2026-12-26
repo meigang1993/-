@@ -62,7 +62,7 @@ window.CatherineSkills = (() => {
     if (!card.stolenFromUid && !card.originSide) card.stolenFromUid = victim.uid;
     if (battle.animQueue) card._pendingDraw = true;
     receiver.hand.push(card);
-    window.NoaCharmSkills?.onHandGained?.(window.state, receiver);
+    window.NoaCharmSkills?.onHandGained?.(window.state, receiver, victim, [card]);
     window.BattleCards?.syncStatusCards?.(receiver);
     battle.animQueue?.push({
       type: "stealCard", fromUid: victim.uid, fromSide: victim.side,

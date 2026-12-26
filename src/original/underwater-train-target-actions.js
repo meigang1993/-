@@ -86,6 +86,8 @@ window.UnderwaterTrainTargetActions = ({
     if (!card.stolenFromUid && !card.originSide) card.stolenFromUid = target.uid;
     if (state.battle.animQueue) card._pendingDraw = true;
     actor.hand.push(card);
+    // 684 偷牌链统一挂点：获得其他角色手牌触发【盗贼灵巧】。
+    window.NoaCharmSkills?.onHandGained?.(state, actor, target, [card]);
     state.battle.animQueue?.push({
       type: "stealCard",
       fromUid: target.uid,

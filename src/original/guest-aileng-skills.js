@@ -131,7 +131,7 @@ window.GuestAilengSkills = (() => {
     // 移动的就是原牌自身，归属天然随牌走：已有 stolenFromUid / originSide 一律保留，
     // 无归属才按「借」标记艾伦格为原主（敌方偷来的牌不会洗成我方资源）。
     if (!card.stolenFromUid && !card.originSide) card.stolenFromUid = actor.uid;
-    receiver.hand.push(card); window.NoaCharmSkills?.onHandGained?.(window.state, receiver); battle.animQueue?.push({ type: "giveCards", fromUid: actor.uid, fromSide: actor.side, toUid: receiver.uid, toSide: receiver.side, count: 1, cards: [card] });
+    receiver.hand.push(card); window.NoaCharmSkills?.onHandGained?.(window.state, receiver, actor, [card]); battle.animQueue?.push({ type: "giveCards", fromUid: actor.uid, fromSide: actor.side, toUid: receiver.uid, toSide: receiver.side, count: 1, cards: [card] });
     battle.ailengDrillPicker = null; battle.locked = false; line(state, actor, "战斗演练", receiver); window.BattleLog.add(state, `${actor.name} 发动战斗演练，将${card.name}交给${receiver.name}。`);
     return true;
   }

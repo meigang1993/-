@@ -1,5 +1,5 @@
 // 680 三新角色复查专项实机：真实「技能栏→点手牌→点队友→出牌」链、
-// 限次置灰/清零、状态牌偷走即消耗（偷窃口径）、AI 自动出牌构造 _bagIndexes。
+// 685 口径更正：无限次数（不再置灰/清零）、状态牌偷走即消耗、AI 构造 _bagIndexes。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || "/data/workspace/.pw-browsers";
 const path = require("path");
 const { chromium } = require(require.resolve("playwright", { paths: [__dirname, "/data/workspace/repo"] }));
@@ -42,7 +42,17 @@ const ck = (n, ok, d) => { if (ok) { pass += 1; console.log("OK " + n); } else {
           name: "异次元搬运", dargalisCarry: true }, b),
         blocked: W.SkillOncePerTurn.blocked(D, { _skill: true, dargalisCarry: true }, b),
         logs: (st.battleLog || []).map(String).filter(x => /异次元搬运/.test(x)) };
-      // ---- B 回合开始清零后可再发动 ----
+      // ---- B 同一出牌阶段第二次真实发动：无限次数 ----
+      D.hand = [mk("再交A"), mk("再交B"), mk("留E")];
+      out.b0 = { sel: W.BattleSystem.selectSkill(st, skillIndex),
+        picks: [W.BattleSystem.selectCard(st, 0), W.BattleSystem.selectCard(st, 1)],
+        indexes: (b.selectedBagIndexes || []).slice(),
+        target: W.BattleSystem.chooseTarget(st, L.uid),
+        played: W.BattleSystem.playSelectedCard(st),
+        dHand: D.hand.map(c => c.name), lHand: L.hand.map(c => c.name),
+        used: !!D.usedDargalisCarry,
+        blocked: W.SkillOncePerTurn.blocked(D, { _skill: true, dargalisCarry: true }, b) };
+      // ---- B2 回合开始后照样可发动（不依赖任何清零）----
       W.BattleTurnState.resetBeginTurn(D, b, 1);
       out.b1 = { used: !!D.usedDargalisCarry,
         canPlay: W.BattleSystem.canPlay(D, { _skill: true, name: "异次元搬运",
@@ -70,7 +80,6 @@ const ck = (n, ok, d) => { if (ok) { pass += 1; console.log("OK " + n); } else {
       if (tpl) tpl.skills = [...(Array.isArray(savedSkills) ? savedSkills : []),
         { name: "异次元搬运", type: "active", card: { name: "异次元搬运", type: "skill",
           dargalisCarry: true, allyTarget: true, noIntentCost: true } }];
-      actor.usedDargalisCarry = false;
       actor.hand = [mk("弱牌1", { type: "tactic" }), mk("弱牌2", { type: "tactic" })];
       b.activeUid = actor.uid; b.phase = 4;
       const move = W.BattleAI.choose(b, actor, W.BattleSystem.canPlay);
@@ -85,12 +94,17 @@ const ck = (n, ok, d) => { if (ok) { pass += 1; console.log("OK " + n); } else {
     ck("S1 真实技能栏可选中异次元搬运", A.skillIndex >= 0 && A.a1.selected && A.a1.card === "异次元搬运", A.a1);
     ck("S2 点手牌走「任意张」多选分支且不清掉技能选择",
       A.a2.pick0 && A.a2.pick2 && A.a2.indexes.join() === "0,2" && A.a2.skillKept, A.a2);
-    ck("S3 点队友确定目标后真实出牌：只交选中 2 张、一条 giveCards 整批飞牌、限一次置灰",
+    ck("S3 点队友确定目标后真实出牌：只交选中 2 张、一条 giveCards 整批飞牌、不写限次标记",
       A.a3.target && A.a4.played && A.a4.dHand.join() === "留B,留D"
-      && A.a4.lHand.join() === "交A,交C" && A.a4.used
+      && A.a4.lHand.join() === "交A,交C" && !A.a4.used
       && A.a4.give.length === 1 && A.a4.give[0].count === 2 && A.a4.give[0].stagger === 0
-      && !A.a4.canPlayAgain && A.a4.blocked, { a3: A.a3, a4: A.a4 });
-    ck("S4 回合开始清限次标记后可再次发动", !A.b1.used && A.b1.canPlay, A.b1);
+      && A.a4.canPlayAgain && !A.a4.blocked, { a3: A.a3, a4: A.a4 });
+    ck("S4 同一出牌阶段第二次真实发动成功（无限次数）；回合开始后仍可发动",
+      A.b0.sel && A.b0.picks.every(Boolean) && A.b0.indexes.join() === "0,1"
+      && A.b0.target && A.b0.played && A.b0.dHand.join() === "留E"
+      && A.b0.lHand.join() === "交A,交C,再交A,再交B"
+      && !A.b0.used && !A.b0.blocked && !A.b1.used && A.b1.canPlay,
+      { b0: A.b0, b1: A.b1 });
     ck("S5 选择手牌链：状态牌被偷走立即消耗、不进切尔西手牌、挂起次数仍推进",
       A.c1.opened && A.c1.mode === "chelseaPhantom" && A.c1.locked
       && A.c2.cHand.length === 0 && A.c2.victimHand.join() === "敌牌2"

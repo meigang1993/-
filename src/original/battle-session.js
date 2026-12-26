@@ -65,6 +65,12 @@ window.BattleSession = ({
       batches.get(recipient).push(card);
     }
     batches.forEach((batch, recipient) => {
+      // 684 吸魔邪眼摸牌重定向：牌从 unit 摸出后转交 recipient，属「从其他角色
+      // 获得牌」。只转发【盗贼灵巧】，不调 balanceHand —— 淫气改造的补齐在 draw
+      // 自身信号/maxRounds 口径里已处理，此处再走 onHandGained 会与 draw 嵌套。
+      if (!clean && recipient !== unit) {
+        window.ChelseaSkills?.onHandGained?.(window.state, recipient, unit, batch);
+      }
       const queue = eventCollector || battle?.animQueue;
       if (queue) mergeDrawBatch(queue, {
         type: "drawBatch",

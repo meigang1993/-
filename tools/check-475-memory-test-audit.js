@@ -158,12 +158,12 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 676 两个调整后技能 BUG 检查：登记 1 项（1 live），计数 1006→1007、lives 752→753；
 // 677 三位新角色与解锁事件：登记 3 项（2 check + 1 live），计数 1007→1010、lives 753→754。
 // 678 解锁流程/管家手册/羁绊任务：登记 3 项（2 check + 1 live），计数 1010→1013、lives 754→755。
-// 680 三新角色技能复查：登记 4 项（2 check + 2 live），计数 1013→1017、lives 755→757；
+// 685 无限搬运 × 迅猛龙姬非先手：登记 1 项（1 live），计数 1023→1024、lives 761→762；
 // 计数与 catalog.tests.length / tools/test-*.js 现数精确同源（663 E2 / 494 A6 动态校验）。
 // 非 standalone 数量改成 lives 与 standaloneNames 动态同源，不再写死时点值。
-check("C1 catalog.validate 通过 / 1017 tests / standalone 恰为 10 个 scenes fixture / 757 lives",
-  validateOK && C.tests.length === 1017
-  && dangling.length === 0 && lives.length === 757
+check("C1 catalog.validate 通过 / 1024 tests / standalone 恰为 10 个 scenes fixture / 762 lives",
+  validateOK && C.tests.length === 1024
+  && dangling.length === 0 && lives.length === 762
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()

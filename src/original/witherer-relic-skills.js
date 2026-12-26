@@ -30,6 +30,10 @@ window.WithererRelicSkills = (() => {
     if (recipient !== unit && !card.stolenFromUid && !card.originSide) card.stolenFromUid = unit.uid;
     if (state.battle.animQueue) card._pendingDraw = true;
     recipient.hand.push(card);
+    // 684 饰品摸杀被吸魔邪眼转交：同 battle-session 口径，只转发【盗贼灵巧】。
+    if (recipient !== unit) {
+      window.ChelseaSkills?.onHandGained?.(state, recipient, unit, [card]);
+    }
     state.battle.animQueue?.push({ type: "drawBatch", uid: recipient.uid, side: recipient.side, count: 1, cards: [card] });
     window.SakuraRisaSkills?.onDrawRedirected?.(state.battle, unit, recipient, 1);
     return true;

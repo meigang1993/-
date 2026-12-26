@@ -38,6 +38,10 @@ const REQUIRED = [
 ];
 
 const SCAN = [toolsDir, path.join(root, "tests")];
+// 685：*-injects.js 是 REVERT 纯内存字符串替换表，只把模块名当字符串 key，
+// 不执行 vm 逐文件加载，不属于「模块加载清单」。若不排除会把注入表里的
+// ruins-witherer-skills.js 误判成漏装配 ruins-witherer-hundred-eyes.js。
+const isInjectTable = file => /(?:^|\/)[^/]*-injects\.js$/.test(file);
 
 function walk(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
@@ -55,6 +59,7 @@ function main() {
   const files = SCAN.flatMap(dir => walk(dir));
   const violations = [];
   files.forEach(file => {
+    if (isInjectTable(file)) return;
     const source = fs.readFileSync(file, "utf8");
     // 只看真正触发加载的字符串（数组清单或 loadRuntime 调用），注释里的提及不算
     const lines = source.split("\n").filter(line => {

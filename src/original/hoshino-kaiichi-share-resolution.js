@@ -53,7 +53,7 @@ window.HoshinoKaiichiShareResolution = ({ alive, allUnits, queue }) => {
     received.forEach(card => { if (!card.stolenFromUid && !card.originSide) card.stolenFromUid = unit.uid; });
     target.hand.push(...received);
     window.BattleCards?.syncStatusCards?.(target);
-    window.NoaCharmSkills?.onHandGained?.(window.state, target);
+    window.NoaCharmSkills?.onHandGained?.(window.state, target, unit, received);
   window.BattleCards?.afterHandLost?.(battle, unit);
     window.BattleLog.add(state, `${unit.name}将${cards.length}张手牌交给${target.name}。`);
     const done = finishShare(state, prompt);

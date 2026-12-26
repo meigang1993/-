@@ -110,6 +110,9 @@ window.BattleCards = window.BattleCards || (() => {
     // 入堆存还原后的副本，原对象保持转换态：
     // 弃牌堆/消耗区得到原牌（洗牌后牌库不会被凭空换成刺杀），
     // 而出牌区在动画阶段引用的是原对象，玩家看到的仍是打出的【刺杀】。
+    // 683：牌级去重标记只在「本回合已由盗贼灵巧结算」期间有效，入堆即剥除，
+    // 与 _pendingDraw 同口径；重洗摸出再交给切尔西仍能触发，不污染共享牌堆。
+    delete landed._chelseaDexDone;
     (zone[pile] ||= []).push(landed);
     if (!opts.skipAfterHandLost) afterHandLost(b, holder);
   }

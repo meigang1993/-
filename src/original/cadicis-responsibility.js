@@ -47,6 +47,8 @@ window.CadicisResponsibility = (() => {
     // 责任心=借：牌仍属卡迪西斯
     if (!card.stolenFromUid && !card.originSide) card.stolenFromUid = cadicis.uid;
     target.hand.push(card);
+    // 684 交牌类技能统一挂点：卡迪西斯把牌交给队友。
+    window.NoaCharmSkills?.onHandGained?.(state, target, cadicis, [card]);
     window.BattleCards?.syncStatusCards?.(target);
     battle.animQueue?.push({
       type: "giveCards", fromUid: cadicis.uid, fromSide: cadicis.side,

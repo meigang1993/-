@@ -163,8 +163,13 @@ window.NoaCharmSkills = (() => {
   // handReveal 挂起，runHooks 会被 paused 整段暂停，弹窗结算只补跑 repeatTactic，
   // 出牌后钩子里的 balanceHand 从未执行。守卫全在 balanceHand 内，别家回合/
   // 非出牌阶段一律不生效，重复调用幂等。
-  function onHandGained(state, unit) {
-    return balanceHand(state, unit, window.BattleSystem?.draw);
+  // 683：本挂点是全库「从其他角色获得手牌」的既有统一入口（偷窃 / 窃取 / 交牌 /
+  // 借刀 / 分享）。补可选 from / cards 转发给【盗贼灵巧】，不改 balanceHand 语义；
+  // 不传参的调用点行为完全不变，去重由 ChelseaSkills.afterGainCard 承担。
+  function onHandGained(state, unit, from, cards) {
+    const balanced = balanceHand(state, unit, window.BattleSystem?.draw);
+    window.ChelseaSkills?.onHandGained?.(state, unit, from, cards);
+    return balanced;
   }
 
   return { playKillLine, balanceHand, enterPlayPhase, onHandGained, PLAY_PHASE };

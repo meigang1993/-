@@ -7,8 +7,9 @@ window.DargalisSkills = (() => {
   const isDargalis = unit => unit?.ref === "dargalis" || unit?.id === "dargalis";
   const carry = (state, actor, target, card, api) => {
     const core = C();
-    if (!card?.dargalisCarry || !core?.hasSkill(actor, "异次元搬运")
-      || actor.usedDargalisCarry) return false;
+    // 685：无「限一次」字样 → 出牌阶段内不限次数（时机仍由 phase 4 的
+    // 技能栏/出牌链约束），不写也不检查 usedDargalisCarry。
+    if (!card?.dargalisCarry || !core?.hasSkill(actor, "异次元搬运")) return false;
     const battle = state.battle;
     const receiver = target && core.byUid(battle, target.uid || target);
     if (!receiver || receiver.uid === actor.uid
@@ -32,7 +33,7 @@ window.DargalisSkills = (() => {
     });
     // 680 复查：同阵营交牌按全库口径一条 giveCards 整批飞牌（593 一次性纪律），
     // 并补 onHandGained / syncStatusCards / afterHandLost，不许「牌瞬移、零动画」。
-    window.NoaCharmSkills?.onHandGained?.(state, receiver);
+    window.NoaCharmSkills?.onHandGained?.(state, receiver, actor, unique);
     window.BattleCards?.syncStatusCards?.(receiver);
     b?.animQueue?.push({ type: "giveCards", fromUid: actor.uid, fromSide: actor.side,
       toUid: receiver.uid, toSide: receiver.side, count: unique.length,
@@ -40,7 +41,6 @@ window.DargalisSkills = (() => {
     window.BattleCards?.afterHandLost?.(b, actor);
     core.record(state, `${actor.name}发动异次元搬运，将${unique.length}张手牌交给${receiver.name}。`);
     core.line(state, actor, "异次元搬运");
-    actor.usedDargalisCarry = true;  // 680：出牌阶段限一次，与 SkillOncePerTurn 同源
     if (b) { b.selectedBagIndexes = null; b.selectedCardIndex = null; b.selectedSkillCard = null; }
     return true;
   };

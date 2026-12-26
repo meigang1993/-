@@ -39,13 +39,16 @@ const ck = (n, ok, d) => { if (ok) { pass += 1; console.log("OK " + n); } else {
         give: b.animQueue.filter(e => e.type === "giveCards")
           .map(e => ({ count: e.count, stagger: e.stagger, cards: e.cards.length })),
         logs: logs().filter(x => /异次元搬运/.test(x)).length };
-      reset(); D.usedDargalisCarry = false;  // 另起回合再发动（680 限一次）
+      reset();  // 685 口径更正：无限次数，同回合连续发动，无需清任何限次标记
       D.hand = [mk("牌D"), mk("牌E"), mk("待摸2", { _pendingDraw: true })]; b.selectedBagIndexes = null;
       out.carry2 = { ok: W.BattleCombatSkillHooks.handleSkillCard(st, D, L.uid, carry, {}),
         dHand: D.hand.map(c => c.name), lHand: L.hand.map(c => c.name) };
+      // 685：给一张新牌再发动，验证同回合第二次成功（不是「限一次」）
+      D.hand.push(mk("牌G"));
       const secondInTurn = W.BattleCombatSkillHooks.handleSkillCard(st, D, L.uid, carry, {});
-      out.carry4 = { blocked: !secondInTurn, blockedByUsage: W.SkillOncePerTurn.blocked(D, { ...carry, _skill: true }, b) };
-      D.usedDargalisCarry = false;
+      out.carry4 = { second: secondInTurn,
+        lHand: L.hand.map(c => c.name),
+        blockedByUsage: W.SkillOncePerTurn.blocked(D, { ...carry, _skill: true }, b) };
       reset(); D.hand = [mk("牌F")];
       const rE = W.BattleCombatSkillHooks.handleSkillCard(st, D, E[0].uid, carry, {});
       const rSelf = W.BattleCombatSkillHooks.handleSkillCard(st, D, D.uid, carry, {});
@@ -174,12 +177,13 @@ const ck = (n, ok, d) => { if (ok) { pass += 1; console.log("OK " + n); } else {
     });
     // ---- 断言 ----
     ck("S1 三角色与技能模板真实装配", A.units.length === 4 && A.units.every(u => u && u.skills.length >= 2) && A.enemies === 2, A.units);
-    ck("S2 异次元搬运：多选任意张交队友、不选索引交全部可见手牌、待摸牌不动",
+    ck("S2 异次元搬运：多选任意张交队友、不选索引交全部可见手牌、待摸牌不动、同回合可再发动",
       A.carry1.ok && A.carry1.dHand.includes("牌B")
       && A.carry1.dHand.includes("待摸") && A.carry1.idx === null && A.carry1.logs >= 1
       && A.carry1.cHand.includes("牌A") && A.carry1.cHand.includes("牌C")
       && A.carry2.ok && A.carry2.lHand.includes("牌D") && A.carry2.lHand.includes("牌E")
-      && A.carry2.dHand.join() === "待摸2" && A.carry4.blocked && A.carry4.blockedByUsage
+      && A.carry2.dHand.join() === "待摸2" && A.carry4.second
+      && A.carry4.lHand.includes("牌G") && !A.carry4.blockedByUsage
       && A.carry1.give.length === 1 && A.carry1.give[0].count === 2
       && A.carry1.give[0].stagger === 0 && A.carry1.give[0].cards === 2,
       { c1: A.carry1, c2: A.carry2, c4: A.carry4 });

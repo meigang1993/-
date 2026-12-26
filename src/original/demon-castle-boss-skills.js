@@ -116,6 +116,8 @@ window.DemonCastleBossSkills = (() => {
       if (!given.stolenFromUid && !given.originSide) given.stolenFromUid = u.uid;
       if (battle.animQueue) given._pendingDraw = true;
       owner.hand.push(given);
+      // 684 角色间移牌统一挂点：接收者若是切尔西，【盗贼灵巧】逐张触发。
+      window.NoaCharmSkills?.onHandGained?.(state, owner, u, [given]);
       window.BattleCards?.syncStatusCards?.(owner);
       battle.animQueue?.push({ type: "stealCard", fromUid: u.uid, fromSide: u.side,
         toUid: owner.uid, toSide: owner.side, count: 1, cards: [given] });

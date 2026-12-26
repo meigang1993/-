@@ -151,7 +151,7 @@ window.TenriJaminCombat = (() => {
     card._pendingDraw = true;
     if (!card.stolenFromUid && !card.originSide) card.stolenFromUid = actor.uid;
     (receiver.hand ||= []).push(card);
-    window.NoaCharmSkills?.onHandGained?.(window.state, receiver);
+    window.NoaCharmSkills?.onHandGained?.(window.state, receiver, actor, [card]);
     window.BattleCards?.syncStatusCards?.(receiver);
     window.BattleCards?.afterHandLost?.(b, actor);
     b?.animQueue?.push({ type: "giveCards", fromUid: actor.uid, fromSide: actor.side,

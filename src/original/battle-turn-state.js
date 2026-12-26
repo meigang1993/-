@@ -48,7 +48,7 @@ window.BattleTurnState = (() => {
     // 677 三角色本回合态随回合开始清零；dargalisBackpackBonus 是整场成长，不清。
     unit.virtualDragonChainName = null; unit.virtualDragonChainTurn = null;
     unit.virtualDragonSlashDamage = 0; unit.raptorPrincessActive = false;
-    unit.chelseaPhantomActive = false; unit.usedDargalisCarry = false;
+    unit.chelseaPhantomActive = false;
     unit.usedIvandiDuel = false;  // 458 ⚔️【文武决斗】：限一次标记随回合开始清零（造成伤害重置后仍能再发动）
     // 489 BUG-1：488 两张主动技能卡的限一次标记与剑心展示颜色必须随回合开始清零。
     // 此前漏登三处，usedSwordHeart / usedInjection 整场战斗只清一次（变成「整场限一次」），
