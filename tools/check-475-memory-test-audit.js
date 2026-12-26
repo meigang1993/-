@@ -154,10 +154,16 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 671 魔王城 12 张掉落牌专属卡图全覆盖：登记 2 项（1 check + 1 live），计数 995→997、lives 748→749；
 // 673 三决斗牌收敛与支援补跑挂起修复：登记 3 项（2 check + 1 live），计数 997→1000、lives 749→750；
 // 674 淫气改造重做稿：登记 3 项（2 check + 1 live），计数 1000→1003、lives 750→751；
+// 675 用户稿校正：登记 3 项（2 check + 1 live），计数 1003→1006、lives 751→752；
+// 676 两个调整后技能 BUG 检查：登记 1 项（1 live），计数 1006→1007、lives 752→753；
+// 677 三位新角色与解锁事件：登记 3 项（2 check + 1 live），计数 1007→1010、lives 753→754。
+// 678 解锁流程/管家手册/羁绊任务：登记 3 项（2 check + 1 live），计数 1010→1013、lives 754→755。
+// 680 三新角色技能复查：登记 4 项（2 check + 2 live），计数 1013→1017、lives 755→757；
+// 计数与 catalog.tests.length / tools/test-*.js 现数精确同源（663 E2 / 494 A6 动态校验）。
 // 非 standalone 数量改成 lives 与 standaloneNames 动态同源，不再写死时点值。
-check("C1 catalog.validate 通过 / 1007 tests / standalone 恰为 10 个 scenes fixture / 753 lives",
-  validateOK && C.tests.length === 1007
-  && dangling.length === 0 && lives.length === 753
+check("C1 catalog.validate 通过 / 1017 tests / standalone 恰为 10 个 scenes fixture / 757 lives",
+  validateOK && C.tests.length === 1017
+  && dangling.length === 0 && lives.length === 757
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()

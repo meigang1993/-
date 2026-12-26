@@ -101,21 +101,22 @@ check("A5", "6 行剧情逐字、勇士级首次通关 + 普雷希前置、直�
   && has("src/original/app-hall-bindings.js", 'bind("[data-ivandi-unlock-complete]"')
   && has("src/original/runtime-globals.js", '"IvandiUnlockEvents"'));
 
-// A6 羁绊任务池 / 管家手册分母 37 → 38
-check("A6", "羁绊与管家手册分母 38：注释、8 套夹具、3 套历史护栏逐项同步",
-  has("src/original/butler-manual-progress.js", "（当前 38）")
-  && has("tools/test-butler-manual-hero-locked-live.js", "const EXPECT_TOTAL = 38;")
-  && has("tools/test-butler-manual-full-unlock-live.js", "heroes: 38,")
+// 677 分母 38→41：旧「逐项同步到 38」为过期时点快照，改按 GameData.characters 动态同源（667/672 纪律）。
+check("A6", "羁绊与管家手册分母按模板动态同源（677 后 41；注释 + 8 套夹具）",
+  has("src/original/butler-manual-progress.js", "（当前 41）")
+  && has("tools/test-butler-manual-hero-locked-live.js", "let EXPECT_TOTAL = 0;")
+  && has("tools/test-butler-manual-hero-locked-live.js", "window.GameData.characters.length")
+  && has("tools/test-butler-manual-full-unlock-live.js", "EXPECT.heroes = await page.evaluate(() => window.GameData.characters.length);")
   && has("tools/test-butler-manual-goals-live.js", '"合成少女", "伊万迪"')
-  && has("tools/test-butler-manual-goals-live.js", "data.heroes.length === 38")
-  && has("tools/test-butler-manual-live.js", "heroCount === 38")
-  && has("tools/test-noa-integration-live.js", "heroNames.length === 38")
-  && has("tools/test-enhance-integer-scope-live.js", "scope.count === 38")
-  && has("tools/test-453-fused-girl-live.js", "R.heroes === 38")
-  && has("tools/test-456-muzan-art-live.js", "R.total === 38")
+  && has("tools/test-butler-manual-goals-live.js", "data.heroes.length === data.total")
+  && has("tools/test-butler-manual-live.js", "heroCount === totalHeroes")
+  && has("tools/test-noa-integration-live.js", "window.GameData.characters.length")
+  && has("tools/test-enhance-integer-scope-live.js", "scope.count === scope.total")
+  && has("tools/test-453-fused-girl-live.js", "R.heroes === R.expectedHeroes")
+  && has("tools/test-456-muzan-art-live.js", "R.total === R.expected")
   && has("tools/test-all-stats-integer.js", "growthEntries.length === chars.length + 4")
-  && has("tools/check-400-roman.js", "]).length === 38")
-  && has("tools/check-453-fused-girl.js", '"const EXPECT_TOTAL = 38;"')
+  && has("tools/check-400-roman.js", "动态同源")
+  && has("tools/check-453-fused-girl.js", "动态同源")
   && has("tools/check-450-muzan.js", "growth.growthCount === 38"));
 
 // A7 预算沿革：458 上调到 50 MiB；488 按用户指令删除 50M 总预算断言

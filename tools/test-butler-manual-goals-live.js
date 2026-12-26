@@ -43,6 +43,8 @@ const HEROES = [
   "索尼娅", "橘千樱", "亚缇娜", "玛利亚", "小艾尔拉娜", "贝丝妲", "凯瑟琳",
   "希特威", "普雷希", "米尔尤拉", "安倍卡露娜", "怪面诺亚", "罗曼",
   "鬼舞辻无零", "合成少女", "伊万迪",
+  // 677 三位新角色入表后分母 41。
+  "达尔格力斯", "虚龙剑", "切尔西",
 ];
 const MISSION_NAMES = ["魔国机械工厂", "水下列车", "兽人地下城", "废墟沙城", "天日国鹰7研究所"];
 const DIFF_NAMES = ["普通级", "冒险级", "勇士级", "王者级", "英雄级"];
@@ -82,6 +84,7 @@ const texts = (page, sel) => page.locator(sel).allTextContents();
       groups,
       missions: window.ButlerManualProgress.missions().map(m => m.name),
       heroes: (G.characters || []).map(c => c.name),
+      total: (G.characters || []).length,
       maxLevel: window.ButlerManualProgress?.MAX_LEVEL || 0,
       butlerName: window.ButlerManualProgress?.BUTLER_NAME || "",
     };
@@ -94,7 +97,8 @@ const texts = (page, sel) => page.locator(sel).allTextContents();
   }
   const allElite = Object.values(data.groups).flatMap(g => g.elite);
   T("精英共 14 名且与清单一致", allElite.length === 14 && same(allElite, ELITES), allElite);
-  T("魅魔共 38 名且与清单一致", data.heroes.length === 38 && same(data.heroes, HEROES), data.heroes.length);
+  T(`魅魔共 ${data.total} 名且与清单一致`, data.heroes.length === data.total
+    && data.heroes.length === HEROES.length && same(data.heroes, HEROES), data.heroes.length);
   T("满级线为 30 级（631 口径）", data.maxLevel === 30, data.maxLevel);
   T(`管家名为「${BUTLER_NAME}」`, data.butlerName === BUTLER_NAME, data.butlerName);
 
@@ -130,7 +134,7 @@ const texts = (page, sel) => page.locator(sel).allTextContents();
   // 魅魔目标
   await tab(page, "hero");
   const heroNames = (await texts(page, ".butler-hero b")).map(s => s.trim());
-  T("魅魔目标列出 38 名", same(heroNames, HEROES), heroNames.length);
+  T(`魅魔目标列出 ${data.total} 名`, same(heroNames, HEROES), heroNames.length);
   const lv = await page.locator(".butler-hero small").first().textContent();
   T("等级显示为 X/30", /\/\s*30$/.test((lv || "").trim()), { lv });
 

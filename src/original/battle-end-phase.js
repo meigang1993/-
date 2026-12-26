@@ -40,6 +40,9 @@ window.BattleEndPhase = deps => {
       () => { if (unit?.ref === "wendy") window.WendyCadicisSkills?.floatingCover?.(state, unit, { pushFloat: combat.pushFloat }); return true; },
       () => window.NoaSideEffectSkills?.endTurn?.(state, unit, { damage: combat.damage, pushFloat: combat.pushFloat }),
       // 【淫气改造】只在出牌阶段（phase 4）生效，结束阶段不补牌/不弃牌。
+      () => window.DargalisSkills?.endTurn?.(state, unit, { draw }),
+      () => window.VirtualDragonSwordSkills?.endTurn?.(state, unit,
+        { damage: combat.damage, draw }),
       () => window.RuinsCardSkills?.clearVulnerable?.(state, unit),
       () => promptSpeedAssault(state, unit),
     ];

@@ -69,7 +69,8 @@ const INTRO = "啊啊……身体好热";
     await page.locator("[data-butler-tab='hero']").waitFor({ state: "visible", timeout: 10000 });
     const heroNames = (await page.locator(".butler-hero b").allTextContents()).map(s => s.trim());
     T("B1 魅魔目标列出怪面诺亚", heroNames.includes("怪面诺亚"), heroNames.length);
-    T("B2 魅魔目标共 38 名", heroNames.length === 38, heroNames.length);
+    const totalHeroes = await page.evaluate(() => window.GameData.characters.length);
+    T(`B2 魅魔目标共 ${totalHeroes} 名`, heroNames.length === totalHeroes, heroNames.length);
 
     // ============ C 第三次全军覆没剧情 ============
     const trigger = await page.evaluate(() => {

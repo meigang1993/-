@@ -40,8 +40,10 @@ function introVm() {
   s.window = s; vm.createContext(s);
   vm.runInContext("window.GameDataCards = { baseDeck: [], eliteCards: [] };", s);
   // CardDuelSlash 依赖全库 CardUtils.isSingleKill；护栏只给最小桩（464 同款）。
+  // 669 后 isDuelSlash 改走 damageStatKey 伤害基础值判据，最小桩须同步补齐（过期夹具收口）。
   vm.runInContext("window.CardUtils = { isSingleKill: c => c?.type === 'slash' "
-    + "&& !c?.targetless && !c?.sweep && c?.responseKind !== 'dodge' };", s);
+    + "&& !c?.targetless && !c?.sweep && c?.responseKind !== 'dodge', "
+    + "damageStatKey: (a, c) => c?.duelStatKey || c?.scale || 'attack' };", s);
   [DM, DF, DIV, DS].forEach(p => vm.runInContext(text(p), s, { filename: p }));
   vm.runInContext(text(BLD), s, { filename: BLD });
   // new-character-line-data.js 在 battle-skills 里紧随其后，Object.assign 补 4 条台词。
@@ -89,14 +91,16 @@ check("A3", "battle-line-data 引用 GameData*.entrance 而非写死，装配顺
   && !/(muzan|fused_girl|ivandi): "(?!window\.GameData)/.test(text(BLD)));
 
 // ── B. 摸到的杀能打出 ──
-check("B1", "判据不过滤 _pendingDraw；文武决斗摸牌前置；拼杀链与控神魔眼共用同一真相源",
+check("B1", "判据不过滤 _pendingDraw；文武决斗结算完毕后各摸一张（666 口径）；拼杀链与控神魔眼共用同一真相源",
   !has(DS, "_pendingDraw ||")
   && has(DS, "window.CardUtils?.isSingleKill?.(card)")
   && has(TAC, "CardDuelSlash?.isDuelSlash?.(card, duelCard)")
   && has(UTC, "CardDuelSlash?.isDuelSlash?.(c, duelCard)")
   && (() => { const t = text(ID);
-    return t.indexOf("const drawnA") > 0
-      && t.indexOf("const drawnA") < t.indexOf("const ok = useCard"); })()
+    // 666 四次重做稿：摸牌在虚拟牌结算之后（原「摸牌前置」为过期时点快照）。
+    return t.indexOf("const ok = useCard") > 0
+      && t.indexOf("const ok = useCard") < t.indexOf("const drawnA")
+      && t.indexOf("const drawnA") < t.indexOf("文武决斗结算完毕"); })()
   && iv?.pendingRule === true);
 
 // ── C. 控神魔眼 AI 强制决斗口径 ──

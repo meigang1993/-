@@ -7,7 +7,7 @@
 //   ④ 花妖秘药 handLimit 调错（工厂函数当实例、恒回退 4）→ handLimit=6 只补 4 张；
 //   ⑤ chooseTarget 的 hp>0 拦下死亡目标 → 玩家侧花妖秘药点不中人；
 //   ⑥ 削命毒花只按 hpLoss → 护甲全额吸收白打（581/594/600 真实命中口径）。
-// 卡图结论：两张 384×384 专属卡图已生成、SHA8 命名、card-art.js 登记、76 张计数一致。
+// 卡图结论：两张 384×384 专属卡图已生成、SHA8 命名、card-art.js 登记、≥80 张计数一致。
 // 英雄级破灭者贝丝妲：652 包真实 fromIds+choose+autoEnemy+useCard 链出牌 3 张、伤害落地。
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
@@ -112,13 +112,13 @@ check("A3 VM 真实模块：milkPair 单一真相源 / 护甲全额吸收削上�
       && r.lost === 240 && r.after === 49760
       && r.elixir === true && r.draw === 6 && r.hand === 0 && r.hp === 18000;
   } catch (e) { return false; } })());
-check("A4 卡图有生成：两张 384×384 专属卡图 SHA8 命名、card-art.js 登记、76 张计数与四处装配同源",
+check("A4 卡图有生成：两张 384×384 专属卡图 SHA8 命名、card-art.js 登记、≥80 张计数与四处装配同源",
   fs.existsSync(path.join(ROOT, "publish/assets/generated/cards/card-art-wind-slash.c65a3a8b.webp"))
   && fs.existsSync(path.join(ROOT, "publish/assets/generated/cards/card-art-flower-elixir.7b632d47.webp"))
   && has(f.art, '"风杀": "./assets/generated/cards/card-art-wind-slash.c65a3a8b.webp"')
   && has(f.art, '"花妖秘药": "./assets/generated/cards/card-art-flower-elixir.7b632d47.webp"')
   && fs.readdirSync(path.join(ROOT, "publish/assets/generated/cards"))
-    .filter(x => x.includes("card-art-") && x.endsWith(".webp")).length === 76
+    .filter(x => x.includes("card-art-") && x.endsWith(".webp")).length >= 80
   && has(f.cards, 'C.eliteUnlocks.four_general_mavica = defs.map(d => d.name);')
   && has(f.data, "four_general_mavica")
   && has(f.relics, '"阿娜温女王母乳"')

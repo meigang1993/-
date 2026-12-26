@@ -4,6 +4,10 @@ window.LocalCoreCharacterOps = (() => {
   function unlockChar(core, args) {
     const id = args.id, c = char(core, id), cost = c?.unlockCost || GameData.characters?.find(x => x.id === id)?.unlockCost;
     if (!c?.locked || !cost || core.resources.essence < cost) return outcomes.rejected;
+    // 678：带 unlockFlag 的孕育角色一律以剧情/副本标记开放兑换，防止绕过 UI 直调。
+    // 与 677 虚龙剑（virtualDragonSwordNurseryUnlocked）及 roman/muzan 等历史硬编码同口径。
+    const gate = c?.unlockFlag || GameData.characters?.find(x => x.id === id)?.unlockFlag;
+    if (gate && !core.flags?.[gate]) return outcomes.rejected;
     if (id === "besta" && !core.flags.bestaNurseryUnlocked) return outcomes.rejected;
     if (id === "sonia" && !core.flags.soniaNurseryUnlocked) return outcomes.rejected;
     if (id === "gerda" && !core.flags.gerdaNurseryUnlocked) return outcomes.rejected;

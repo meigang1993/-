@@ -27,7 +27,7 @@ module.exports = {
   noEventLines: { "src/original/ivandi-unlock-events.js": [
     ["切尔西公主让我来的，因为她不放心。", "切尔西公主让我来的。"]] },
   noButler38: { "src/original/butler-manual-progress.js": [
-    ["（当前 38）", "（当前 37）"]] },
+    ["（当前 41）", "（当前 40）"]] },
   noBudget50: { "tools/check-asset-budget.js": [
     ["publishAssetsTotal: 50 * 1024 * 1024,", "publishAssetsTotal: 44 * 1024 * 1024,"]] },
   // 461 起公告里有两处【458 伊万迪】（12月11日 新条目 + 12月7日 历史条目）：

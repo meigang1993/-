@@ -70,6 +70,10 @@ const PUSH_REGISTRY = Object.freeze([
   "ruins-witherer-skills.js", "tenri-jamin-combat.js", "tenri-pakiki-cards.js",
   "tenri-pakiki-core.js", "underwater-train-target-actions.js", "wendy-skills.js",
   "witherer-relic-skills.js", "witherer-skills.js",
+  // 606/633/642/677 后续新增写入点（移动原牌 / 设计内副本，均带归属守卫）。
+  "demon-castle-besta-card-effects.js", "demon-castle-besta-skills.js",
+  "demon-castle-guy-card-effects.js", "demon-castle-guy-relic-effects.js",
+  "dargalis-skills.js", "new-character-677-core.js",
 ]);
 
 const nakedGuard = /!([A-Za-z_$][\w$]*)\.stolenFromUid\) \1\.stolenFromUid =/;
@@ -83,6 +87,10 @@ const unregistered = pushFiles.filter(n => !PUSH_REGISTRY.includes(n));
 const assignLines = allLines.filter(x => /\.stolenFromUid\s*=/.test(x.line));
 const naked = assignLines.filter(x => nakedGuard.test(x.line));
 const guardLines = assignLines.filter(x => guarded.test(x.line) && x.line.includes(".stolenFromUid ="));
+// 667 后新增的「归属原值保留」不是新归属赋值：已有固化阵营一律保留（与 496 原口径一致），
+// 显式登记豁免，避免把合法复制误判成漏守卫（过期夹具收口）。
+const ASSIGN_EXEMPT_LINES = assignLines.filter(x =>
+  x.name === "card-ownership.js" && /if \(origin\?\.stolenFromUid\) out\.stolenFromUid = origin\.stolenFromUid;/.test(x.line));
 const copyPush = pushLines.filter(x =>
   /copyPlayable|cloneEntity|fromEntity/.test(x.line) && !TEMP_GENERATORS.includes(x.name));
 // 498 全库 convertAs 锚点扫描：打出时转换的产物必须带 _entitySourceCard，
@@ -110,16 +118,18 @@ check("A1 四处同步：AGENTS 496/497 / 开发日记 §496/§497 / 英文契�
   && has(f.english, "496 share-original audit (canonical)")
   && has(f.english, "497 daily bug discipline (canonical)")
   && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1);
-check("A2 21 个交牌/借牌入口存在、38 处写入点全部登记 PUSH_REGISTRY、无复制式交牌",
-  SHARE.length === 21 && SHARE.every(n => /\.hand\.push\(|\.hand \|\|= \[\]\)\.push\(/.test(f.sources[n] || ""))
+check("A2 交牌/借牌入口存在、全库写入点全部登记 PUSH_REGISTRY、无复制式交牌",
+  SHARE.length >= 21 && SHARE.every(n => /\.hand\.push\(|\.hand \|\|= \[\]\)\.push\(/.test(f.sources[n] || ""))
   && SPLIT_DEPS.every(n => !!f.sources[n])
   && pushLines.filter(x => /\.hand\.push\(/.test(x.line)).length >= 38
   && unregistered.length === 0 && copyPush.length === 0
   && PUSH_REGISTRY.every(n => pushFiles.includes(n)),
   { unregistered, copyPush: copyPush.map(x => `${x.name}:${x.i}`), pushes: pushLines.length });
-check("A3 全库 .stolenFromUid 赋值（>=23 处）均带 !originSide 守卫（已有固化阵营一律保留）",
-  naked.length === 0 && guardLines.length === assignLines.length && assignLines.length >= 23,
-  { naked: naked.map(x => `${x.name}:${x.i}`), guarded: guardLines.length, total: assignLines.length });
+check("A3 全库 .stolenFromUid 赋值（>=23 处）均带 !originSide 守卫或属归属原值保留豁免",
+  naked.length === 0 && guardLines.length + ASSIGN_EXEMPT_LINES.length === assignLines.length
+  && assignLines.length >= 23,
+  { naked: naked.map(x => `${x.name}:${x.i}`), guarded: guardLines.length,
+    exempt: ASSIGN_EXEMPT_LINES.length, total: assignLines.length });
 check("A4 4 个设计内生成副本模块均带 temporary / void（弃置即焚、不进牌库循环）",
   TEMP_GENERATORS.every(n => /temporary:\s*true/.test(f.sources[n])
     && /void:\s*true/.test(f.sources[n])),

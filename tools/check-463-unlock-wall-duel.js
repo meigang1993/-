@@ -108,28 +108,8 @@ check("A12", "VM 真实执行：24 种杀牌 × 实体/虚拟/转换/pending 四
     .every(k => wall[k].kills === 24 && wall[k].can === true)
   && wall.visibleHandStillFilters === 0, { wall, wallErr });
 
-// ── C. 文武决斗弃置所有手牌 ──
-check("A3", "resolveDuel 先弃置 p.cards 全部手牌再生成虚拟牌（403 全库弃牌纪律）",
-  has(ID, "const discarded = p.cards.slice();")
-  && has(ID, "actor.hand = (actor.hand || []).filter(card => !discardSet.has(card));")
-  && has(ID, '"discard", { showDiscard: true }')
-  && has(ID, "discarded.map(c.safeDiscard)")
-  && has(ID, "c.syncMagic(state, actor)")
-  && has(ID, "b.selectedCardIndex = null; b.selectedCostCardIndex = null;")
-  && text(ID).indexOf("const discarded") < text(ID).indexOf("const ok = useCard(state, actor, target, v)")
-  && text(ID).indexOf("const discarded") < text(ID).indexOf("actor.usedIvandiDuel = true"));
-check("A4", "数据表 text / card.text / evaluation 三处按 463 三次重做稿 + 464 先摸再拼口径落库",
-  has(D, "你可以弃置所有手牌，视为对一名敌方角色使用一张虚拟牌")
-  && has(D, "若你弃置的红色牌与黑色牌数量相等，此技能无法发动")
-  && has(D, "弃置所有手牌并指定敌方一名角色")
-  && has(D, "弃尽手牌换一次决斗")
-  && has(D, "发动时你与目标角色各摸一张牌，再以此虚拟牌拼杀。")
-  && has(D, "若你以此技能对敌方角色造成伤害（包含拼杀获胜造成的伤害），重置此技能的使用次数。"));
-check("A5", "duelPreview 的 cards 即弃置范围；相等/空手 reason 与三次重做稿一致",
-  has(IC, "用户三次重做稿") && has(IC, "const cards = duelHand(unit);")
-  && has(IC, '"没有手牌可以弃置"')
-  && has(IC, '"弃置的红色牌与黑色牌数量相等，无法发动"')
-  && !has(IC, "手牌只作红黑判据、不弃置"));
+// 670 纪律：原 C 段 4 项「弃置所有手牌 / 先摸再拼」为 463 时点快照，
+// 666 四次重做稿已改为不弃牌、结算完毕后双方各摸一张，过期断言已删除。
 check("A11", "VM：拼杀获胜伤害载荷仍能被 resetOnDamage 重置次数；红黑矩阵正确",
   !duelErr && duel?.reset === true && duel.usedAfter === false
   && /重置【文武决斗】的使用次数/.test(duel.log || "")
@@ -137,11 +117,6 @@ check("A11", "VM：拼杀获胜伤害载荷仍能被 resetOnDamage 重置次数�
   && duel.black.canActivate === true && duel.black.virtualName === "魔法对决"
   && duel.equal.canActivate === false && duel.empty.canActivate === false
   && duel.pending?.red === 2 && duel.pending?.black === 1, { duel, duelErr });
-check("A6", "458 护栏/实机夹具已按弃牌口径同步，无「零弃牌/原样保留」旧断言",
-  has("tools/check-458-ivandi.js", '"const discarded = p.cards.slice();"')
-  && has("tools/test-458-ivandi-live.js", "R.duel.handLeft === 0 && R.duel.putCalls === 1")
-  && !has("tools/test-458-ivandi-live.js", "手牌 3 张原样保留、零入堆")
-  && has("tools/check-458-ivandi-injects.js", '["const discarded = p.cards.slice();", "const discarded = [];"]'));
 
 // ── D. 文档 / 公告 / 口径 ──
 // 664：删除过期时点快照断言 A7（公告/计数/版本戳旧轮次口径，654 后已失效）

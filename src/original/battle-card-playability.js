@@ -27,8 +27,9 @@ window.BattleCardPlayability = deps => {
     || window.WithererSkills?.noIntentCost?.(actor, card)
     // 记忆泡泡：从泡泡手牌区直接使用的牌不消耗淫气。
     || window.AbeKarunaBubbleSkills?.isIntentFree?.(card)
-    // 606【冰哈酒】：本回合使用【杀】牌不再消耗淫气。
-    || card?.type === "slash" && !!actor?.iceHaNoIntent);
+    // 606 冰哈酒 / 677 虚龙连斩：本回合符合条件的【杀】牌不再消耗淫气。
+    || card?.type === "slash" && !!actor?.iceHaNoIntent
+    || !!window.VirtualDragonSwordSkills?.noIntentCost?.(actor, card));
   const canComboAttack = (battle, actor, card) => !card?.comboAttack || !!(battle
     && sameSideUnits(battle, actor).some(unit => unit.uid !== actor?.uid && unit.hp > 0)
     && opposingUnits(battle, actor).some(unit => unit.hp > 0));

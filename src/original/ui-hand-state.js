@@ -173,7 +173,8 @@ window.GameUIHandState = (() => {
     }
     if (handChoice) return costReady;
     return card?.targetless || battle.pendingTargetUid
-      || card?.allyTarget && battle.allies.filter(unit => unit.hp > 0).length === 1;
+      || card?.allyTarget && !card?.dargalisCarry
+        && battle.allies.filter(unit => unit.hp > 0).length === 1;
   }
 
   return { create };

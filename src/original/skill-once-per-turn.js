@@ -41,6 +41,8 @@ window.SkillOncePerTurn = (() => {
     ["waterPrison", "usedWaterPrison"], ["seaGodFork", "usedSeaGodFork"],
     // 642 四大将盖伊【龙眼双刃斧】/【霸龙女王母乳】：出牌阶段限一次。
     ["dragonEyeAxe", "usedDragonEyeAxe"], ["dragonQueenMilk", "usedDragonQueenMilk"],
+    // 680【异次元搬运】：⚔️ 主动技出牌阶段限一次，随 resetBeginTurn 清零。
+    ["dargalisCarry", "usedDargalisCarry"],
   ];
   const SPECIAL = [
     // 【快乐梦境】/【淫技技师手套】的限一次标记存的是「发动时的 battle.turn」

@@ -124,6 +124,9 @@ window.BattleDamageTriggers = (api) => {
     // 误挡伊万迪本人的成长与次数重置；只靠外层也不行，归属方被时停而 cardUser
     // 不是归属方时会被绕过。故外层不判、模块内双保险。
     window.IvandiSkills?.afterDamage?.(state, cardUser || actor, target, card, hpLoss, blockLoss);
+    // 677【虚龙闪】：累计本回合实体【杀】造成的伤害总量。
+    window.VirtualDragonSwordSkills?.afterDamage?.(state, cardUser || actor,
+      target, card, hpLoss);
     window.IvandiSkills?.resetDuelOnDamage?.(state, cardUser || actor, target, card, hpLoss, blockLoss);
     // 674 ⭐【淫气改造】：对男性角色造成伤害时的台词挂点（payload 带 noaMaleHit）。
     window.NoaSideEffectSkills?.afterDamage?.(state, actor, target, card, hpLoss, blockLoss);

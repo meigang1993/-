@@ -50,7 +50,8 @@ check("A2 刺剑「有可见消耗牌」单一真相源：consumablesOf 导出�
 check("A3 通用 AI 接管：专属决策抢在 relicSkill 之前，且艾恩刺剑不被通用饰品技能抢回",
   has(f.choose, "const einMove = window.DemonCastleBossAI?.aiMove?.(")
   && has(f.choose, "window.DemonCastleBossAI?.isEin?.(actor)")
-  && has(f.choose, "if (relicSkill && !einRapier(relicSkill) && !bestaRaid(relicSkill)) return relicSkill;")
+  && has(f.choose, "if (relicSkill && !einRapier(relicSkill) && !bestaRaid(relicSkill)")
+  && has(f.choose, "&& !mavicaMilk(relicSkill)")
   && f.choose.indexOf("const einMove") < f.choose.indexOf("const relicSkill")
   && has(f.bossAI, "return { aiMove, rapierMove, isEin };")
   && has(f.bossAI, "if (actor?.intent > 0 || !ctx) return null;"));

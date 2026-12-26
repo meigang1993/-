@@ -72,6 +72,11 @@ window.GameSkinData = (() => {
     { id: "noa_default", charId: "noa", name: "默认", quality: "default", price: 0, art: "./assets/new-portraits/noa.470b1881.webp", desc: "怪面诺亚的初始外观。", initial: true },
     { id: "noa_level_10_special", charId: "noa", name: "特殊立绘", quality: "special", price: 0, unlockLevel: 10, specialIllustration: true, art: "./assets/generated/noa-level-10-special.e3c6be5c.webp", desc: "怪面诺亚达到10级后自动解锁，可作为正式战斗立绘装备。" },
     { id: "roman_default", charId: "roman", name: "默认", quality: "default", price: 0, art: "./assets/new-portraits/roman.30d1548a.webp", desc: "罗曼的初始外观。", initial: true },
+    { id: "dargalis_default", charId: "dargalis", name: "默认", quality: "default", price: 0, art: "./assets/new-portraits/dargalis.89260b6f.webp", desc: "达尔格力斯的初始外观。", initial: true },
+    { id: "dargalis_level_10_special", charId: "dargalis", name: "特殊立绘", quality: "special", price: 0, unlockLevel: 10, specialIllustration: true, art: "./assets/generated/dargalis-special.834fc647.webp", desc: "达尔格力斯达到10级后自动解锁，可作为正式战斗立绘装备。" },
+    { id: "virtual_dragon_sword_default", charId: "virtual_dragon_sword", name: "默认", quality: "default", price: 0, art: "./assets/new-portraits/virtual-dragon-sword.2029f325.webp", desc: "虚龙剑的初始外观。", initial: true },
+    { id: "chelsea_default", charId: "chelsea", name: "默认", quality: "default", price: 0, art: "./assets/new-portraits/chelsea.f72d1014.webp", desc: "切尔西的初始外观。", initial: true },
+    { id: "chelsea_level_10_special", charId: "chelsea", name: "特殊立绘", quality: "special", price: 0, unlockLevel: 10, specialIllustration: true, art: "./assets/generated/chelsea-special.66ffc6b9.webp", desc: "切尔西达到10级后自动解锁，可作为正式战斗立绘装备。" },
     { id: "roman_level_10_special", charId: "roman", name: "特殊立绘", quality: "special", price: 0, unlockLevel: 10, specialIllustration: true, art: "./assets/new-portraits/roman-special.41cbc31d.webp", desc: "罗曼的特殊立绘。" },
   ];
   return { quality, skins };

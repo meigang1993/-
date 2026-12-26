@@ -161,14 +161,14 @@ check("A6 VM 真实模块：responseRule 对 speedNoResponse 只放行【闪】�
     })()`, ctx);
     return r.flash && !r.deflect && r.normalDeflect && r.fast && !r.slow && !r.ghost;
   } catch (e) { console.error("A6 VM", e.message); return false; } })());
-check("A7 623/624/616 历史护栏与 REVERT 矩阵仍在、620 卡图 76 张/399 口径未退化",
+check("A7 623/624/616 历史护栏与 REVERT 矩阵仍在、620 卡图 ≥80 张/399 口径未退化",
   has(f.g623, "623 玛薇卡复查")
   && has(f.g624, "624 玛薇卡终轮复查")
   && has(f.g616, '&& !mavicaMilk(relicSkill)) return relicSkill;"')
   && has(f.catalog, '"check-624-mavica-final-recheck.js",')
   && has(f.art, '"风杀": "./assets/generated/cards/card-art-wind-slash.c65a3a8b.webp"')
   && fs.readdirSync(path.join(ROOT, "publish/assets/generated/cards"))
-    .filter(x => x.includes("card-art-") && x.endsWith(".webp")).length === 76);
+    .filter(x => x.includes("card-art-") && x.endsWith(".webp")).length >= 80);
 
 console.log(`\n625 玛薇卡再次复查护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

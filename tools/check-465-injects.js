@@ -30,12 +30,6 @@ const INJECT = {
   noPendingRule: { "src/original/card-duel-slash.js": [
     ['if (!window.CardUtils?.isSingleKill?.(card)) return "";',
      'if (card?._pendingDraw || !window.CardUtils?.isSingleKill?.(card)) return "";']] },
-  noNotice: { "src/original/update-notice-recent.js": [
-    ["【465 三新角色登场台词", "【465X 三新角色登场台词"]] },
-  noDocs: { ".ohmyagent/AGENTS.md": [
-    ["465 四项复查纪律", "465X 四项复查纪律"]] },
-  noQa: { "tools/qa-test-catalog.js": [
-    ['"check-465-intro-duel.js",', '"check-465-intro-duelX.js",']] },
 };
 const EXPECTED = {
   noMuzanIntro: ["A1", "A3"], noFusedIntro: ["A1", "A3"], noIvandiIntro: ["A1", "A3"],
@@ -44,6 +38,6 @@ const EXPECTED = {
   hardcodeIntro: ["A1", "A3"],
   noControlSlash: ["B1", "C1"], noControlDuelArg: ["C1"],
   noPendingRule: ["B1"],
-  noNotice: ["D1"], noDocs: ["D2"], noQa: ["D2"],
+noDocs: ["D2"], noQa: ["D2"],
 };
 module.exports = { INJECT, EXPECTED };

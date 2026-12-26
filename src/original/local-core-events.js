@@ -37,6 +37,8 @@ window.LocalCoreEventOps = (() => {
       muzan_ghoul: () => !!flags.muzanGhoulUnlocked,
       ivandi: () => !!flags.ivandiUnlockSeen || unlocked(core, "ivandi"),
       demon_castle: () => !!flags.demonCastleUnlocked,
+      dargalis_caravan: () => !!flags.dargalisCaravanUnlockSeen,
+      chelsea_arrival: () => !!flags.chelseaUnlockSeen,
     };
     return window.UnlockEventProgress.isCompleted(core, id) || !!checks[id]?.();
   }
@@ -97,6 +99,18 @@ window.LocalCoreEventOps = (() => {
     // 639 正式开放：剧情完成写标记并调 lockOnOpen 暂时锁定普雷希；
     // lockOnOpen 内仍以 mission.devLocked 为守卫，594 回锁期休眠语义不变。
     else if (id === "demon_castle" && core.flags.demonCastleUnlockPending) { setFlag("demonCastleUnlockSeen"); setFlag("demonCastleUnlocked"); clearFlag("demonCastleUnlockPending"); window.DemonCastlePreshiLock?.lockOnOpen?.(core); }
+    // 677 达尔格力斯 + 虚龙剑共用事件：王子直接入队，虚龙剑开 160 兑换。
+    else if (id === "dargalis_caravan" && core.flags.dargalisCaravanUnlockPending
+      && window.UnlockEventView?.defeated?.(core, "four_general_guy")
+      && character(core, "dargalis")) {
+      setFlag("dargalisCaravanUnlockSeen"); setFlag("virtualDragonSwordNurseryUnlocked");
+      clearFlag("dargalisCaravanUnlockPending"); unlock("dargalis");
+    }
+    // 677 切尔西：首次击败破灭者贝丝妲后剧情完成直接入队。
+    else if (id === "chelsea_arrival" && core.flags.chelseaUnlockPending
+      && core.defeatedElites?.includes("breaker_besta") && character(core, "chelsea")) {
+      setFlag("chelseaUnlockSeen"); clearFlag("chelseaUnlockPending"); unlock("chelsea");
+    }
     else if (!knownEvents.has(id)) throw new Error("未知本地剧情解锁");
     const satisfied = isSatisfied(core, args);
     if (satisfied && window.UnlockEventProgress.complete(core, id)) changed = true;

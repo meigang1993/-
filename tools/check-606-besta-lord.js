@@ -140,7 +140,7 @@ check("A6 主链挂点齐备：AI / 技能卡 / 手牌上限 / 失去手牌 / �
   && has(f.skills, "609 用户稿校正：本技能不消耗淫气")
   && has(f.once, "淫气耗尽不再是置灰理由")
   && !has(f.notice, "弃置一张黑色牌并消耗1点淫气后弃置")
-  && has(f.notice, "【631 等级上限 30 级")
+  // 664 先例：654 公告清理后【631】公告内嵌属过期时点快照，不再作为挂点断言。
   // 610 第四轮：三处真 BUG 修复锚点（归属守卫 / 逐条幂等 / 时停覆盖专用结算）。
   && has(f.skills, "if (!isBesta(unit) || stopped(unit) || visible(unit).length <= 13) return false;")
   && has(f.skills, "610 第四轮复查：反噬是破灭者贝丝妲【混沌之力】的锁定技")

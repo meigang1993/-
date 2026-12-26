@@ -10,7 +10,9 @@ window.BattleCardPlayabilityCost = (() => {
     || card?.elranaHeal || card?.pakikiGlove || card?.ghoulBreast);
   // 【支援】点击即使用并进入 supportHandoff 挂起分牌态，不占用费用卡选牌态，
   // 也不设 selectedCardIndex；因此不能进 needsHandChoice / needsSingleHand。
-  const needsHandChoice = card => needsSingleHand(card) || !!card?.elranaBag || card?.armyOrder || card?.ailengBet || !!card?.mariaHonorBlessing;
+  // 680 异次元搬运「任意张手牌」与 elranaBag 同属多选牌类，点手牌不得清掉技能选择。
+  const needsHandChoice = card => needsSingleHand(card) || !!card?.elranaBag || card?.armyOrder
+    || card?.ailengBet || !!card?.mariaHonorBlessing || !!card?.dargalisCarry;
   const standardSuits = new Set(["♥", "♦", "♠", "♣"]);
   function canSelectHandCost(actor, skillCard, candidate, battle, cardIndex) {
     if (!candidate || candidate._pendingDraw) return false;

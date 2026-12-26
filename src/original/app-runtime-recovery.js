@@ -2,7 +2,7 @@ window.AppRuntimeRecovery = (() => {
   const blockingBattleKeys = [
     "manualDodge", "manualCounter", "counterTrigger", "counterTriggerQueue",
     "recklessPrompt", "risaEyePrompt", "landmineRpsPrompt",
-    "handReveal", "thunderHammer", "dimensionTransfer", "opheliaGuard",
+    "handReveal", "chelseaPhantomHand", "thunderHammer", "dimensionTransfer", "opheliaGuard",
     "cadicisResponsibility", "wendyTutorPicker", "ailengDrillPicker", "catherineStealPicker",
     "mieryulaBloodthirstPicker", "romanRagePicker",
     "mannyArmoryPicker", "guyAxePicker", "gerdaComfort", "kaiichiShare", "newMoonShare",

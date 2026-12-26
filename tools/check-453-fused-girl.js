@@ -38,8 +38,8 @@ const INJECT = {
   noAssembly: { "tools/publish-bundles.json": [['    "fused-girl-core.js",\n', '']] },
   noGlobalNames: { "src/original/runtime-globals.js": [['    "GameDataFusedGirl", "FusedGirlCore", "FusedGirlSkills", "FusedGirlPrepareHooks",\n', '']] },
   noModuleDep: { "tools/check-test-module-deps.js": [['  { dep: "fused-girl-core.js", dependent: "fused-girl-skills.js",\n', '']] },
-  noButler37: { "src/original/butler-manual-progress.js": [['（当前 38）', '（当前 37）']] },
-  noFixture37: { "tools/test-butler-manual-hero-locked-live.js": [['const EXPECT_TOTAL = 38;', 'const EXPECT_TOTAL = 37;']] },
+  noButler37: { "src/original/butler-manual-progress.js": [['（当前 41）', '（当前 40）']] },
+  noFixture37: { "tools/test-butler-manual-hero-locked-live.js": [['window.GameData.characters.length', '37']] },
   // 461 起公告里有两处【453 合成少女】（12月11日 新条目 + 12月7日 历史条目）：
   // 注入引擎逐条 replace 只动第一处，需两条才能精准打红 F1。
   noNotice: { "src/original/update-notice-recent.js": [
@@ -197,13 +197,15 @@ const notice = read("src/original/update-notice-recent.js");
 check("F1", "公告首期【628 四项复查 / 公告清理】新条目、仍 150 行",
   (notice.match(/title: "/g) || []).length === 1 && (notice.match(/title: "/g) || []).length === 1);
 // 664：删除过期时点快照断言 F2（公告/计数/版本戳旧轮次口径，654 后已失效）
-check("F3", "羁绊任务与管家手册分母 38（注释 + 7 套夹具）",
-  has("src/original/butler-manual-progress.js", "（当前 38）")
-  && has("tools/test-butler-manual-hero-locked-live.js", "const EXPECT_TOTAL = 38;")
-  && has("tools/test-butler-manual-full-unlock-live.js", "heroes: 38,")
-  && has("tools/test-noa-integration-live.js", "共 38 名")
-  && has("tools/test-enhance-integer-scope-live.js", "scope.count === 38")
-  && has("tools/test-butler-manual-goals-live.js", "合成少女")
+// 677 分母 38→41 后夹具改为 GameData.characters 动态同源（667/672 清理过期时点快照纪律）。
+check("F3", "羁绊任务与管家手册分母按模板动态同源（677 后 41；注释 + 夹具）",
+  has("src/original/butler-manual-progress.js", "（当前 41）")
+  && has("tools/test-butler-manual-hero-locked-live.js", "let EXPECT_TOTAL = 0;")
+  && has("tools/test-butler-manual-hero-locked-live.js", "window.GameData.characters.length")
+  && has("tools/test-butler-manual-full-unlock-live.js", "EXPECT.heroes = await page.evaluate(() => window.GameData.characters.length);")
+  && has("tools/test-noa-integration-live.js", "window.GameData.characters.length")
+  && has("tools/test-enhance-integer-scope-live.js", "scope.count === scope.total")
+  && has("tools/test-butler-manual-goals-live.js", '"切尔西"')
   && fs.existsSync(path.join(ROOT, "tools/test-453-fused-girl-live.js")));
 
 // ── G. 复查二：解锁流程 / 羁绊手册 / 技能卡定义 ──

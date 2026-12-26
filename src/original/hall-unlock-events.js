@@ -33,6 +33,8 @@ window.HallUnlockEvents = (() => {
     if (window.MuzanUnlockEvents?.triggerPending?.(state)) return;
     if (window.IvandiUnlockEvents?.triggerPending?.(state)) return;  // 458
     if (window.DemonCastleUnlockEvents?.triggerPending?.(state)) return;  // 481
+    if (window.DargalisUnlockEvents?.triggerPending?.(state)) return;  // 677
+    if (window.ChelseaUnlockEvents?.triggerPending?.(state)) return;  // 677
     window.RecruitUnlockEvents?.triggerPending?.(state);
   }
   async function complete(key) {

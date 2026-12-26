@@ -30,6 +30,15 @@ window.BattleAISkillMoves = (() => {
       }
       return null;
     }
+    // 680 异次元搬运「任意张手牌」：AI 决策也要构造 _bagIndexes，
+    // 否则 CharacterSkillAccess.costAllowed("cards") 会拦住自动出牌链。
+    if (skill?.dargalisCarry) {
+      const indexes = evaluation.bagIndexes(actor);
+      const target = evaluation.skillTarget(actor, skill, team, foes);
+      if (!indexes.length || !target) return null;
+      skill._bagIndexes = indexes;
+      return { card: skill, target };
+    }
     if (skill?.armyOrder) {
       const indexes = window.BakarSkills?.armyOrderIndexes?.(actor) || [];
       if (indexes.length) {

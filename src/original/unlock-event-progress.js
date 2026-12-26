@@ -8,6 +8,8 @@ window.UnlockEventProgress = (() => {
     "abe_karuna", "noa_nursery", "tenri_institute", "roman_nursery", "muzan_ghoul",
     "ivandi",  // 458：普雷希解锁后首次通关水下列车·勇士级
     "demon_castle",  // 481：首次通关天日国鹰7研究所·冒险级
+    "dargalis_caravan",  // 677：安洁莉卡在队首次击败盖伊（达尔格力斯/虚龙剑）
+    "chelsea_arrival",  // 677：首次击败破灭者贝丝妲
   ]);
   const known = new Set(ids);
   const record = value => !!value && typeof value === "object"
@@ -44,6 +46,10 @@ window.UnlockEventProgress = (() => {
     muzan_ghoul: state => !!state.flags?.muzanGhoulUnlocked || unlocked(state, "muzan"),
     ivandi: state => !!state.flags?.ivandiUnlockSeen || unlocked(state, "ivandi"),
     demon_castle: state => !!state.flags?.demonCastleUnlocked,
+    dargalis_caravan: state => !!state.flags?.dargalisCaravanUnlockSeen
+      || unlocked(state, "dargalis"),
+    chelsea_arrival: state => !!state.flags?.chelseaUnlockSeen
+      || unlocked(state, "chelsea"),
   };
   const legacyEvidence = {
     ...durableEvidence,

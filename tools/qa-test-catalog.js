@@ -825,6 +825,19 @@ const groups = Object.freeze({
     "test-675-user-corrections-live.js",
     // 676 两个调整后技能 BUG 检查专项实机
     "test-676-two-skills-bug-audit-live.js",
+    // 677 三位新角色（数据/立绘/特殊皮肤/技能/解锁事件/羁绊管家手册）
+    "check-677-new-characters.js",
+    "check-677-injects.js",
+    "test-677-new-characters-live.js",
+    // 678 解锁流程 / 管家手册 / 羁绊任务端到端复查（含服务端孕育守卫、通关结算挂点）
+    "check-678-unlock-flow-butler-bond.js",
+    "check-678-injects.js",
+    "test-678-unlock-flow-butler-bond-live.js",
+    // 680 三新角色技能复查：偷牌选择手牌 / 异次元搬运限次与任意张 / 整批飞牌
+    "check-680-new-character-skills-recheck.js",
+    "check-680-injects.js",
+    "test-679-new-character-skills-effects-live.js",
+    "test-680-select-and-limit-live.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",

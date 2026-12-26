@@ -31,6 +31,9 @@ window.BattleCombatResponses = (api) => {
       && !window.CardUtils.canMagicBulletDisplay(shown)) return true;
     b.handReveal = null; b.locked = false;
     if (p.mode === "catherineSteal") { if (shown) window.CatherineSkills?.resolveSteal?.(state, actor, target, p, shown); return true; }
+    // 680【怪盗神影手】与【偷窃】同款「选择手牌」链：选中的牌由技能模块统一结算
+    // （归属守卫 / 飞牌 / 盗贼灵巧 / 次数），点关闭则保留挂起态继续点敌人。
+    if (p.mode === "chelseaPhantom") { if (shown) window.ChelseaSkills?.resolvePhantomPick?.(state, actor, target, shown); return true; }
     if (p.mode === "droneExtract") { window.OrcDungeonSkills?.resolveDroneExtract?.(state, actor, target, p, shown); checkDefeat(state); checkEnd(state); return true; }
     if (!actor || !target || p.mode === "view" || index == null) return true;
     if (!shown) { window.BattleLog.add(state, `${target.name}没有可选择的手牌。`); return true; }

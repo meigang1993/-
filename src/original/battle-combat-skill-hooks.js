@@ -22,6 +22,9 @@ window.BattleCombatSkillHooks = (() => {
     // 642 远古记忆 / 龙眼双刃斧 / 霸龙女王母乳。
     if (window.DemonCastleGuySkills?.handleSkillCard?.(
       state, actor, target, card, api)) return true;
+    // 677【异次元搬运】：任意张手牌交给一名其他我方角色。
+    if (window.DargalisSkills?.handleSkillCard?.(
+      state, actor, target, card, api)) return true;
     return !!window.BattleCombatEvaHooks?.handleSkillCard?.(
       state, actor, target, card, api);
   }

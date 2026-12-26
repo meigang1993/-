@@ -3,6 +3,10 @@
 window.GameUIHandControls = ({ selectionTip }) => {
   function renderControls(context, U) {
     const { battle, actor, modes, picks, needDiscard, pickedCard, picked, ready, disabled } = context;
+    if (battle.chelseaPhantomHand) {
+      const picks = battle.chelseaPhantomHand.picks || 0;
+      return `<span class="discard-prompt">怪盗神影手：已取 ${picks}/4 张，点击敌方角色各获得其一张手牌（同一敌人可再次点击）。</span><button data-chelsea-phantom-done="1">完成</button>`;
+    }
     if (modes.borrowChoice) {
       const useSlash = battle.handReveal.mode === "borrowSlashChoice";
       return `<span class="discard-prompt">借刀杀人：从${U.esc(actor.name)}的手牌区选择${useSlash ? "实际使用的单体杀牌" : "要获得的1张手牌"}。</span>`;

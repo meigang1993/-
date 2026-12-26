@@ -64,7 +64,7 @@ window.BattleTurnStart = ({
     }
     // 620 飞叶快刀：敌方回合开始时判定（同回合重入不重复发动）。
     if (!repeated) { window.DemonCastleMavicaSkills?.onEnemyTurnStart?.(state, unit); resolveJudgement(unit, state); }
-    battle.phase = 3;
+    battle.phase = 3; window.NewCharacter677Core?.beginTurn?.(state, unit, repeated);
     if (unit.skipDrawPhase) record(state, `${unit.name} 因封魔跳过摸牌阶段。`);
     else if (!repeated) draw(unit, turnDrawCount(unit), battle);
     window.CatherineSkills?.syncMagic?.(state, unit);

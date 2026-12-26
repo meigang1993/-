@@ -453,16 +453,19 @@ check("E2", "魅魔图鉴：罗曼进固定谱系且母亲为普雷希（数据�
   && /const order = \[[^\]]*"roman"[^\]]*"fused_girl", "ivandi"\]/.test(src("src/original/succubus-codex.js")) // 458 谱系补第 38 名
   && /roman: "普雷希"/.test(src("src/original/succubus-codex.js")));
 // 458：第 38 名伊万迪入表，管家分母与 7 个夹具一并同步到 38。
-check("E3", "管家分母注释与 7 个既有夹具同步到 38 / 26（400 与 458 收口）",
-  has("src/original/butler-manual-progress.js", "（当前 38）")
-  && has("tools/test-butler-manual-hero-locked-live.js", "const EXPECT_TOTAL = 38;")
+// 677：分母 38→41 后旧时点快照过期，夹具一律按 GameData.characters 动态同源（667/672 纪律）。
+check("E3", "管家分母注释与 7 个既有夹具按模板动态同源（677 后 41 / 探索 26）",
+  has("src/original/butler-manual-progress.js", "（当前 41）")
+  && has("tools/test-butler-manual-hero-locked-live.js", "let EXPECT_TOTAL = 0;")
+  && has("tools/test-butler-manual-hero-locked-live.js", "window.GameData.characters.length")
   && has("tools/test-butler-manual-goals-live.js", '"罗曼",')
   && has("tools/test-butler-manual-goals-live.js", '"鬼舞辻无零",')
   && has("tools/test-butler-manual-goals-live.js", '"合成少女"')
-  && has("tools/test-butler-manual-full-unlock-live.js", "heroes: 38")
+  && has("tools/test-butler-manual-goals-live.js", '"切尔西"')
+  && has("tools/test-butler-manual-full-unlock-live.js", "EXPECT.heroes = await page.evaluate(() => window.GameData.characters.length);")
   && has("tools/test-butler-manual-tutorial-goal-live.js", "5 副本 ×5 + 1 = 26")
-  && has("tools/test-noa-integration-live.js", "共 38 名")
-  && has("tools/test-enhance-integer-scope-live.js", "scope.count === 38"));
+  && has("tools/test-noa-integration-live.js", "window.GameData.characters.length")
+  && has("tools/test-enhance-integer-scope-live.js", "scope.count === scope.total"));
 
 // 真实 vm 等价性：子模块 + 主模块按 bundle 顺序装配，导出接口与语义与拆分前一致。
 let butlerVm = { ok: false, err: "", keys: 0, feats: null, done: null, heroes: null };
@@ -829,7 +832,9 @@ check("N1", "罗曼摸牌改为基础 2+1 / 4+1（加成值 drawPerTurn 1 / init
   /handLimit: 4, drawPerTurn: 1, initialDraw: 1/.test(romanData)
   && /基础 2\+1 \/ 4\+1 → drawPerTurn 1 \/ initialDraw 1/.test(romanData)
   && /initialDrawCount = unit => Math\.max\(0, 4 \+ \(unit\.stats\.initialDraw \|\| 0\)\)/.test(helpersSrc)
-  && /turnDrawCount = unit => Math\.max\(0, 2 \+ \(unit\.stats\.drawPerTurn \|\| 0\)\)/.test(helpersSrc));
+  && /const turnDrawCount = unit => \{/.test(helpersSrc)
+  && /2 \+ \(unit\.stats\.drawPerTurn \|\| 0\)/.test(helpersSrc)
+  && /ChelseaSkills\?\.drawHalf\?\.\(unit\)/.test(helpersSrc));
 // 逐文件精确期望新值：不能扫「零旧串」，因为英文契约里帕琦琦的 2+3 / 4+2
 // 是合法数据，而本护栏自身判据字符串也含旧串会自指误伤。
 // 664：删除过期时点快照断言 N2（公告/计数/版本戳旧轮次口径，654 后已失效）

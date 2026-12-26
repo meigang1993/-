@@ -21,6 +21,11 @@ window.BattleAISkillEvaluation = (() => {
       return window.BakarSkills?.armyOrderIndexes?.(actor).length
         && alive(foes).length ? 112 : 0;
     }
+    // 680 异次元搬运：有可交出的牌且有其他队友时才发动，避免 AI 空转。
+    if (card.dargalisCarry) {
+      const n = bagIndexes(actor).length;
+      return n && partner ? 40 + n : 0;
+    }
     if (card.bertisWhip || card.aceContribution) return partner ? 55 : 0;
     if (card.idolKiss) {
       return actor.hand.some(item => item.suit === "♥" && !item._pendingDraw)
@@ -68,7 +73,7 @@ window.BattleAISkillEvaluation = (() => {
   }
 
   function skillTarget(actor, card, team, foes) {
-    if (card.bertisWhip || card.aceContribution || card.idolKiss) {
+    if (card.bertisWhip || card.aceContribution || card.idolKiss || card.dargalisCarry) {
       return otherAlly(actor, team);
     }
     if (card.ailengCharge) return ailengChargeTarget(actor, team);

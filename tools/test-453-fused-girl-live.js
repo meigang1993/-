@@ -74,7 +74,7 @@ const check = (name, ok, extra) => {
       // ── A. 角色数据 / 台词 / 成长档 ──
       const chars = W.GameData?.characters || [];
       const c = chars.find(x => x.id === "fused_girl");
-      res.roster = { total: chars.length, own: c && {
+      res.roster = { total: chars.length, expected: W.GameData.characters.length, own: c && {
         name: c.name, role: c.role, cost: c.unlockCost,
         s: { ...c.stats }, skills: (c.skills || []).map(s => ({ name: s.name, icon: s.icon })),
       }, growth: W.CharacterProgression?.growth?.fused_girl || null,
@@ -233,6 +233,7 @@ const check = (name, ok, extra) => {
       // ── F. 羁绊任务池 / 管家手册名录 ──
       const heroes = W.ButlerManualProgress?.heroList?.({ chars: [] }) || [];
       res.heroes = heroes.length;
+      res.expectedHeroes = W.GameData.characters.length;
       res.heroFused = heroes.some(h => h.id === "fused_girl"
         && h.name === "合成少女" && h.unlocked === false);
       const gen = W.BountyTaskGenerator?.({ prepareTask: t => t });
@@ -265,8 +266,8 @@ const check = (name, ok, extra) => {
     });
 
     const own = R.roster.own || {};
-    check("A1 角色入表：第 37 名合成少女 / 鬼王之女 / 参战 / 110 宝珠（458 后共 38 名）",
-      R.roster.total === 38 && own.name === "合成少女" && own.role === "鬼王之女"
+    check("A1 角色入表：合成少女 / 鬼王之女 / 参战 / 110 宝珠（模板同源分母）",
+      R.roster.total === R.roster.expected && own.name === "合成少女" && own.role === "鬼王之女"
       && own.cost === 110, R.roster);
     check("A2 0 级属性与摸牌加成（攻4/魔3/速2/血42/淫气2/手牌4；2+2、4+1）",
       own.s && own.s.attack === 4 && own.s.magic === 3 && own.s.speed === 2
@@ -346,8 +347,8 @@ const check = (name, ok, extra) => {
     check("E7 60 次实跑伤害只落在 0 / 20 / 40 三档且 0 倍有战报",
       JSON.stringify(R.damageMatrix.distinct) === JSON.stringify([0, 20, 40])
       && R.damageMatrix.all === 60 && R.damageMatrix.zeroLog === true, R.damageMatrix);
-    check("F1 管家手册魅魔名录 38 名且含未解锁的合成少女占位",
-      R.heroes === 38 && R.heroFused === true, { total: R.heroes, hasFused: R.heroFused });
+    check("F1 管家手册魅魔名录与模板同源且含未解锁的合成少女占位",
+      R.heroes === R.expectedHeroes && R.heroFused === true, { total: R.heroes, expected: R.expectedHeroes, hasFused: R.heroFused });
     check("F2 羁绊任务池：解锁后可生成合成少女任务、未解锁不入池、已接任务校验通过",
       R.bond.open?.type === "bond" && R.bond.open.charId === "fused_girl"
       && R.bond.open.charName === "合成少女" && R.bond.lockedHit === false

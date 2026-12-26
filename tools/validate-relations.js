@@ -22,6 +22,8 @@ context.window = context;
   // 400/446 罗曼角色由 data-roman.js 注入 data-characters.js 的展开项，
   // 漏装配会让 unlockHints.roman 报「未知角色」（历史夹具缺口，非 406 引入）。
   "data-roman.js", "data-muzan.js", "data-fused-girl.js", "data-ivandi.js",
+  // 677 三位新角色由各自数据文件注入 data-characters.js 的展开项。
+  "data-dargalis.js", "data-virtual-dragon-sword.js", "data-chelsea.js",
   "data-characters.js",
   "character-progression.js",
   "character-enhance.js",

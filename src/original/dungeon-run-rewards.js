@@ -84,8 +84,14 @@ window.DungeonRunRewards = (() => {
     window.TenriInstituteUnlockEvents?.triggerPending?.(state);
     // 481 魔王城：首次通关研究所·冒险级排队剧情，回大厅由 triggerAll 链式补弹。
     window.DemonCastleUnlockEvents?.triggerClear?.(state, run);
+    // 678 两段解锁事件在通关结算处排队：用 run 的实战队伍核对「安洁莉卡在队 + 首次击败盖伊」，
+    // 只置 pending 不抢已有弹窗，回大厅由 triggerAll / triggerPending 链式补弹（同 481 范式）。
+    window.DargalisUnlockEvents?.triggerClear?.(state, run);
+    window.ChelseaUnlockEvents?.triggerClear?.(state, run);
     window.DemonCastleUnlockEvents?.triggerPending?.(state);
     window.NewCharacterUnlockEvents?.triggerPending?.(state);
+    window.DargalisUnlockEvents?.triggerPending?.(state);
+    window.ChelseaUnlockEvents?.triggerPending?.(state);
   }
 
   // 难度解锁按副本独立：只推进本次通关副本的难度链，不影响其他副本。

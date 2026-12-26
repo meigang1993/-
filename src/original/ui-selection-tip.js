@@ -16,6 +16,7 @@ window.UISelectionTip = (() => {
     if (card?.ghoulBreast) return "选择一张手牌弃置，恢复攻击力+魔力值生命；满血时不会发动";
     if (card?.armyOrder) return `选择2张花色完全相同的手牌当【魔王军入侵】使用；当前已选${(battle.selectedBagIndexes || []).length}张`;
     if (card?.elranaBag) return `选择任意张手牌弃置后摸等量牌；当前已选${(battle.selectedBagIndexes || []).length}张`;
+    if (card?.dargalisCarry) return `选择任意张手牌交给一名其他队友；当前已选${(battle.selectedBagIndexes || []).length}张`;
     if (card?.mariaHonorBlessing) return `选择1至4张花色各不相同的手牌弃置；当前已选${(battle.selectedBagIndexes || []).length}张`;
     if (card?.taunt) return "选择一名有手牌的敌方角色令其对你出杀；空手敌人不可指定";
     // 340/387【迅捷螳螂刀】：玩家手动指定额外目标，可不追加；

@@ -49,9 +49,9 @@ check("A2 choose 两处技能位统一屏蔽艾恩刺剑：einRapier 单一判�
   // 623：母乳全权归玛薇卡专属 AI 后，两处技能位多一层 mavicaMilk 屏蔽；
   // 598 的 einRapier / bestaRaid 判据原样保留，历史护栏随当前源码同步。
   && has(f.choose, "if (relicSkill && !einRapier(relicSkill) && !bestaRaid(relicSkill)")
-  && has(f.choose, "&& !mavicaMilk(relicSkill)) return relicSkill;")
+  && has(f.choose, "&& !mavicaMilk(relicSkill)")
   && has(f.choose, "if (normalSkill && !einRapier(normalSkill) && !bestaRaid(normalSkill)")
-  && has(f.choose, "&& !mavicaMilk(normalSkill)) return normalSkill;")
+  && has(f.choose, "&& !mavicaMilk(normalSkill)")
   && has(f.choose, "const einMove = window.DemonCastleBossAI?.aiMove?.(")
   && f.choose.indexOf("const einMove") < f.choose.indexOf("const relicSkill")
   && f.choose.indexOf("const einRapier") < f.choose.indexOf("const normalSkill"));

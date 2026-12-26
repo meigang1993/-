@@ -12,13 +12,20 @@ window.BattleRuntimeHelpers = () => {
     return units;
   }
   const initialDrawCount = unit => Math.max(0, 4 + (unit.stats.initialDraw || 0));
-  const turnDrawCount = unit => Math.max(0, 2 + (unit.stats.drawPerTurn || 0));
+  // 677【怪盗神影手】：少摸一半（少摸量向下取整，实摸 N - floor(N/2)）。
+  const turnDrawCount = unit => {
+    const base = Math.max(0, 2 + (unit.stats.drawPerTurn || 0));
+    return window.ChelseaSkills?.drawHalf?.(unit)
+      ? base - Math.floor(base / 2) : base;
+  };
   // 622：与 621 同口径分离。visibleHand=计入上限数（弃牌/溢出），
   // realHand=真实可见手牌数（自动出牌守卫等「有没有牌」判据）。
   // 混沌之力 / 黑暗之力让前者恒 0，autoEnemy 若读它会把 AI 选出的普通牌全 break 掉。
   const visibleHand = unit => window.GuestCharacterSkills?.visibleHandCount?.(unit) ?? unit.hand.filter(card => !card._pendingDraw).length;
   const realHand = unit => window.GuestCharacterSkills?.realHandCount?.(unit) ?? unit.hand.filter(card => !card._pendingDraw).length;
-  const handLimit = unit => window.NoaSideEffectSkills?.handLimit?.(unit) ?? Math.max(0, unit.stats.handLimit || 0);
+  // 677【四次元背包】：手牌上限整场 +N（最多 +5），与摸牌/弃牌口径同源。
+  const handLimit = unit => (window.NoaSideEffectSkills?.handLimit?.(unit)
+    ?? Math.max(0, unit.stats.handLimit || 0)) + (unit.dargalisBackpackBonus || 0);
   const countsForLimit = (unit, card) => window.GuestCharacterSkills?.countsForLimit?.(unit, card) ?? true;
   const canDiscardCard = (unit, card) => !!(card && !card._pendingDraw && countsForLimit(unit, card) && window.UnderwaterTrainSkills?.canDiscard?.(unit, card));
   const discardableCount = unit => unit.hand.filter(card => canDiscardCard(unit, card)).length;

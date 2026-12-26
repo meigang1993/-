@@ -4,6 +4,10 @@ window.BattleActionTargetBindings = (() => {
       && (window.MannySkills?.dimensionTransferVisible?.(battle) ?? true)) {
       return ["dimensionTransfer", battle.dimensionTransfer];
     }
+    // 677 怪盗神影手只在「未选牌」时接管敌方点击，避免劫持正常出牌选目标。
+    if (battle?.chelseaPhantomHand && battle.selectedCardIndex == null
+      && !battle.selectedSkillCard)
+      return ["chelseaPhantomHand", battle.chelseaPhantomHand];
     const key = ["millerShare", "newMoonShare", "kaiichiShare", "gerdaComfort",
       "ailengDrillPicker", "catherineStealPicker", "supportHandoff"]
       .find(name => battle?.[name]);
@@ -64,6 +68,10 @@ window.BattleActionTargetBindings = (() => {
         confirmBattleCard();
       },
     );
+    document.querySelector("[data-chelsea-phantom-done]")?.addEventListener("click", event => {
+      event.stopPropagation();
+      window.ChelseaSkills?.finish?.(state);
+    });
     document.querySelector("[data-cancel-target]")?.addEventListener(
       "click",
       event => {

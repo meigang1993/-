@@ -68,7 +68,7 @@ check("A2 两张新牌四处装配 + 两件饰品并入 + 讨伐掉落同源",
   && ['"花妖王座"', '"阿娜温女王母乳"',
     "Object.assign(window.GameDataRelics, relics)"].every(x => has(f.relics, x))
   && has(f.relics, 'enemy: "four_general_mavica"'));
-check("A3 立绘/BGM/两张卡图按内容 SHA256 前 8 位命名且 SHA 自洽、卡图登记 76 张",
+check("A3 立绘/BGM/两张卡图按内容 SHA256 前 8 位命名且 SHA 自洽、卡图登记 ≥80 张",
   exists("publish/assets/demon-castle-enemies/four-general-mavica.68a31a86.webp")
   && exists("publish/assets/new-bgm/four-general-mavica.af8c7b21.ogg")
   && sha8("publish/assets/demon-castle-enemies/four-general-mavica.68a31a86.webp") === "68a31a86"
@@ -78,7 +78,7 @@ check("A3 立绘/BGM/两张卡图按内容 SHA256 前 8 位命名且 SHA 自洽�
   && exists("publish/assets/generated/cards/card-art-wind-slash.c65a3a8b.webp")
   && exists("publish/assets/generated/cards/card-art-flower-elixir.7b632d47.webp")
   && fs.readdirSync(path.join(ROOT, "publish/assets/generated/cards"))
-    .filter(x => x.includes("card-art-") && x.endsWith(".webp")).length === 76);
+    .filter(x => x.includes("card-art-") && x.endsWith(".webp")).length >= 80);
 check("A4 六模块登记 manifest 且分组顺序正确（数据表 startup / 饰品 startup-app / 结算 battle-skills）",
   (() => { const m = JSON.parse(f.manifest);
     return ["data-demon-castle-mavica.js", "data-demon-castle-mavica-cards.js"]

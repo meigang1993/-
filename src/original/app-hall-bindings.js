@@ -78,6 +78,9 @@ window.AppHallBindings = (() => {
     bind("[data-muzan-ghoul-unlock-complete]", window.completeMuzanGhoulUnlockEvent);
     // 458：伊万迪剧情结尾按钮，漏绑时对话能看、点了没反应、永不入队。
     bind("[data-ivandi-unlock-complete]", window.completeIvandiUnlockEvent);
+    // 677 两个新角色剧情结尾按钮（漏绑时对话能看、点了没反应、永不入队）。
+    bind("[data-dargalis-caravan-unlock-complete]", window.completeDargalisCaravanUnlockEvent);
+    bind("[data-chelsea-arrival-unlock-complete]", window.completeChelseaArrivalUnlockEvent);
     bind("[data-new-game-intro-complete]", window.completeNewGameIntroEvent);
     bind("[data-first-victory-complete]", window.completeFirstVictoryEvent);
   }

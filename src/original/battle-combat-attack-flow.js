@@ -19,6 +19,10 @@ window.BattleCombatAttackFlow = (api, values) => {
     if (window.DemonCastleGuySkills?.rejectUnpaidSlash?.(state, actor, target, card)) return;
     // 488 龙人剑士【剑心】：展示后本回合同色牌不可响应，与既有
     // _tempIgnoreResponse 同口径，clearPlayFlags 会随结算清理，不污染共享牌堆。
+    // 677【迅猛龙姬】：本轮我方最先行动时本回合【杀】不可响应。
+    if (!card.ignoreResponse && window.VirtualDragonSwordSkills?.noResponse?.(actor, card)) {
+      card.ignoreResponse = true;
+    }
     if (!card.ignoreResponse && window.DemonCastleSkills?.swordHeartActive?.(actor, card)) {
       card._tempIgnoreResponse = true;
       card.ignoreResponse = true;

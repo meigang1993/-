@@ -168,7 +168,7 @@ check("A6 VM 真实模块：DemonCastleMavicaAI.aiMove 母乳/秘药两段前置
       && r.elixir.card === "花妖秘药" && r.elixir.target === "e2"
       && r.generic === null && r.stopped === null;
   } catch (e) { console.error("A6 VM", e.message); return false; } })());
-check("A7 598/616/623/624/625 历史护栏与 620 卡图 76 张、399 口径未退化",
+check("A7 598/616/623/624/625 历史护栏与 620 卡图 ≥80 张、399 口径未退化",
   has(f.g598, "598 英雄级艾恩")
   && has(f.g616, '&& !mavicaMilk(relicSkill)) return relicSkill;"')
   && has(f.g623, "623 玛薇卡复查")
@@ -176,7 +176,7 @@ check("A7 598/616/623/624/625 历史护栏与 620 卡图 76 张、399 口径未�
   && has(f.g625, "625 玛薇卡再次复查")
   && has(f.art, '"风杀": "./assets/generated/cards/card-art-wind-slash.c65a3a8b.webp"')
   && fs.readdirSync(path.join(ROOT, "publish/assets/generated/cards"))
-    .filter(x => x.includes("card-art-") && x.endsWith(".webp")).length === 76);
+    .filter(x => x.includes("card-art-") && x.endsWith(".webp")).length >= 80);
 
 console.log(`\n626 玛薇卡英雄级护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

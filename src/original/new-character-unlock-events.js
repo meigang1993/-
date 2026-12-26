@@ -112,6 +112,8 @@ window.NewCharacterUnlockEvents = (() => {
     if (window.RomanUnlockEvents?.triggerPending?.(state)) return true;
     if (window.MuzanUnlockEvents?.triggerPending?.(state)) return true;
     if (window.IvandiUnlockEvents?.triggerPending?.(state)) return true;  // 458
+    if (window.DargalisUnlockEvents?.triggerPending?.(state)) return true;  // 677
+    if (window.ChelseaUnlockEvents?.triggerPending?.(state)) return true;  // 677
     const artina = state.chars.find(character => character.id === "artina");
     if (artina?.locked && state.flags?.ruinsSandCityUnlockPending && !state.flags.ruinsSandCityUnlockSeen) {
       state.hallModal = "ruinsSandCityUnlock";

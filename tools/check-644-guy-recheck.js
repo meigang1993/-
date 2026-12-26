@@ -139,13 +139,13 @@ function state() {
   g.stats.handLimit += 2;                              // 女王调教击杀 / 绿帽
   g.stats.bloodlust += 2;                              // 鲜血之忆
   GS.lionRush(st, g);                                  // n=2
-  const ok = g.stats.attack === 30 + 62 + Math.round(62 * 0.4)
+  const ok = g.stats.attack === 30 + 62 + Math.round(62 * 0.1 * 2)
     && g.stats.handLimit === 6 && g.stats.bloodlust === 3;
   const n10 = (() => { for (let i = 0; i < 8; i += 1) GS.lionRush(st, g); return true; })();
   check("B1 迅猛不抹外部加成，10 层仍只净增 +1 上限",
     ok && n10 && g.guyFuryMarks === 10
     && g.stats.handLimit === 7 && g.stats.bloodlust === 4
-    && g.stats.attack === 30 + 62 + Math.round(62 * 2),
+    && g.stats.attack === 30 + 62 + Math.round(62 * 0.1 * 10),
     { n: g.guyFuryMarks, atk: g.stats.attack, hl: g.stats.handLimit, bl: g.stats.bloodlust });
 }
 

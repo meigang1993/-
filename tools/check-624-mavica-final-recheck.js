@@ -113,11 +113,11 @@ check("A7 VM 真实模块：impact 对 wind 伤害播 wind 音效、非 wind 魔
     return r.calls.join() === "sound:wind,magicHit,floatSfx:damage"
       && r.leadWind > 70;
   } catch (e) { return false; } })());
-check("A8 623 护栏与 REVERT 矩阵仍在，620 卡图/76 张计数/399 口径未退化",
+check("A8 623 护栏与 REVERT 矩阵仍在，620 卡图/≥80 张计数/399 口径未退化",
   has(f.g623, "623 玛薇卡复查")
   && has(f.art, '"风杀": "./assets/generated/cards/card-art-wind-slash.c65a3a8b.webp"')
   && fs.readdirSync(path.join(ROOT, "publish/assets/generated/cards"))
-    .filter(x => x.includes("card-art-") && x.endsWith(".webp")).length === 76
+    .filter(x => x.includes("card-art-") && x.endsWith(".webp")).length >= 80
   && has(f.catalog, '"check-623-mavica-recheck.js"'));
 
 console.log(`\n624 玛薇卡终轮复查护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));

@@ -155,6 +155,9 @@ window.BattleActionHandBindings = (() => {
       && !skillCard?.crazyShooting
       && !skillCard?.demonPoker
       && !skillCard?.succubusFork && !skillCard?.assassinLatex
+      // 680 异次元搬运与 elranaBag 同为多选牌类：双击只走 selectCard 多选，
+      // 不能落进 quickPlayTargetless 把牌当普通牌快速打出。
+      && !skillCard?.dargalisCarry
       && !skillCard?.mariaHonorBlessing) quickPlayTargetless(index);
   }
 

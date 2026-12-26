@@ -76,7 +76,11 @@ window.GameUIBattleTargeting = (() => {
     } else if (card?.elranaHeal) allowed = unitData.side === actorSide(battle);
     else if (handChoice) allowed = unitData.uid === battle.activeUid;
     else if (card?.extract) allowed = unitData.side === "ally" && unitData.gender === "male";
-    else if (allyTarget) allowed = !card?.excludeSelf || unitData.uid !== battle.activeUid;
+    // 680 异次元搬运：目标是「我方其他一名角色」，自己 / 阵亡队友都不标可选，
+    // 与逻辑层 chooseTarget 的守卫同源，避免「点得到但点了没反应」。
+    else if (allyTarget) allowed = card?.dargalisCarry
+      ? unitData.uid !== battle.activeUid && unitData.hp > 0
+      : !card?.excludeSelf || unitData.uid !== battle.activeUid;
     else if (card?.comboAttack) allowed = comboTarget;
     else if (card?.borrowSlash) allowed = borrowTarget;
     else if (handInteraction) allowed = unitData.hp > 0
@@ -98,6 +102,10 @@ window.GameUIBattleTargeting = (() => {
     else allowed = comboPartnerReady && unitData.side === "enemy";
     // 女王榨取收口：allyTarget 分支只覆盖同阵营，敌方单位会落到末尾兜底
     // （side === "enemy"）而仍被标成可选，故在此统一按「我方男性且非自己」收口。
+    // 680 异次元搬运：目标只有「我方其他存活角色」。 allyTarget 分支对敌方为
+    // false 后仍会落到末尾兜底把敌方标成可选，与女王榨取同族，这里统一收口。
+    if (card?.dargalisCarry) allowed = unitData.side === actorSide(battle)
+      && unitData.uid !== battle.activeUid && unitData.hp > 0;
     // 女王榨取收口：allyTarget 分支只覆盖同阵营，敌方单位会落到末尾兜底
     // （side === "enemy"）而仍被标成可选，故在此统一按「我方男性且非自己」收口。
     if (card?.preshiDrain) allowed = unitData.side === actorSide(battle)
@@ -147,11 +155,15 @@ window.GameUIBattleTargeting = (() => {
       && window.GuestCharacterSkills?.guardVisible?.(battle) !== false
       && unitData.side === "ally" && unitData.ref !== "ophelia";
     // 【兽女王之命】：准备阶段指定我方一名「其他存活」角色。
+    // 677【怪盗神影手】：未选牌时，有手牌的敌方单位可点（同一敌人可再点）。
+    const chelseaPhantomReady = !!battle.chelseaPhantomHand
+      && battle.selectedCardIndex == null && !battle.selectedSkillCard
+      && unitData.side === "enemy" && unitData.hp > 0 && hasVisibleHand(unitData);
     const queenDecreeReady = battle.phase === 1 && battle.awaitingQueenDecreeUid
       && unitData.side === "ally" && unitData.hp > 0
       && unitData.uid !== battle.awaitingQueenDecreeUid;
     return !!(extractReady || mimicReady || speedReady || swoopReady || transferReady
-      || opheliaGuardReady || queenDecreeReady);
+      || opheliaGuardReady || queenDecreeReady || chelseaPhantomReady);
   }
 
   return { prepareTargetReady, targetAllowed };

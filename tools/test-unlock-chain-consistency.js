@@ -10,8 +10,12 @@ const load = f => vm.runInThisContext(fs.readFileSync("src/original/" + f, "utf8
 
 // 1. 加载数据源，拿到真实的 eliteUnlocks 与全量角色
 ["game-random.js", "economy-config.js", "data-cards.js", "data-ruins-content.js",
+  // tenri 内容注册表必须先于 data-tenri-eva-content.js 装配（否则 register 未定义）。
+  "tenri-content-registry.js",
   "data-characters-core.js", "data-characters-extra.js", "data-future-characters.js",
   "data-new-characters.js",
+  // 677 三位新角色由独立数据文件注入 data-characters.js 的展开项。
+  "data-dargalis.js", "data-virtual-dragon-sword.js", "data-chelsea.js",
   // 458：夹具只装配历史 36 个数据源（真实全库含伊万迪为 38 名）。
   "data-roman.js", "data-muzan.js", "data-characters.js",
   "data-future-dungeons.js",
@@ -48,7 +52,9 @@ const coreSrc = fs.readFileSync("src/original/local-core-events.js", "utf8");
 const eventsSrc = fs.readFileSync("src/original/new-character-unlock-events.js", "utf8")
   + fs.readFileSync("src/original/recruit-unlock-events.js", "utf8")
   + fs.readFileSync("src/original/roman-unlock-events.js", "utf8")
-  + fs.readFileSync("src/original/muzan-unlock-events.js", "utf8");
+  + fs.readFileSync("src/original/muzan-unlock-events.js", "utf8")
+  + fs.readFileSync("src/original/dargalis-unlock-events.js", "utf8")
+  + fs.readFileSync("src/original/chelsea-unlock-events.js", "utf8");
 const hallSrc = fs.readFileSync("src/original/app-hall-bindings.js", "utf8");
 const modalSrc = fs.readFileSync("src/original/app-modal-actions.js", "utf8");
 
@@ -105,6 +111,34 @@ for (const [eventId, enemyId] of Object.entries(coreMap)) {
   const flagName = `${pascal[0].toLowerCase()}${pascal.slice(1)}UnlockSeen`;
   T(`${eventId}：有 ${flagName} 防重标志`,
     coreSrc.includes(flagName) || eventsSrc.includes(flagName), { flagName });
+}
+
+// 3.8 677 两段新解锁事件：完成函数、按钮绑定、X 关闭映射、敌人 ID、防重标志
+const xSrc = fs.readFileSync("src/original/app-modal-actions.js", "utf8");
+const villaSrc = fs.readFileSync("src/original/villa.js", "utf8");
+const progressSrc = fs.readFileSync("src/original/unlock-event-progress.js", "utf8");
+const new677DataSrc = ["data-dargalis.js", "data-virtual-dragon-sword.js", "data-chelsea.js"]
+  .map(f => fs.readFileSync("src/original/" + f, "utf8")).join("\n");
+const NEW677 = [
+  { id: "dargalis_caravan", modal: "dargalisCaravanUnlock", fn: "completeDargalisCaravanUnlockEvent",
+    attr: "data-dargalis-caravan-unlock-complete", enemy: "four_general_guy",
+    seen: "dargalisCaravanUnlockSeen" },
+  { id: "chelsea_arrival", modal: "chelseaArrivalUnlock", fn: "completeChelseaArrivalUnlockEvent",
+    attr: "data-chelsea-arrival-unlock-complete", enemy: "breaker_besta",
+    seen: "chelseaUnlockSeen" },
+];
+for (const e of NEW677) {
+  T(`677 ${e.id}：完成函数已定义`, eventsSrc.includes(`window.${e.fn}`), e);
+  T(`677 ${e.id}：完成按钮已绑定`, hallSrc.includes(e.attr), e);
+  T(`677 ${e.id}：点 X 关闭映射等价于完成按钮`, xSrc.includes(`window.${e.fn}`)
+    && villaSrc.includes(e.modal), e);
+  // 677 事件文件走数据同源（d.DEFEAT_TARGET），敌人 ID 落在数据文件里；
+  // 与旧夹具写死 ID 的范式等价，验证「服务端 / 事件侧引用 / 数据表」三方一致。
+  T(`677 ${e.id}：服务端与弹窗侧同一敌人 ID ${e.enemy}`,
+    coreSrc.includes(e.enemy) && (eventsSrc.includes(e.enemy)
+      || (eventsSrc.includes("DEFEAT_TARGET") && new677DataSrc.includes(e.enemy))), e);
+  T(`677 ${e.id}：防重标志与进度表登记`, coreSrc.includes(e.seen)
+    && progressSrc.includes(`"${e.id}"`), e);
 }
 
 // 4. 米尔尤拉专项
