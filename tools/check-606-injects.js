@@ -93,8 +93,8 @@ const injects = {
     "// 609 用户稿校正：本技能不消耗淫气；既不扣 intent 也不触发消耗淫气钩子",
     "actor.intent = Math.max(0, (actor.intent || 0) - 1); // 回退扣费"); },
   noRaidIntentJudge: f => { f.skills = f.skills.replace(
-    "return (actor.shadowRaidUses || 0) < limit && visible(actor).some(black);",
-    "return (actor.shadowRaidUses || 0) < limit && (actor.intent || 0) > 0 && visible(actor).some(black);"); },
+    "return visible(actor).some(black);",
+    "return (actor.intent || 0) > 0 && visible(actor).some(black);"); },
   noNoticeIntentFree: f => { f.notice = f.notice.replace(
     "【631 等级上限 30 级", "【631X 等级上限"); },
   noThirdLive: f => { f.catalog = f.catalog.replace(

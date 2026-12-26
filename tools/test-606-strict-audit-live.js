@@ -206,17 +206,17 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     });
     ck("B0 canPlay 置灰矩阵：暗杀/冰哈酒/妈妈母乳/暗影奇袭/虚无暗杀 均可打出（合法状态下）",
       Object.values(B.canPlay).every(Boolean), B.canPlay);
-    ck("B1 暗影奇袭真实发动：不消耗淫气 / X=2 连发两次 / 弃黑牌拆目标手牌 / 零空转",
+    ck("B1 676 口径：不消耗淫气 / 黑牌数连发两次 / 弃黑牌拆目标手牌 / 零空转",
       B.raid.plays.filter(p => p.card === "暗影奇袭").length === 2
       && B.raid.finalIntent === 1 && B.raid.shadowUses === 2
-      && B.raid.shadowLimit === 2
+      && B.raid.shadowLimit == null
       && B.raid.allyHand[0] === 0 && B.raid.steps < 48 && !B.raid.locked,
       { plays: B.raid.plays, intent: B.raid.finalIntent, uses: B.raid.shadowUses,
         limit: B.raid.shadowLimit, allyHand: B.raid.allyHand, steps: B.raid.steps,
         logs: B.raid.logs.filter(x => /暗影奇袭|深渊之手/.test(x)).slice(0, 6) });
-    ck("B2 闪抵消：弃目标其它牌不发生、淫气不变、限次 +1",
+    ck("B2 闪抵消：首次不弃目标其它牌、淫气不变、uses 递增；676 无限发动后继续拆牌",
       B.dodge.plays.some(p => p.card === "暗影奇袭")
-      && B.dodge.allyHand[0] === 1 && B.dodge.finalIntent === 1
+      && B.dodge.allyHand[0] === 0 && B.dodge.finalIntent === 1
       && B.dodge.logs.some(x => /抵消/.test(x)),
       { plays: B.dodge.plays, allyHand: B.dodge.allyHand, logs: B.dodge.logs.filter(x => /抵消|暗影奇袭/.test(x)).slice(0, 5) });
     ck("B3 妈妈母乳真实 AI：生成 2 张虚无暗杀并出杀、限一次、零空转",
@@ -259,10 +259,10 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       B.assassin.floats.some(a => a.includes("dark"))
       && B.abyss.floats.some(a => a.includes("dark")),
       { assassin: B.assassin.floats.slice(0, 6), abyss: B.abyss.floats.slice(0, 6) });
-    ck("B11 暗影奇袭限 X 次：X=2 时连发两次、用尽后通用 AI 接手、零空转",
-      B.multiRaid.plays.filter(p => p.card === "暗影奇袭").length === 2
-      && B.multiRaid.shadowUses === 2 && B.multiRaid.shadowLimit === 2
-      && B.multiRaid.allyHand[0] === 1 && B.multiRaid.finalIntent === 2
+    ck("B11 676 口径：黑牌数 3 连发三次、黑牌耗尽后通用 AI 接手、零空转",
+      B.multiRaid.plays.filter(p => p.card === "暗影奇袭").length === 3
+      && B.multiRaid.shadowUses === 3 && B.multiRaid.shadowLimit == null
+      && B.multiRaid.allyHand[0] === 0 && B.multiRaid.finalIntent === 2
       && B.multiRaid.steps < 48 && !B.multiRaid.locked,
       { plays: B.multiRaid.plays, uses: B.multiRaid.shadowUses,
         limit: B.multiRaid.shadowLimit, allyHand: B.multiRaid.allyHand,

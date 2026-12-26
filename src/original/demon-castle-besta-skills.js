@@ -3,7 +3,7 @@
 //       BattleCards.afterHandLost（反噬弃尽 / 失去最后手牌追伤）、
 //       BattleCombatAttackValues.applyAttackRelics（妈妈镰刀）、
 //       EnemyDamageHooks.afterDamage（暗杀施加诅咒）、
-//       BattleTurnInput 的 playPhaseStart（出牌阶段开始时黑牌数 X）。
+//       BattleTurnInput 的 playPhaseStart（出牌阶段开始清零 uses 与 616 铺垫态）。
 // 专用结算（暗影奇袭 / 妈妈母乳 / 冰哈酒）在 demon-castle-besta-card-effects.js，
 // 由本模块导出的对象合并挂载，缺子模块时显式抛错（316 安全拆分纪律）。
 // 淫气口径统一：用户稿旧称按 312/568 长期纪律写作「淫气」。
@@ -131,23 +131,27 @@ window.DemonCastleBestaSkills = (() => {
     applyCurse(state, cardUser || actor, target, card);
   }
 
-  // ⚔️【暗影奇袭】限 X 次：X 为出牌阶段开始时的黑色牌数（回合开始清零）。
+  // ⚔️【暗影奇袭】676 用户稿校正：出牌阶段无限发动，没有黑牌发动不了。
+  // 公开描述的时机/限次表述只留「出牌阶段」四字，原有完整效果文字保留；
+  // 无限发动/没黑牌发动不了是机制说明，不写进描述。原 606 的 X 次限次
+  // 口径整体撤销，shadowRaidLimit 不再作为发动条件。uses 只作战报逐次计数，
+  // 由 playPhaseStart 每回合清零；raidReady 仍是发动条件单一真相源。
   function playPhaseStart(state, unit) {
     if (!isBesta(unit)) return;
-    unit.shadowRaidLimit = visible(unit).filter(black).length;
     unit.shadowRaidUses = 0;
     // 616：专属 AI 的「偷牌/摸牌铺垫」每回合重置，封顶 2 张。
     if (state?.battle) state.battle.bestaRaidSetup = { turn: state.battle.turn, count: 0 };
   }
-  // 606 严格复查：发动条件单一真相源，由结算 / 专属 AI / 限一次置灰守卫共用。
-  // 与 597【魔后刺剑】空转同族：通用技能位曾以 60 分抢回【暗影奇袭】，次数用尽后
-  // 结算 return false 又不消耗限一次，autoEnemy 反复点空卡打到 48 次上限。
-  // 609 用户稿校正：本技能不消耗淫气，判据不得带 intent > 0，否则淫气耗尽时
-  // 「出牌阶段限 X 次」整段失效（修复前实机留证：淫气 0、X=2 时全链置灰）。
+  // 606 严格复查：发动条件单一真相源，由结算 / 专属 AI / 置灰守卫共用。
+  // 与 597【魔后刺剑】空转同族：通用技能位曾以 60 分抢回【暗影奇袭】，结算
+  // return false 又不消耗限一次，autoEnemy 反复点空卡打到 48 次上限；现由
+  // battle-ai.js 两处 bestaRaid 屏蔽 + 本判据同源收口。
+  // 609 用户稿校正：本技能不消耗淫气，判据不得带 intent > 0；676 起不再带 uses/limit
+  // 次数判据（无限发动），只认「有黑色可见手牌」——黑牌正是每次发动的代价，
+  // 随发动单调减少，天然收敛，不会重蹈空转。
   function raidReady(actor) {
     if (!isBesta(actor) || stopped(actor) || !has(actor, "暗影奇袭")) return false;
-    const limit = actor.shadowRaidLimit ?? visible(actor).filter(black).length;
-    return (actor.shadowRaidUses || 0) < limit && visible(actor).some(black);
+    return visible(actor).some(black);
   }
   function canShadowRaid(state, actor, target) {
     return raidReady(actor) && !!target && target.hp > 0

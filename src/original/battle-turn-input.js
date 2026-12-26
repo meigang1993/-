@@ -53,7 +53,7 @@ window.BattleTurnInput = ({
       if (!window.NoaCharmSkills?.enterPlayPhase?.(state, unit, draw, onStep)) return;
       window.BattlePlayPhaseHooks.hooks(state, unit);
       window.RomanSkills?.playPhaseStart?.(state, unit);
-      // 606【暗影奇袭】X = 出牌阶段开始时的黑色牌数。
+      // 606【暗影奇袭】playPhaseStart：每回合清零 uses 与 616 铺垫态（676 无限发动）。
       window.DemonCastleBestaSkills?.playPhaseStart?.(state, unit);
       record(state, `${unit.name} 可以出牌。`);
       onStep?.();

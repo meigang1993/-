@@ -12,11 +12,11 @@ window.DemonCastleBestaAI = (() => {
   const units = s => (s?.battle?.allies || []).concat(s?.battle?.enemies || []);
   // 616 用户「优先使用偷牌和摸牌类卡牌才能发动奇袭」：偷牌（stealCard）与
   // 纯获得类摸牌（drawCards / drawTeam / 零头小利展示 3 选 1）同源。
-  // 奇袭每次要弃 1 张黑色实体牌（raidReady 的 visible.some(black)），先补牌
-  // 才能把出牌阶段开始时锁定的 X 次真正打满；评分与目标一律复用
+  // 676：奇袭每次弃 1 张黑色牌（raidReady 的 visible().some(black)），无限发动；
+  // 手里没黑牌时先铺垫补黑牌资源，有黑牌直接开打。评分与目标一律复用
   // BattleAITactics.tacticMove / tacticScore（614 单一真相源），不另写 rank。
-  // 【整理箱】是「弃尽手牌再摸等量」的消耗牌，会连带葬送黑牌资源，不进
-  // 铺垫阶段（次数用尽后仍由通用评分链按 614 口径使用）。
+  // 【整理箱】是「弃尽手牌再摸等量」的消耗牌，会连带葬送奇袭燃料，不进
+  // 铺垫阶段（仍由通用评分链按 614 口径使用）。
   const isResource = c => !!(c && (c.stealCard || c.drawCards || c.drawTeam
     || c.smallProfit));
   // 每回合最多铺垫 2 张：补牌是手段不是目的，封顶避免摸牌链把奇袭拖到 48 次上限。
@@ -28,17 +28,14 @@ window.DemonCastleBestaAI = (() => {
     const hand = (rawHand || []).filter(c => c && !c._pendingDraw && canPlay(actor, c));
     const alive = units(state).filter(u => u.hp > 0);
     const foesAlive = foes || alive.filter(u => u.side !== actor.side);
-    const limit = actor.shadowRaidLimit ?? S().visible(actor).filter(S().black).length;
-    const raidPending = (actor.shadowRaidUses || 0) < limit;
-
-    // ① 616 资源铺垫：奇袭还没开张时，先按通用评分出偷牌 / 摸牌类牌补黑牌资源。
-    // 每回合封顶 2 张、次数用尽不做铺垫；setup 记在 battle 上由 playPhaseStart
-    // 每回合重置，不进存档瞬态键（与 610 bestaAbyssDone 同款回合内决策态）。
+    // ① 616 资源铺垫：676 起判据为「手里没有黑牌」——奇袭无限发动但没黑牌
+    // 发动不了，先按通用评分出偷牌 / 摸牌类牌补黑牌资源；有黑牌直接走 ②，
+    // 保证「优先发动此技能」。每回合封顶 2 张；setup 记在 battle 上由
+    // playPhaseStart 每回合重置，不进存档瞬态键（610 bestaAbyssDone 同款）。
     const b = s?.battle;
     const setup = b && b.bestaRaidSetup && b.bestaRaidSetup.turn === b.turn
       ? b.bestaRaidSetup : (b ? (b.bestaRaidSetup = { turn: b.turn, count: 0 }) : null);
-    if (raidPending && (actor.shadowRaidUses || 0) === 0
-      && setup && setup.count < SETUP_CAP) {
+    if (!S().visible(actor).some(S().black) && setup && setup.count < SETUP_CAP) {
       const resources = hand.filter(isResource);
       if (resources.length) {
         const move = window.BattleAITactics?.tacticMove?.(
@@ -49,7 +46,7 @@ window.DemonCastleBestaAI = (() => {
         }
       }
     }
-    // ② 用户稿「优先发动此技能」：选有手牌的敌方目标，次数按出牌阶段开始黑牌数。
+    // ② 用户稿「优先发动此技能，有黑牌就发动」：选有手牌的敌方目标，无限次发动。
     const raidTarget = foesAlive.find(u => u && u.hp > 0 && S().canShadowRaid(s, actor, u));
     if (raidTarget) return { card: { name: "暗影奇袭", type: "skill", _skill: true,
       shadowRaid: true, noIntentCost: true, icon: "⚔️" }, target: raidTarget };
@@ -59,7 +56,7 @@ window.DemonCastleBestaAI = (() => {
         type: "tactic", _skill: true, motherMilk: true, targetless: true,
         noIntentCost: true, icon: "⚔️" }, target: actor };
     // 616：其余（冰哈酒 / 暗杀 / 实体杀 / 614 魔王城战术牌 / 偷牌 / 摸牌）全权
-    // 交回 BattleAI.choose 通用评分链；次数用尽、空手、时停都由此保证继续出牌。
+    // 交回 BattleAI.choose 通用评分链；黑牌耗尽、空手、时停都由此保证继续出牌。
     return null;
   }
   return { aiMove, isResource };

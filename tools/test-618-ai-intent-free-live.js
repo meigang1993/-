@@ -184,7 +184,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       O.G.plays.filter(p => p.card === "暗影奇袭").length === 2
       && O.G.plays.some(p => p.card === "妈妈母乳")
       && !O.G.plays.some(p => p.card === "冰哈酒")
-      && !O.G.iceHa && O.G.uses === 2 && O.G.limit === 2
+      && !O.G.iceHa && O.G.uses === 2 && O.G.limit === undefined
       && O.G.steps < 48 && !O.G.locked, O.G);
     ck("E1 全程零相关 JS 错误",
       errors.filter(e => !/favicon|ERR_FILE_NOT_FOUND/.test(e)).length === 0, errors.slice(0, 3));

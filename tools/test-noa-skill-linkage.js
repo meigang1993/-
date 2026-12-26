@@ -107,9 +107,11 @@ const draw = ctx.BattleSystem.draw;
   noa.hand.pop();
   const n2 = Charm.balanceHand(state, noa, draw);
   T("A3 出牌后补回上限", n2 === 1 && noa.hand.length === 6, { n2, hand: noa.hand.length });
-  T("A4 出牌阶段免淫气", Charm.noIntentCost(noa, slash()) === true);
+  T("A4 674 稿：免淫气入口已删、淫气上限 +X 与手牌上限同源",
+    Charm.noIntentCost === undefined && Side.intentMaxBonus(noa) === Side.handLimit(noa));
   battle.phase = 3;
-  T("A5 非出牌阶段不免淫气", Charm.noIntentCost(noa, slash()) === false);
+  T("A5 非出牌阶段无免淫气入口且 +X 仍按动态上限",
+    Charm.noIntentCost === undefined && Side.intentMaxBonus(noa) === Side.handLimit(noa));
   battle.phase = 4;
   lines.length = 0;
   Charm.playKillLine(state, noa, slash());
@@ -129,11 +131,16 @@ const draw = ctx.BattleSystem.draw;
   const m0 = allies[1], m1 = allies[2];
   const before = [m0.hp, m1.hp];
   lines.length = 0;
-  const dmg = (state, target, amount, reason, source, card) => { target.hp -= amount; };
+  const cards = [];
+  const dmg = (state, target, amount, reason, source, card) => {
+    target.hp -= amount; cards.push(card);
+  };
   Side.endTurn(state, noa, { damage: dmg });
   T("B1 两名男性各掉攻击力 6", before[0] - m0.hp === 6 && before[1] - m1.hp === 6,
     { before, after: [m0.hp, m1.hp] });
-  T("B2 播放淫气改造台词", lines.some(l => l.name === "淫气改造" && l.unit === "noa"), { lines });
+  T("B2 674 稿台词挂到伤害：payload 带 noaMaleHit 且 afterDamage 钩子在位",
+    cards.length === 2 && cards.every(c => c?.noaMaleHit === true)
+    && typeof Side.afterDamage === "function", { cards });
   // 一名男性被打死 -> 上限 6 -> 5
   m0.hp = 0;
   T("B3 男性阵亡后上限实时降为 5", Side.handLimit(noa) === 5, { got: Side.handLimit(noa) });
@@ -171,7 +178,7 @@ const draw = ctx.BattleSystem.draw;
   battle.phase = 3;
   lines.length = 0;
   T("C5 狂暴回合不进 phase4（免淫气判据不生效）",
-    battle.phase !== 4 && Charm.noIntentCost(noa, slash()) === false);
+    battle.phase !== 4 && Charm.noIntentCost === undefined);
 }
 
 // ================= D 进入出牌阶段的所有路径一致性 =================
@@ -190,7 +197,7 @@ const draw = ctx.BattleSystem.draw;
   T("D2 无旁路再自行把 phase 设成 4", stray.length === 0, { stray });
   const charmTxt = read("noa-charm-skills.js");
   const impl = charmTxt.slice(charmTxt.indexOf("function enterPlayPhase"),
-    charmTxt.indexOf("return { noIntentCost"));
+    charmTxt.indexOf("return { playKillLine"));
   T("D3 enterPlayPhase 内部做手牌平衡", /balanceHand\(/.test(impl), { impl: impl.slice(0, 100) });
   T("D3b enterPlayPhase 内部拦截 skipPlayPhase", /skipPlayPhase/.test(impl));
   T("D3c enterPlayPhase 设 phase=4", /PLAY_PHASE/.test(impl));
@@ -250,14 +257,15 @@ const draw = ctx.BattleSystem.draw;
   const { state, battle, noa } = fresh(2);
   battle.phase = 4;
   const card = slash();
-  T("E1 淫气改造不往牌上写标记（即时判定）",
-    !("noIntentCost" in card) && Charm.noIntentCost(noa, card) === true);
+  T("E1 674 稿：免淫气入口已删、淫气上限 +X 与手牌上限同源",
+    !("noIntentCost" in card) && Charm.noIntentCost === undefined
+    && Side.intentMaxBonus(noa) === Side.handLimit(noa));
   // 虚拟咬杀的 noIntentCost 是牌自带，离区应被 clearPlayFlags 清除
   const v = slash("咬杀", { virtual: true, void: true, noIntentCost: true, generatedBySkill: "淫气改造" });
   if (ctx.BattleCardCleanup?.clearPlayFlags) ctx.BattleCardCleanup.clearPlayFlags(v);
   T("E2 虚拟咬杀离区后 noIntentCost 被清除", v.noIntentCost === undefined, { noIntentCost: v.noIntentCost });
   battle.phase = 6;
-  T("E3 回收后非出牌阶段打出正常消耗淫气", Charm.noIntentCost(noa, v) === false);
+  T("E3 回收后非出牌阶段同样无免淫气入口", Charm.noIntentCost === undefined);
 }
 
 // ================= F 上限消费方一致 =================

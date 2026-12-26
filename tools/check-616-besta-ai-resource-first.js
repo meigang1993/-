@@ -11,8 +11,8 @@ const DIR = path.join(ROOT, "src", "original");
 const REVERT = process.env.REVERT || "";
 const REPL = {
   noResourceFirst: ["demon-castle-besta-ai.js",
-    "    if (raidPending && (actor.shadowRaidUses || 0) === 0",
-    "    if (false && raidPending && (actor.shadowRaidUses || 0) === 0"],
+    "    if (!S().visible(actor).some(S().black) && setup && setup.count < SETUP_CAP) {",
+    "    if (false && !S().visible(actor).some(S().black) && setup && setup.count < SETUP_CAP) {"],
   noSetupCap: ["demon-castle-besta-ai.js", "  const SETUP_CAP = 2;", "  const SETUP_CAP = 99;"],
   includeOrganizeBox: ["demon-castle-besta-ai.js",
     "    || c.smallProfit));", "    || c.smallProfit || c.organizeBox));"],
@@ -80,8 +80,9 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
     && /const SETUP_CAP = 2;/.test(ai)
     && /每回合最多铺垫 2 张/.test(ai)
     && !/c\.organizeBox/.test(ai));
-  check("A", "A2 铺垫只在奇袭未开张时、复用 tacticMove 通用评分且返回合法 target",
-    /if \(raidPending && \(actor\.shadowRaidUses \|\| 0\) === 0/.test(ai)
+  check("A", "A2 676 铺垫只在没有黑牌时、复用 tacticMove 通用评分且返回合法 target",
+    /if \(!S\(\)\.visible\(actor\)\.some\(S\(\)\.black\) && setup/.test(ai)
+    && !/raidPending/.test(ai)
     && /window\.BattleAITactics\?\.tacticMove\?\.\(/.test(ai)
     && /ctx, actor, mates, foesAlive, resources, \(\) => null, 1\);/.test(ai)
     && /setup\.count \+= 1;\s*return \{ card: move\.card, target: move\.target \};/.test(ai));
@@ -90,9 +91,10 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
     && /canShadowRaid\(s, actor, u\)/.test(ai)
     && /motherMilk: true/.test(ai)
     && /target: raidTarget/.test(ai) && /target: actor \}/.test(ai));
-  check("A", "A4 playPhaseStart 每回合重置铺垫态，X 快照与 uses 清零口径不变",
+  check("A", "A4 676 无限发动：playPhaseStart 每回合重置铺垫态与 uses，不再写 X 快照",
     /state\.battle\.bestaRaidSetup = \{ turn: state\.battle\.turn, count: 0 \};/.test(skills)
-    && /unit\.shadowRaidLimit = visible\(unit\)\.filter\(black\)\.length;\s*unit\.shadowRaidUses = 0;/.test(skills));
+    && /unit\.shadowRaidUses = 0;/.test(skills)
+    && !/shadowRaidLimit\s*=/.test(skills));
 // 665：删除过期时点快照断言 A5（公告/日期/计数/版本戳旧轮次口径，654 后已失效）
   // 665：A6/A7 过期时点同步断言已删除
 }
@@ -124,11 +126,9 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
       visible: u => (u?.hand || []).filter(c => !c._pendingDraw),
       black: c => c?.suit === "♠" || c?.suit === "♣",
       equipped: () => false, stopped: () => false,
-      raidReady: a => (a.shadowRaidUses || 0) < (a.shadowRaidLimit ?? 0)
-        && (a.hand || []).some(c => !c._pendingDraw && (c.suit === "♠" || c.suit === "♣")),
+      raidReady: a => (a.hand || []).some(c => !c._pendingDraw && (c.suit === "♠" || c.suit === "♣")),
       canShadowRaid: (s, a, t) => !!t && t.hp > 0 && t.side !== a.side
         && (t.hand || []).some(c => !c._pendingDraw)
-        && (a.shadowRaidUses || 0) < (a.shadowRaidLimit ?? 0)
         && (a.hand || []).some(c => !c._pendingDraw && (c.suit === "♠" || c.suit === "♣")),
     };
   `, ctx);
@@ -157,34 +157,35 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
     const r = {};
     // ① 有摸牌类：先出摸牌，target 合法
     let m = mk([{ name: "摸牌", suit: "♥", type: "tactic", drawCards: 2 },
-      K("火杀", "♣"), K("雷杀", "♠"), K("红杀", "♥")]);
+      K("红杀", "♥"), K("红杀2", "♦")]);
     const drawMove = call(m);
     r.draw = { card: drawMove?.card?.name, target: drawMove?.target?.uid,
       count: m.battle.bestaRaidSetup.count };
     // ② 有偷牌类：先出偷牌
     m = mk([{ name: "窃取", suit: "♥", type: "tactic", stealCard: true },
-      K("火杀", "♣"), K("雷杀", "♠")]);
+      K("红杀", "♥")]);
     r.steal = { card: call(m)?.card?.name, target: call(m)?.target?.uid };
-    // ③ 整理箱不进铺垫：直接奇袭
+    // ③ 整理箱不进铺垫：有黑牌直接奇袭；无黑牌时也不拿整理箱铺垫
     m = mk([{ name: "整理箱", suit: "♥", type: "consume", organizeBox: true, targetless: true },
       K("火杀", "♣"), K("雷杀", "♠")]);
     r.box = { card: call(m)?.card?.name, target: call(m)?.target?.uid };
+    m = mk([{ name: "整理箱", suit: "♥", type: "consume", organizeBox: true, targetless: true }]);
+    r.boxOnly = { ret: call(m) };
     // ④ 无资源牌：奇袭 + 合法 target
     m = mk([K("火杀", "♣"), K("雷杀", "♠"), K("红杀", "♥")]);
     r.raid = { card: call(m)?.card?.name, target: call(m)?.target?.uid };
-    // ⑤ 次数用尽：返回 null 交回通用 AI
-    m = mk([{ name: "摸牌", suit: "♥", type: "tactic", drawCards: 2 },
-      K("火杀", "♣"), K("雷杀", "♠")], 2, 2);
+    // ⑤ 676 黑牌耗尽且无资源牌：返回 null 交回通用 AI
+    m = mk([K("红杀", "♥")], 2, 2);
     r.spent = { ret: call(m), resource: A.isResource({ drawCards: 2 }) };
     // ⑥ 每回合封顶 2 张：setup.count 达上限后不再铺垫
     m = mk([{ name: "摸牌", suit: "♥", type: "tactic", drawCards: 2 },
-      K("火杀", "♣"), K("雷杀", "♠")]);
+      { name: "摸牌2", suit: "♦", type: "tactic", drawCards: 1 }]);
     m.battle.bestaRaidSetup.count = 2;
-    r.cap = { card: call(m)?.card?.name, count: m.battle.bestaRaidSetup.count };
+    r.cap = { ret: call(m), count: m.battle.bestaRaidSetup.count };
     // ⑦ playPhaseStart 真实重置（用 skills 模块 stub 的 state 进行）
     const W2 = W; W2.state.battle.turn = 8;
     W.DemonCastleBestaSkills.playPhaseStart = (state, unit) => {
-      unit.shadowRaidLimit = 2; unit.shadowRaidUses = 0;
+      unit.shadowRaidUses = 0;
       state.battle.bestaRaidSetup = { turn: state.battle.turn, count: 0 };
     };
     W.DemonCastleBestaSkills.playPhaseStart(W.state, m.actor);
@@ -194,12 +195,13 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
   check("B", "B1 摸牌/偷牌类优先于奇袭，且返回合法 target（598 契约）",
     out.draw.card === "摸牌" && out.draw.target === "e0" && out.draw.count === 1
     && out.steal.card === "窃取" && !!out.steal.target, out);
-  check("B", "B2 整理箱（弃尽手牌）不进铺垫、无资源牌直接奇袭且带目标",
+  check("B", "B2 整理箱（弃尽手牌）不进铺垫、有黑牌直接奇袭且带目标",
     out.box.card === "暗影奇袭" && out.box.target === "a0"
+    && out.boxOnly.ret === null
     && out.raid.card === "暗影奇袭" && out.raid.target === "a0", out);
-  check("B", "B3 奇袭次数用尽后交回通用 AI（ret null），封顶 2 张后不再铺垫",
+  check("B", "B3 676 黑牌耗尽后交回通用 AI（ret null），封顶 2 张后不再铺垫",
     out.spent.ret === null && out.spent.resource === true
-    && out.cap.card === "暗影奇袭" && out.cap.count === 2, out);
+    && out.cap.ret === null && out.cap.count === 2, out);
   check("B", "B4 playPhaseStart 重置铺垫态为 {turn,count:0}，uses 清零",
     out.reset.setup.turn === 8 && out.reset.setup.count === 0 && out.reset.uses === 0, out.reset);
 }

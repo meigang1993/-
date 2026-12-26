@@ -119,7 +119,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && A.T1.noIntentCost === true && A.T1.noticeNoCost === true
       && A.T1.noticeFree === true && A.T1.bundleFree === true, A.T1);
     ck("T2 淫气 0 仍可发动：raidReady / canShadowRaid / canPlay / choose 全绿，发动后 intent 仍 0",
-      A.T2_before.intent === 0 && A.T2_before.limit === 2
+      A.T2_before.intent === 0 && A.T2_before.limit === undefined
       && A.T2_before.raidReady === true && A.T2_before.canShadowRaid === true
       && A.T2_before.canPlay === true && A.T2_before.choose === "暗影奇袭"
       && A.T2_after.intent === 0 && A.T2_after.uses === 1
@@ -127,13 +127,13 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && A.T2_after.spends.length === 0
       && A.T2_after.log.some(x => /不消耗淫气/.test(x)),
       { before: A.T2_before, after: A.T2_after });
-    ck("T3 X=2 连发两次淫气恒为 2、零 afterIntentSpend / 零消耗战报、用尽后置灰",
+    ck("T3 676 口径：黑牌连发两次后耗尽、淫气恒为 2、零 afterIntentSpend / 零消耗战报",
       A.T3.intents.join() === "2,2,2" && A.T3.finalIntent === 2
-      && A.T3.uses === 2 && A.T3.limit === 2
+      && A.T3.uses === 2 && A.T3.limit === undefined
       && A.T3.hand.join() === "红杀" && A.T3.allyHand === 1
       && A.T3.spends.length === 0 && A.T3.costLog.length === 0
       && A.T3.essenceLog.length === 0
-      && A.T3.canPlayAfter === false && A.T3.chooseAfter !== "暗影奇袭", A.T3);
+      && A.T3.canPlayAfter === false && A.T3.chooseAfter === "妈妈母乳", A.T3);
     ck("T4 省下的淫气正常用于实体杀：技能后仍 1、出杀后扣到 0 且真实造成伤害",
       A.T4.intentAfterRaid === 1 && A.T4.intentAfterSlash === 0
       && A.T4.slashDamage === true && A.T4.spends.length === 1, A.T4);

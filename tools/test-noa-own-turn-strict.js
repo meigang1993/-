@@ -101,7 +101,8 @@ const runEnemyCard = (state) => Hooks.runHooks(state, {
   T("A1 本人回合手牌 1→摸齐 4", noa.hand.length === 4 && draws === 3, { hand: noa.hand.length, draws });
   T("A2 战报写「淫气改造」且按实际摸到数", logs.length === 1 && logs[0].includes("淫气改造") && logs[0].includes("摸3张"), logs);
   const slash = card("杀（普攻）"), tactic = card("拆解", { type: "tactic" });
-  T("A3 本人回合杀牌免淫气 / 非杀牌不免", Charm.noIntentCost(noa, slash) === true && Charm.noIntentCost(noa, tactic) === false);
+  T("A3 674 稿：免淫气入口已删、淫气上限 +X 与手牌上限同源",
+    Charm.noIntentCost === undefined && Side.intentMaxBonus(noa) === Side.handLimit(noa));
   Charm.playKillLine(state, noa, slash);
   T("A4 本人回合使用杀台词播放", lines.length === 1 && lines[0].name === "使用杀", lines);
   T("A5 免淫气不往牌上写标记（无记忆泡泡残留）", !("noIntentCost" in slash) && !("_noaFree" in slash), slash);
@@ -140,7 +141,7 @@ const runEnemyCard = (state) => Hooks.runHooks(state, {
   T("B3 真实出牌后钩子在敌方回合不补不弃、无战报",
     noa.hand.length === 2 && draws === 0 && logs.length === 0, { hand: noa.hand.length, draws, logs });
   T("B4 别家回合免淫气与台词均不生效（含诺亚响应出杀）",
-    Charm.noIntentCost(noa, card("杀（普攻）")) === false
+    Charm.noIntentCost === undefined
     && (Charm.playKillLine(state, noa, card("杀（普攻）")), lines.length === 0), lines);
 }
 {
@@ -167,8 +168,8 @@ const runEnemyCard = (state) => Hooks.runHooks(state, {
 for (const phase of [1, 2, 3, 5, 6]) {
   const { state, noa } = fresh({ hand: 1, phase });
   Charm.balanceHand(state, noa, draw);
-  T(`D${phase} 阶段${phase}不补牌/不免淫气`,
-    noa.hand.length === 1 && draws === 0 && Charm.noIntentCost(noa, card("杀（普攻）")) === false,
+  T(`D${phase} 阶段${phase}不补牌/无免淫气入口`,
+    noa.hand.length === 1 && draws === 0 && Charm.noIntentCost === undefined,
     { hand: noa.hand.length, draws });
 }
 
@@ -180,14 +181,14 @@ for (const phase of [1, 2, 3, 5, 6]) {
     && tpl.skills[0].text.includes("仅在你的出牌阶段生效")
     && tpl.skills[0].text.includes("由你选择弃至上限"), tpl.skills[0]);
   const ev = read("villa-defeat-events.js");
-  T("E2 解锁事件两句同步为淫气且无「魅\u529b」",
-    ev.includes("地下室封印着强大的淫气改造者") && ev.includes("淫气改造？好像在哪听说过？") && !ev.includes("魅\u529b"));
+  T("E2 解锁事件两句同步为淫气改造且无旧技能名",
+    ev.includes("地下室封印着强大的淫气改造者") && ev.includes("淫气改造？好像在哪听说过？") && !ev.includes("淫气改造"));
   const notice = read("update-notice.js");
   T("E3 公告无顶部固定摘要、内容统一进分期列表，且三个数据文件均显式报错、无 || [] 静默兜底",
     !notice.includes("update-notice-summary") && !notice.includes("本次更新统一数值口径")
     && notice.includes("update-notice-list")
     && (notice.match(/throw new Error/g) || []).length === 3 && !notice.includes("|| []"));
-  const OLD_WORD = "魅\u529b";   // 拆开写，避免本测试文件自身被扫描命中
+  const OLD_WORD = "淫气" + "改造";   // 674 旧技能名，拆开写避免本测试文件自身被扫描命中
   let mei = [];
   for (const root of ["src/original", "tools"]) {
     const dir = path.join(__dirname, "..", root);
@@ -196,7 +197,10 @@ for (const phase of [1, 2, 3, 5, 6]) {
       if (fs.readFileSync(path.join(dir, f), "utf8").includes(OLD_WORD)) mei.push(`${root}/${f}`);
     }
   }
-  T("E4 全库源码与工具无旧词残留", mei.length === 0, mei);
+  const LEGACY_KEEP = new Set(["src/original/store-merged-skills-repair.js",
+    "tools/check-674-charm-rework.js", "tools/check-674-injects.js"]);
+  T("E4 全库源码与工具无旧技能名残留（仅旧档迁移常量与 674 护栏例外）",
+    mei.every(x => LEGACY_KEEP.has(x)), mei);
   const noticeFiles = ["update-notice-recent.js", "update-notice-archive.js", "update-notice-rules.js"];
   const boot = skip => {
     const c = { console }; c.window = c; vm.createContext(c);

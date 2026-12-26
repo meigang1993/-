@@ -27,7 +27,6 @@ window.BattleCardPlayability = deps => {
     || window.WithererSkills?.noIntentCost?.(actor, card)
     // 记忆泡泡：从泡泡手牌区直接使用的牌不消耗淫气。
     || window.AbeKarunaBubbleSkills?.isIntentFree?.(card)
-    || window.NoaCharmSkills?.noIntentCost?.(actor, card)
     // 606【冰哈酒】：本回合使用【杀】牌不再消耗淫气。
     || card?.type === "slash" && !!actor?.iceHaNoIntent);
   const canComboAttack = (battle, actor, card) => !card?.comboAttack || !!(battle

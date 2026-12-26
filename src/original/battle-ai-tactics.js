@@ -68,9 +68,9 @@ window.BattleAITactics = (() => {
         && ["♥", "♦"].includes(item.suit) && item !== card);
       return red && aliveFoes.length ? 84 : 0;
     }
-    if (card.bloodletting) { const intentCap = Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0))), needsIntent = (actor.intent || 0) < intentCap && ((actor.intent || 0) <= 0 || actor.playedSlashThisTurn); return actor.hp > Math.max(1, Math.floor(actor.maxHp * .25)) && needsIntent ? 72 : 0; }
+    if (card.bloodletting) { const intentCap = Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0) + (window.NoaSideEffectSkills?.intentMaxBonus?.(actor) || 0))), needsIntent = (actor.intent || 0) < intentCap && ((actor.intent || 0) <= 0 || actor.playedSlashThisTurn); return actor.hp > Math.max(1, Math.floor(actor.maxHp * .25)) && needsIntent ? 72 : 0; }
     if (card.armSelf) return (actor.block || 0) < stat(actor, "attack") ? 70 : 24;
-    if (card.warHorn) { const intentCap = Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0))), spent = Math.max(0, intentCap - (actor.intent || 0)), size = alive(team).length; return spent > 0 ? 78 + spent * 6 + size * 6 : size >= 2 ? 46 : 0; }
+    if (card.warHorn) { const intentCap = Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0) + (window.NoaSideEffectSkills?.intentMaxBonus?.(actor) || 0))), spent = Math.max(0, intentCap - (actor.intent || 0)), size = alive(team).length; return spent > 0 ? 78 + spent * 6 + size * 6 : size >= 2 ? 46 : 0; }
     // 614 魔王城掉落牌补 AI 评分（571/591/606 落地时漏在覆盖审计之外）：
     // 淫斗按拼杀目标、淫肉派对按存活敌方数、整理箱按当前手牌、冰哈酒按
     // 淫气耗尽且手里有需扣淫气的杀牌，四张牌都跨过主流程 70 门槛。
@@ -103,7 +103,7 @@ window.BattleAITactics = (() => {
     // 此前 tacticScore 无该分支 → 评分恒 0，通用 AI 永远整步放弃（647 三张牌同族）。
     // 上限已封顶时收益为 0，与 charge 的淫气守卫同口径；72 分跨过主流程门槛、不抢伤害战术牌。
     if (card.ghoulAphrodisiac) {
-      const cap = Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0)));
+      const cap = Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0) + (window.NoaSideEffectSkills?.intentMaxBonus?.(actor) || 0)));
       return cap < 99 ? 72 : 0;
     }
     // 648：蓄力分数必须压过手里那张「将吃到翻倍」的伤害战术牌本身，

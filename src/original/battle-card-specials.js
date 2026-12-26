@@ -130,7 +130,13 @@ window.BattleCardSpecials = (deps, ctx) => {
     if (!state.battle) return false;
     // 必须存快照而非原牌：出牌收尾的 battle-card-cleanup 会 delete card._playedFromHand，
     // 等弹窗解决后原牌已失去该标记，补跑时会被 repeatTactic 的守卫挡掉（实测额外结算仍为 0）。
-    state.battle.krowRepeatResume = { actorUid: actor.uid, targetUid: target?.uid || null, card: Object.assign({}, card, { _playedFromHand: true }) };
+    // 673 真 BUG：【支援】使用期牌面带 _supportHandoff，快照把它一起带走后，补跑
+    // useCard 会再次命中「玩家挂起分牌」分支重设 supportHandoff —— 玩家交完牌仍卡在
+    // 提示条、点谁都没反应（UI 把未推进的挂起态一律吞掉），额外结算还只挂起不交牌。
+    // 补跑属 AI / 额外结算路径，与 C7 口径一致：去掉玩家挂起标记，走即时交牌结算。
+    const snapshot = Object.assign({}, card, { _playedFromHand: true });
+    delete snapshot._supportHandoff;
+    state.battle.krowRepeatResume = { actorUid: actor.uid, targetUid: target?.uid || null, card: snapshot };
     return false;
   }
   function repeatTactic(state, actor, target, card) { if (!card._playedFromHand || card._repeat || card._skill || card.type !== "tactic" || actor.usedKrowRecord || !window.RelicSystem?.hasEquipped?.(state, actor, "克罗研究记录")) return false; // 【支援】使用后挂起分牌态与弹窗同口径：额外结算不能在玩家选牌前抢先跑掉，暂存到挂起解除后补跑。

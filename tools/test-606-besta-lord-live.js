@@ -149,8 +149,8 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       } catch (e) { err = e.message; return { err, logs, lines }; }
       finally { W.BattleLog.add = saved; W.BattleLines.skill = savedLine; }
     });
-    ck("B1 真实模块：混沌之力豁免 + 出牌阶段黑牌数 X=1 + 暗影奇袭合法判据",
-      B.cfl === false && B.limit === 1 && B.can === true && !B.err, B);
+    ck("B1 真实模块：混沌之力豁免 + 676 无限发动无 X 快照 + 有黑牌即可发动",
+      B.cfl === false && B.limit === undefined && B.can === true && !B.err, B);
     ck("B2 真实结算：暗影奇袭不消耗淫气（intent 仍 1）/ 弃目标 2 张 / 限次 +1，妈妈母乳 2 张虚无暗杀，冰哈酒免淫气",
       B.raid === true && B.milk === true && B.ice === true
       && B.intent === 1 && B.uses === 1 && B.allyHand === 1

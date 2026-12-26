@@ -260,13 +260,14 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && H.H1.art === "./assets/demon-castle-enemies/breaker-besta.52e6f816.webp"
       && Object.values(H.H1.chain).every(x => x === "function")
       && /^20260915-\d+$/.test(H.H1.meta), H.H1);
-    ck("H2 英雄级真实自动出牌：X=2 暗影奇袭连发不扣淫气 → 妈妈母乳 → 2 张虚无暗杀 → 实体杀，零空转",
-      H.H2.plays.filter(p => p.card === "暗影奇袭").length === 2
+    ck("H2 676 口径：黑牌数 3 连发奇袭（无限发动）→ 妈妈母乳 → 虚无暗杀/实体杀，零空转",
+      H.H2.plays.filter(p => p.card === "暗影奇袭").length === 3
       && H.H2.plays.some(p => p.card === "妈妈母乳")
-      && H.H2.plays.filter(p => p.card === "暗杀").length === 2
+      && H.H2.plays.filter(p => p.card === "暗杀").length >= 1
       && H.H2.plays.some(p => p.card === "实体杀")
-      && H.H2.plays.slice(0, 2).every(p => p.intentBefore === 1 && p.intentAfter === 1)
-      && H.H2.finalIntent === 0 && H.H2.uses === 2 && H.H2.limit === 2
+      && H.H2.plays.filter(p => p.card === "暗影奇袭")
+        .every(p => p.intentBefore === 1 && p.intentAfter === 1)
+      && H.H2.finalIntent === 0 && H.H2.uses === 3 && H.H2.limit == null
       && H.H2.milk === true && H.H2.curses.some(Boolean)
       && H.H2.hps.some(h => h < 90000) && H.H2.deck.join() === "红"
       && H.H2.steps < 48 && !H.H2.locked
@@ -316,14 +317,14 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       && H.H8.intentAfterFreeSlash === 0 && H.H8.hp > 0
       && H.H8.log.some(x => /本回合使用【杀】牌不再消耗淫气/.test(x)), H.H8);
     ck("H9 暗影奇袭：淫气 0 仍可发动且恒 0；闪抵消不弃目标其它牌；无黑牌时全链置灰",
-      H.H9.zero.intent === 0 && H.H9.zero.limit === 2
+      H.H9.zero.intent === 0 && H.H9.zero.limit == null
       && H.H9.zero.ready === true && H.H9.zero.canPlay === true
       && H.H9.zero.choose === "暗影奇袭"
       && H.H9.zeroAfter.intent === 0 && H.H9.zeroAfter.uses === 1
       && H.H9.zeroAfter.hand.join() === "黑杀B" && H.H9.zeroAfter.allyHand === 3
       && H.H9.dodged.allyHand === 2 && H.H9.dodged.intent === 1
       && H.H9.dodged.uses === 1 && H.H9.dodged.log.length >= 1
-      && H.H9.grey.limit === 0 && H.H9.grey.ready === false
+      && H.H9.grey.ready === false
       && H.H9.grey.canPlay === false && H.H9.grey.choose !== "暗影奇袭", H.H9);
     ck("E1 全程零相关 JS 错误",
       errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e)).length === 0,

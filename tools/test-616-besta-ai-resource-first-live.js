@@ -119,9 +119,9 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     ck("A0 真实领主装配：贝丝妲 + choose/autoEnemy/useCard 完整链在位（通用 AI 本就接入）",
       O.info.ai === "breaker_besta" && O.info.isBesta
       && ["choose", "auto", "useCard", "aiMove"].every(k => O.info[k] === "function"), O.info);
-    ck("A1 616 资源优先：首手为摸牌类铺垫，奇袭恰 2 次且都在资源牌之后",
-      O.a.plays[0]?.card === "摸牌" && raidCount(O.a) === 2 && O.a.limit === 2
-      && O.a.uses === 2 && O.a.plays.findIndex(p => p.card === "暗影奇袭") > 0,
+    ck("A1 676 有黑牌就发动：首手奇袭、2 黑牌恰 2 次、黑牌耗尽后继续出其它牌",
+      O.a.plays[0]?.card === "暗影奇袭" && raidCount(O.a) === 2 && O.a.limit === undefined
+      && O.a.uses === 2,
       { plays: O.a.plays.map(p => p.card), limit: O.a.limit, uses: O.a.uses });
     ck("A2 奇袭次数用尽后继续出其它牌（妈妈母乳 / 整理箱等），零 48 次上限零锁定",
       afterRaid(O.a).length >= 1 && O.a.steps < 48 && !O.a.locked
@@ -134,9 +134,9 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     ck("A4 整理箱（弃尽手牌）不进铺垫：有黑牌时首手直接奇袭",
       O.c.plays[0]?.card === "暗影奇袭" && raidCount(O.c) === 2,
       O.c.plays.map(p => p.card));
-    ck("A5 偷牌类优先且返回合法 target（598 契约），铺垫计数随真实出牌递增",
-      O.d.card === "窃取" && !!O.d.target && O.d.setup.count === 1
-      && O.e.plays[0]?.card === "窃取" && raidCount(O.e) >= 1,
+    ck("A5 676 有黑牌时奇袭优先于偷牌类且返回合法 target（598 契约），不误铺垫",
+      O.d.card === "暗影奇袭" && !!O.d.target && O.d.setup.count === 0
+      && O.e.plays[0]?.card === "暗影奇袭" && raidCount(O.e) >= 1,
       { d: O.d, ePlays: O.e.plays.map(p => p.card) });
     ck("A6 每回合铺垫封顶 2 张：3 张摸牌类不把奇袭拖到上限，setup.count<=2",
       O.f.setup.count <= 2 && raidCount(O.f) >= 1 && O.f.steps < 48,

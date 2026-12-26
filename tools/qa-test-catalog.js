@@ -817,6 +817,20 @@ const groups = Object.freeze({
     "check-669-injects.js",
     "test-669-duel-danger-live.js",
     // 671 补齐魔王城最后 4 张掉落牌专属卡图、12 张全覆盖
+    // 673 三决斗牌拼杀收敛复查 + 「支援」补跑二次挂起真 BUG 修复
+    // 674 ⭐淫气改造重做稿：技能改名 / 淫气上限+X / 删除杀牌免淫气 / 伤害台词挂点
+    // 675 用户稿校正：暗影奇袭取消黑牌限制 / 技能名改回淫气改造 / 对男角色快乐属性伤害
+    "check-675-user-corrections.js",
+    "check-675-injects.js",
+    "test-675-user-corrections-live.js",
+    // 676 两个调整后技能 BUG 检查专项实机
+    "test-676-two-skills-bug-audit-live.js",
+    "check-674-charm-rework.js",
+    "check-674-injects.js",
+    "test-674-charm-rework-live.js",
+    "check-673-duel-clash-and-support-resume.js",
+    "check-673-injects.js",
+    "test-673-duel-clash-and-support-resume-live.js",
     "check-671-demon-castle-card-art.js",
     "test-671-demon-castle-card-art-live.js",
     "test-653-breakthrough-conversion-live.js",

@@ -23,6 +23,24 @@ window.NoaSideEffectSkills = (() => {
     return baseHandLimit(unit) + (b ? malesOf(b).length : 0);
   }
 
+  // 674 稿：「你淫气上限额外+X（X为你手牌上限）」。与 handLimit 同源的动态值，
+  // 不写回 unit.intentMaxBonus（那是罗曼/媚药等永久加成的字段），避免回合反复累加；
+  // 所有 intentMax 计算点统一叠加此值，回合重置淫气、UI 显示、AI 评分口径一致。
+  function intentMaxBonus(unit) {
+    return isNoa(unit) && hasSkill(unit, "淫气改造") ? (handLimit(unit) || 0) : 0;
+  }
+
+  // 674 稿「对男性角色造成伤害台词」：台词从「技能发动时」改到伤害真正落地后。
+  // payload 带 noaMaleHit，由 battle-damage-triggers.js 的通用 afterDamage 钩子回调；
+  // 护甲全额吸收（blockLoss>0）同样算造成伤害（450 同口径）。
+  function afterDamage(state, actor, target, card, hpLoss, blockLoss) {
+    if (!card?.noaMaleHit || !isNoa(actor) || !hasSkill(actor, "淫气改造")) return false;
+    if (!(hpLoss > 0 || blockLoss > 0)) return false;
+    if (target?.gender !== "male" || target?.side !== actor?.side) return false;
+    window.BattleLines?.skill?.(state, actor, "淫气改造", target);
+    return true;
+  }
+
   function endTurn(state, unit, api) {
     const b = state?.battle;
     if (!b || !isNoa(unit) || !hasSkill(unit, "淫气改造")) return true;
@@ -31,25 +49,31 @@ window.NoaSideEffectSkills = (() => {
     // 攻击力不能为负：tempAttack 可能被减益压成负数，直接传给 damage 管线
     // 会经 Math.max(0, target.hp - hpLoss) 变成回血，故在此夹到 0。
     const amount = Math.max(0, (unit.stats?.attack || 0) + (unit.tempAttack || 0));
-    window.BattleLines?.skill?.(state, unit, "淫气改造");
+    // 675：改为「快乐属性伤害」，载荷复用帕琦琦 pleasureCard 口径
+    // （magicDamage + damageTypes:["pleasure"] + skipDamageModify），并接入
+    // 326「敏感」翻倍的单一真相源 pleasureAmount，逐目标算额。
+    const pleasureAmount = (target, base) =>
+      window.TenriPakikiCore?.pleasureAmount?.(state, target, base) ?? base;
+    // 674：台词改由 afterDamage 在「对男性角色造成伤害」时播，这里只留指向线/战报。
     window.BattleTargetLine?.mark?.(state, unit, males, "淫气改造");
     window.BattleLog?.add?.(state,
-      `${unit.name}的淫气改造发作，对我方其他存活男性角色各造成${amount}点伤害。`);
+      `${unit.name}的淫气改造发作，对我方其他存活男性角色各造成${amount}点快乐属性伤害。`);
     const damage = api?.damage;
     if (typeof damage !== "function") return true;
     // 385：全体伤害动作入反应队列；受击方弹窗挂起时剩余目标留队列，
     // 解锁后补跑，避免裸 forEach 把后续目标整段吞掉。
-    const payload = { name: "淫气改造", type: "skill",
+    const payload = { name: "淫气改造", type: "skill", noaMaleHit: true,
+      magicDamage: true, damageTypes: ["pleasure"], skipCriticalFx: true,
       ignoreResponse: true, skipDamageModify: true };
     const actions = males.filter(alive).map(target =>
-      window.BattleReactionQueue?.damageAction?.(unit, target, amount,
-        "淫气改造", { ...payload }));
+      window.BattleReactionQueue?.damageAction?.(unit, target,
+        pleasureAmount(target, amount), "淫气改造", { ...payload }));
     if (actions.length && actions.every(Boolean)
       && window.BattleReactionQueue?.enqueue?.(state, actions))
       window.BattleReactionQueue.flush?.(state, damage);
     else males.forEach(target => {
       if (!alive(target)) return;
-      damage(state, target, amount, "淫气改造", unit, { ...payload });
+      damage(state, target, pleasureAmount(target, amount), "淫气改造", unit, { ...payload });
     });
     return true;
   }
@@ -92,5 +116,5 @@ window.NoaSideEffectSkills = (() => {
     return true;
   }
 
-  return { handLimit, endTurn, beginPlayPhase };
+  return { handLimit, intentMaxBonus, afterDamage, endTurn, beginPlayPhase };
 })();

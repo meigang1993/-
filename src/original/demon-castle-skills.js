@@ -41,7 +41,7 @@ window.DemonCastleSkills = (() => {
       // intentMaxBonus 本回合上限加成），且「恢复 1 点」绝不反向砍掉已有淫气。
       const before = actor.intent || 0;
       const cap = typeof intentMax === "function" ? intentMax(actor)
-        : Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0)));
+        : Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0) + (window.NoaSideEffectSkills?.intentMaxBonus?.(actor) || 0)));
       actor.intent = Math.min(Math.max(cap, before), before + 1);
       line(state, u, "精华喷射", actor);
       log(state, `${u.name} 弃置${cardName(cost)}发动精华喷射，${actor.name}恢复1点淫气（${before}→${actor.intent}）。`);

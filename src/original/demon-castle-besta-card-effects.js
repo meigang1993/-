@@ -27,6 +27,8 @@ if (!window.DemonCastleBestaSkills)
   }
 
   // ⚔️【暗影奇袭】：弃 1 张黑色牌（不消耗淫气），弃置目标 2 张牌；可被【闪】抵消。
+  // 676 用户稿校正：出牌阶段无限发动、没有黑牌发动不了；uses 只作战报逐次计数，
+  // 不再是限次闸门；代价牌必须按花色筛，与 raidReady 同源。
   function shadowRaid(state, actor, target, card) {
     if (!canShadowRaid(state, actor, target)) return false;
     const cost = visible(actor).find(black);

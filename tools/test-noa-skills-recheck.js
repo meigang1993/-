@@ -215,13 +215,13 @@ if (has("M")) {
   const n3 = noa(); const b3 = battle({ allies: [n3], enemies: [] });
   ctx.state = { battle: b3, log: [] };
   const k = card("杀");
-  const free = ctx.NoaCharmSkills.noIntentCost(n3, k);
-  T("M3 免淫气生效", free === true, { free });
+  const free = ctx.NoaCharmSkills.noIntentCost;
+  T("M3 674 稿免淫气入口已删除", free === undefined, { free });
   T("M4 免淫气不往牌上写标记", JSON.stringify(k) === JSON.stringify(card("杀")), { k });
   // 非出牌阶段不生效
   const b4 = battle({ allies: [n3], enemies: [], phase: 3 });
   ctx.state = { battle: b4, log: [] };
-  T("M5 非出牌阶段不免淫气", ctx.NoaCharmSkills.noIntentCost(n3, card("杀")) === false);
+  T("M5 非出牌阶段同样无免淫气入口", ctx.NoaCharmSkills.noIntentCost === undefined);
   // 目标池排除自己
   const n5 = noa(); const b5 = battle({ allies: [n5], enemies: [] });
   const s5 = { battle: b5, log: [] }; ctx.state = s5;

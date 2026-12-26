@@ -51,17 +51,17 @@ const data = src("data-new-characters.js");
 }
 T("A2 合并后描述含四段效果",
   /出牌阶段开始时及你每次出牌后/.test(data)
-  && /使用【杀】牌不消耗淫气/.test(data)
+  && /你淫气上限额外\+X（X为你手牌上限）/.test(data)
   && /结束阶段，你对我方其他所有存活男性角色各造成等同于你攻击力的伤害/.test(data)
   && /若队伍中没有存活的男性角色，出牌阶段开始时/.test(data));
 T("A3 角色评价不再提独立技能名",
   /evaluation:/.test(data) && !/改造副作用/.test(data.slice(data.indexOf("evaluation:"), data.indexOf("evaluation:") + 400)));
 const impl = src("noa-side-effect-skills.js");
 T("A4 执行块三处判定全部改为【淫气改造】",
-  (impl.match(/hasSkill\(unit, "淫气改造"\)/g) || []).length === 3
+  (impl.match(/hasSkill\(unit, "淫气改造"\)/g) || []).length >= 3
   && !/hasSkill\(unit, "改造副作用"\)/.test(impl));
-T("A5 台词 / 战报 / 虚拟牌 / 跳过原因全部改用【淫气改造】",
-  /BattleLines\?\.skill\?\.\(state, unit, "淫气改造"\)/.test(impl)
+T("A5 台词（伤害时）/ 战报 / 虚拟牌 / 跳过原因全部改用【淫气改造】",
+  /BattleLines\?\.skill\?\.\(state, actor, "淫气改造", target\)/.test(impl)
   && /的淫气改造发作/.test(impl)
   && /damage\(state, target, amount, "淫气改造", unit/.test(impl)
   && /generatedBySkill: "淫气改造"/.test(impl)
@@ -165,7 +165,8 @@ const damage = (s, target, amount, reason, unit, card) =>
   T("B4 结束阶段对存活男性各造成攻击力伤害，牌名与台词均为【淫气改造】",
     damages.length === 2 && damages.every(d => d.amount === 3 && d.reason === "淫气改造"
       && d.card.name === "淫气改造" && d.unit === "n0")
-    && lines.includes("淫气改造")
+    && damages.every(d => d.card.noaMaleHit === true)
+    && typeof win.NoaSideEffectSkills.afterDamage === "function"
     && logs.some(t => t.includes("的淫气改造发作")), { damages, lines, logs });
   T("B5 攻击力被夹到 0 不会变成回血", damages.every(d => d.amount >= 0));
 }
@@ -206,12 +207,12 @@ const damage = (s, target, amount, reason, unit, card) =>
 {
   const n = noa(); const b = battle({ allies: [n] });
   win.state = { battle: b };
-  T("B11 原锁定技仍在：自己出牌阶段免淫气，别家回合不生效",
-    win.NoaCharmSkills.noIntentCost(n, { name: "杀（普攻）", type: "slash" }) === true
-    && win.NoaCharmSkills.noIntentCost(n, { name: "闪", type: "tactic" }) === false);
+  T("B11 674 稿：杀牌免淫气已删除，改由淫气上限 +X 与手牌上限同源",
+    win.NoaCharmSkills.noIntentCost === undefined
+    && win.NoaSideEffectSkills.intentMaxBonus(n) === win.NoaSideEffectSkills.handLimit(n));
   win.state = { battle: Object.assign({}, b, { activeUid: "e0" }) };
   T("B12 别家回合不接管手牌平衡、不弹弃牌",
-    win.NoaCharmSkills.noIntentCost(n, { name: "杀（普攻）", type: "slash" }) === false
+    win.NoaCharmSkills.noIntentCost === undefined
     && win.NoaCharmSkills.balanceHand(win.state, n, () => 0) === 0);
 }
 

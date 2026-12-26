@@ -24,7 +24,7 @@ window.TenriEvaCore = (() => {
     !!window.RelicSystem?.hasEquipped?.(state, actor, name);
   const hasSkill = (u, name) => (u?.skills || []).some(s => s?.name === name);
   const intentMax = u => Math.min(99, Math.max(1,
-    (u?.stats?.bloodlust || 1) + (u?.intentMaxBonus || 0)));
+    (u?.stats?.bloodlust || 1) + (u?.intentMaxBonus || 0) + (window.NoaSideEffectSkills?.intentMaxBonus?.(u) || 0)));
   // 实体单体【杀】：复用 CardUtils 单一真相源，转换杀（convertAs）也算实体牌。
   const isEntitySingleKill = card => !!card && !card._skill
     && !!window.CardUtils?.isEntityCard?.(card)

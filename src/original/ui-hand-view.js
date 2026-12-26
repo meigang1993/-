@@ -8,7 +8,7 @@ window.GameUIHandView = (() => {
     const bubbleZone = actor.ref === "abe_karuna"
       && ((actor.bubbleCards?.length || 0) > 0 || modes.playable)
       ? window.AbeKarunaBubbleSkills?.render?.(actor, U) || "" : "";
-    const intentMax = Math.min(99, Math.max(1, (actor.stats.bloodlust || 1) + (actor.intentMaxBonus || 0)));
+    const intentMax = Math.min(99, Math.max(1, (actor.stats.bloodlust || 1) + (actor.intentMaxBonus || 0) + (window.NoaSideEffectSkills?.intentMaxBonus?.(actor) || 0)));
     const charge = actor.charge
       ? `<span class="tag">蓄力×${Math.pow(2, actor.charge).toFixed(3).replace(/\.0+$/, "").replace(/0+$/, "")}</span>`
       : "";

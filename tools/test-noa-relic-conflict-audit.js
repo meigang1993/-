@@ -278,7 +278,9 @@ if (SEGS.includes("C")) {
   const { state, b, noa, enemy } = basicState();
   noa.relics = ["圣鹰剑"];
   const k = kill();
-  T("C1 淫气改造：出牌阶段杀牌免淫气", ctx.NoaCharmSkills.noIntentCost(noa, k) === true);
+  T("C1 674 稿：杀牌免淫气已删、淫气上限 +X 与手牌上限同源",
+    ctx.NoaCharmSkills.noIntentCost === undefined
+    && ctx.NoaSideEffectSkills.intentMaxBonus(noa) === ctx.NoaSideEffectSkills.handLimit(noa));
   ctx.NoaCharmSkills.playKillLine(state, noa, k);
   T("C2 圣鹰剑记录造成过伤害的单体杀", ctx.HolyEagleSwordSkills.recordHit(state, noa, enemy, k, 10) === true);
   T("C3 对同一目标下一张杀翻倍", ctx.HolyEagleSwordSkills.modifyDamage(state, noa, enemy, kill(), 10) === 20);

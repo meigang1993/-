@@ -96,7 +96,7 @@ window.GameUIBattleUnits = (U, I) => {
 
   function unitBody(unitData, battle) {
     const status = statusIcons(unitData);
-    const intentMax = Math.min(99, Math.max(1, (unitData.stats?.bloodlust || 1) + (unitData.intentMaxBonus || 0)));
+    const intentMax = Math.min(99, Math.max(1, (unitData.stats?.bloodlust || 1) + (unitData.intentMaxBonus || 0) + (window.NoaSideEffectSkills?.intentMaxBonus?.(unitData) || 0)));
     const intent = `<span class="intent-flame ${(unitData.intent || 0) <= 0 ? "empty" : ""}" title="淫气：${unitData.intent || 0}/${intentMax}">${unitData.intent || 0}/${intentMax}</span>`;
     const moonSuits = (unitData.newMoonSuits || []).map(U.esc).join(" ");
     const moon = unitData.newMoonSuits?.length

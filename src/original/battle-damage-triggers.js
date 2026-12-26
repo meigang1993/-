@@ -125,6 +125,8 @@ window.BattleDamageTriggers = (api) => {
     // 不是归属方时会被绕过。故外层不判、模块内双保险。
     window.IvandiSkills?.afterDamage?.(state, cardUser || actor, target, card, hpLoss, blockLoss);
     window.IvandiSkills?.resetDuelOnDamage?.(state, cardUser || actor, target, card, hpLoss, blockLoss);
+    // 674 ⭐【淫气改造】：对男性角色造成伤害时的台词挂点（payload 带 noaMaleHit）。
+    window.NoaSideEffectSkills?.afterDamage?.(state, actor, target, card, hpLoss, blockLoss);
     // 锁魂镰刀由「实体单体【杀】造成生命伤害」触发：技能生成的虚拟【杀】不触发。
     // 转换杀由手牌实体牌转换而来（convertedFrom，非 virtual），仍算实体牌。
     // 【追魂之刃】重放的杀不是额外结算，是原实体【杀】的再次使用，按同一口径放行；

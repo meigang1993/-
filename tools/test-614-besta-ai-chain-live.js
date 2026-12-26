@@ -123,16 +123,16 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     const afterRaid = r => r.plays.slice(raidCount(r)).filter(p => !p.skill).map(p => p.card);
     ck("C0 真实领主模板装配：破灭者贝丝妲、魔力 77、淫气上限 1",
       C.info.name === "破灭者贝丝妲" && C.info.magic === 77 && C.info.bloodlust === 1, C.info);
-    ck("C1 X=2：奇袭恰 2 次、limit 2、uses 2、奇袭后继续出杀牌，淫气仅被杀牌扣 1",
-      raidCount(C.c1) === 2 && C.c1.limit === 2 && C.c1.uses === 2
+    ck("C1 676 口径：奇袭恰 2 次（黑牌数）、无 X 快照、uses 2、奇袭后继续出杀牌",
+      raidCount(C.c1) === 2 && C.c1.limit === undefined && C.c1.uses === 2
       && afterRaid(C.c1).includes("雷杀") && C.c1.intent === 0, C.c1.plays);
-    ck("C2 X=1：奇袭恰 1 次、limit 1、奇袭后继续出杀牌",
-      raidCount(C.c2) === 1 && C.c2.limit === 1 && C.c2.uses === 1
+    ck("C2 676 口径：奇袭恰 1 次（1 黑牌）、无 X 快照、uses 1、奇袭后继续出杀牌",
+      raidCount(C.c2) === 1 && C.c2.limit === undefined && C.c2.uses === 1
       && afterRaid(C.c2).includes("雷杀"), C.c2.plays);
     ck("C3 目标空手时零奇袭、AI 直接出杀（canShadowRaid 收口）",
       raidCount(C.c3) === 0 && C.c3.uses === 0 && afterRaid(C.c3).includes("杀（普攻）"), C.c3.plays);
-    ck("C4 淫气 0、X=3 仍可发动奇袭，全程 intent 恒 0（609 口径不退化）",
-      raidCount(C.c4) === 2 && C.c4.limit === 3 && C.c4.uses === 2
+    ck("C4 淫气 0、无 X 快照仍可发动奇袭，全程 intent 恒 0（609 口径不退化）",
+      raidCount(C.c4) === 2 && C.c4.limit === undefined && C.c4.uses === 2
       && C.c4.intent === 0 && C.c4.plays.every(p => p.intent === 0), C.c4.plays);
     ck("C5 每次奇袭战报写「本回合第 N 次」且次数与 uses 对齐",
       C.c1.logs.filter(t => /发动暗影奇袭.*本回合第[12]次/.test(t)).length === 2

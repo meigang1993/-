@@ -1,7 +1,7 @@
 window.BattleRuntimeHelpers = () => {
   const unitCache = new WeakMap();
   const isKillCard = card => window.CardUtils?.isKillCard?.(card) || card?.type === "slash" || /杀(?:（[^）]*）)?$/.test(card?.name || "");
-  const intentMax = unit => Math.min(99, Math.max(1, (unit.stats?.bloodlust || 1) + (unit.intentMaxBonus || 0)));
+  const intentMax = unit => Math.min(99, Math.max(1, (unit.stats?.bloodlust || 1) + (unit.intentMaxBonus || 0) + (window.NoaSideEffectSkills?.intentMaxBonus?.(unit) || 0)));
   const tempAttack = unit => unit.stats.attack + (unit.tempAttack || 0);
   function allUnits(battle) {
     let units = unitCache.get(battle);

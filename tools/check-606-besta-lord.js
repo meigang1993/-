@@ -205,7 +205,7 @@ try {
   const xLimit = besta.shadowRaidLimit;
   ally.hand = [{ name: "手牌A", suit: "♥" }, { name: "手牌B", suit: "♦" }, { name: "手牌C", suit: "♣" }];
   const canRaid = S6.canShadowRaid(state, besta, ally);
-  // shadowRaid：无闪 → 弃自己 1 黑牌（不扣淫气）+ 弃目标 2 张
+  // shadowRaid：无闪 → 弃自己 1 张黑色牌（不扣淫气）+ 弃目标 2 张
   const raidOk = S6.handleSkillCard(state, besta, ally, { shadowRaid: true });
   const raid = { ok: raidOk, intent: besta.intent, uses: besta.shadowRaidUses,
     allyHand: ally.hand.length, logs: (ctx.__logs || []).length };
@@ -243,10 +243,10 @@ try {
     spends: (ctx.__spends || []).length,
     hasHandle: typeof S6.handleSkillCard === "function" };
 } catch (e) { vmErr = e.message + " " + (e.stack || "").slice(0, 400); }
-check("B1 VM 混沌之力豁免 + 出牌阶段黑牌数 X + 暗影奇袭限次判据",
-  !vmErr && V.cfl === false && V.xLimit === 1 && V.canRaid === true && V.hasHandle,
+check("B1 VM 混沌之力豁免 + 676 无限发动（无 X 快照）+ 有黑牌即可发动",
+  !vmErr && V.cfl === false && V.xLimit === undefined && V.canRaid === true && V.hasHandle,
   { vmErr, V });
-check("B2 VM 暗影奇袭：弃 1 黑牌（不扣淫气、零 afterIntentSpend）/ 弃目标 2 张 / 限次 +1；有【闪】时被抵消不弃目标牌",
+check("B2 VM 暗影奇袭：弃 1 黑色牌（不扣淫气、零 afterIntentSpend）/ 弃目标 2 张 / 限次 +1；有【闪】时被抵消不弃目标牌",
   !vmErr && V.raid.ok === true && V.raid.intent === 1 && V.spends === 0
   && V.raid.uses === 1 && V.raid.allyHand === 1 && V.dodged === true,
   { vmErr, raid: V?.raid, spends: V?.spends, dodged: V?.dodged });

@@ -59,10 +59,10 @@ window.SkillOncePerTurn = (() => {
     // 与 384 AI / 结算守卫同源。此前漏登，autoFlags 推导出 usedTargetless /
     // usedGhoulBreast 都对不上实际字段 → 用完次数仍可点、图标也不置灰。
     ["ghoulBreast", (actor, battle) => actor.ghoulBreastTurn === battle?.turn],
-    // 606【暗影奇袭】限 X 次（X 为出牌阶段开始时黑牌数）。严格复查后与
-    // DemonCastleBestaSkills.raidReady 单一真相源同源：次数用尽、无可见黑牌时
-    // 整张卡置灰，通用技能位不再抢回空卡（597 刺剑同族坑）。609：本技能不消耗
-    // 淫气，淫气耗尽不再是置灰理由。
+    // 606【暗影奇袭】676 起出牌阶段无限发动、无黑牌发动不了。严格复查后与
+    // DemonCastleBestaSkills.raidReady 单一真相源同源：黑牌耗尽时整张卡置灰，
+    // 通用技能位不再抢回空卡（597 刺剑同族坑）。609：本技能不消耗淫气，
+    // 淫气耗尽不再是置灰理由；676 不再有「次数用尽」置灰口径。
     // 模块未装配的 VM 夹具沿用旧次数判据，避免误拦历史护栏。
     ["shadowRaid", actor => window.DemonCastleBestaSkills?.raidReady
       ? !window.DemonCastleBestaSkills.raidReady(actor)

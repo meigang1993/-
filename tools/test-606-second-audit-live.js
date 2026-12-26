@@ -144,10 +144,10 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       return o;
     });
 
-    ck("S1 出牌阶段四条旁路：回合开始清 0 后重算 X=2，暗影奇袭恢复可发动且专属 AI 优先",
-      A.S1_before.limit === 0 && A.S1_before.raidReady === false
-      && A.S1_before.canPlay === false
-      && A.S1_after.limit === 2 && A.S1_after.raidReady === true
+    ck("S1 出牌阶段四条旁路：676 无限发动下残留 limit 0 不参与判据，旁路后奇袭优先",
+      A.S1_before.limit === 0 && A.S1_before.raidReady === true
+      && A.S1_before.canPlay === true
+      && A.S1_after.limit === 0 && A.S1_after.raidReady === true
       && A.S1_after.canPlay === true && A.S1_after.choose === "暗影奇袭",
       { before: A.S1_before, after: A.S1_after });
     ck("S2 暗杀被护甲全额吸收仍施加诅咒（594/600 真实命中口径），攻/魔各减半",
@@ -166,8 +166,8 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       A.S6.discard === 0 && A.S6.consumed.join() === "暗杀" && A.S6.deck === 0, A.S6);
     ck("S7 深渊之手：同一 victim 幂等、两个 victim 各一次 231 暗伤",
       A.S7.dmg.join() === "231,231,0" && A.S7.hits === 2, A.S7);
-    ck("S8 暗影奇袭真实结算：淫气 2 不变 / 弃 1 黑牌 / 弃目标 2 张 / 限次 +1",
-      A.S8.intent === 2 && A.S8.uses === 1 && A.S8.limit === 2
+    ck("S8 暗影奇袭真实结算：淫气 2 不变 / 弃 1 黑牌 / 弃目标 2 张 / uses 逐次计数",
+      A.S8.intent === 2 && A.S8.uses === 1 && A.S8.limit === undefined
       && A.S8.hand.join() === "黑杀B" && A.S8.allyHand === 1, A.S8);
     ck("S9 冰哈酒玩家侧可打出、发动后本回合杀牌免淫气",
       A.S9.canPlay === true && A.S9.type === "consume"

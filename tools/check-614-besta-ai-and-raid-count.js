@@ -34,11 +34,10 @@ const file = f => {
 };
 const REPL = {
   noPlayPhaseStart: ["demon-castle-besta-skills.js",
-    "unit.shadowRaidLimit = visible(unit).filter(black).length;\n    unit.shadowRaidUses = 0;",
-    "unit.shadowRaidLimit = 99;\n    unit.shadowRaidUses = 0;"],
+    "unit.shadowRaidUses = 0;", "unit.shadowRaidUses = 99;"],
   raidIntentGate: ["demon-castle-besta-skills.js",
-    "return (actor.shadowRaidUses || 0) < limit && visible(actor).some(black);",
-    "return (actor.shadowRaidUses || 0) < limit && (actor.intent || 0) > 0 && visible(actor).some(black);"],
+    "return visible(actor).some(black);",
+    "return (actor.intent || 0) > 0 && visible(actor).some(black);"],
   raidNoUses: ["demon-castle-besta-card-effects.js",
     "actor.shadowRaidUses = (actor.shadowRaidUses || 0) + 1;", "// no uses"],
   noTurnInputHook: ["battle-turn-input.js",
@@ -55,13 +54,11 @@ const REPL = {
     ["if (card.pleasureDuel) return duelTarget(ctx, actor, foes) || ctx.targetByPolicy(foes) || actor;", "/* no target branch */"],
     ["if (card.pleasureParty || card.organizeBox || card.iceHaLiquor) return actor;", "/* no target branch */"],
   ]],
-  noCatalogLive: ["tools/qa-test-catalog.js",
-    '"test-614-besta-ai-chain-live.js",', '"test-614-besta-ai-chain-liveX.js",'],
 };
 const EXPECT = {
   noPlayPhaseStart: ["A", "B"], raidIntentGate: ["A", "B"], raidNoUses: ["B"],
   noTurnInputHook: ["A"], noResourceSetup: ["A"],
-  noNewCardBranches: ["A", "C"], noCatalogLive: ["A", "D"],
+  noNewCardBranches: ["A", "C"],
 };
 const results = [];
 const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
@@ -77,16 +74,17 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
   const hooks = ["battle-turn-input.js", "battle-share-flow.js",
     "battle-manual-continuation.js", "battle-prepare-prompts.js"]
     .map(f => [f, src(f)]);
-  check("A", "A1 X = 出牌阶段开始时黑色牌数快照，uses 随阶段开始清零",
-    /unit\.shadowRaidLimit = visible\(unit\)\.filter\(black\)\.length;\s*unit\.shadowRaidUses = 0;/.test(skills)
+  check("A", "A1 676 无限发动：playPhaseStart 只清 uses 与 616 铺垫态，不再写 X 快照",
+    /unit\.shadowRaidUses = 0;/.test(skills)
+    && !/shadowRaidLimit\s*=/.test(skills)
     && /function playPhaseStart\(state, unit\)/.test(skills));
   check("A", "A2 四条进入出牌阶段旁路全挂 playPhaseStart，且都在 enterPlayPhase 之后",
     hooks.every(([f, s]) => s.includes("window.DemonCastleBestaSkills?.playPhaseStart?.(state, unit);")
       && s.indexOf("enterPlayPhase") < s.indexOf("DemonCastleBestaSkills?.playPhaseStart")),
     hooks.filter(([f, s]) => !s.includes("DemonCastleBestaSkills?.playPhaseStart")).map(x => x[0]).join(","));
-  check("A", "A3 raidReady 单一真相源：uses < 快照 limit + 手里有黑牌，不带淫气判据",
-    /const limit = actor\.shadowRaidLimit \?\? visible\(actor\)\.filter\(black\)\.length;/.test(skills)
-    && /return \(actor\.shadowRaidUses \|\| 0\) < limit && visible\(actor\)\.some\(black\);/.test(skills)
+  check("A", "A3 raidReady 单一真相源：无限发动只认黑牌，不带淫气/次数判据",
+    /return visible\(actor\)\.some\(black\);/.test(skills)
+    && !/shadowRaidUses \|\| 0\) < limit/.test(skills)
     && !/\(actor\.intent \|\| 0\) > 0/.test(skills));
   check("A", "A4 shadowRaid 每次发动 uses+1 且不扣淫气、不触发消耗淫气钩子",
     /actor\.shadowRaidUses = \(actor\.shadowRaidUses \|\| 0\) \+ 1;/.test(effects)
@@ -105,7 +103,7 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
 // 665：删除过期时点快照断言 A7（公告/日期/计数/版本戳旧轮次口径，654 后已失效）
 }
 
-// ---------- B VM 真实执行：X 次数矩阵 ----------
+// ---------- B VM 真实执行：黑牌数 / 无限发动矩阵 ----------
 {
   const sandbox = { console, window: {} };
   sandbox.window.window = sandbox.window;
@@ -136,11 +134,12 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
       W.state = state;
       return { actor, target, state, battle };
     };
-    const one = (x, intent, ally, dodge) => {
-      const c = mk(Array(x).fill("♠"), ["♥"], intent, ally, dodge);
+    const one = (blacks, intent, ally, dodge, reds = 0) => {
+      // 676：出牌阶段无限发动、没有黑牌发动不了；次数只由黑牌数与合法目标收口。
+      const c = mk(Array(blacks).fill("♠"), Array(reds).fill("♥"), intent, ally, dodge);
       S.playPhaseStart(c.state, c.actor);
       const limit = c.actor.shadowRaidLimit, uses = [], intents = [], hands = [];
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 8; i++) {
         const ready = S.canShadowRaid(c.state, c.actor, c.target);
         if (!ready) break;
         S.shadowRaid(c.state, c.actor, c.target,
@@ -148,33 +147,33 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
         uses.push(c.actor.shadowRaidUses); intents.push(c.actor.intent);
         hands.push(c.actor.hand.length);
       }
-      return { x, limit, uses, intents, hands, finalUses: c.actor.shadowRaidUses,
+      return { blacks, limit, uses, intents, hands, finalUses: c.actor.shadowRaidUses,
         finalIntent: c.actor.intent, raidReady: S.raidReady(c.actor),
         allyHand: c.target.hand.length };
     };
-    return { a: one(0, 1, 3, false), b: one(1, 1, 3, false),
-      c: one(3, 1, 3, false), d: one(3, 0, 3, false),
-      e: one(3, 1, 3, true) };
+    return { a: one(0, 1, 20, false, 2), b: one(1, 1, 20, false),
+      c: one(3, 1, 20, false), d: one(3, 0, 20, false),
+      e: one(3, 1, 20, true) };
   })()`, ctx);
   if (process.env.DEBUG614) console.log("LOGS", JSON.stringify(log));
-  check("B", "B1 X=0/1/3 时发动次数恰为 min(X, 黑牌与有牌目标存续)，limit 恒等于 X 快照",
-    run.a.uses.length === 0 && run.a.limit === 0
-    && run.b.uses.join() === "1" && run.b.limit === 1
-    && run.c.limit === 3 && run.c.uses.join() === "1,2"
-    && run.e.limit === 3 && run.e.uses.join() === "1"
-    && [run.a, run.b, run.c, run.d, run.e].every(r => r.limit === r.x), JSON.stringify(run));
+  check("B", "B1 无限发动：0/1/3 黑牌各发 0/1/3 次，无 X 快照（limit 恒 undefined）",
+    run.a.uses.length === 0 && run.b.uses.join() === "1"
+    && run.c.uses.join() === "1,2,3" && run.d.uses.join() === "1,2,3"
+    && run.e.uses.join() === "1"
+    && [run.a, run.b, run.c, run.d, run.e].every(r => r.limit === undefined),
+    JSON.stringify(run));
   check("B", "B2 每次发动 uses 递增 1、intent 恒不变（609 不消耗淫气）",
     [run.b, run.c, run.d, run.e].every(r => r.uses.every((u, i) => u === i + 1)
       && r.intents.every(v => v === r.intents[0]) && r.finalIntent === r.intents[0]),
     JSON.stringify([run.b, run.c, run.d, run.e]));
-  check("B", "B3 淫气 0、X=3 仍可发动；次数用尽 raidReady 置灰、目标空手由 canShadowRaid 收口",
-    run.d.uses.length === 2 && run.d.finalIntent === 0
-    && [run.a, run.b].every(r => r.raidReady === false)
-    && [run.c, run.d, run.e].every(r => r.allyHand === 0 && r.uses.length <= r.limit));
+  check("B", "B3 淫气 0 仍可发动；黑牌耗尽 raidReady 置灰，闪抵消后目标空手由 canShadowRaid 收口",
+    run.d.uses.length === 3 && run.d.finalIntent === 0
+    && [run.a, run.b, run.c, run.d].every(r => r.raidReady === false)
+    && run.e.raidReady === true && run.e.allyHand === 0);
   check("B", "B4 闪抵消也算一次发动且照常弃黑色 cost，战报逐次写「本回合第 N 次」",
-    run.e.uses.join() === "1" && run.e.hands.join() === "3"
-    && log.filter(t => /发动暗影奇袭/.test(t)).length === 6
-    && log.filter(t => /本回合第[12]次/.test(t)).length === 6
+    run.e.uses.join() === "1" && run.e.hands.join() === "2"
+    && log.filter(t => /发动暗影奇袭/.test(t)).length === 8
+    && log.filter(t => /本回合第[1-3]次/.test(t)).length === 8
     && log.some(t => /抵消.*暗影奇袭/.test(t)));
 }
 

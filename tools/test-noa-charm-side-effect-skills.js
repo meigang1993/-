@@ -58,7 +58,7 @@ const unit = (ref, gender, hp = 50, extra = {}) => ({
   skills: [], ...extra,
 });
 const noaSkills = [
-  { name: "淫气改造", type: "passive", text: "锁定技，仅在你的出牌阶段生效：出牌阶段开始时及你每次出牌后，若手牌数少于手牌上限，则摸至上限；若多于手牌上限，由你选择弃至上限。你使用【杀】牌不消耗淫气。" },
+  { name: "淫气改造", type: "passive", text: "锁定技，仅在你的出牌阶段生效：出牌阶段开始时及你每次出牌后，若手牌数少于手牌上限，则摸至上限；若多于手牌上限，由你选择弃至上限。你淫气上限额外+X（X为你手牌上限）。" },
   { name: "淫气改造", type: "passive", text: "锁定技，结束阶段，你对我方其他所有存活男性角色各造成等同于你攻击力的伤害。队伍里每有一名男性角色，你的手牌上限+1。若队伍中没有存活的男性角色，出牌阶段开始时，你随机对一名角色（不分敌我）视为使用一张虚拟【咬杀】，之后跳过本回合的出牌阶段。" },
 ];
 ctx.CardUtils = {
@@ -134,10 +134,13 @@ let drawn = 0;
 const draw = (u, n) => { drawn += n; for (let i = 0; i < n; i++) u.hand.push({ name: "摸" + i, type: "tactic" }); };
 
 inPhase([noa()]);
-T("C1 出牌阶段：诺亚的杀牌免淫气", Charm.noIntentCost(noa(), slash) === true);
-T("C2 出牌阶段：诺亚的非杀牌不免淫气", Charm.noIntentCost(noa(), tactic) === false);
-T("C3 出牌阶段：别人打杀不免淫气", Charm.noIntentCost(unit("lokar", "male", 50, { skills: noaSkills }), slash) === false);
-T("C4 出牌阶段：没学过技能不免淫气", Charm.noIntentCost(unit("noa", "female", 50, { skills: [] }), slash) === false);
+T("C1 674 稿：杀牌免淫气已删除", Charm.noIntentCost === undefined);
+T("C2 674 稿：淫气上限 +X 与手牌上限同源",
+  ctx.NoaSideEffectSkills.intentMaxBonus(noa()) === ctx.NoaSideEffectSkills.handLimit(noa()));
+T("C3 674 稿：别家角色无 +X 加成",
+  ctx.NoaSideEffectSkills.intentMaxBonus(unit("lokar", "male", 50, { skills: noaSkills })) === 0);
+T("C4 674 稿：没学过技能无 +X 加成",
+  ctx.NoaSideEffectSkills.intentMaxBonus(unit("noa", "female", 50, { skills: [] })) === 0);
 lines.length = 0;
 Charm.playKillLine(ctx.state, noa(), slash);
 T("C5 出牌阶段：使用杀台词在出杀时播放", lines.length === 1 && lines[0].name === "使用杀", lines);
@@ -148,14 +151,14 @@ T("C6 出牌阶段：非杀牌不播使用杀台词", lines.length === 0, lines)
 // 非出牌阶段（准备/判定/摸牌/弃牌/结束）三项一律不生效。
 [1, 2, 3, 5, 6].forEach((phase, idx) => {
   inPhase([noa()], phase);
-  const free = Charm.noIntentCost(noa(), slash);
+  const free = Charm.noIntentCost;
   lines.length = 0; Charm.playKillLine(ctx.state, noa(), slash);
   const n = noa([{ name: "1", type: "tactic" }]);
   ctx.state = { battle: battleOf([n], phase) };
   drawn = 0; discarded.length = 0;
   const changed = Charm.balanceHand(ctx.state, n, draw);
-  T(`C7.${idx + 1} 阶段${phase}不生效（免淫气/台词/补牌全停）`,
-    free === false && lines.length === 0 && changed === 0 && drawn === 0 && n.hand.length === 1,
+  T(`C7.${idx + 1} 阶段${phase}不生效（无免淫气入口/台词/补牌全停）`,
+    free === undefined && lines.length === 0 && changed === 0 && drawn === 0 && n.hand.length === 1,
     { phase, free, lines: lines.length, changed, drawn, hand: n.hand.length });
 });
 
@@ -285,7 +288,10 @@ T("E6 解锁进度与存档恢复登记", progress.includes('"noa_nursery"') && 
 T("E7 皮肤含默认与10级特殊", skins.includes("noa_default") && skins.includes("noa_level_10_special") && skins.includes("noa-level-10-special.e3c6be5c.webp"));
 T("E8 两个技能文件已进构建清单", bundles.includes("noa-charm-skills.js") && bundles.includes("noa-side-effect-skills.js"));
 T("E9 管家手册清单已同步", fs.readFileSync(path.join(__dirname, "test-butler-manual-goals-live.js"), "utf8").includes('"怪面诺亚"'));
-T("E10 免淫气/使用杀台词挂接入主流程", read("battle-card-playability.js").includes("NoaCharmSkills?.noIntentCost") && read("battle-combat.js").includes("NoaCharmSkills?.playKillLine"));
+T("E10 674 稿：免淫气挂点已移出主流程 / +X 接入 / 使用杀台词仍在",
+  !read("battle-card-playability.js").includes("NoaCharmSkills?.noIntentCost")
+  && read("battle-runtime-helpers.js").includes("NoaSideEffectSkills?.intentMaxBonus?.(")
+  && read("battle-combat.js").includes("NoaCharmSkills?.playKillLine"));
 T("E11 手牌平衡只在出牌阶段生效（统一入口 + 出牌后钩子）",
   read("battle-turn-input.js").includes("NoaCharmSkills?.enterPlayPhase")
   && read("noa-charm-skills.js").includes("function enterPlayPhase")
