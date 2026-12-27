@@ -81,7 +81,7 @@ check("D2", "两套 451 专项实机 + QA catalog 登记",
   && fs.existsSync(path.join(ROOT, "tools/test-451-battle-intro-lines-live.js"))
   && fs.existsSync(path.join(ROOT, "tools/test-451-dungeon-growth-matrix-live.js")));
 check("D3", "公告 / AGENTS / 开发日记 / 英文契约同步 451",
-  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
+  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{")
   && has(".ohmyagent/AGENTS.md", "开场台词")
   && has("docs/开发日记.md", "§451")
   && has("docs/original/game-settings.md", "follow-up 6"));
@@ -98,7 +98,7 @@ check("E3", "battleStart 只在 b.exploration && state.explore 时重放",
   && has("src/original/battle-setup.js", "window.MuzanSkills?.battleStart?.(state)"));
 const outcomes = read("src/original/battle-outcomes.js");
 check("E4", "测试战斗胜利 / 撤退 / 全军覆没三条结束链都不动 state.explore",
-  (outcomes.match(/state\.battle\?\.test\) \{ clearBattleLog/g) || []).length === 2
+  (outcomes.match(/backToTestConfig\(state\)/g) || []).length >= 3
   && !outcomes.includes("state.explore = null")
   && has("src/original/dungeon-run-rewards.js", "state.explore = null"));
 check("E5", "副本 run 清除：全军覆没 / 撤退 / 通关三处 state.explore=null",

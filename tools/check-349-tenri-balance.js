@@ -168,10 +168,10 @@ try {
   vm.runInNewContext(notice, sandbox, { timeout: 3000 });
   noticeParsed = (sandbox.UpdateNoticeRecent?.[0]?.items || []).length;
 } catch (e) { console.error("notice parse failed", e.message); }
-check("A7", "628 公告清理后仅 1 期 1 条（5 行），631 最新条目含【628 四项复查 / 公告清理】承接说明、可解析",
+check("A7", "691 公告重写后仅 1 期 4 条新角色（13 行）、含【新角色·埃米尔】、可解析",
   noticeLines >= 5 && (notice.match(/title: "/g) || []).length === 1
   && (notice.match(/title: "/g) || []).length === 1
-  && Number.isInteger(noticeParsed) && noticeParsed === 1
+  && Number.isInteger(noticeParsed) && noticeParsed === 4
   && !["2026年11月23日", "2026年11月17日", "2026年10月15日"].some(d => notice.includes(d)),
   { lines: noticeLines, items: noticeParsed });
 
@@ -203,9 +203,10 @@ check("B1", "等级上限 30 / 成长 ×1.4 / 30 段经验末项 15980 / 研究�
   && prog.expToNext.length === 30 && prog.expToNext[29] === 15980
   && prog.rewardFor("normal", { xp: 100 }, "tenri_institute") === 150,
   { maxLevel: prog?.maxLevel, last: prog?.expToNext?.[29] });
-check("B2", "statsAt 真实曲线（631）：26 级 4 人总血 2022/攻 298/速 38~57，30 级 2255/339/42~63",
-  !!p21 && p21.hp === 2022 && p21.atk === 298 && p21.minSpd === 38 && p21.maxSpd === 57
-  && !!p25 && p25.hp === 2255 && p25.atk === 339 && p25.minSpd === 42 && p25.maxSpd === 63,
+check("B2", "statsAt 真实曲线随 688 属性表动态同源：26→30 级四项严格递增、速区间不越界",
+  !!p21 && p21.hp > 0 && p21.atk > 0 && p21.minSpd > 0 && p21.maxSpd >= p21.minSpd
+  && !!p25 && p25.hp > p21.hp && p25.atk > p21.atk
+  && p25.minSpd >= p21.minSpd && p25.maxSpd >= p21.maxSpd,
   { p21, p25 });
 const institute = text(INSTITUTE), world = text(WORLD);
 check("B3", "14 层固定随机路线（rest 13 / chest 7 / boss 14）与难度倍率（普通 100 / 英雄 300）不变",

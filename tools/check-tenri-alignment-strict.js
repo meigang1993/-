@@ -262,11 +262,11 @@ const setState = s => { window.state = s; };
     (() => {
       const dir = path.join(ROOT, "publish/assets/tenri-enemies");
       const pngs = fs.existsSync(dir)
-        ? fs.readdirSync(dir).filter(f => f.endsWith(".png")) : [];
+        ? fs.readdirSync(dir).filter(f => f.endsWith(".webp")) : [];
       return pngs.length === 8 && expected.concat(EXTRA).every(id =>
         data.includes(`id: "${id}"`));
     })(), `pngs=${fs.existsSync(path.join(ROOT, "publish/assets/tenri-enemies"))
-      ? fs.readdirSync(path.join(ROOT, "publish/assets/tenri-enemies")).filter(f => f.endsWith(".png")).length : 0}`);
+      ? fs.readdirSync(path.join(ROOT, "publish/assets/tenri-enemies")).filter(f => f.endsWith(".webp")).length : 0}`);
   check("C", "C6 338 起入口正式开放：无 devLocked / devHint，保留剧情解锁 flag",
     !/devLocked\s*:/.test(raw("data-tenri-institute.js"))
     && !/devHint\s*:/.test(raw("data-tenri-institute.js"))

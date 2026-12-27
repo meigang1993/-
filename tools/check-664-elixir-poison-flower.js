@@ -90,12 +90,12 @@ ck("C", "C2 catalog 登记 664 两项",
 const liveCount = fs.readdirSync(path.join(ROOT, "tools"))
   .filter(n => n.startsWith("test-") && n.endsWith(".js")).length;
 ck("C", "C3 475 计数与 catalog / lives 动态同源（轮次无关）",
-  has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
+  has(f.audit475, "C.tests.length === groupFiles.size")
   && has(f.audit475, "lives.length === " + liveCount));
 const hv = (f.html.match(/20260915-(\d+)/) || [])[1] || "", pv = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
 ck("C", "C4 版本戳两处互校且 ≥740", !!hv && hv === pv && Number(hv) >= 740, { hv, pv });
 ck("C", "C5 公告仍 1 期 1 条（654 口径未动）",
-  (f.notice.match(/title:/g) || []).length === 1 && has(f.notice, "【新副本内容】"));
+  (f.notice.match(/title:/g) || []).length === 1 && has(f.notice, "【新角色·达尔格力斯】"));
 
 const EXPECT = { noMark: ["A"], noMarkComment: ["A"], noGuard: ["A", "B"], noGuardComment: ["A"],
   noEffectComment: ["A"], noCatalog: ["C"] };

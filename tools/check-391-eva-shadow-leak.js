@@ -90,7 +90,7 @@ check("C5 _evaCounted 仍随出牌收尾清除（同牌重洗可再计数）",
 check("D1 QA 目录登记 391 两个脚本",
   files.catalog.includes("check-391-eva-shadow-leak.js")
   && files.catalog.includes("test-391-eva-shadow-leak-live.js"));
-check("D2 公告含【628 四项复查 / 公告清理】条目",
+check("D2 公告含【新角色·埃米尔】条目",
   (files.notice.match(/title: "/g) || []).length === 1);
 check("D3 开发日记含 §391",
   files.diary.includes("§391 千影杀残留"));

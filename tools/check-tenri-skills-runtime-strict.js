@@ -117,7 +117,7 @@ const clearFlags = c => window.BattleCardCleanup.clearPlayFlags(c);
   check("A", "A3 极速射线标记在 resolveCard 入口、翻倍在统一命中出口",
     /window\.TenriInstituteSkills\?\.beforeCardPlayed/.test(combat)
     && /TenriInstituteSkills\?\.modifyIncomingDamage/.test(raw("battle-damage-hit.js"))
-    && /return getHitWithoutDodge\(\)\(/.test(raw("battle-damage-resolution.js")));
+    && /return finishHit\(getHitWithoutDodge\(\)\(/.test(raw("battle-damage-resolution.js")));
   check("A", "A4 免死/复活接进全局 pendingRevival 与回合开始",
     /TenriInstituteSkills\?\.pendingRevival/.test(raw("sakura-risa-skills.js"))
     && /TenriInstituteSkills\?\.preventDeath/.test(raw("sakura-risa-skills.js"))

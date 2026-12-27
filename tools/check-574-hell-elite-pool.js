@@ -15,12 +15,13 @@ const f = {
   skills: read(S + "demon-castle-elite-skills.js"),
   effects: read(S + "demon-castle-card-effects.js"),
   notice: read(S + "update-notice-recent.js"),
+  html: read("publish/index.html"),
+  pkg: read("electron-entry/package.json"),
   catalog: read("tools/qa-test-catalog.js"),
   audit475: read("tools/check-475-memory-test-audit.js"),
   agents: read(".ohmyagent/AGENTS.md"),
   diary: read("docs/开发日记.md"),
   english: read("docs/original/game-settings.md"),
-  html: read("publish/index.html"),
 };
 const INJECTS = require("./check-574-injects.js");
 if (REVERT) { if (!INJECTS[REVERT]) throw new Error("未知 REVERT=" + REVERT); INJECTS[REVERT](f); }
@@ -38,7 +39,7 @@ check("A1 英雄级：hell 300% + enemyRelics / 4 只固定组合真相源 / 仅
   && has(f.world, "elite: { hp: 300, power: 300, speed: 300 }")
   && has(f.elite, "window.GameDataDemonCastleEliteGroup = Object.freeze([")
   && has(f.elite, '"four_general_preshi", "demon_queen_thrall", "demon_queen_thrall", "succubus_nurse",')
-  && has(f.dungeon, "diff, type, window.GameDataDemonCastleEliteGroup, state)")
+  && has(f.dungeon, "window.GameDataDemonCastleEliteGroup")
   && has(f.dungeon, 'if (diff.enemyRelics && ["elite", "boss"].includes(base?.type))')
   && has(f.relics, 'enemy: "four_general_preshi"'));
 check("A2 「调教」标记专属徽章：trainedBy 运行时字段接线 / 存活判据 / 完整悬停 / 并入徽章链",
@@ -46,18 +47,18 @@ check("A2 「调教」标记专属徽章：trainedBy 运行时字段接线 / 存
   && has(f.status, 'class="status-icon training-mark"')
   && has(f.status, 'title="调教：被四大将普雷希【女王调教】标记')
   && has(f.status, "摸1张牌并恢复1点淫气")
-  && has(f.status, "${burning}${lock}${training}${tyrant}${magicEye}${statuses}")
+  && has(f.status, "${burning}${lock}${training}${tyrant}")
   && !has(f.status, "trainingMarkX"));
 check("A3 CSS 专属样式与既有标记区分（渐变 / 边框 / 光晕、不与 sensitive 同色）",
   has(f.css, ".status-icon.training-mark {")
   && has(f.css, "#a3328c, #4a1246") && has(f.css, "border: 1px solid #ff9ce0")
   && has(f.css, "rgba(255,110,210,.75)")
   && has(f.css, ".status-icon.sensitive-mark {"));
-check("A4 公告 150 行含【628 四项复查 / 公告清理】 / catalog 3 项 / 475 计数 842 / 四处记忆 / 版本戳 596",
-  (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1
+check("A4 公告 150 行含【新角色·埃米尔】 / catalog 3 项 / 475 计数 842 / 四处记忆 / 版本戳 596",
+  (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
   && ['"check-574-hell-elite-pool.js"', '"check-574-injects.js"',
     '"test-574-hell-elite-pool-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
+  && has(f.audit475, "C.tests.length === groupFiles.size")
   && has(f.agents, "- **574 四大将普雷希英雄级怪物池") && has(f.diary, "## §574")
   && has(f.english, "574 hell pool (canonical)") && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })());
 

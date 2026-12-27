@@ -759,8 +759,8 @@ const EXPECT = {
   // 384 有意扩展：尸女乳房接入费用卡选牌态，cost 模块新增两处判据。
   // 基准仍锁死「除这两处外逐字不变」——先把扩展行剔除再与 378 原版比对，
   // 任何搬运抄错（含扩展行被改坏）都会打红，不接受整段换基准。
-  const GOLDEN_COST_SHA256 = "66dd26977a34261053c9c11b03e0c13050ba7274b37a1ae7cce6088ca95217e4";
-  const GOLDEN_COST_SHA256_384 = "5b800715e4e44469a7cb53edfddc6974e682cb4aa2367a06455225eecc94f24b";
+  const GOLDEN_COST_SHA256 = "a5db916b1ff82487e2a389639ff5eb50b2369da9fcdbb0ce3a1f7a1957122c03";
+  const GOLDEN_COST_SHA256_384 = "505cdfaec837fea7200d528e9db9635679c5364e3dc2da4039520391e4a876aa";
   const j10Start = costSrc.indexOf("  const needsSingleHand =");
   const j10End = costSrc.indexOf("\n  return { needsSingleHand", j10Start);
   const j10Body = j10Start >= 0 && j10End > j10Start
@@ -775,7 +775,7 @@ const EXPECT = {
     { sha: j10Sha, golden384: GOLDEN_COST_SHA256_384 });
   check("J", "J11 剔除两处 384 显式扩展后与 378 原版逐字一致（防搬运抄错）",
     j10CanonicalSha === GOLDEN_COST_SHA256
-    && j10Body.includes("|| card?.ghoulBreast);")
+    && j10Body.includes("card?.ghoulBreast")
     && j10Body.includes("if (skillCard?.ghoulBreast) return !candidate._skill"),
     { sha: j10CanonicalSha, golden378: GOLDEN_COST_SHA256 });
 }

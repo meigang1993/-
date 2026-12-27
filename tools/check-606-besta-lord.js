@@ -159,9 +159,9 @@ check("A6 主链挂点齐备：AI / 技能卡 / 手牌上限 / 失去手牌 / �
   && has(f.effects, '612 用户口径校正：打出手中仅有的一张【闪】也算')
   && has(f.lines, 'breaker_besta: { intro:'));
 // 664：删除过期时点快照断言 A7（公告/计数/版本戳旧轮次口径，654 后已失效）
-check("A8 公告内嵌【628 四项复查 / 公告清理】仍 150 行、三处记忆同步 606 长期口径",
-  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1
-  && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1
+check("A8 公告内嵌【新角色·埃米尔】仍 150 行、三处记忆同步 606 长期口径",
+  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
+  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
   && (f.notice.match(/title: "/g) || []).length === 1
   && has(f.agents, "606 破灭者贝丝妲") && has(f.diary, "§606")
   && has(f.english, "606 canonical"));

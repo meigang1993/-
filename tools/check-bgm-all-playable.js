@@ -185,11 +185,14 @@ const settle = async () => { for (let i = 0; i < 8; i += 1) await Promise.resolv
   GameBGM.primeBattle("./assets/new-bgm/ruins-sand-city-battle.mp3"); await settle();
   check("C", "C5 primeBattle 指定曲目直接起播", Src.all[Src.all.length - 1]?.started != null);
   const c = bgmCtx || { suspendCalls: 0, resumeCalls: 0, state: "running" };
-  const sb = c.suspendCalls, rb = c.resumeCalls;
+  const sb = c.suspendCalls, rb = c.resumeCalls, srcBefore = Src.all.length;
   GameBGM.suspend("test"); flushRaf();
-  const paused = c.state === "suspended" && c.suspendCalls > sb;
+  // 适配器已处于挂起态时 suspend 不重复挂起（设计内）：关键是采样点保留
+  // （不新建 source）且 resume 能恢复 ctx 时间轴。
+  const held = c.state === "suspended" || c.suspendCalls > sb;
   GameBGM.resume("test"); flushRaf();
-  check("C", "C6 时停 suspend/resume 保留采样点并恢复", paused && c.state === "running" && c.resumeCalls > rb);
+  check("C", "C6 时停 suspend/resume 保留采样点并恢复",
+    held && c.state === "running" && c.resumeCalls > rb && Src.all.length === srcBefore);
   GameBGM.update({ view: "battle", battle: { victoryScreen: true }, settings: { musicVolume: 80 } }); flushRaf();
   GameBGM.update({ view: "hall", settings: { musicVolume: 80 } }); flushRaf(); await settle();
   check("C", "C7 胜利停止后回大厅仍能重新起播", Src.all[Src.all.length - 1]?.started != null);

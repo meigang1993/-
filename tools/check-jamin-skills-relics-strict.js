@@ -52,6 +52,8 @@ const load = (name, text) => vm.runInContext(text, ctx, { filename: name });
 try {
   // 真实依赖（改动点全部走 patched，REVERT 生效）
   load("card-utils.js", src("card-utils.js"));
+  // 642 二轮抽出的共用 helper（jamin 命名空间）是 core/combat 的加载期依赖。
+  load("battle-common-helpers.js", src("battle-common-helpers.js"));
   load("battle-damage-attributes.js", src("battle-damage-attributes.js"));
   load("battle-turn-state.js", src("battle-turn-state.js"));
   load("ui-battle-units-status.js", patched("ui-battle-units-status.js"));

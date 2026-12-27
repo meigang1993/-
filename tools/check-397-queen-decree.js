@@ -108,7 +108,7 @@ check("A4", "底部提示条：跳过按钮 + 发动与后果说明",
 check("A5", "目标点击：只允许我方其他存活角色，且接入装配链",
   files.targeting.includes("battle.awaitingQueenDecreeUid")
   && files.targeting.includes("unitData.uid !== battle.awaitingQueenDecreeUid")
-  && files.targeting.includes("|| opheliaGuardReady || queenDecreeReady);")
+  && files.targeting.includes("|| opheliaGuardReady || queenDecreeReady || chelseaPhantomReady);")
   && files.prepareActions.includes("async function tryDirectQueenDecree(targetUid)")
   && files.selection.includes("await tryDirectQueenDecree(targetUid)")
   && files.preparation.includes("resolveQueenDecree: start.resolveQueenDecree")

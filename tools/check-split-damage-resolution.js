@@ -89,8 +89,8 @@ check("A7", "修正链 8 处关键符号确实搬进子模块、主文件不再�
   MOVED.every(k => sub.includes(k))
   && !main.includes("Math.max(1, Math.round(amount))")
   && !main.includes("modifyOutgoingDamage"));
-const KEPT = ["continueResponse", "guardOphelia", "return getHitWithoutDodge()(",
-  "state.battle?.locked", "responseCards", "dodgeAsFlash", "autoDodge"];
+const KEPT = ["continueResponse", "guardOphelia",
+  "state.battle?.locked", "return finishHit(getHitWithoutDodge()(", "responseCards", "dodgeAsFlash", "autoDodge"];
 check("A8", "响应链 / 护驾链 7 处关键符号仍在主文件（没搬错段）",
   KEPT.every(k => main.includes(k)));
 check("A9", "主文件导出接口仍为 { resolveDamage, triggerWhiteLolita }",

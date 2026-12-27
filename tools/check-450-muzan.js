@@ -106,7 +106,7 @@ const has = (rel, str) => read(rel).includes(str);
 // ── A. 角色数据 ──
 const dm = read("src/original/data-muzan.js");
 check("A1", "0 级属性 / 摸牌加成 / 解锁门槛按用户稿落库",
-  /attack: 3, magic: 4, speed: 3, maxHp: 72, bloodlust: 1/.test(dm)
+  /attack: 3, magic: 4, speed: 3, maxHp: 70, bloodlust: 1/.test(dm)
   && /handLimit: 4, drawPerTurn: 1, initialDraw: 2/.test(dm)
   && /unlockCost: 120/.test(dm) && /unlockFlag: "muzanGhoulUnlocked"/.test(dm));
 check("A2", "三技能名 / 图标 / 标签齐全（⭐锁定 🔵非锁定 ↑成长）",

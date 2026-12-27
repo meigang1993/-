@@ -152,11 +152,11 @@ check("A7 VM 真实模块：数据表/卡牌/饰品装配与技能函数可用",
       && r.cards === 8 && r.codex === 2 && r.drops.join() === "风杀,花妖秘药"
       && r.relics.length === 2 && r.api && r.ai;
   })());
-check("A8 三句技能台词与登场台词写入台词表、公告内嵌【628 四项复查 / 公告清理】仍 150 行、三处记忆同步",
+check("A8 三句技能台词与登场台词写入台词表、公告内嵌【新角色·埃米尔】仍 150 行、三处记忆同步",
   has(f.lines, "four_general_mavica:") && has(f.lines, "中了吾的毒，活不了多久，嘿嘿。")
   && has(f.lines, "飞叶快刀威力，汝可否承受？")
   && has(f.lines, "吾之身体，能吸收任何药草。")
-  && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
+  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
   && has(f.agents, "620 四大将玛薇卡") && has(f.diary, "## §620")
   && has(f.english, "620 canon"));
 check("A9 catalog 与 475 计数夹具登记本轮两项",

@@ -105,7 +105,7 @@ check("A3", "三技能实现与狼袭三档 0/1/2 倍、五枚标记、同名虚
   && core.includes("unit.ghoulBodies = bodies(unit) - 1")
   && core.includes("C?.isEntitySingleKill?.(card)")
   && core.includes("_ghoulSwarmVirtual: true")
-  && core.includes("sample?.([0, 1, 2], state)")
+  && core.includes("const SWOOP_ROLLS = [0, 1, 2];")
   && core.includes("sort((a, b) => a.hp - b.hp)[0]")
   && core.includes("attackOf(unit) * roll"),
   null);

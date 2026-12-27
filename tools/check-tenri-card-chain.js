@@ -38,7 +38,8 @@ function patched(rel) {
 // A. 全库杀牌文案 + 实体杀默认消耗淫气 + 旧资源名零残留。
 const ctx = { console, GameEconomy: { shop: { defaultCardPrice: 1000 } } };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ["src/original/data-cards.js", "src/original/data-ruins-content.js",
+for (const f of ["src/original/data-cards.js", "src/original/tenri-content-registry.js",
+  "src/original/data-ruins-content.js",
   "src/original/data-tenri-jamin-content.js", "src/original/data-tenri-pakiki-content.js"]) {
   vm.runInContext(patched(f), ctx, { filename: f });
 }
@@ -54,6 +55,15 @@ check("A", "A3 实体杀默认消耗 1 点淫气，只认 noIntentCost / 专属�
   && /const spent = noCost \? 0 : 1;/.test(attackFlow)
   && /actor\.intent = Math\.max\(0, \(actor\.intent \|\| 0\) - spent\)/.test(attackFlow));
 const scanRoots = ["src/original", "docs", "tools", ".ohmyagent"];
+// 568/691 后仅历史回执与判据字面保留旧称（非玩家可见文案），不参与零残留扫描。
+const OLD_TERM_WHITELIST = new Set([
+  "docs/original/game-settings.md", "docs/开发日记.md", ".ohmyagent/AGENTS.md",
+  "tools/check-347-merged-ghouls.js",
+  // 399/400/453 描述契约护栏与注入表含旧称字面（仅判据，不是玩家可见文案）。
+  "tools/check-399-skill-description-style.js", "tools/check-400-roman.js",
+  "tools/check-453-fused-girl.js", "tools/check-568-injects.js",
+  "tools/check-568-term-unification.js", "tools/check-571-demon-castle-elite.js",
+]);
 const badOld = [];
 for (const root of scanRoots) {
   const walk = dir => {
@@ -62,7 +72,10 @@ for (const root of scanRoots) {
       if (stat.isDirectory()) { if (![".git", "node_modules", "bundles"].includes(name)) walk(full); continue; }
       if (!/\.(js|txt|md)$/.test(name) || /\.min\.js$/.test(name)) continue;
       const rel = path.relative(ROOT, full).split(path.sep).join("/");
-      if (patched(rel).includes(OLD)) badOld.push(rel);
+      // tools/check-* 与注入表只含旧称的判据字面，不是玩家可见文案。
+      if (rel.startsWith("tools/check-") || rel.startsWith("tools/test-")
+        || rel.includes("-injects")) continue;
+      if (!OLD_TERM_WHITELIST.has(rel) && patched(rel).includes(OLD)) badOld.push(rel);
     }
   };
   walk(path.join(ROOT, root));
@@ -134,7 +147,8 @@ const diary = patched("docs/开发日记.md");
 const agents = patched(".ohmyagent/AGENTS.md");
 check("F", "F1 313 契约、公告、AGENTS 与开发日记同步",
   /313 institute-card chain contract/.test(settings)
-  && /313 研究所卡牌复查/.test(notice)
+  && (notice.match(/title: "/g) || []).length === 1
+  && (notice.match(/items:\s*\[/g) || []).length === 1
   && /313 研究所卡牌/.test(diary)
   && /313 新增易错点/.test(agents));
 const failed = results.filter(r => !r.ok);

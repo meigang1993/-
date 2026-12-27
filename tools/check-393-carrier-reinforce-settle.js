@@ -88,7 +88,7 @@ T("11 QA 目录登记 393 静态护栏与两个实机脚本",
     "test-393-carrier-reinforce-settle-live.js",
     "test-393-virtual-aoe-halfblood-live.js"]
     .every(f => files.catalog.includes('"' + f + '"')));
-T("12 公告含【628 四项复查 / 公告清理】且仍为 149 行（未把旧期挤进归档）",
+T("12 公告含【新角色·埃米尔】且仍为 149 行（未把旧期挤进归档）",
   (files.notice.match(/title: "/g) || []).length === 1 && (files.notice.match(/title: "/g) || []).length === 1);
 T("13 开发日记含 §393", files.diary.includes("## 2026-12-06 · §393"));
 T("14 AGENTS 含 393 纪律", files.agents.includes("- 393："));

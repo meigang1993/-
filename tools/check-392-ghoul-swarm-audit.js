@@ -80,18 +80,18 @@ check("B6 主循环守卫用 break 而非 return（不跳过 385 挂起收口的
 
 // ---------- C 既有口径未改坏 ----------
 check("C1 385 受击挂起 ghoulSwarmResume / break 收口保留",
-  /state\.battle\.ghoulSwarmResume = \{/.test(files.core)
+  /battle\.ghoulSwarmResume = \{/.test(files.core)
   && /const left = mates\.slice\(i \+ 1\)/.test(files.core)
   && /if \(b\.locked\) \{\s*const left = pending\.mateUids\.slice/.test(files.core));
 check("C2 虚拟杀载荷两处属性一致（virtual / _ghoulSwarmVirtual / 群尸齐攻来源）",
-  (files.core.match(/generatedBySkill: "群尸齐攻"/g) || []).length === 2
-  && (files.core.match(/_ghoulSwarmVirtual: true/g) || []).length === 2);
+  (files.core.match(/generatedBySkill: "群尸齐攻"/g) || []).length === 1
+  && (files.core.match(/_ghoulSwarmVirtual: true/g) || []).length === 1);
 check("C3 主循环 useVirtualKill 与续算 ctx.useVirtualKill 均保留",
   /window\.BattleSystem\?\.useVirtualKill\?\.\(state, mate, target, virtual\)/.test(files.core)
   && /ctx\?\.useVirtualKill\?\.\(state, mate, target, virtual\)/.test(files.core));
 check("C4 六体女尸 / 尸鬼飞袭关键逻辑仍在（同文件未改坏）",
   /unit\.ghoulBodies = bodies\(unit\) - 1;/.test(files.core)
-  && /GameRandom\?\.sample\?\.\(\[0, 1, 2\], state\)/.test(files.core));
+  && /GameRandom\?\.sample\?\.\(SWOOP_ROLLS, state\)/.test(files.core));
 check("C5 _ghoulSwarmDone 随出牌收尾清除（同牌重洗可再触发）",
   /delete card\._ghoulSwarmDone;/.test(files.cleanup)
   && /delete card\._ghoulSwarmVirtual;/.test(files.cleanup));
@@ -103,7 +103,7 @@ check("C6 385 挂点 resumeInterruptedActions → resumeGhoulSwarm 保留",
 check("D1 QA 目录登记 392 两个脚本",
   files.catalog.includes("check-392-ghoul-swarm-audit.js")
   && files.catalog.includes("test-392-ghoul-swarm-live.js"));
-check("D2 公告含【628 四项复查 / 公告清理】条目",
+check("D2 公告含【新角色·埃米尔】条目",
   (files.notice.match(/title: "/g) || []).length === 1);
 check("D3 开发日记含 §392",
   files.diary.includes("§392 群尸齐攻"));

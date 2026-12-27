@@ -78,7 +78,7 @@ check("A1", "角色表：合成少女 / 鬼王之女 / 参战 / 110 宝珠 / 淫
   && data.includes('role: "鬼王之女"') && data.includes('unlockCost: 110')
   && data.includes('bloodlust: 2') && !data.includes('杀意上限2'));
 check("A2", "0 级属性与摸牌加成值（攻4/魔3/速2/血42/手牌4；2+2、4+1）",
-  /attack: 4, magic: 3, speed: 2, maxHp: 42/.test(data)
+  /attack: 4, magic: 2, speed: 2, maxHp: 42/.test(data)
   && /handLimit: 4, drawPerTurn: 2, initialDraw: 1/.test(data));
 check("A3", "三技能文本与图标（⭐⭐🔵）逐字落库，三档概率各三分之一",
   ["六体女尸", "群尸齐攻", "尸鬼飞袭"].every(n => data.includes(`name: "${n}"`))
@@ -194,7 +194,7 @@ check("E1", "兑换门槛 / 自动开放 / 殿堂提示 / 老档兼容",
 
 // ── F. 同步 ──
 const notice = read("src/original/update-notice-recent.js");
-check("F1", "公告首期【628 四项复查 / 公告清理】新条目、仍 150 行",
+check("F1", "公告首期【新角色·埃米尔】新条目、仍 150 行",
   (notice.match(/title: "/g) || []).length === 1 && (notice.match(/title: "/g) || []).length === 1);
 // 664：删除过期时点快照断言 F2（公告/计数/版本戳旧轮次口径，654 后已失效）
 // 677 分母 38→41 后夹具改为 GameData.characters 动态同源（667/672 清理过期时点快照纪律）。

@@ -115,7 +115,7 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
     && /if \(card\.slime\) \{\s*actor\.intent = Math\.max\(0, \(actor\.intent \|\| 0\) - 1\);/.test(src("battle-combat-card-effects.js"))
     && /if \(deps\.isKillCard\(card\) && !card\.virtual\) spendIntent\(state, actor, card\);/.test(src("battle-combat-attack-flow.js")));
 // 664：删除过期时点快照断言 A7（公告/计数/版本戳旧轮次口径，654 后已失效）
-  check("A", "A8 公告内嵌【628 四项复查 / 公告清理】仍 150 行、三处记忆同步 617 复查结论",
+  check("A", "A8 公告内嵌【新角色·埃米尔】仍 150 行、三处记忆同步 617 复查结论",
     (notice.match(/title: "/g) || []).length === 1 && (notice.match(/title: "/g) || []).length === 1
     && agents.includes("617 冰哈酒效果复查") && diary.includes("## §617")
     && english.includes("617 canon"));

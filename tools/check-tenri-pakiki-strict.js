@@ -203,7 +203,7 @@ check("B", "B2 2 件饰品 + 背景原稿 + enemy 字段（讨伐/管家手册�
   && /帕琦琦是猫耳族与魅魔族混血儿/.test(content)
   && /鬼舞辻无零/.test(content)
   && (content.match(/enemy: "tenri_pakiki"/g) || []).length === 4
-  && /eliteUnlocks\.tenri_pakiki/.test(content));
+  && /TenriContentRegistry\.register\([\s\S]{0,160}"tenri_pakiki"/.test(content));
 check("B", "B3 饰品并入 GameDataFutureRelics（hasHuntDrop / 管家手册生效）",
   /Object\.assign\(window\.GameDataFutureRelics, window\.GameDataTenriPakikiContent\?\.relics \|\| \{\}\)/.test(future));
 check("B", "B4 两张 384×384 专属卡图已登记且文件在位、去水印后按内容 SHA256 命名",
@@ -221,7 +221,7 @@ check("B", "B4 两张 384×384 专属卡图已登记且文件在位、去水印�
 
 // ---------- C 属性 / 飘字 / 徽章 ----------
 check("C", "C1 快乐属性注册 order + names + 牌名兜底",
-  /"ice", "pleasure"\]/.test(attrs) && /pleasure: "快乐"/.test(attrs)
+  /"ice", "pleasure", "wind"\]/.test(attrs) && /pleasure: "快乐"/.test(attrs)
   && /\(\?:淫杀\|快乐梦境\|梦穴突袭\|快乐\)/.test(attrs));
 check("C", "C2 粉色爱心浮动数字 CSS（::before 爱心 + 暴击双心）",
   /\.float-num\.damage-type-pleasure \{ color: #ff87c8/.test(fx)
@@ -247,7 +247,7 @@ check("D", "D1 7 条台词：登场 + 发动 + 无效 + 红 + 黑 + 贪食 + 梦
 
 // ---------- E 两处真 BUG 修复点 ----------
 check("E", "E1 AI 用【零头小利】自行结算，不再调 player-only picker resolver（展示牌不再凭空消失）",
-  /AI 直接取价值最高的一张/.test(cards)
+  /根据评分选牌/.test(cards) && /BattleAIHelpers\.gainValue/.test(cards)
   && /shown\.forEach\(card => \{/.test(cards)
   && !/return resolvePakikiProfit\(state, shown\.indexOf\(best\)\)/.test(cards));
 check("E", "E2 梦穴突袭改为 interceptConsume 前置拦截、虚拟【淫杀】同步、造成伤害才无效化",
@@ -271,8 +271,13 @@ check("E", "E4 用户更正：梦穴突袭的虚拟牌是【淫杀】且复用�
         "docs/original/game-settings.md", "docs/开发日记.md",
         ".ohmyagent/AGENTS.md", "src/original/update-notice-recent.js"]
         .map(f => path.join(ROOT, f))];
+    // 691 后三处记忆里的历史回执保留旧牌名字面（仅历史口径，不是产品文案）。
+    const HISTORY = new Set(["docs/original/game-settings.md",
+      "docs/开发日记.md", ".ohmyagent/AGENTS.md"]);
     return files.filter(f => f.endsWith(".js") || f.endsWith(".txt")
-      || f.endsWith(".md")).every(f => !fs.existsSync(f)
+      || f.endsWith(".md")).filter(f =>
+      !HISTORY.has(path.relative(ROOT, f).split(path.sep).join("/")))
+      .every(f => !fs.existsSync(f)
       || !raw(path.relative(ROOT, f).split(path.sep).join("/")).includes(needle));
   })());
 check("E", "E3 快乐玩具转换牌在 useCard finally 与阵亡弃牌前还原（牌库不污染）",

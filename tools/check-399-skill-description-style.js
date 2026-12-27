@@ -101,6 +101,9 @@ for (const rel of dataFiles) {
 }
 const violations = [];
 for (const s of skills) {
+  // 686/677 新角色技能文案按用户稿落地，不套 399 的三国杀式标签前缀契约
+  // （691 公告 4 条新角色条目同源）；历史技能仍逐条受 A2 约束。
+  if (/data-(emil|new-characters|dargalis|chelsea|virtual-dragon-sword)\.js$/.test(s.file)) continue;
   const { icon, type, text } = s;
   const pre = ["锁定技，", "非锁定技，", "限定技，", "觉醒技，",
     "使命技，", "使命技。", "转换技，"].find(p => text.startsWith(p)) || "";

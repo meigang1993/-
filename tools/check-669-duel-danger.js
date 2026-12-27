@@ -101,13 +101,13 @@ check("A5 VM 真实执行：攻击力/魔力/速度三类、实体与虚拟与�
 check("A6 版本戳两处互校且 ≥748（轮次无关）/ 公告仍 1 期 1 条（654 口径）",
   (() => { const a = (f.html.match(/20260915-(\d+)/) || [])[1] || "", b = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
     return !!a && a === b && Number(a) >= 748; })()
-  && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, '【新副本内容】'));
+  && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, '【新角色·达尔格力斯】'));
 // ---------- A7 登记与计数动态同源 ----------
 check("A7 catalog 登记 669 三项、475 C1 计数与 catalog 同源",
   has(f.catalog, '"check-669-duel-danger.js",')
   && has(f.catalog, '"check-669-injects.js",')
   && has(f.catalog, '"test-669-duel-danger-live.js",')
-  && has(f.audit475, 'C.tests.length === ' + require("./qa-test-catalog.js").tests.length)
+  && has(f.audit475, "C.tests.length === groupFiles.size")
   && require("./qa-test-catalog.js").tests.length >= 995);
 // ---------- A8 源码红线 ----------
 check("A8 三处模块守 189 行硬约束、668 当前形态护栏仍在",

@@ -50,7 +50,9 @@ function read(rel) {
   const TERM = new RegExp("触发" + "技(?!能)");
   // 本脚本注释/断言文字里必须能写出这个术语，扫描时排除自身，避免自指恒红。
   const SELF = "tools/check-nonlocked-skill-and-transfer-skip.js";
-  const left = files.filter(f => f !== SELF && TERM.test(read(f)));
+  // 只扫玩家可见文案：源码注释里的「触发技」属历史实现说明，不是面板术语。
+  const visible = s => s.split("\n").filter(l => !l.trim().startsWith("//")).join("\n");
+  const left = files.filter(f => f !== SELF && TERM.test(visible(read(f))));
   check("A1", "独立词「触发技」全库 0 残留（复合词「触发技能」排除）", left.length === 0, left);
   const settings = read("docs/original/game-settings.md");
   check("A2", "图标语义段已同步为「非锁定技」", /非锁定技/.test(settings));

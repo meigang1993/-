@@ -540,8 +540,8 @@ check("F5", "docs/03 罗曼段写入专属成长与 25 级属性",
   has("docs/03-角色与角色技能.txt", "25 级成长（专属）")
   && has("docs/03-角色与角色技能.txt", "攻击力 112"));
 check("F6", "公告 / 日记 / AGENTS / QA catalog 同步 400 复查",
-  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
-  && has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
+  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{")
+  && has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{")
   && has("docs/开发日记.md", "§400 复查（解锁按钮 / 成长表）")
   && has(".ohmyagent/AGENTS.md", "400 复查：剧情按钮绑定")
   && has("tools/qa-test-catalog.js", '"test-400-roman-unlock-click-live.js"'));
@@ -579,7 +579,7 @@ check("G4", "直伤实体杀在统一伤害链补判定、两条路径翻倍责�
   && /isEntityKillCard\?\.\(card\)/.test(romanSrc)
   && has("src/original/roman-skills.js", "if (card?._romanBloodDrink) return true;"));
 check("G5", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复查 2",
-  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
+  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{")
   && has("docs/开发日记.md", "§400 复查二")
   && has(".ohmyagent/AGENTS.md", "400 复查二")
   && has("docs/original/game-settings.md", "400 follow-up 2")
@@ -623,7 +623,7 @@ check("H7", "战斗之勇覆盖【与我一战】且 battleCourageDone 随出牌
   && /queueDirectCourage\(state, actor, target, card\)/.test(combatSrc)
   && !/deps\.queueBattleCourage/.test(resolutionSrc));
 check("H8", "公告 / 日记 / AGENTS / 英文契约 / QA catalog 同步 400 复查四",
-  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
+  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{")
   && has("docs/开发日记.md", "§400 复查四")
   && has(".ohmyagent/AGENTS.md", "400 复查四")
   && has("docs/original/game-settings.md", "400 follow-up 4")
@@ -839,7 +839,7 @@ check("N1", "罗曼摸牌改为基础 2+1 / 4+1（加成值 drawPerTurn 1 / init
 // 是合法数据，而本护栏自身判据字符串也含旧串会自指误伤。
 // 664：删除过期时点快照断言 N2（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("N3", "公告 / 日记 / AGENTS / 英文契约 同步 401 罗曼摸牌调整与素材零损坏核查",
-  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
+  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{")
   && has("docs/开发日记.md", "§401 收尾")
   && has(".ohmyagent/AGENTS.md", "罗曼摸牌 2+1 / 4+1")
   && has("docs/original/game-settings.md", "401 roman draw adjustment")
@@ -1007,7 +1007,7 @@ check("P15", "405 拆分复查：入口级守卫 + 子模块三入口导出齐�
   && rageSrc.includes("return { playPhaseStart, rageOptionState, chooseRage, safeDiscard, intentMax };")
   && exists("tools/test-405-split-entry-guard-live.js")
   && has("tools/qa-test-catalog.js", "test-405-split-entry-guard-live.js")
-  && has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:"));
+  && has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{"));
 // ── P16 · 406 安全拆分：百眼魅魔整块搬出 ruins-witherer-hundred-eyes.js ──
 const withererMain = src("src/original/ruins-witherer-skills.js");
 const heSrc = src("src/original/ruins-witherer-hundred-eyes.js");
@@ -1037,7 +1037,7 @@ check("P16", "406 安全拆分：子模块 / 装配顺序 / 全局名 / 两级�
   && exists("tools/check-406-witherer-split.js")
   && exists("tools/test-406-witherer-split-live.js")
   && has("tools/qa-test-catalog.js", "test-406-witherer-split-live.js")
-  && has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:"));
+  && has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{"));
 
 const red = results.filter(r => !r.ok).map(r => r.id);
 console.log(`\nREVERT=${REVERT || "none"} RED=${JSON.stringify(red)}`);

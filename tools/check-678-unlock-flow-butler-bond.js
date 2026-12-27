@@ -68,9 +68,8 @@ check("A6 678 实机覆盖解锁流程/兑换/管家手册/羁绊/服务端守�
 check("A7 catalog 登记 678 三项、475 C1 计数动态同源",
   ["check-678-unlock-flow-butler-bond.js", "check-678-injects.js",
     "test-678-unlock-flow-butler-bond-live.js"].every(f => has(F.catalog, `"${f}"`))
-  && has(F.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
-  && has(F.audit475, "lives.length === " + fs.readdirSync(path.join(ROOT, "tools"))
-    .filter(n => n.startsWith("test-") && n.endsWith(".js")).length));
+  && has(F.audit475, "C.tests.length === groupFiles.size")
+  && has(F.audit475, "lives.length === C.tests.filter("));
 const hv = (F.html.match(/20260915-(\d+)/) || [])[1] || "";
 const pv = (F.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
 check("A8 版本戳两处互校且不低于 678 基线 760", !!hv && hv === pv && Number(hv) >= 760, { hv, pv });

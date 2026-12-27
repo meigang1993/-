@@ -29,7 +29,7 @@ const injects = {
     .split("禁止靠精简注释、合并空行、压缩字符串长度凑行数").join("允许精简注释、合并空行凑行数"); },
   noLive: f => { f.live = f.live.split('ck("B1').join('ckX("B1'); },
   noNotice: f => { f.notice = f.notice
-    .split("【628 四项复查 / 公告清理】").join("【628X 四项复查】"); },
+    .split("【新角色·埃米尔】").join("【628X 四项复查】"); },
   noCatalog: f => { f.catalog = f.catalog
     .split('"check-627-manual-response.js",').join('"check-627X.js",'); },
   noAudit: f => { f.audit475 = f.audit475

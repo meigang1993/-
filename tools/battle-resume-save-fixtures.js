@@ -26,6 +26,8 @@ function loadTurnRuntime() {
     "noa-charm-discard.js",
     "noa-charm-skills.js",
     "battle-runtime-helpers.js",
+    // 后续轮次新增出牌阶段统一挂点（battle-turn-input 无条件调用 hooks()）。
+    "battle-play-phase-hooks.js",
     "battle-turn-input.js",
     "battle-turn-state.js",
     "battle-manual-hit-resume.js",

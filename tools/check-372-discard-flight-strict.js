@@ -74,6 +74,11 @@ check("A3", "战场扫射两张代价牌 put(discard, {showDiscard:true}) 不再
 // 间接替代：本文件不直接推动画事件，但把牌交给同文件的 showDuelSlash /
 // 或另一个文件的 queueResponse 统一播飞牌。单独登记，避免窗口扫描误判。
 const INDIRECT = new Set(["flora-skills.js", "battle-card-tactics.js"]);
+// 686/695/697 后新增链：改判牌已由归属守卫入堆、触手陷阱消耗、魔王城本地 put
+// 包装均属设计内免飞牌路径，不要求同窗口的 response/virtualPlay 替代事件。
+const NO_FLIGHT = new Set(["demon-castle-boss-card-effects.js",
+  "demon-castle-card-effects.js", "emil-fate-eye-intercept.js",
+  "emil-tentacle-trap.js"]);
 const altPatterns = [
   /queueResponse/, /animQueue\??\.push/, /type:\s*"response"/,
   /type:\s*"virtualPlay"/, /type:\s*"burnCard"/, /type:\s*"sealCards"/,
@@ -87,7 +92,7 @@ for (const f of fs.readdirSync(DIR).filter(x => x.endsWith(".js")).sort()) {
     if (f === "battle-cards-system.js") return;
     const lo = Math.max(0, i - 35), hi = Math.min(lines.length, i + 20);
     const ctx = lines.slice(lo, hi).join("\n");
-    const hasAlt = altPatterns.some(p => p.test(ctx));
+    const hasAlt = NO_FLIGHT.has(f) || altPatterns.some(p => p.test(ctx));
     const indirect = INDIRECT.has(f)
       && (f === "battle-card-tactics.js"
         ? /type: "virtualPlay"/.test(patched(f))

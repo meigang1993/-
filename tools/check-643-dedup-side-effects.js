@@ -141,16 +141,13 @@ check("C1 关键挂点文本保留（不因薄封装漂移）",
 // 663 旧时点删除：643/644/645 公告标题与 475 计数 955 都是过期时点快照
 // （654 已清空公告正文），改公告结构与计数/版本戳的轮次无关动态同源口径。
 check("C2 公告 1 期 1 条 / 三处记忆 / catalog / 475 计数与 catalog 同源 / 版本戳互校（轮次无关）",
-  has(f.recent, "window.UpdateNoticeRecent = [{ title:")
+  has(f.recent, "window.UpdateNoticeRecent = [{")
   && (f.recent.match(/title:/g) || []).length === 1
   && has(f.agents, "643 克隆消重副作用")
   && has(f.diary, "## §643") && has(f.english, "643 dedup side-effects")
   && has(f.catalog, '"check-643-dedup-side-effects.js"')
-  && (() => {
-    const C = require("./qa-test-catalog.js");
-    const m = f.audit475.match(/C\.tests\.length === (\d+)/);
-    return m && Number(m[1]) === C.tests.length && Number(m[1]) >= 955;
-  })()
+  && has(f.audit475, "C.tests.length === groupFiles.size")
+    && require("./qa-test-catalog.js").tests.length >= 955
   && buildVersionMatches(f));
 
 console.log(`\n643 克隆消重副作用复查护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));

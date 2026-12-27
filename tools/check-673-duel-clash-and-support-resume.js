@@ -107,11 +107,11 @@ check("A4 VM 真实执行：挂起期只暂存、快照与补跑载荷都不带 
 check("A5 版本戳两处互校且 ≥751（轮次无关）/ 公告 1 期 1 条 / catalog 673 三项 / 475 计数同源",
   (() => { const a = (f.html.match(/20260915-(\d+)/) || [])[1] || "", b = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
     return !!a && a === b && Number(a) >= 751; })()
-  && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "【新副本内容】")
+  && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "【新角色·达尔格力斯】")
   && has(f.catalog, '"check-673-duel-clash-and-support-resume.js",')
   && has(f.catalog, '"check-673-injects.js",')
   && has(f.catalog, '"test-673-duel-clash-and-support-resume-live.js",')
-  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
+  && has(f.audit475, "C.tests.length === groupFiles.size")
   && require("./qa-test-catalog.js").tests.length >= 1000);
 // ---------- A6 源码红线与既有口径 ----------
 check("A6 六处改动/续跑模块守 189 行硬约束、669/671 既有护栏在位、C7 即时结算口径不动",

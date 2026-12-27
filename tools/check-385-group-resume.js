@@ -116,8 +116,8 @@ check("B5 群尸齐攻挂起续算：core 写标记 / 聚合转发 / 续算入�
     .replace("    if (skillCard?.ghoulBreast) return !candidate._skill && !candidate._pakikiHappyToy;\n", "");
   const sha378 = crypto.createHash("sha256").update(canonical).digest("hex");
   check("C1 cost 模块 384 扩展体 SHA256 与剔除扩展后的 378 原版 SHA256 双基准",
-    sha384 === "5b800715e4e44469a7cb53edfddc6974e682cb4aa2367a06455225eecc94f24b"
-    && sha378 === "66dd26977a34261053c9c11b03e0c13050ba7274b37a1ae7cce6088ca95217e4",
+    sha384 === "505cdfaec837fea7200d528e9db9635679c5364e3dc2da4039520391e4a876aa"
+    && sha378 === "a5db916b1ff82487e2a389639ff5eb50b2369da9fcdbb0ce3a1f7a1957122c03",
     { sha384, sha378 });
 }
 

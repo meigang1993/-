@@ -91,6 +91,9 @@ const EXEMPT = {
   "underwater-train-control-skills.js": ["skipAnim: true"],
   "underwater-train-target-counters.js": ["skipAnim: true"],
   "battle-cards-system.js": ["function put", "function putMany"],
+  // 697 安全拆分 / 571 魔王城卡牌：本地 put 包装与无谋冲拳响应牌同口径豁免。
+  "battle-prepare-reckless-core.js": ["skipAnim: true"],
+  "demon-castle-card-effects.js": ["put(state,"],
 };
 {
   const missing = [], allowed = [];
@@ -145,9 +148,9 @@ const EXEMPT = {
   check("A", "A5 14 个修复文件的每条弃牌路径都带出牌区标记（逐路径精确计数）",
     wrong.length === 0, wrong);
   check("A", "A3 豁免清单只覆盖「已单独显示出牌区」的路径（正常出牌 / 决斗 / 响应 / 函数定义）",
-    Object.keys(EXEMPT).length === 10
+    Object.keys(EXEMPT).length === 12
     && /function showDuelSlash/.test(raw("src/original/battle-card-tactics.js"))
-    && /queueResponse/.test(raw("src/original/battle-prepare-prompts.js")));
+    && /queueResponse/.test(raw("src/original/battle-combat-responses.js")));
 }
 
 // ---------------- vm：BattleCards 出牌区写入 ----------------

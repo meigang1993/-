@@ -126,10 +126,12 @@ check("B", "B3 主动饰品技能渲染在手牌区左侧、带 data-skill-index
   && /filter\(skill => skill\.source !== "relic" && skill\.source !== "derived"\)/.test(
     raw("src/original/ui-battle-units.js")));
 check("B", "B4 手套选牌守门：只允许红色牌作为费用，无红牌整卡置灰",
-  /if \(skillCard\?\.pakikiGlove\) return \["♥", "♦"\]\.includes\(candidate\.suit\);/.test(play)
+  /if \(skillCard\?\.pakikiGlove\) return \["♥", "♦"\]\.includes\(candidate\.suit\);/.test(
+    raw("src/original/battle-card-playability-cost.js"))
   && /if \(card\.pakikiGlove && !actor\.hand\.some\(item => \["♥", "♦"\]\.includes\(item\.suit\)/.test(
     raw("src/original/battle-card-playability-hand.js"))
-  && /needsSingleHand = card =>[\s\S]{0,400}pakikiGlove/.test(play));
+  && /needsSingleHand = card =>[\s\S]{0,400}pakikiGlove/.test(
+    raw("src/original/battle-card-playability-cost.js")));
 check("B", "B5 四饰品运行时挂点按「装备」判定，玩家角色佩戴同样生效",
   /equipped\(state, unit, "火龙火箭筒"\)/.test(raw("src/original/tenri-jamin-core.js"))
   && /TenriJaminSkills\?\.endTurn\?\.\(state, unit\)/.test(endPhase)

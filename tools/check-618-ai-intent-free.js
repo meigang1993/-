@@ -109,7 +109,7 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
     && /unit\.iceHaNoIntent = false;/.test(turn)
     && !/iceHaLiquor/.test(ai));
 // 664：删除过期时点快照断言 A6（公告/计数/版本戳旧轮次口径，654 后已失效）
-  check("A", "A7 公告内嵌【628 四项复查 / 公告清理】仍 150 行、三处记忆同步 618 修复结论",
+  check("A", "A7 公告内嵌【新角色·埃米尔】仍 150 行、三处记忆同步 618 修复结论",
     (notice.match(/title: "/g) || []).length === 1 && (notice.match(/title: "/g) || []).length === 1
     && agents.includes("618 通用 AI 免淫气识别") && diary.includes("## §618")
     && english.includes("618 canon"));

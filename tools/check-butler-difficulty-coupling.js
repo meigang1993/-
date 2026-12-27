@@ -28,7 +28,7 @@ function load(file) {
   "data-ruins-sand-city-enemies.js",
   "data-world.js", "data.js",
   "dungeon-unlocks.js",
-  "relics.js", "bounty-ledger.js", "receipt-ledger.js",
+  "relics.js", "ledger-hash.js", "bounty-ledger.js", "receipt-ledger.js",
   "unlock-event-progress.js", "save-epoch.js", "store-state-factory.js",
   "orc-unlock-events.js",
   "butler-manual-feats.js",

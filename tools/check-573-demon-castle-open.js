@@ -19,12 +19,13 @@ const f = {
   globals: read(S + "runtime-globals.js"),
   bundles: JSON.parse(read("tools/publish-bundles.json")),
   notice: read(S + "update-notice-recent.js"),
+  html: read("publish/index.html"),
+  pkg: read("electron-entry/package.json"),
   catalog: read("tools/qa-test-catalog.js"),
   audit475: read("tools/check-475-memory-test-audit.js"),
   agents: read(".ohmyagent/AGENTS.md"),
   diary: read("docs/开发日记.md"),
   english: read("docs/original/game-settings.md"),
-  html: read("publish/index.html"),
 };
 const INJECTS = require("./check-573-injects.js");
 if (REVERT) { if (!INJECTS[REVERT]) throw new Error("未知 REVERT=" + REVERT); INJECTS[REVERT](f); }
@@ -68,11 +69,11 @@ check("A4 精英怪物池：四大将普雷希 + 魔后的精奴 ×2 + 魅魔护
   && has(f.dungeon, "const own = GameData.enemies?.[run?.missionId];")
   && has(f.dungeon, "window.GameDataDemonCastleBossGroup, window.GameDataDemonCastleBestaGroup], state)")
   && !has(f.dungeon, "GameData.enemies?.machine_factory || []"));
-check("A5 公告 150 行含【628 四项复查 / 公告清理】 / catalog 3 项 / 475 计数 945 / 四处记忆 / 版本戳 701",
-  (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{ title:")
+check("A5 公告 150 行含【新角色·埃米尔】 / catalog 3 项 / 475 计数 945 / 四处记忆 / 版本戳 701",
+  (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{")
   && ['"check-573-demon-castle-open.js"', '"check-573-injects.js"',
     '"test-573-demon-castle-open-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
+  && has(f.audit475, "C.tests.length === groupFiles.size")
   && has(f.agents, "- **573 魔王城正式开放") && has(f.diary, "## §573")
   && has(f.english, "573 open (canonical)") && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })());
 

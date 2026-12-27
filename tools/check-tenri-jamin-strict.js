@@ -122,7 +122,8 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
   check("B", "B1 蓄力点：每次使用【杀】+1、满 4 不溢出、离子导弹自身不再累计",
     /if \(!isJamin\(actor\) \|\| !hasSkill\(actor, "离子导弹"\)\) return;/.test(core)
     && /card\?\._jaminMissile\) return;/.test(core)
-    && /if \(cur >= MAX_CHARGE\) return;/.test(core) && /const MAX_CHARGE = 4/.test(core));
+    && /if \(cur >= MAX_CHARGE\) return;/.test(core)
+    && /MAX_CHARGE: 4/.test(raw("src/original/battle-common-helpers.js")));
   check("B", "B2 潜能爆发摸 X 牌 + 重置淫气 + 每回合限一次",
     /actor.usedPotentialTurn === turn/.test(core) && /api\?\.deps\?\.draw\?\.\(actor, count/.test(core)
     && /actor.intent = intentMax\(actor\)/.test(core));
@@ -172,7 +173,7 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
     && /"离子导弹": "坐标已锁定，托马斯发射离子导弹，歼灭敌军！"/.test(ld)
     && /"卫星射线": "发现敌人重要目标，请求卫星支援。"/.test(ld));
   check("C", "C2 复用伊迪斯/安洁莉卡 showExchange 逐气泡流程",
-    /if \(angelica && jamin\) return showExchange\(state, jaminIntro\(angelica, jamin\)\);/.test(li)
+    /if \(angelica && jamin\) return showExchange\(state, withQueue\(jaminIntro\(angelica, jamin\)\)\);/.test(li)
     && /angelica && edis\) return showExchange/.test(li));
   check("C", "C3 七句特殊对话逐句为用户原稿（含哥布林轮大米收尾）",
     (() => {
@@ -241,8 +242,10 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
     && /使用后，从手牌区选择任意1张牌交给我方一名其他角色/.test(c)
     && /选牌并点击该角色即完成，无需再次确认/.test(c));
   check("F", "F2 注册进 eliteCards / cardCodex / eliteUnlocks（讨伐任务 hasHuntDrop 可命中）",
-    /G\.eliteCards\.push\(\.\.\.cards\)/.test(c) && /G\.cardCodex\.push/.test(c)
-    && /G\.eliteUnlocks\.tenri_jamin \|\|= \[\]/.test(c));
+    /TenriContentRegistry\.register\([\s\S]{0,160}"tenri_jamin"/.test(c)
+    && /G\.eliteCards\.push\(\.\.\.cards\)/.test(raw("src/original/tenri-content-registry.js"))
+    && /G\.cardCodex\.push/.test(raw("src/original/tenri-content-registry.js"))
+    && /G\.eliteUnlocks\[eliteId\] \|\|= \[\]/.test(raw("src/original/tenri-content-registry.js")));
   check("F", "F3 管家手册自动纳入（enemiesOf 按 type=elite 过滤，无需硬编码）",
     /enemiesOf\(m\.id, "elite"\)/.test(src("butler-manual-progress.js"))
     && /filter\(e => e\?\.type === type\)/.test(src("butler-manual-progress.js")));
@@ -357,6 +360,8 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
   const load = (name, text) => vm.runInNewContext(text, sandbox, { filename: name });
   try {
     load("card-utils.js", src("card-utils.js"));
+    // 642 二轮：content 注册统一走 TenriContentRegistry。
+    load("tenri-content-registry.js", src("tenri-content-registry.js"));
     // vm 真实链路恒跑未篡改源码：反向验证由静态断言组承担，避免 K 组被连带打红。
     load("data-tenri-jamin-content.js", src("data-tenri-jamin-content.js"));
     load("tenri-jamin-charge-icon.js", src("tenri-jamin-charge-icon.js"));

@@ -84,11 +84,11 @@ check("A5 旧档迁移：675 名字改回后无 LEGACY_CHARM_NAME、正式技能
 check("A6 版本戳两处互校且 ≥752（轮次无关）/ 公告 1 期 1 条 / catalog 674 三项 / 475 计数同源",
   (() => { const a = (f.html.match(/20260915-(\d+)/) || [])[1] || "", b = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
     return !!a && a === b && Number(a) >= 752; })()
-  && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "【新副本内容】")
+  && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "【新角色·达尔格力斯】")
   && has(f.catalog, '"check-674-charm-rework.js",')
   && has(f.catalog, '"check-674-injects.js",')
   && has(f.catalog, '"test-674-charm-rework-live.js",')
-  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
+  && has(f.audit475, "C.tests.length === groupFiles.size")
   && require("./qa-test-catalog.js").tests.length >= 1003);
 // ---------- A7 VM 真实执行 + 旧名残留白名单 ----------
 const vmRes = (() => {

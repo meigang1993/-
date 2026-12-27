@@ -2,6 +2,7 @@
 //  A 渴血杀戮可选牌池是否含所有新杀牌 / 新牌能否生成有效虚拟牌
 //  B 研究所怪物池是否已彻底移除废墟沙城怪（两个池零重叠 + 抽样隔离）
 //  C 女王之尾是否触发所有「物理单体杀」（含新牌 / 虚拟 / 转换杀），魔法杀按设计不触发
+process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || "/data/workspace/.pw-browsers";
 const path = require("path");
 const { chromium } = require("playwright");
 const ROOT = path.resolve(__dirname, "..");

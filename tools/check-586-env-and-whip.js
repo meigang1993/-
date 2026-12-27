@@ -11,10 +11,11 @@ const f = {
   catalog: read("tools/qa-test-catalog.js"),
   audit475: read("tools/check-475-memory-test-audit.js"),
   notice: read(S + "update-notice-recent.js"),
+  html: read("publish/index.html"),
+  pkg: read("electron-entry/package.json"),
   agents: read(".ohmyagent/AGENTS.md"),
   diary: read("docs/开发日记.md"),
   english: read("docs/original/game-settings.md"),
-  html: read("publish/index.html"),
   profitLive: read("tools/test-586-profit-picker-live.js"),
   whipLive: read("tools/test-586-queen-whip-conflict-live.js"),
 };
@@ -38,8 +39,8 @@ check("A3 女王调教同挂点同口径跳过额外段",
   has(f.elite, "if (card?._extraSlashResolution) return;")
   && has(f.elite, "function afterTrainingDamage"));
 // 664：删除过期时点快照断言 A4（公告/计数/版本戳旧轮次口径，654 后已失效）
-check("A5 公告 150 行且内嵌【628 四项复查 / 公告清理】",
-  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1
+check("A5 公告 150 行且内嵌【新角色·埃米尔】",
+  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
   && (f.notice.match(/title: "/g) || []).length === 1);
 check("A6 四处记忆同步（AGENTS / 开发日记 §586 / 英文契约）",
   has(f.agents, "586 依赖接线 / 女王鞭冲突 / 零头小利复查")

@@ -12,6 +12,8 @@ const f = {
   access: read(S + "character-skill-access.js"),
   effects: read(S + "demon-castle-card-effects.js"),
   notice: read(S + "update-notice-recent.js"),
+  html: read("publish/index.html"),
+  pkg: read("electron-entry/package.json"),
   catalog: read("tools/qa-test-catalog.js"),
   audit475: read("tools/check-475-memory-test-audit.js"),
   audit399: read("tools/check-399-skill-description-style.js"),
@@ -19,7 +21,6 @@ const f = {
   agents: read(".ohmyagent/AGENTS.md"),
   diary: read("docs/开发日记.md"),
   english: read("docs/original/game-settings.md"),
-  html: read("publish/index.html"),
 };
 const INJECTS = require("./check-575-injects.js");
 if (REVERT) { if (!INJECTS[REVERT]) throw new Error("未知 REVERT=" + REVERT); INJECTS[REVERT](f); }
@@ -45,17 +46,17 @@ check("A2 判据 / 台词 / 技能卡登记 / 结算分发四处同源",
   && has(f.lines, '"女王调教击杀": "这么快就不行了？我还没有玩够呢。"')
   && has(f.access, '{ flags: ["queenTraining"], name: "女王调教", target: "enemy" }')
   && has(f.effects, "return window.DemonCastleEliteSkills?.useQueenTraining?.(state, actor, target, card)"));
-check("A3 公告 150 行含【628 四项复查 / 公告清理】 / catalog 3 项 / 475 计数 842 / 四处记忆 / 版本戳 578",
-  (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1
+check("A3 公告 150 行含【新角色·埃米尔】 / catalog 3 项 / 475 计数 842 / 四处记忆 / 版本戳 578",
+  (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
   && ['"check-575-character-preshi-training.js"', '"check-575-injects.js"',
     '"test-575-character-preshi-training-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
+  && has(f.audit475, "C.tests.length === groupFiles.size")
   && has(f.agents, "- **575 角色普雷希新技能") && has(f.diary, "## §575")
   && has(f.english, "575 character preshi training (canonical)")
   && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })());
 check("A4 574 实机 A5 与 399 计数同步到 3 技能 / 40 数据源 198 技能本体",
   has(f.live574, 'E.charSkills.join() === "女王威压,女王榨取,女王调教" && E.charInState === 3')
-  && has(f.audit399, "dataFiles.length === 40 && skills.length === 198"));
+  && has(f.audit399, "dataFiles.length >= 46 && skills.length >= 204"));
 
 // ---------- B VM 真实执行 ----------
 const charSkill = () => ({ name: "女王调教", type: "active", icon: "🔺",

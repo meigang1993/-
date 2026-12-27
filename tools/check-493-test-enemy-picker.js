@@ -161,7 +161,7 @@ check("A6 481/488 静态夹具与 481 实机 B2 同步到 592 无临时池口径
 
 // ---------- A7 公告 ----------
 check("A7 公告仍 1 期 1 条（654 新副本内容口径）、468 静态护栏同步 1 条 items",
-  (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "【新副本内容】")
+  (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "【新角色·达尔格力斯】")
   && has(f.g468, "let first = []") && has(f.g468, "itemsMatch"));
 
 // ---------- A8 版本戳 ----------
@@ -174,10 +174,8 @@ check("A9 QA catalog 登记 493 三项、475 计数与 catalog 同源、492 C2 �
   has(f.catalog, '"check-493-test-enemy-picker.js"')
   && has(f.catalog, '"check-493-injects.js"')
   && has(f.catalog, '"test-493-test-enemy-picker-live.js"')
-  && (() => { const C = require("./qa-test-catalog.js");
-    const m = f.audit475.match(/C\.tests\.length === (\d+)/);
-    return m && Number(m[1]) === C.tests.length; })()
-  && has(f.g492, '"C.tests.length === " + require("./qa-test-catalog.js").tests.length'));
+  && has(f.audit475, "C.tests.length === groupFiles.size")
+  && has(f.g492, '"C.tests.length === groupFiles.size"'));
 
 // ---------- A10 四处记忆与实机登记 ----------
 check("A10 AGENTS 493 / 开发日记 §493 / 英文契约 493 canonical / 493 实机已登记",

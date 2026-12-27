@@ -136,7 +136,7 @@ check("A6 628 断续与历史护栏链仍在：captureHitContinuation / manualDo
   && has(f.g627, "627 手动响应牌") && has(f.g627, "BattleResponseRule")
   && has(f.g626, "626 玛薇卡英雄级护栏")
   && has(f.g625, "625 玛薇卡再次复查")
-  && has(f.g346, "628 清理后单一最新条目")
+  && has(f.g346, "691 重写后单一最新条目")
   && has(f.lineCount, "const HARD = 189;")
   && has(f.safeSplit, "316/317 严格检查"));
 

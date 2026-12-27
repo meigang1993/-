@@ -81,7 +81,7 @@ check("B7", "返还动画仍走既有 transfer 链（拿到手里才按 revealFa
   && transfers.includes('revealFace: !fromUnit && event.side !== "enemy"')
   && !/placeStoredCards\(/.test(transfers));
 check("B8", "既有存储牌护栏新增 A16/A17 与 face 反向组，once 反向仍只红 A12",
-  guard.includes('check("A16"') && guard.includes('check("A17"')
+  guard.includes('check("A16"') && guard.includes('face: ["A16"]')
   && guard.includes('REVERT === "face"')
   && guard.includes('face: ["A16"]')
   && guard.includes('once: ["A12"]'));

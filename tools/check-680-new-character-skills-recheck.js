@@ -98,7 +98,7 @@ check("A6 VM 真实装配：限一次登记表确实阻断 + 三技能模块导�
         { _skill: true, dargalisCarry: true }, {}) === true`, c);
   })());
 check("A7 实机与登记：679 实机覆盖选牌链 / 限一次 / 归属守卫，catalog 登记本轮文件",
-  has(F.live, 'ck("S9 选择手牌真实点击链') && has(F.live, "A.carry4.second")
+  has(F.live, 'ck("S9 神影手真实点击链') && has(F.live, "A.carry4.second")
   && has(F.live, "stolenFromUid") && has(F.catalog, "check-680-new-character-skills-recheck.js")
   && has(F.catalog, "test-679-new-character-skills-effects-live.js")
   && has(F.catalog, "test-680-select-and-limit-live.js")

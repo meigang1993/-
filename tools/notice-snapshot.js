@@ -12,11 +12,14 @@ module.exports = function noticeSnapshot(f) {
   const htmlVer = (f.html.match(/20260915-(\d+)/) || [])[1] || "";
   const pkgVer = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
   const titles = (f.recent.match(/title: "/g) || []).length;
-  const noticeItems = (f.recent.match(/items: \["/g) || []).length;
+  // 691 公告重写后 items 数组跨行（每行一条），结构计数改认数组声明本身。
+  const noticeItems = (f.recent.match(/items:\s*\[/g) || []).length;
   return {
     catalogTests, liveCount,
-    auditTests: `C.tests.length === ${catalogTests}`,
-    auditLives: `lives.length === ${liveCount}`,
+    // 693 起 475 C1 改为与 catalog / 磁盘 tools 动态同源，不再写死时点数字；
+    // 锚点同步为 475 里的动态表达式，五个护栏的 snap 判据恢复轮次无关。
+    auditTests: "C.tests.length === groupFiles.size",
+    auditLives: 'lives.length === C.tests.filter(t => t.file.startsWith("test-")).length + standaloneNames.length',
     htmlVer, pkgVer,
     // 版本戳由 index.html 与 electron-entry/package.json 互校，不写死某一轮
     verOK: !!htmlVer && htmlVer === pkgVer,

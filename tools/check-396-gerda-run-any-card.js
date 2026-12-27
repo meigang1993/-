@@ -142,7 +142,7 @@ T("A15 英文契约含 396 revision 与交牌链细节",
 T("A16 docs/03 与 deepseek 重建稿同步改口径",
   files.doc03.includes("伤害来源需交给你任意1张手牌") && files.doc03.includes("396 修订")
   && files.rebuild.includes("交给她任意 1 张手牌"));
-T("A17 公告当期条目含【628 四项复查 / 公告清理】且仍 149 行",
+T("A17 公告当期条目含【新角色·埃米尔】且仍 149 行",
   (files.notice.match(/title: "/g) || []).length === 1 && files.notice.replace(/\n$/, "").split("\n").length === 5);
 T("A18 QA 目录登记两个 396 脚本",
   files.catalog.includes('"check-396-gerda-run-any-card.js"')

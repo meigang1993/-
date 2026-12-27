@@ -70,7 +70,7 @@ check("A3", "两处生成点仍是 392/394 的 isEntitySingleKill 防递归与�
 check("B1", "chiyoSlash 同时排除自身派生杀与群尸齐攻扩散杀，守卫在判定之前",
   hooks.includes("if (card._chiyoChainVirtual || card._ghoulSwarmVirtual) return;")
   && hooks.indexOf("_ghoulSwarmVirtual") < hooks.indexOf("function chiyoSlash") + 900
-  && hooks.indexOf("_ghoulSwarmVirtual") < hooks.indexOf("let red = 0;"));
+  && hooks.indexOf("_ghoulSwarmVirtual") < hooks.indexOf("function chiyoJudgeLoop"));
 check("B2", "心眼拔刀术与红判仍挂在同一次 chiyoSlash 里，未被拆散",
   hooks.includes('window.BattleLog.add(state, `${actor.name} 本次杀将额外使用${red}张虚拟【杀（普攻）】。`);')
   && hooks.includes("card._chiyoExtra = red;")
@@ -94,8 +94,8 @@ check("C4", "扩散标记仍随出牌收尾清理，不进弃牌堆复活",
   has("src/original/battle-card-cleanup.js", "delete card._ghoulSwarmVirtual;"));
 
 // D. 实机与文档同步
-check("D1", "公告首期【628 四项复查 / 公告清理】新条目、仍 150 行",
-  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
+check("D1", "公告首期【新角色·埃米尔】新条目、仍 150 行",
+  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{")
   && (read("src/original/update-notice-recent.js").match(/title: "/g) || []).length === 1);
 // 664：删除过期时点快照断言 D2（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("D3", "专项实机覆盖 ally / BOSS / 续算 / 时停 / 红桃 / 怀表手炮 / 受击类矩阵",

@@ -50,8 +50,8 @@ check("A2 母乳一条 gainCards 带全部 cards 且 stagger:0、落位钩子清
   && has(f.motion, "(event.cards || []).forEach(card => { delete card._pendingDraw; });")
   && has(f.transfers, "onArrive: () => syncIncomingHand(event)")
   && has(f.runner, 'event.type === "gainCards"'));
-check("A3 公告内嵌【628 四项复查 / 公告清理】仍 150 行、版本戳 596 / electron 26.0915.691 / catalog 3 项 / 四处记忆",
-  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
+check("A3 公告内嵌【新角色·埃米尔】仍 150 行、版本戳 596 / electron 26.0915.691 / catalog 3 项 / 四处记忆",
+  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
   && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
   && ["check-593-once-animation.js", "check-593-injects.js",
     "test-593-once-animation-live.js"].every(x => has(f.catalog, `"${x}"`))

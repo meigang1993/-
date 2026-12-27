@@ -77,7 +77,7 @@ check("A4 四张牌仍按 571/591 四处同源装配，掉落与商店不受卡�
   && has(f.cards591, "C.eliteUnlocks.demon_queen_ein")
   && ["速杀", "整理箱"].every(x => has(f.cards591, x)));
 check("A5 公告仍 1 期 1 条（654 口径）、版本戳两处互校、catalog 3 项 / 四处记忆",
-  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1
+  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
   && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
   && ["check-592-demon-castle-pool-and-card-art.js", "check-592-injects.js",
     "test-592-demon-castle-pool-and-card-art-live.js"].every(x => has(f.catalog, `"${x}"`))

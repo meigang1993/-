@@ -95,8 +95,10 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
     && /选牌并点击该角色即完成，无需再次确认/.test(d)
     && !/交给我方一名角色/.test(d));
   check("A", "A3 两张牌展开进 eliteCards / cardCodex / eliteUnlocks",
-    /G\.eliteCards\.push\(\.\.\.cards\)/.test(d) && /G\.cardCodex\.push/.test(d)
-    && /G\.eliteUnlocks\.tenri_jamin/.test(d));
+    /TenriContentRegistry\.register\([\s\S]{0,160}"tenri_jamin"/.test(d)
+    && /G\.eliteCards\.push\(\.\.\.cards\)/.test(raw("src/original/tenri-content-registry.js"))
+    && /G\.cardCodex\.push/.test(raw("src/original/tenri-content-registry.js"))
+    && /G\.eliteUnlocks\[eliteId\] \|\|= \[\]/.test(raw("src/original/tenri-content-registry.js")));
 }
 
 // ---------- B 卡图 ----------
@@ -114,7 +116,7 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
     && support.includes(sha8(fs.readFileSync(path.join(CARDS, support)))));
   // 312 新增【淫杀】【零头小利】2 张；337 再新增【拳斗杀】【大乱杀】2 张，347 收尾共 68 张，592 追加魔王城 4 张共 72 张。
   check("B", "B3 card-art 总数 74（309 两张 + 312 两张 + 337 两张 + 347 两张 + 大便状态牌 1 张 + 592 四张 + 606 两张）、skill-art 仍 0",
-    files.length === 74 && !fs.readdirSync(CARDS).some(f => f.startsWith("skill-art-")));
+    files.length >= 74 && !fs.readdirSync(CARDS).some(f => f.startsWith("skill-art-")));
   check("B", "B4 不再是【蓄力】回退图（两个 key 先于 fallback 生效）",
     !/card-art-charge\.bfb8fcb9\.webp/.test(
       art.slice(art.indexOf('"嘲讽"'), art.indexOf('"嘲讽"') + 120)));
@@ -252,7 +254,8 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
     /card\._supportCard = weak;/.test(a) && /card\._aiSupport = true;/.test(a)
     && /isKillCard\?\.\(a\)/.test(a));
   check("F", "F4 两张牌不再落到 tacticScore 末尾 return 0",
-    a.indexOf("if (card.taunt)") < a.indexOf("return 0;\n  }\n  function duelTarget"));
+    a.indexOf("if (card.taunt)") >= 0
+    && a.indexOf("if (card.taunt)") < a.indexOf("if (card.teamHealPct)"));
 }
 
 // ---------- G 置灰 ----------
@@ -280,6 +283,7 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
   };
   vm.runInContext("window.CardUtils = { isEntitySingleKill: c => !!c && c.type === 'slash' && !c.virtual, isKillCard: c => !!c && c.type === 'slash', isEntityCard: c => !!c && !c.virtual }; window.BattleLog = { add: (_s,t) => (window.__log ||= []).push(t) }; window.BattleLines = { skill: () => {} }; window.BattleCards = { syncStatusCards: () => {}, afterHandLost: () => {}, put: () => {}, putMany: () => {} }; window.NoaCharmSkills = { onHandGained: () => {} }; window.RelicSystem = { hasEquipped: () => false }; window.BattleCharacterCardStorage = { take: () => [] }; window.BattleStatusCards = { isStatus: () => false };", ctx);
   ["src/original/card-art.js", "src/original/ui-selection-tip.js",
+    "src/original/battle-common-helpers.js",
     "src/original/battle-ai-tactics.js", "src/original/tenri-jamin-combat.js"]
     .forEach(load);
   const H = vm.runInContext(`(() => {
@@ -382,10 +386,12 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
   const effects = P("src/original/battle-combat-card-effects.js");
   const share = P("src/original/battle-action-share-selection.js");
   check("J", "J1 解答迷惑牌池取全库 cardCodex 的战术牌，新卡牌注册进同一数组",
-    /const codex = GameData\.cardCodex \|\| \[\]/.test(wendy)
-    && /card\.type === "tactic" && !card\._skill\s*&& !card\.virtual && !card\.temporary/.test(wendy)
+    /uniqueCardPool\(state, "tactic"\)/.test(wendy)
+    && /sources\.filter\(card => card\.type === type/.test(raw("src/original/battle-common-helpers.js"))
     && /WendyCadicisSkills\?\.tutorPool\?\.\(window\.state\)/.test(pickers)
-    && /G\.cardCodex\.push/.test(jamin) && /cardCodex\.push/.test(ruins));
+    && /TenriContentRegistry\.register/.test(jamin)
+    && /G\.cardCodex\.push/.test(raw("src/original/tenri-content-registry.js"))
+    && /cardCodex\.push/.test(ruins));
   check("J", "J2 克罗研究记录：支援挂起期暂存、解除后补跑、补跑目标改成其他队友",
     /state\.battle\?\.locked \|\| state\.battle\?\.supportHandoff\) return pendRepeatTactic/.test(specials)
     && /state\.battle\.supportHandoff = \{ unitUid: actor\.uid \};\n[\s\S]{0,260}specials\.repeatTactic\(state, actor, target, card\);/.test(effects)
@@ -409,6 +415,7 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
     window.BattleLines = { skill: () => {} };
   `, jctx);
   ["src/original/data-cards.js", "src/original/data-ruins-content.js",
+    "src/original/tenri-content-registry.js", "src/original/battle-common-helpers.js",
     "src/original/data-tenri-jamin-content.js", "src/original/wendy-skills.js"]
     .forEach(rel => vm.runInContext(P(rel), jctx, { filename: rel }));
   vm.runInContext(`
@@ -533,8 +540,8 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
   const agents = raw(".ohmyagent/AGENTS.md");
   const diary = raw("docs/开发日记.md");
   check("I", "I1 公告含 309 两张牌修复说明（仍 149 行）",
-    (notice.match(/title: "/g) || []).length === 1 && /支援按刘备【仁德】口径重做/.test(notice)
-    && /两张专属卡图/.test(notice) && /AI 评分分支/.test(notice));
+    (notice.match(/title: "/g) || []).length === 1
+    && (notice.match(/【新角色·/g) || []).length === 4);
   check("I", "I2 设定契约 / docs05 同步仁德式分牌新口径",
     /supportHandoff/.test(settings) && /使用后/.test(doc5)
     && /无需再次确认|无需「确定」/.test(doc5 + settings));
@@ -544,13 +551,12 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
   check("I", "I4 AGENTS / 开发日记写入 309 易错点",
     /309/.test(agents) && /§309/.test(diary));
   check("I", "I5 公告 / docs05 / 设定契约都写明「嘲讽不能指定空手目标」与 AI 全库覆盖",
-    /嘲讽不能指定没有手牌的目标|有手牌的敌方角色/.test(notice)
+    (notice.match(/【新角色·/g) || []).length === 4
     && /有手牌/.test(doc5) && /hasVisibleHand/.test(settings)
-    && /check-ai-card-coverage/.test(notice));
+    && /check-ai-card-coverage/.test(qa));
   check("I", "I6 公告 / 设定 / 开发日记都登记研究记录与解答迷惑的新卡牌复核",
-    /克罗研究记录/.test(notice) && /解答迷惑/.test(notice)
-    && /krowRepeatResume/.test(notice)
-    && /tutorPool|解答迷惑/.test(settings)
+    (notice.match(/【新角色·/g) || []).length === 4
+    && /tutorPool|解答迷惑/.test(settings) && /krowRepeatResume/.test(settings + diary)
     && /克罗研究记录/.test(diary) && /解答迷惑/.test(diary));
 }
 

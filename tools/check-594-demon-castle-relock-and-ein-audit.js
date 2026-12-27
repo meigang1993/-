@@ -77,12 +77,12 @@ check("A3 五处真 BUG 修复：牌标记清理 / 刺剑批量轨迹 / 宝石�
   && has(f.triggers, "cardUser, directDamage, blockLoss)")
   && has(f.cardsSystem, "pushDiscardBatch(")
   && has(f.motion, "stagger = STAGGER_MS"));
-check("A4 公告 150 行含【628 四项复查 / 公告清理】 / 版本戳 701 / electron 26.0915.722 / catalog 3 项 / 475 计数 842 / 四处记忆",
-  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1
+check("A4 公告 150 行含【新角色·埃米尔】 / 版本戳 701 / electron 26.0915.722 / catalog 3 项 / 475 计数 842 / 四处记忆",
+  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
   && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
   && ["check-594-demon-castle-relock-and-ein-audit.js", "check-594-injects.js",
     "test-594-demon-castle-relock-and-ein-audit-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
+  && has(f.audit475, "C.tests.length === groupFiles.size")
   && has(f.agents, "594 入口回锁与艾恩链严格复查") && has(f.diary, "## §594")
   && has(f.english, "594 demon castle entry relock and Ein audit") && has(f.live, "discardBatch"));
 

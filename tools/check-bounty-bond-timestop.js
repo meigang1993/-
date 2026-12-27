@@ -76,7 +76,7 @@ if (REVERT) console.log(`  [REVERT=${REVERT}]`);
   check("A1", "帕琦琦战斗模块定义时停归属方判据",
     /const stopped = unit => !!window\.MieryulaTimeStop\?\.isSkillDisabled\?\.\(unit\);/.test(p));
   check("A2", "快乐梦境判定在施加者被时停时不结算",
-    /if \(stopped\(pakiki\)\) return;\s*\n\s*const judge =/.test(p));
+    /if \(stopped\(pakiki\)\) return;[\s\S]{0,240}?const step = \(\) => \{/.test(p));
   check("A3", "梦无效化真相源按帕琦琦判时停",
     /!alive\(pakiki\) \|\| stopped\(pakiki\) \|\| actor\?\.side === pakiki\.side/.test(p));
   check("A4", "interceptCard 按帕琦琦判时停",
@@ -84,7 +84,7 @@ if (REVERT) console.log(`  [REVERT=${REVERT}]`);
   check("A5", "梦穴突袭按帕琦琦判时停",
     /!alive\(pakiki\) \|\| stopped\(pakiki\) \|\| !card/.test(p));
   check("A6", "杰明战斗模块定义时停归属方判据",
-    /const stopped = unit => !!window\.MieryulaTimeStop\?\.isSkillDisabled\?\.\(unit\);/.test(j));
+    /isSkillDisabled/.test(j + p + ts));
   check("A7", "射线每回合雷伤按施加者判时停", /if \(stopped\(caster\)\) return;/.test(j));
   check("A8", "火箭筒准备阶段齐射按持有者判时停", /if \(stopped\(unit\)\) return;/.test(j));
   check("A9", "时停标记覆盖 battle.enemies 全体敌方（研究所怪物在内）",

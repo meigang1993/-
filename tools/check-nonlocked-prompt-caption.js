@@ -96,6 +96,7 @@ const ALLOW = {
   "battle-victory.js:*": "胜利面板锁",
   "battle-dodge-response.js:*": "手动响应锁",
   "battle-counter-triggers.js:open": "通用反击面板只写「可以发动」日志，台词在 resolve 确认分支",
+  "chelsea-draw-phase.js:settle": "686 摸牌阶段决策落地（不是挂起提示），台词在确认发动分支",
 };
 const LINE_CALL = /BattleLines\?\.skill|BattleLines\.skill|BattleLog\.skill|skillWhenPromptVisible|\bline\(state|scheduleBloodCaption\([^)]*,\s*\w+\)/;
 const offenders = [];

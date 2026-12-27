@@ -29,7 +29,7 @@ const D = "src/original/data-ivandi.js";
 
 // A1 角色数据、装配、立绘、台词与第 38 张成长档
 check("A1", "0级属性 / 淫气术语 / 摸牌加成值 / 复用立绘 / 第38张成长档 / 台词单一真相源",
-  /attack: 4, magic: 4, speed: 4, maxHp: 63, bloodlust: 2/.test(src(D))
+  /attack: 4, magic: 4, speed: 4, maxHp: 61, bloodlust: 2/.test(src(D))
   && /handLimit: 3, drawPerTurn: 2, initialDraw: 1/.test(src(D))
   && has(D, "succubus-minister-portrait.ab29aaa3.webp")
   && has(D, '"文武决斗": "比试比试，谁是最强！"')
@@ -124,7 +124,7 @@ check("A6", "羁绊与管家手册分母按模板动态同源（677 后 41；注
 
 // A8 装配顺序 / 模块依赖 / QA / 文档 / 公告 / 实机登记
 const bundles = JSON.parse(read("tools/publish-bundles.json"));
-check("A8", "装配顺序 common<duel/growth<skills、模块依赖防呆、QA 登记、公告【628 四项复查 / 公告清理】仍 150 行、文档同步",
+check("A8", "装配顺序 common<duel/growth<skills、模块依赖防呆、QA 登记、公告【新角色·埃米尔】仍 150 行、文档同步",
   bundles.startup.indexOf("data-ivandi.js") < bundles.startup.indexOf("data-characters.js")
   && bundles.startup.indexOf("ivandi-common.js") > bundles.startup.indexOf("data-ivandi.js")
   && bundles["battle-skills"].indexOf("ivandi-duel.js") < bundles["battle-skills"].indexOf("ivandi-skills.js")
@@ -135,7 +135,7 @@ check("A8", "装配顺序 common<duel/growth<skills、模块依赖防呆、QA �
   && has("tools/qa-test-catalog.js", '"check-458-ivandi.js"')
   && has("tools/qa-test-catalog.js", '"test-458-ivandi-live.js"')
   && has("tools/test-458-ivandi-live.js", 'check("A1 伊万迪入表')
-  && has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{ title:")
+  && has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{")
   && (read("src/original/update-notice-recent.js").match(/title: "/g) || []).length === 1
   && has(".ohmyagent/AGENTS.md", "458 新角色接入 / 分母同步纪律")
   && has("docs/开发日记.md", "## 2026-12-10 · §458")

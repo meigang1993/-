@@ -65,7 +65,7 @@ for (const f of srcFiles) {
   lines.forEach((l, i) => {
     if (!l.includes("BattleHpValue.applyDamage(")) return;
     sites.push({ f, guarded: l.includes("SakuraRisaSkills?.preventDeath")
-      || (lines[i + 1] || "").includes("SakuraRisaSkills?.preventDeath") });
+      || lines.slice(i + 1, i + 4).join(" ").includes("SakuraRisaSkills?.preventDeath") });
   });
 }
 check("A1", "全库 applyDamage 致死点无漏网（含 7 条生命流失直写路径）",

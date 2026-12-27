@@ -15,8 +15,8 @@ const OLD_WEBP = "publish/assets/images/succubus-minister-portrait.5f2ba968.webp
 // 反向组：只改内存文本，不落盘；对应断言应精确变红。
 const REPL = {
   noNewSection: [RECENT,
-    'window.UpdateNoticeRecent = [{ title: "2026年12月22日 · 今日更新", items: [',
-    'window.UpdateNoticeRecent = [{ title: "2026年12月11日 · 今日更新", items: ['],
+    'window.UpdateNoticeRecent = [{ "2026年12月22日 · 今日更新", items: [',
+    'window.UpdateNoticeRecent = [{ "2026年12月11日 · 今日更新", items: ['],
   noRoles: [RECENT, "628 四项复查", "628X 四项复查"],
   noDateMeta: [NOTICE,
     'iso: "2026-12-22", label: "2026年12月22日", badge: "2026.12.22"',

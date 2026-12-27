@@ -37,12 +37,12 @@ const check = (name, ok, detail) => {
 const has = (s, x) => !!s && s.includes(x);
 
 // ---------- A 静态锚点 ----------
-check("A1 四处同步：AGENTS 495/496 / 开发日记 §495/§496 / 英文契约 495/496 canonical / 公告内嵌【628 四项复查 / 公告清理】【628 四项复查 / 公告清理】",
+check("A1 四处同步：AGENTS 495/496 / 开发日记 §495/§496 / 英文契约 495/496 canonical / 公告内嵌【新角色·埃米尔】【新角色·埃米尔】",
   has(f.agents, "- **495 转换手牌归属继承") && has(f.agents, "- **496 交牌类技能")
   && has(f.diary, "## §495") && has(f.diary, "## §496")
   && has(f.english, "495 converted-hand loan (canonical)")
   && has(f.english, "496 share-original audit (canonical)")
-  && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1);
+  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1);
 check("A2 源码注释锚点：496 移动原牌、_entitySourceCard 单一真相源、绝不复制、覆盖淫技技师手套",
   has(f.src, "496/498 移动原牌") && has(f.src, "496 转换手牌交出的是")
   && has(f.src, "只移动、绝不复制") && has(f.src, "淫技技师手套")

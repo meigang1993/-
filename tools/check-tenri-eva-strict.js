@@ -180,8 +180,9 @@ check("A", "A4 两张掉落牌（淫气成本/复合伤害/双响应）与两件
   && content.includes("鬼舞辻无零") === false
   && content.includes("三川集团"));
 check("A", "A5 掉落注册进 eliteCards / cardCodex / eliteUnlocks，饰品并入 GameDataFutureRelics",
-  content.includes("G.eliteCards.push(...cards)")
-  && content.includes("G.eliteUnlocks.tenri_eva")
+  content.includes('TenriContentRegistry.register(window.GameDataCards, window.GameDataTenriEvaContent, "tenri_eva"')
+  && raw("src/original/tenri-content-registry.js").includes("G.eliteCards.push(...cards)")
+  && raw("src/original/tenri-content-registry.js").includes("G.eliteUnlocks[eliteId] ||= []")
   && raw("src/original/data-future-relics.js").includes("GameDataTenriEvaContent?.relics"));
 const art = src("src/original/card-art.js");
 // 664：删除过期时点快照断言 A6（公告/计数/版本戳旧轮次口径，654 后已失效）
@@ -202,7 +203,7 @@ check("A", "A9 挂点齐备：结束阶段 / 出牌后 / 受击后 / 伤害修�
   && src("src/original/battle-ai.js").includes("TenriEvaSkills?.aiMove")
   && src("src/original/battle-dodge-deflect.js").includes("card?.evaRampage")
   && src("src/original/card-utils.js").includes("required && required.slashAndDodge")
-  && src("src/original/battle-damage.js").includes(
+  && src("src/original/battle-response-rule.js").includes(
     "card?.evaRampage ? { slashAndDodge: true }"));
 check("A", "A10 安全拆分：7 个新模块 + 聚合层 + hooks 全部登记 manifest、顺序正确、主文件 ≤189 行",
   (() => {
@@ -325,9 +326,11 @@ check("A", "A34 实体淫杀牌面带 magicDamage/scale/attackType（与结算�
     'magicDamage: true, scale: "magic", damageTypes: ["pleasure"]'));
 check("A", "A35 渴血杀戮牌池取自全库 GameData.cardCodex（含新杀牌）",
   src("src/original/mieryula-skills.js").includes(
+    'window.BattleCommonHelpers.uniqueCardPool(state, "slash")')
+  && src("src/original/battle-common-helpers.js").includes(
     "const codex = window.GameData?.cardCodex || [];")
-  && src("src/original/mieryula-skills.js").includes(
-    "sources.filter(card => card.type === \"slash\""));
+  && src("src/original/battle-common-helpers.js").includes(
+    "sources.filter(card => card.type === type"));
 check("A", "A36 研究所怪物池指向自有数据，不再借用废墟沙城池",
   src("src/original/data-world.js").includes(
     "tenri_institute: window.GameDataTenriInstitute.enemies")

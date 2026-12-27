@@ -232,7 +232,7 @@ const choose = (actor, foes, team) => {
     }));
   const ai = raw("battle-ai.js");
   check("E", "E4 BattleAI 接线：aiMove 在 characterMoves 最前、aiHand 链式应用",
-    /const characterMoves = \[[\s\S]{0,220}TenriInstituteAI\?\.aiMove/.test(ai)
+    /const characterMoves = \[[\s\S]{0,900}TenriInstituteAI\?\.aiMove/.test(ai)
     && ai.indexOf("TenriInstituteAI?.aiMove") < ai.indexOf("BattleAITactics.tacticMove")
     && /TenriInstituteAI\?\.aiHand/.test(ai)
     && /GuardKellySkills\?\.aiHand/.test(ai));

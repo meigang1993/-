@@ -89,12 +89,12 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
   check("A", "A4 精英/BOSS 对话与七条特殊对话均产生 introWait（含 showExchange 逐页时长）",
     /const pause = unit\?\.type === "elite" \|\| unit\?\.type === "boss";/.test(intro)
     && /return pauseItems\(state, items\);/.test(intro)
-    && (intro.match(/return showExchange\(/g) || []).length === 7
+    && (intro.match(/return showExchange\(/g) || []).length === 8
     && /return pages\.length \* timeout;/.test(rawSrc("battle-speech-controller.js")));
   check("A", "A5 400 复查六纪律不变：battleLoading 仍返回预置战斗曲、绝不回 villa",
     /if \(state\?\.view === "battleLoading"\) \{\s*return primedBattle \|\| current \|\| state\.battle\?\.bgmOverride/.test(bgm));
 // 664：删除过期时点快照断言 A6（公告/计数/版本戳旧轮次口径，654 后已失效）
-  check("A", "A7 公告内嵌【628 四项复查 / 公告清理】仍 150 行口径、三处记忆同步 615 长期纪律",
+  check("A", "A7 公告内嵌【新角色·埃米尔】仍 150 行口径、三处记忆同步 615 长期纪律",
     (notice.match(/title: "/g) || []).length === 1 && (notice.match(/title: "/g) || []).length === 1
     && agents.includes("615 进战斗 BGM 时机") && diary.includes("## §615")
     && english.includes("615 canon"));

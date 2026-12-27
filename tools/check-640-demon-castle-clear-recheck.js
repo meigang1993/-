@@ -71,12 +71,12 @@ check("A3 节点与结算链：三型节点自有池 / 领主双组合 / complet
   && has(f.actions, 'if (id === "four_general_preshi") window.DemonCastlePreshiLock?.unlockAfterElite?.(state);')
   && has(f.dr, "confirmReward") && has(f.actions, "queueDungeonCompletion"));
 check("A4 四处同步：公告 640 / AGENTS 640 / 开发日记 §640 / 英文契约 / catalog 3 项 / 475 计数 949 / 版本戳",
-  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1
+  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
   && has(f.agents, "640 魔王城正常通关复查") && has(f.diary, "## §640 魔王城正常通关复查")
   && has(f.english, "640 demon castle clear recheck")
   && ["check-640-demon-castle-clear-recheck.js", "check-640-injects.js",
     "test-640-demon-castle-clear-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
+  && has(f.audit475, "C.tests.length === groupFiles.size")
   && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
   && has(f.live, "640 魔王城正常通关复查实机"));
 

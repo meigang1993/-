@@ -97,13 +97,13 @@ check("A5 两张虚拟决斗牌走 fromEntity（virtual:true）、可被看破�
 check("A6 版本戳两处互校且 ≥747（轮次无关）/ 公告仍 1 期 1 条（654 口径）",
   (() => { const a = (f.html.match(/20260915-(\d+)/) || [])[1] || "", b = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
     return !!a && a === b && Number(a) >= 747; })()
-  && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, '【新副本内容】'));
+  && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, '【新角色·达尔格力斯】'));
 // ---------- A7 登记与计数 ----------
 check("A7 catalog 登记 668 三项、475 C1 计数与 catalog 动态同源",
   has(f.catalog, '"check-668-duel-response.js",')
   && has(f.catalog, '"check-668-injects.js",')
   && has(f.catalog, '"test-668-duel-response-live.js",')
-  && has(f.audit475, 'C.tests.length === ' + require("./qa-test-catalog.js").tests.length)
+  && has(f.audit475, "C.tests.length === groupFiles.size")
   && require("./qa-test-catalog.js").tests.length >= 995);
 // ---------- A8 源码红线 ----------
 check("A8 battle-ai-tactics.js 守 189 行硬约束、card-duel-slash.js 真相源未漂移",

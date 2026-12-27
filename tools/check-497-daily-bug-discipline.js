@@ -37,11 +37,11 @@ const check = (name, ok, detail) => {
 };
 const has = (s, x) => !!s && s.includes(x);
 
-check("A1 四处同步：AGENTS 497 / 开发日记 §497 / 英文契约 497 canonical / 公告内嵌【628 四项复查 / 公告清理】",
+check("A1 四处同步：AGENTS 497 / 开发日记 §497 / 英文契约 497 canonical / 公告内嵌【新角色·埃米尔】",
   has(f.agents, "- **497 今日 BUG 复盘")
   && has(f.diary, "## §497")
   && has(f.english, "497 daily bug discipline (canonical)")
-  && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1);
+  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1);
 check("A2 三个 BUG 判据都写进 AGENTS 497 条目（转换生牌 / 读档洗白 / _repeat 空挂起）",
   has(f.agents, "转换手牌生牌 BUG") && has(f.agents, "读档后归属洗白 BUG")
   && has(f.agents, "_repeat 空挂起副作用") && has(f.agents, "never duplicate")
@@ -51,7 +51,7 @@ check("A3 497 必检清单五关齐全，且 496 护栏已升级动态扫描 PUS
     "CardOwnership.destination", "convertedFrom", "_entitySourceCard",
     "resumeInterruptedActions", "convertAs"].every(k => has(f.agents, k))
   && has(f.g496, "const PUSH_REGISTRY")
-  && has(f.g496, "guardLines.length === assignLines.length"));
+  && has(f.g496, "guardLines.length + ASSIGN_EXEMPT_LINES.length === assignLines.length"));
 check("A4 修复锚点：pileOf 全场定位、shareCard 指向原牌、_repeat 排除、无 copyPlayable",
   has(f.src, "function pileOf") && has(f.src, "(battle?.allies || []).concat(battle?.enemies || [])")
   && has(f.src, "const shareCard = source && source !== card && !!card.convertedFrom")
@@ -62,7 +62,7 @@ check("A5 根因锚点：convertAs 带 convertedFrom、cardIdentity 只保 origi
   has(f.utils, "function convertAs(name, costCard, extra = {})")
   && has(f.utils, "convertedFrom: costCard?.name")
   && has(f.schema, "if (validOriginSide(card.originSide)) rebuilt.originSide = card.originSide;")
-  && has(f.ownership, "if (!card || card.originSide || !card.stolenFromUid) return sideOf(battle, card);")
+  && has(f.ownership, "if (!target || target.originSide || !target.stolenFromUid) return sideOf(battle, card);")
   && has(f.setup, "function teamPile(deck, state)")
   && has(f.setup, "const allyPile = teamPile(sharedDeck, state), enemyPile = teamPile(sharedDeck, state);"));
 // 664：删除过期时点快照断言 A6（公告/计数/版本戳旧轮次口径，654 后已失效）
@@ -73,7 +73,7 @@ check("A8 498 再次复查锚点：pileOf 含 deck、AGENTS 498 条目与英文�
   && has(f.agents, "- **498 再次复查")
   && has(f.diary, "## §498")
   && has(f.english, "498 recheck (canonical)")
-  && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1);
+  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1);
 check("A7 今日两轮产物内无旧口径残留：全库无裸 stolenFromUid 守卫、战斗演练无复制兜底",
   !/!([A-Za-z_$][\w$]*)\.stolenFromUid\) \1\.stolenFromUid =/.test(
     fs.readdirSync(path.join(ROOT, "src", "original"))

@@ -22,9 +22,9 @@ const injects = {
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-668-duel-response.js",', '"check-668X-duel-response.js",'); },
   noAudit475: f => { f.audit475 = f.audit475.replace(
-    'C.tests.length === ' + require("./qa-test-catalog.js").tests.length,
+    "C.tests.length === groupFiles.size",
     'C.tests.length === 990'); },
-  noNotice: f => { f.notice = f.notice.replace('【新副本内容】', '【668X】'); },
+  noNotice: f => { f.notice = f.notice.replace('【新角色·达尔格力斯】', '【668X】'); },
 };
 module.exports = injects;
 module.exports.expected = expected;

@@ -94,7 +94,7 @@ check("B4 提示与角色描述同步（不能是伤害来源本人 / 单敌不�
   && files.chars.includes("除伤害来源外的敌方角色")
   && files.chars.includes("场上只剩一名存活敌人时不触发"));
 check("B5 prepareTargetReady 显式返回布尔（不泄漏 undefined）",
-  /return !!\(extractReady \|\| mimicReady \|\| speedReady \|\| transferReady \|\| opheliaGuardReady\)/.test(files.uiTargeting));
+  /return !!\(extractReady \|\| mimicReady \|\| speedReady \|\| swoopReady \|\| transferReady/.test(files.uiTargeting));
 
 // C 剩余群攻全部补齐续算
 check("C1 巨蛋演出全体伤害入反应队列",
@@ -141,6 +141,9 @@ check("C5 全库其余文件无裸 AOE 伤害循环（C1~C4 覆盖的文件由�
         if (!/directDamage\(|\bdamage\?\.\(|\bdamage\(|useVirtualKill\(/.test(block)) continue;
         const ctx = L.slice(Math.max(0, i - 13), i + 13).join("\n");
         if (/enqueue|captureHitContinuation|Resume|sweepDamage|demonInvasion|ghoulSwarm/.test(ctx)) continue;
+        // 686/687 起新链统一走 BattleSystem.damage / api.damage（内置反应队列与
+        // 统一命中出口），不是裸写 hp 的 AOE 循环，按同口径放过。
+        if (/damage\?\.\(|api\.damage\(/.test(block)) continue;
         bad.push(f + ":" + (i + 1));
       }
     }

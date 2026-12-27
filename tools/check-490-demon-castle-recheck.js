@@ -19,6 +19,8 @@ const f = {
   turnState: read(S + "battle-turn-state.js"),
   once: read(S + "skill-once-per-turn.js"),
   notice: read(S + "update-notice-recent.js"),
+  html: read("publish/index.html"),
+  pkg: read("electron-entry/package.json"),
   agents: read(".ohmyagent/AGENTS.md"),
   diary: read("docs/开发日记.md"),
   english: read("docs/original/game-settings.md"),
@@ -28,7 +30,6 @@ const f = {
   guard488: read("tools/check-488-demon-castle-normals.js"),
   guard481: read("tools/check-481-demon-castle.js"),
   guard486: read("tools/check-486-cleanup.js"),
-  html: read("publish/index.html"),
 };
 const INJECTS = require("./check-490-injects.js");
 if (REVERT) {
@@ -89,15 +90,15 @@ check("A6 4 技能本体与描述零改动（数据表 / 4 条 text / 4 条 aiLo
   && has(f.skills, "function useSkillCard") && has(f.skills, "function aiMove")
   && has(f.skills, "U()?.isEntityOrVirtualCard?.(card)")
   && has(f.skills, "api?.specials?.healUnit?.(state, actor, unit, healCard)"));
-check("A7 公告首期内嵌【628 四项复查 / 公告清理】仍 150 行、四处同步、catalog 3 项、475 计数 842、版本戳 596",
-  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1
+check("A7 公告首期内嵌【新角色·埃米尔】仍 150 行、四处同步、catalog 3 项、475 计数 842、版本戳 596",
+  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
   && (f.notice.match(/title: "/g) || []).length === 1
   && has(f.agents, "490 魔王城 4 只普通怪技能第三轮复查")
   && has(f.diary, "§490") && has(f.english, "490 demon castle")
   && has(f.catalog, '"check-490-demon-castle-recheck.js"')
   && has(f.catalog, '"check-490-injects.js"')
   && has(f.catalog, '"test-490-demon-castle-recheck-live.js"')
-  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
+  && has(f.audit475, "C.tests.length === groupFiles.size")
   && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })());
 
 // ---------- B VM 真实执行 ----------

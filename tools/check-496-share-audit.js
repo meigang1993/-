@@ -61,6 +61,8 @@ const PUSH_REGISTRY = Object.freeze([
   "battle-card-tactics.js", "battle-character-card-storage.js", "battle-combat-responses.js",
   "battle-session.js", "battle-status-card-storage.js", "bondi-skills.js",
   "cadicis-responsibility.js", "catherine-absorb-skills.js", "catherine-skills.js",
+  // 686【怪盗神影手】取牌写入点（移动原牌 + stolenFromUid 归属守卫）。
+  "chelsea-skills.js",
   // 591 魔王城领主【回归魔眼】夺牌（移动原牌、带 !stolenFromUid && !originSide 守卫与 stealCard 事件）
   // 与【魅魔女王母乳】生成 2 张 void 虚无【淫杀】（设计内焚毁副本，不进牌库循环）两处写入点。
   "demon-castle-boss-skills.js", "demon-castle-card-effects.js",
@@ -112,12 +114,12 @@ const convertAnchorMissing = convertLines.filter(x =>
   && !CONVERT_ENEMY_AI.includes(x.name));
 
 // ---------- A 静态锚点 ----------
-check("A1 四处同步：AGENTS 496/497 / 开发日记 §496/§497 / 英文契约 496/497 canonical / 公告内嵌【628 四项复查 / 公告清理】【628 四项复查 / 公告清理】",
+check("A1 四处同步：AGENTS 496/497 / 开发日记 §496/§497 / 英文契约 496/497 canonical / 公告内嵌【新角色·埃米尔】【新角色·埃米尔】",
   has(f.agents, "- **496 交牌类技能") && has(f.agents, "- **497 今日 BUG 复盘")
   && has(f.diary, "## §496") && has(f.diary, "## §497")
   && has(f.english, "496 share-original audit (canonical)")
   && has(f.english, "497 daily bug discipline (canonical)")
-  && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1);
+  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1);
 check("A2 交牌/借牌入口存在、全库写入点全部登记 PUSH_REGISTRY、无复制式交牌",
   SHARE.length >= 21 && SHARE.every(n => /\.hand\.push\(|\.hand \|\|= \[\]\)\.push\(/.test(f.sources[n] || ""))
   && SPLIT_DEPS.every(n => !!f.sources[n])

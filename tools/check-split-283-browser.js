@@ -1,5 +1,6 @@
 // 拆分后真实浏览器「零副作用」探针：完整加载 publish/index.html，
 // 验证 3 个子模块已装配、主模块导出未缺失、无页面/控制台错误、真实开局可用。
+process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || "/data/workspace/.pw-browsers";
 const path = require("path");
 const { chromium } = require("playwright");
 const { openGame, collectErrors, relevantErrors, startFreshGame } = require(

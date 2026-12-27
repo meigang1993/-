@@ -18,7 +18,7 @@ GUARDS.forEach(g => { f[g] = read("tools/" + g); });
 const INJECTS = {
   noSnapModule: x => { x.snap = x.snap.replace("module.exports = function noticeSnapshot(f)", "module.exports = function noticeSnapshotOff(f)"); },
   noDynamicUse: x => { x["check-628-four-recheck.js"] = x["check-628-four-recheck.js"]
-    .replace('&& has(f.audit475, snap.auditTests) && has(f.audit475, snap.auditLives)', '&& has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)'); },
+    .replace('&& has(f.audit475, snap.auditTests) && has(f.audit475, snap.auditLives)', '&& has(f.audit475, "C.tests.length === groupFiles.size")'); },
   noGhoulScore: x => { x.tactics = x.tactics.replace("    if (card.ghoulAphrodisiac) {", "    if (false) {"); },
   noGhoulTarget: x => { x.tactics = x.tactics.replace(" || card.ghoulAphrodisiac) return actor;", ") return actor;"); },
   noTenriMount: x => { x.coverage = x.coverage.replace('"data-tenri-pakiki-content.js", "data-tenri-eva-content.js", "data-tenri-ghoul-content.js",', ""); },
@@ -39,7 +39,7 @@ ck("A2 五护栏零写死时点计数 / 版本戳 / 本轮公告内嵌条目",
   GUARDS.every(g => !/C\.tests\.length === (?:931|941|955)/.test(f[g])
     && !/lives\.length === (?:721|728)/.test(f[g])
     && !/20260915-(?:691|696|719)/.test(f[g])
-    && !has(f[g], '"【628 四项复查 / 公告清理】"')
+    && !has(f[g], '"【新角色·埃米尔】"')
     && !has(f[g], '"【631 等级上限 30 级"') && !has(f[g], '"【632 削命毒花"')),
   GUARDS.filter(g => /C\.tests\.length === (?:931|941|955)|20260915-(?:691|696|719)/.test(f[g])));
 ck("A3 notice-snapshot 用 catalog 实测 / lives 实测 / 版本戳互校 / 公告结构四类动态量",

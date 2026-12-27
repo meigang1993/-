@@ -116,7 +116,7 @@ check("B5 副本 run 重放：battleStart 按 explore 层数复利到新单位",
     const ok = evo.battleStart(st), s = snap(st);
     return ok && s.stacks === 3 && s.a === 27 && s.magic === 40; })());
 // ---------- C 四处同步与产物 ----------
-check("C1 公告首期含【628 四项复查 / 公告清理】且仍 150 行（149 实内容）",
+check("C1 公告首期含【新角色·埃米尔】且仍 150 行（149 实内容）",
   (files.notice.match(/title: "/g) || []).length === 1
   && (files.notice.match(/title: "/g) || []).length === 1 && (files.notice.match(/title: "/g) || []).length === 1);
 check("C2 QA catalog 登记 476 两个护栏与一个实机",

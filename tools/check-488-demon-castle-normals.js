@@ -113,8 +113,8 @@ check("A6 592 临时池移除：普通节点用正式池、573 精英与 591 领
   && has(f.enemies, "four_general_preshi: window.GameDataDemonCastleEliteGroup")
   && !f.enemies.includes("enemies.demon_castle ="));
 // 665：删除过期时点快照断言 A7（历史护栏双向同步口径，引用的旧护栏已失效）
-check("A9 公告首期内嵌【628 四项复查 / 公告清理】且仍 150 行、四处同步与 catalog 登记",
-  has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1
+check("A9 公告首期内嵌【新角色·埃米尔】且仍 150 行、四处同步与 catalog 登记",
+  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
   && has(f.agents, "488 魔王城 4 只普通怪") && has(f.diary, "§488")
   && has(f.english, "488 demon castle")
   && has(f.catalog, '"check-488-demon-castle-normals.js"')

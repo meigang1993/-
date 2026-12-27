@@ -237,7 +237,7 @@ const countOf = name => marks.filter(m => m.name === name).length;
   const agents = fs.readFileSync(path.join(ROOT, ".ohmyagent/AGENTS.md"), "utf8");
   const catalog = fs.readFileSync(path.join(ROOT, "tools/qa-test-catalog.js"), "utf8");
   check("E1", "公告 / 开发日记 §373 / AGENTS 纪律 / QA 目录登记 373 目标线补齐",
-    (notice.match(/title: "/g) || []).length === 1 && notice.includes("window.UpdateNoticeRecent = [{ title:") && /## §373/.test(diary)
+    (notice.match(/title: "/g) || []).length === 1 && notice.includes("window.UpdateNoticeRecent = [{") && /## §373/.test(diary)
     && /373 目标线/.test(agents)
     && /"check-373-target-line-coverage\.js"/.test(catalog)
     && /"test-373-target-line-coverage-live\.js"/.test(catalog)

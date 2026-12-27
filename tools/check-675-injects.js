@@ -32,7 +32,7 @@ const injects = {
     "各造成等同于你攻击力的快乐属性伤害；", "各造成等同于你攻击力的伤害；"); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-675-user-corrections.js",', '"check-675X-user-corrections.js",'); },
-  noNotice: f => { f.notice = f.notice.replace("【新副本内容】", "【675X】"); },
+  noNotice: f => { f.notice = f.notice.replace("【新角色·达尔格力斯】", "【675X】"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

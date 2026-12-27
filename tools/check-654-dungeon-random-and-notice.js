@@ -24,9 +24,9 @@ const INJECTS = {
   noKasimEliteGroup: x => { x.enemies = x.enemies.replace(
     'four_general_kasim: window.GameDataDemonCastleKasimGroup,', ''); },
   noBadgeDate: x => { x.notice = x.notice.replace(
-    'iso: "2026-12-24", label: "2026年12月24日", badge: "2026.12.24"',
+    'iso: "2026-12-27", label: "2026年12月27日", badge: "2026.12.27"',
     'iso: "2026-12-22", label: "2026年12月22日", badge: "2026.12.22"'); },
-  noNewNoticeContent: x => { x.recent = x.recent.replace('【新副本内容】', '【654 检查与验收说明】'); },
+  noNewNoticeContent: x => { x.recent = x.recent.replace('【新角色·达尔格力斯】', '【654 检查与验收说明】'); },
   noRulesCleared: x => { x.rules = x.rules.replace('window.UpdateNoticeRules = [];',
     'window.UpdateNoticeRules = [{ title: "旧规则章节", items: ["旧条目更新内容"] }];'); },
   noCatalogRegistration: x => { x.catalog = x.catalog.replace(
@@ -52,8 +52,8 @@ ck('A2 654 修复：魔王城两领主赏金组与节点组合同源、凯西姆
   && has(f.enemies, 'four_general_kasim: window.GameDataDemonCastleKasimGroup'));
 // B 公告按键日期
 ck('B1 654 按更新日期：iso / label / badge 三处同源为 12-24，按钮仍走 latest()',
-  has(f.notice, 'iso: "2026-12-24", label: "2026年12月24日", badge: "2026.12.24"')
-  && has(f.recent, 'title: "2026年12月24日 · 今日更新"')
+  has(f.notice, 'iso: "2026-12-27", label: "2026年12月27日", badge: "2026.12.27"')
+  && has(f.recent, 'title: "2026年12月27日 · 今日更新"')
   && has(f.villa, 'window.UpdateNotice?.latest?.() || ""'));
 // C 公告条目清空 + 新副本内容
 ck('C1 654 删除所有条目更新内容：归档空、规则章节空、历史期零残留',
@@ -64,7 +64,7 @@ ck('C1 654 删除所有条目更新内容：归档空、规则章节空、历史
 ck('C2 654 新建单期单条条目且只写新副本内容（无检查/测试/验收/护栏说明）',
   (f.recent.match(/title: "/g) || []).length === 1
   && (f.recent.match(/items: \["/g) || []).length === 1
-  && has(f.recent, '【新副本内容】') && has(f.recent, '精英怪与BOSS')
+  && has(f.recent, '【新角色·达尔格力斯】') && has(f.recent, '精英怪与BOSS')
   && has(f.recent, '随机出场') && has(f.recent, '悬赏讨伐')
   && !/检查|测试|护栏|验收|REVERT|实机|推送|出包|版本戳/.test(f.recent.split('items: [')[1] || ''));
 // D 交付物与版本

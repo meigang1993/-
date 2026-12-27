@@ -55,7 +55,7 @@ if (REVERT) inject(REVERT);
 const mainCode = SRC.main.split("\n").filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join("\n");
 check("A1", "源码判据走 CardUtils.isEntityOrVirtualCard，且已不接 306 杀牌统一判据",
   mainCode.includes("isEntityOrVirtualCard?.(damageCard)")
-  && !mainCode.includes("BattleCounterattackRules")
+  && !mainCode.includes("isSingleTriggerCard") && !mainCode.includes("isTriggerCard")
   && mainCode.includes('name: "电磁反制装置"')
   && mainCode.includes('type: "skill"')
   && SRC.main.includes("407 口径"),
@@ -66,7 +66,7 @@ check("A2", "角色评价与【歼灭模式】技能 text 都写明「受到实�
   && !SRC.data.includes("仅由【杀】（实体或虚拟）触发"));
 check("A3", "公告 / AGENTS / 开发日记 / 英文契约四处 407 记忆同步，公告仍 149 行",
   (SRC.notice.match(/title: "/g) || []).length === 1
-  && SRC.notice.trimEnd().split(/\r?\n/).length === 5
+  && SRC.notice.trimEnd().split(/\r?\n/).length === 13
   && SRC.agents.includes("407 电磁反制装置口径回正")
   && SRC.agents.includes("- **306 反击类触发口径（历史口径，护栏 C1/C2/C4 依赖）**")
   && SRC.diary.includes("§407 电磁反制装置")
@@ -89,6 +89,9 @@ function buildCtx() {
   c.BattlePileStats = { reshuffle: () => {} };
   c.CardUtils = undefined;
   vm.runInContext(SRC.cards, c, { filename: "card-utils.js" });
+  // 637 起 afterDamage 先走 canJudgeOnHit（判定者存活口径），VM 装真实模块。
+  vm.runInContext(read("src/original/battle-counterattack-rules.js"), c,
+    { filename: "battle-counterattack-rules.js" });
   vm.runInContext(SRC.main, c, { filename: "machine-factory-skills.js" });
   return c;
 }

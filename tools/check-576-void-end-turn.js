@@ -11,13 +11,14 @@ const f = {
   relics: read(S + "data-demon-castle-relics.js"),
   effects: read(S + "demon-castle-card-effects.js"),
   notice: read(S + "update-notice-recent.js"),
+  html: read("publish/index.html"),
+  pkg: read("electron-entry/package.json"),
   catalog: read("tools/qa-test-catalog.js"),
   audit475: read("tools/check-475-memory-test-audit.js"),
   manifest: read("tools/publish-bundles.json"),
   agents: read(".ohmyagent/AGENTS.md"),
   diary: read("docs/开发日记.md"),
   english: read("docs/original/game-settings.md"),
-  html: read("publish/index.html"),
 };
 const INJECTS = require("./check-576-injects.js");
 if (REVERT) { if (!INJECTS[REVERT]) throw new Error("未知 REVERT=" + REVERT); INJECTS[REVERT](f); }
@@ -57,14 +58,14 @@ check("A4 battle-flow 装配顺序：battle-void-cards.js 早于 battle-end-phas
     return m.indexOf("battle-void-cards.js") >= 0
       && m.indexOf("battle-void-cards.js") < m.indexOf("battle-end-phase.js");
   } catch { return false; } })());
-check("A5 饰品描述 / 母乳生成 / 离手进消耗堆口径 / 公告内嵌【628 四项复查 / 公告清理】仍 150 行",
+check("A5 饰品描述 / 母乳生成 / 离手进消耗堆口径 / 公告内嵌【新角色·埃米尔】仍 150 行",
   has(f.relics, "回合结束时未使用的虚无牌也会被消耗")
   && has(f.effects, "void: true, suit:")
-  && has(f.notice, "window.UpdateNoticeRecent = [{ title:") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1);
+  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1);
 check("A6 同步链：catalog 3 项 / 475 计数 842 / 四处记忆 / 版本戳 579",
   ['"check-576-void-end-turn.js"', '"check-576-injects.js"',
     '"test-576-void-end-turn-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === " + require("./qa-test-catalog.js").tests.length)
+  && has(f.audit475, "C.tests.length === groupFiles.size")
   && has(f.agents, "- **576 虚无属性回合结束消耗") && has(f.diary, "## §576")
   && has(f.english, "576 void cards end-of-turn consumption (canonical)")
   && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })());

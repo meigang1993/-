@@ -237,7 +237,7 @@ catch (e) { vmErr = String(e); }
   battle.allies = [u];
   Ctx.RelicSystem.hasEquipped = origHas;
   check("D", "D3 chooseTarget / playSkillCard 把手套列为「选 cost + 点敌方」，不被自目标规则拦",
-    (src("src/original/battle-combat-targeting.js").match(/!card\.pakikiGlove && target\.uid !== actor\.uid/g) || []).length === 2);
+    (src("src/original/battle-combat-targeting.js").match(/!card\.pakikiGlove && !card\.emilTentacleTrap && target\.uid !== actor\.uid/g) || []).length === 2);
   check("D", "D4 快乐玩具不吞 _skill 饰品技能卡，转换牌离手可还原",
     /card\._skill/.test(src("src/original/tenri-pakiki-cards.js"))
     && /function revertHappyToy/.test(src("src/original/tenri-pakiki-cards.js")));

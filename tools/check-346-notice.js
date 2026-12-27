@@ -38,14 +38,14 @@ const OLD_TITLES = [
 // 反向组：只改内存里的文本，不落盘；对应断言应精确变红。
 const REPL = {
   date: [NOTICE,
-    'const latest = { iso: "2026-12-24", label: "2026年12月24日", badge: "2026.12.24" };',
+    'const latest = { iso: "2026-12-27", label: "2026年12月27日", badge: "2026.12.27" };',
     'const latest = { iso: "2026-12-11", label: "2026年12月11日", badge: "2026.12.11" };'],
   section: [RECENT,
-    'window.UpdateNoticeRecent = [{ title: "2026年12月24日 · 今日更新", items: [',
-    'window.UpdateNoticeRecent = [{ title: "2026年12月11日 · 今日更新", items: ['],
+    'window.UpdateNoticeRecent = [{ "2026年12月27日 · 今日更新", items: [',
+    'window.UpdateNoticeRecent = [{ "2026年12月11日 · 今日更新", items: ['],
   oldappend: [RECENT, "悬赏讨伐按指定目标安排对应的精英或BOSS组合。",
     "悬赏讨伐按指定目标安排对应的精英或BOSS组合。；【628X 历史条目】新内容误写进旧日期条目。"],
-  newdate: [RECENT, 'title: "2026年12月24日 · 今日更新"',
+  newdate: [RECENT, 'title: "2026年12月27日 · 今日更新"',
     'title: "2026年12月11日 · 今日更新"'],
   badge: [VILLA, "window.UpdateNotice?.latest?.() || \"\"",
     '"2026.11.23"'],
@@ -95,8 +95,8 @@ const oldSection = recentLines.slice(6).join("\n");
 const firstH3 = (html.match(/<h3>([^<]*)<\/h3>/) || [])[1] || "";
 const secondH3 = (html.match(/<h3>[^<]*<\/h3>[\s\S]*?<h3>([^<]*)<\/h3>/) || [])[1] || "";
 
-check("A1", "654 按钮徽标 / 页脚元信息统一为 2026-12-24（latest() = 2026.12.24）",
-  dateInfo.iso === "2026-12-24" && dateInfo.label === "2026年12月24日" && dateInfo.badge === "2026.12.24"
+check("A1", "654 按钮徽标 / 页脚元信息统一为 2026-12-27（latest() = 2026.12.27）",
+  dateInfo.iso === "2026-12-27" && dateInfo.label === "2026年12月27日" && dateInfo.badge === "2026.12.27"
   && U?.latest?.() === dateInfo.badge
   && U?.latestDate?.().iso === dateInfo.iso,
   { badge: U?.latest?.(), iso: U?.latestDate?.().iso });
@@ -106,32 +106,32 @@ check("A2", "公告面板页脚 datetime 与「更新至」均为最新日期",
   && !html.includes("更新至2026年11月23日"),
   { has: html.match(/<time[^>]*>[^<]*<\/time>/)?.[0] || "" });
 check("A3", "页面第一期为 654 最新条目，第二期起无日期规则说明章节已清空",
-  firstH3 === "2026年12月24日 · 今日更新" && firstH3 === newest?.title
+  firstH3 === "2026年12月27日 · 今日更新" && firstH3 === newest?.title
   && secondH3 !== "2026年12月11日 · 今日更新"
   && secondH3 !== "2026年12月7日 · 今日更新",
   { firstH3, secondH3 });
-check("A4", "最新条目只有 1 条且只写新副本内容，历史期整段清空",
-  !!newest && newest.title === "2026年12月24日 · 今日更新"
-  && newest.items.length === 1
-  && ["【新副本内容】", "魔王城", "精英怪与BOSS", "随机出场", "悬赏讨伐"]
+check("A4", "最新条目只有 4 条且只写 4 个新角色，历史期整段清空",
+  !!newest && newest.title === "2026年12月27日 · 今日更新"
+  && newest.items.length === 4
+  && ["【新角色·达尔格力斯】", "【新角色·虚龙剑】", "【新角色·切尔西】", "【新角色·埃米尔】"]
     .every(k => newest.items.join("").includes(k))
   && !/测试|护栏|验收|检查|推送|出包/.test(newest.items.join(""))
   && !second && !third,
   { title: newest?.title, n: newest?.items?.length, second: second?.title });
 check("A5", "11 个历史日期条目零残留、归档数组为空",
   OLD_TITLES.every(t => !recent.includes(`title: "${t}"`))
-  && recent.includes('title: "2026年12月24日 · 今日更新"')
+  && recent.includes('title: "2026年12月27日 · 今日更新"')
   && /window\.UpdateNoticeArchive = \[\];/.test(text("src/original/update-notice-archive.js")),
   OLD_TITLES.filter(t => recent.includes(`title: "${t}"`)));
-check("A6", "历史条目区零改动：628 清理后不含任何历史更新说明 / 旧条目文案",
-  recentLines.length === 5
+check("A6", "历史条目区零改动：691 重写后不含任何历史更新说明 / 旧条目文案",
+  recentLines.length === 13
   && !recent.includes("【628X 历史条目】")
   && !oldSection.includes("【343 修复】")
   && !recent.includes("【450 鬼舞辻无零】")
   && !recent.includes("新增可玩角色【罗曼】"),
   { lines: recentLines.length });
-check("A7", "公告 recent 5 行实内容、未超 189 行硬约束（628 清理后单一最新条目）",
-  recentLines.length === 5 && recentLines.length <= 189,
+check("A7", "公告 recent 13 行 4 条新角色、未超 189 行硬约束（691 重写后单一最新条目）",
+  recentLines.length === 13 && recentLines.length <= 189,
   recentLines.length);
 check("A8", "大厅按钮徽标仍走单一日期源 window.UpdateNotice.latest()",
   villa.includes("window.UpdateNotice?.latest?.() || \"\"")
@@ -145,19 +145,19 @@ check("A9", "公告四个数据/渲染文件在发布清单中连续且顺序不
       const prev = i ? manifest.indexOf(`"${arr[i - 1]}"`) : at;
       return at > 0 && (i === 0 || at > prev);
     }), null);
-check("A10", "文件头写明 628 清理纪律（只保留最新条目内容）",
-  recent.includes("628 起按用户指令只保留最新条目内容")
-  && recent.includes("删除公告全部条目更新内容")
-  && notice.includes("628 起只保留最新条目内容"),
+check("A10", "文件头写明 691 重写纪律（只写 4 个新角色，不写无关的）",
+  recent.includes("691 按用户指令删除旧的副本公告条目")
+  && recent.includes("历史归档与规则说明章节保持清空")
+  && notice.includes("window.UpdateNoticeRecent"),
   null);
-check("A11", "新条目日期与 latest 元信息一致（均 2026-12-24 / 2026年12月24日）",
+check("A11", "新条目日期与 latest 元信息一致（均 2026-12-27 / 2026年12月27日）",
   recent.includes(`title: "${dateInfo.label} · 今日更新"`)
   && notice.includes(`iso: "${dateInfo.iso}"`) && firstH3.includes(dateInfo.label),
   { firstH3 });
 const hall = fs.existsSync(path.join(ROOT, HALL)) ? raw(HALL) : "";
 check("A12", "发布产物 hall bundle 已含 654 新副本条目与 12月24日（构建同源）",
-  hall.includes("2026年12月24日") && hall.includes("【新副本内容】")
-  && hall.includes("2026.12.24") && !hall.includes("【450 鬼舞辻无零】"),
+  hall.includes("2026年12月27日") && hall.includes("【新角色·达尔格力斯】")
+  && hall.includes("2026.12.27") && !hall.includes("【450 鬼舞辻无零】"),
   { len: hall.length });
 const red = results.filter(x => !x.ok).map(x => x.id);
 if (REVERT) {

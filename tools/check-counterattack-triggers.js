@@ -121,7 +121,7 @@ const points = [
 for (const [id, name, file, needle, mark, legacy] of points) {
   const t = codeOnly(read(SRC + file));
   let ok = legacy
-    ? t.includes(needle) && !t.includes("BattleCounterattackRules")
+    ? t.includes(needle) && !t.includes("isSingleTriggerCard") && !t.includes("isTriggerCard")
     : t.includes("BattleCounterattackRules") && t.includes(needle);
   if (mark) ok = ok && t.includes(mark);
   if (file === "bertis-gerlot-skills.js") {
@@ -178,7 +178,7 @@ check("C3", "静态护栏 + 实机脚本都落盘且实机含 RESULT",
 const machineCode = codeOnly(read(SRC + "machine-factory-skills.js"));
 const machineData = read(SRC + "data-machine-factory-enemies.js");
 check("C5", "407：装置由实体/虚拟牌伤害触发、不接杀牌统一判据、描述与四处记忆同步",
-  !machineCode.includes("BattleCounterattackRules")
+  !machineCode.includes("isSingleTriggerCard") && !machineCode.includes("isTriggerCard")
   && machineCode.includes("isEntityOrVirtualCard?.(damageCard)")
   && machineData.includes("受到实体牌或虚拟牌伤害后")
   && (notice.match(/title: "/g) || []).length === 1

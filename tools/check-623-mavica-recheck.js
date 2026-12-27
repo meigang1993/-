@@ -65,7 +65,7 @@ check("A2 623 护甲命中口径 / 补牌上限 / 死亡目标三处挂点逐字
   && has(f.effects, "window.BattleRuntimeHelpers?.().handLimit?.(target)")
   && !has(f.effects, "const limit = window.BattleRuntimeHelpers?.handLimit?.(b, target)")
   && has(f.targeting, "&& (u.hp > 0 || (!!card?.flowerElixir")
-  && has(f.targeting, "card?.allyTarget && !card.flowerElixir && !card.supportChoice"));
+  && has(f.targeting, "card?.allyTarget"));
 check("A3 VM 真实模块：milkPair 单一真相源 / 护甲全额吸收削上限 / 花妖秘药按 handLimit=6 补牌",
   (() => { try {
     const ctx = { console, window: { window: null } };

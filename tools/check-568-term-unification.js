@@ -70,6 +70,8 @@ const WHITELIST = new Set([
   "tools/check-571-demon-castle-elite.js", "tools/check-571-injects.js",
   // 591 领主双术语判据字面与注入表同样含旧称（仅判据，不是玩家可见文案）。
   "tools/check-591-demon-castle-boss.js", "tools/check-591-injects.js",
+  // 688 属性重分配护栏与注入表含旧称字面（仅判据/历史回执，不是玩家可见文案）。
+  "tools/check-688-character-balance.js", "tools/check-688-injects.js",
 ]);
 function scanRepo() {
   const out = [];
