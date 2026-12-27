@@ -10,19 +10,24 @@ window.EnemySkills = (() => {
     target.statuses ||= [];
     if (!target.statuses.includes(status)) target.statuses.push(status);
   };
-  const drawJudge = (battle, actor, skill, successOf) => {
-    window.BattlePileStats?.reshuffle(actor);
-    const card = actor.deck.pop() || { suit: "♠", name: "判定" };
-    const success = successOf(card);
-    const id = window.GameRandom.id("jg");
-    window.BattleSystem?.holdVisual?.(actor);
-    if (!card._pendingDraw) actor.discard.push(card);
-    const event = {
-      type: "judgement", id, skill, suit: card.suit, name: card.name, card,
-      discardTo: actor.discard, success, color: black(card) ? "black" : "red", uid: actor.uid,
+  const drawJudge = (battle, actor, skill, successOf, resume) => {
+    const state = window.state?.battle === battle ? window.state : { battle };
+    const I = window.EmilFateEyeIntercept;
+    const run = forced => {
+      if (!forced) window.BattlePileStats?.reshuffle(actor);
+      const card = forced || actor.deck.pop() || { suit: "♠", name: "判定" };
+      const success = successOf(card);
+      const id = window.GameRandom.id("jg");
+      if (!forced) window.BattleSystem?.holdVisual?.(actor);
+      if (!forced && !card._pendingDraw) actor.discard.push(card);
+      const event = {
+        type: "judgement", id, skill, suit: card.suit, name: card.name, card,
+        discardTo: actor.discard, success, color: black(card) ? "black" : "red", uid: actor.uid,
+      };
+      battle.animQueue?.push(event);
+      return { card, success, event };
     };
-    battle.animQueue?.push(event);
-    return { card, success, event };
+    return I?.guardDraw ? I.guardDraw(state, actor, skill, resume, run) : run(null);
   };
   const discardOne = unit => {
     const index = unit.hand.findIndex(card => !card._pendingDraw);

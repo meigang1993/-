@@ -29,17 +29,8 @@ window.MannySkills = (() => {
     window.MannyGunSkinFX?.armory?.(state, actor, weapons[i].id);
     window.BattleLog.add(state, `${actor.name} 激活重火器：${weapons[i].name}。`);
   }
-  function barrett(state, actor) {
-    if (actor.usedBarrett) return;
-    actor.usedBarrett = true;
-    window.BattleLines?.skill(state, actor, "巴特雷");
-    window.MannyGunSkinFX?.barrettJudge?.(state, actor);
-    window.BattlePileStats?.reshuffle(actor);
-    const card = actor.deck.pop() || { suit: "♠", name: "判定" };
-    actor.discard.push(card); actor.mannyBarrettSuit = card.suit;
-    state.battle.animQueue?.push({ type: "judgement", id: `mb${Date.now()}`, skill: "巴特雷", suit: card.suit, name: card.name, card, discardTo: actor.discard, success: true });
-    window.BattleLog.add(state, `${actor.name} 架起巴特雷，记录花色${card.suit}。`);
-  }
+  // 695 安全拆分：判定与改判挂起下沉到 manny-barrett-judge.js。
+  function barrett(state, actor) { return window.MannyBarrettJudge?.run?.(state, actor); }
   function beforeSlash(state, actor, target, card) {
     if (actor?.ref !== "manny") return;
     const single = singleSlash(card), weapon = activeWeapon(actor)?.id;

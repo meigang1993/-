@@ -13,7 +13,11 @@ window.BattlePreparePrompts = (api) => {
   // finishTurn 进入弃牌 / 结束阶段，否则进正常出牌阶段。
   // 【兽女王之命】的发动与放弃、以及榨取 / 模仿 / 神速的跳过共用这一段，
   // 避免两三条恢复路径各自把 phase 改成 4 绕过 skipPlayPhase。
-  async function finishPrepare(state, unit, onStep, current) {
+  // 697：BattleSystem.finishDrawPhase 的公开调用方（神影手摸牌阶段按钮、
+  // ChelseaSkills.finish 完成按钮）只传 (state, unit, onStep)；给 current 一个
+  // 保守默认值，避免 !current() 抛 "r is not a function" 触发战斗恢复提示。
+  // 内部仍由 state.battle.locked / activeUid 守卫收口，挂起态不会被误放行。
+  async function finishPrepare(state, unit, onStep, current = () => true) {
     window.ChelseaDrawPhase?.settle?.(state, unit);  // 687：摸牌阶段决策统一落地后重入回合开始。
     continueStartPhase(state, unit);
     if (onStep) onStep();
@@ -148,25 +152,10 @@ window.BattlePreparePrompts = (api) => {
 
   function resolveJudgement(unit, state) { (unit.statuses || []).filter(s => /诅咒|延时|拼花失败/.test(s)).forEach(s => record(state, `${unit.name} 判定${s}。`)); if (window.BattleStatusCards?.judgement) window.BattleStatusCards.judgement(state, unit);
     else window.UnderwaterTrainSkills?.judgement?.(state, unit); }
-  function queueRecklessPrompt(state, unit) { state.battle.recklessPrompt = { uid: unit.uid, selectedIndex: 0 }; state.battle.locked = true; record(state, `${unit.name} 可以打出无谋冲拳。`); }
-  function autoReckless(state, unit, b) {
-    const card = unit.hand.find(c => c.reckless && !c._pendingDraw);
-    unit.recklessPromptDone = true;
-    if (card) triggerReckless(state, unit, card, b);
-  }
-  function triggerReckless(state, unit, card, b) {
-    if (!b || !card?.reckless || !unit.hand.includes(card)) return false; const targets = (unit.side === "enemy" ? b.allies : b.enemies).filter(u => u.hp > 0); if (!targets.length) return false;
-    const visualHandBefore = window.BattleCards.visibleHandCount(unit);
-    unit.hand.splice(unit.hand.indexOf(card), 1); window.BattleCards.put(b, unit, card, "discard", { skipAnim: true }); const target = window.GameRandom.sample(targets, state), amount = tempAttack(unit);
-    window.BattleCards.queueResponse(b, unit,
-      { type: "response", id: window.GameRandom.id("reckless"), uid: unit.uid, side: unit.side, card },
-      visualHandBefore);
-    window.NonokaLokiSkills?.afterCardResponded?.(state, unit, target, card, window.BattleSystem);
-    // 无谋冲拳按牌面是「打出」，属响应牌，打出后触发持有者手牌区的地雷。
-    window.BattleStatusCards?.triggerLandmine?.(state, unit);
-    if (unit.hp <= 0) { combat.checkEnd(state); return true; }
-    record(state, `${unit.name} 打出无谋冲拳，冲向${target.name}。`); combat.damage(state, target, amount, "无谋冲拳", unit, { ...card, type: "skill", ignoreResponse: true }); combat.checkEnd(state); return true;
-  }
+  // 697 安全拆分：三个执行块下沉到 battle-prepare-reckless-core.js，同名解构
+  // 保持 resolveReckless / return 等调用点逐字不变。
+  const { queueRecklessPrompt, autoReckless, triggerReckless } =
+    window.BattlePrepareRecklessCore({ record, tempAttack, combat });
   async function resolveReckless(state, useCard, index = 0, onStep) {
     const current = actionGuard(state), b = state.battle, p = b?.recklessPrompt, unit = p && allUnits(b).find(u => u.uid === p.uid);
     if (!p || !unit) return false;
@@ -184,5 +173,10 @@ window.BattlePreparePrompts = (api) => {
     await finishPrepare(state, unit, onStep, current);
     return true;
   }
-  return { skipExtract, resolveQueenDecree, resolveReckless, triggerReckless, resolveJudgement, queueRecklessPrompt, autoReckless };
+  // 697：finishPrepare 必须导出。BattleTurnStart.finishDrawPhase 取的是它，
+  // BattleSystem.finishDrawPhase 再经 BattleTurnFlow / BattleTurnPreparation 转发；
+  // 此前漏导出使整条链为 undefined，【怪盗神影手】摸牌阶段「发动 / 跳过」
+  // 决策写进挂起态后无人收口（?.() 静默跳过），b.locked 永久卡死。
+  return { skipExtract, resolveQueenDecree, resolveReckless, triggerReckless,
+    resolveJudgement, queueRecklessPrompt, autoReckless, finishPrepare };
 };

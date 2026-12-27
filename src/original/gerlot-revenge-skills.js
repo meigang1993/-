@@ -35,7 +35,9 @@ window.GerlotRevengeSkills = ({ stat, virtualCard, alive, line, isKill, headshot
     // ♠杀 + ♠判定牌却显示「失败」（按原牌♥判），成败显示与杀牌颜色不同步。
     // 虚拟杀没有花色时回退原牌花色；仍无花色则事件标 killSuit=null，弹窗明示。
     const killSuit = card?.suit || root?.suit || null;
-    const judge = drawJudge(state, actor);
+    const judge = drawJudge(state, actor,
+      () => queueHeadshot(state, actor, target, amount, source, card, resume));
+    if (!judge) return true;  // 命运邪眼挂起中，等 pick 续跑
     const success = !!judge?.suit && !!killSuit && sameColor(judge.suit, killSuit);
     // 「成功」的唯一含义就是本次伤害 ×2，日志/弹窗/结算三处共用同一 multiplier。
     const multiplier = success ? 2 : 1;
@@ -64,11 +66,17 @@ window.GerlotRevengeSkills = ({ stat, virtualCard, alive, line, isKill, headshot
     if (actor?.ref !== "gerlot" || !isKill(card)) return amount;
     return amount * (headshotCard(card)?.headshotMultiplier || 1);
   }
-  function drawJudge(state, unit) {
-    window.BattlePileStats?.reshuffle(unit, cards => window.GameRandom.shuffle(cards, state));
-    const card = unit.deck.pop() || { suit: "?", name: "无牌" };
-    if (card.suit !== "?" && !card._pendingDraw) unit.discard.push(card);
-    return card;
+  function drawJudge(state, unit, resume = null) {
+    const I = window.EmilFateEyeIntercept;
+    const run = forced => {
+      if (!forced) window.BattlePileStats?.reshuffle(unit,
+        cards => window.GameRandom.shuffle(cards, state));
+      const card = forced || unit.deck.pop() || { suit: "?", name: "无牌" };
+      if (!forced && card.suit !== "?" && !card._pendingDraw) unit.discard.push(card);
+      return card;
+    };
+    return I?.guardDraw
+      ? I.guardDraw(state, unit, "爆头一击", resume, run) : run(null);
   }
   const sameColor = (a, b) => !!a && !!b && (["♥", "♦"].includes(a) === ["♥", "♦"].includes(b));
 

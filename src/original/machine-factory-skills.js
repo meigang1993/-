@@ -107,7 +107,11 @@ window.MachineFactorySkills = deps => {
     // 台词名不是技能本体 / 饰品 / 技能卡定义，cast 的 hasSkill 守卫会拒绝，
     // 也没有技能卡 / 虚拟牌可走 record；按 373 同款 mark 补指向伤害来源的线。
     window.BattleTargetLine?.mark?.(state, target, actor, "电磁反制装置");
-    const { card, success } = drawJudge(state.battle, target, "电磁反制装置", black);
+    // 698：台词 / 目标线前置只跑一次，改判挂起后 step 从本张判定重入。
+    const step = () => {
+    const judged = drawJudge(state.battle, target, "电磁反制装置", black, step);
+    if (!judged) return;  // 命运邪眼挂起中，等 pick 续跑
+    const { card, success } = judged;
     window.BattleLog.add(state, `${target.name} 电磁反制判定：${card.suit}${card.name}，${success ? "反制成功" : "未触发"}。`);
     if (success) {
       damage?.(state, actor, 3 + stat(target, "attack"), "电磁反制装置", target, {
@@ -118,6 +122,8 @@ window.MachineFactorySkills = deps => {
         shock: true,
       });
     }
+    };
+    step();
   }
   function endTurn(unit) {
     if (unit.ai === "mechanical_bull_king") unit.hammerUsed = false;

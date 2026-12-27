@@ -1,11 +1,8 @@
 window.BattleEffectHandlers = (() => {
   const U = window.BattleEffectUtils;
-  const {
-    center, hideLine, nextFrame, publicZone, setLine, targetArt,
-    unitEl, unitArt, handSpot, wait,
-  } = U;
-  if (!window.BattleEffectTargetLine)
-    throw new Error("[battle-effect-handlers] 子模块未装配：battle-effect-target-line.js 必须先加载");
+  const { center, hideLine, nextFrame, publicZone, setLine, targetArt,
+    unitEl, unitArt, handSpot, wait } = U;
+  if (!window.BattleEffectTargetLine) throw new Error("[battle-effect-handlers] 子模块未装配：battle-effect-target-line.js 必须先加载");
   const cards = window.BattleEffectCards(U);
   const motion = window.BattleEffectCardMotion(U);
   const targetLineFx = window.BattleEffectTargetLine(U);
@@ -21,12 +18,15 @@ window.BattleEffectHandlers = (() => {
     if (state.battle?.lastClash?.id === evt.id) state.battle.lastClash = null; renderStep();
   }
   async function judgement(state, evt, renderStep, active = () => true) {
+    // 698 替换演出：延迟入队的判定事件由改判牌名单补打标记，与 guardDraw 同源。
+    if (window.EmilFateEyeIntercept?.isReplacement?.(state, evt.card)) evt.fateEyeReplace = true;
     state.battle.judgement = evt; renderStep();
     // 328：中性判定没有成败，不再播成功/失败音效（黑色被标成失败会误导）。
     if (!window.CardUtils?.isNeutralJudgement?.(evt)) BattleFX.judgeResult(evt.success);
     await wait(JUDGEMENT_WAIT_MS);
     if (!active()) return;
-    if (evt.discardTo && evt.card && !evt.discardTo.includes(evt.card)) evt.discardTo.push(evt.card);
+    // 697：改判牌已由 put 归堆，commit 不得再推入判定者弃牌堆（跨阵营会一牌两堆）。
+    if (evt.discardTo && evt.card && !evt.discardTo.includes(evt.card) && !window.EmilFateEyeIntercept?.isReplacement?.(state, evt.card)) evt.discardTo.push(evt.card);
     evt.commit?.();
     if (state.battle?.judgement?.id === evt.id) state.battle.judgement = null; const fatal = applyDeferredDeath(state, evt.uid); renderStep(); if (fatal) await wait(DEATH_ANIM_MS);
   }

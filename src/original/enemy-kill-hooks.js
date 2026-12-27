@@ -74,7 +74,10 @@ window.EnemyKillHooks = ({ black, hasSkill, drawJudge }) => {
   function minotaurDefense(state, target, card) {
     if (target.ai !== "minotaur") return;
     window.BattleLines?.skill(state, target, "铁甲红怒");
-    const result = drawJudge(state.battle, target, "铁甲红怒·铁甲", black);
+    // 698：台词前置只跑一次，改判挂起后 step 从本张判定重入。
+    const step = () => {
+    const result = drawJudge(state.battle, target, "铁甲红怒·铁甲", black, step);
+    if (!result) return;  // 命运邪眼挂起中，等 pick 续跑
     prioritizeGroupJudgement(state, card, result);
     window.BattleLog.add(state,
       `${target.name} 铁甲判定：${result.card.suit}${result.card.name}，${result.success ? "防止本次杀造成的伤害" : "未触发"}。`);
@@ -85,18 +88,24 @@ window.EnemyKillHooks = ({ black, hasSkill, drawJudge }) => {
     card._minotaurPreventUids = prevented;
     if (!card.ignoreResponse) card._tempIgnoreResponse = true;
     card.ignoreResponse = true;
+    };
+    step();
   }
 
   function minotaurRage(state, actor, card) {
     if (actor.ai !== "minotaur") return;
     window.BattleLines?.skill(state, actor, "铁甲红怒");
-    const result = drawJudge(state.battle, actor, "铁甲红怒·红怒", item => !black(item));
+    const step = () => {
+    const result = drawJudge(state.battle, actor, "铁甲红怒·红怒", item => !black(item), step);
+    if (!result) return;  // 命运邪眼挂起中，等 pick 续跑
     prioritizeGroupJudgement(state, card, result);
     window.BattleLog.add(state,
       `${actor.name} 红怒判定：${result.card.suit}${result.card.name}，${result.success ? "本次杀不可被闪抵消" : "未触发"}。`);
     if (!result.success) return;
     if (!card.ignoreResponse) card._tempIgnoreResponse = true;
     card.ignoreResponse = true;
+    };
+    step();
   }
 
   function prepareGroupKillTarget(state, actor, target, card) {
@@ -123,20 +132,35 @@ window.EnemyKillHooks = ({ black, hasSkill, drawJudge }) => {
       window.BattleLog.add(state, `${actor.name} 触发心眼拔刀术，${target.name}无法响应本次杀。`);
     }
     if (!window.CardUtils?.isSingleKill?.(card)) return;
-    let red = 0;
-    while (true) {
-      const result = drawJudge(state.battle, actor, "红缨连鬼斩", item => !black(item));
+    chiyoJudgeLoop(state, actor, target, card);
+  }
+  // 698：连续判定每张判定牌生效前都询问命运邪眼（改判 / 不发动都能触发
+  // 下一张的弹窗）。循环状态外置到战斗级瞬态，挂起时 step 闭包被拦截层保存，
+  // pick 后从「本张判定」重入，不重跑 chiyoSlash 前置段（697 口径），
+  // 也不丢之前已累积的连击数。落盘由 store-compact 清瞬态键。
+  function chiyoJudgeLoop(state, actor, target, card) {
+    const b = state.battle;
+    const ctx = b._chiyoJudgeCtx || (b._chiyoJudgeCtx = { red: 0 });
+    const finish = () => {
+      const red = ctx.red;
+      delete b._chiyoJudgeCtx;
+      if (!red) return;
+      // 不再把整张【杀】重复结算 X+1 次（目标一死剩余次数就白费），
+      // 改为记录额外虚拟杀张数，由 ChiyoChainSkills 在原牌结算后逐张发动。
+      card._chiyoExtra = red;
+      window.BattleLines?.skill(state, actor, "红缨连鬼斩");
+      window.BattleLog.add(state, `${actor.name} 本次杀将额外使用${red}张虚拟【杀（普攻）】。`);
+    };
+    const step = () => {
+      const result = drawJudge(state.battle, actor, "红缨连鬼斩", item => !black(item), step);
+      if (!result) return;  // 命运邪眼挂起中，等 pick 重入本张判定
       window.BattleLog.add(state,
         `${actor.name} 红缨连鬼斩判定：${result.card.suit}${result.card.name}，${result.success ? "继续" : "停止"}。`);
-      if (!result.success) break;
-      red += 1;
-    }
-    if (!red) return;
-    // 不再把整张【杀】重复结算 X+1 次（目标一死剩余次数就白费），
-    // 改为记录额外虚拟杀张数，由 ChiyoChainSkills 在原牌结算后逐张发动并允许转移目标。
-    card._chiyoExtra = red;
-    window.BattleLines?.skill(state, actor, "红缨连鬼斩");
-    window.BattleLog.add(state, `${actor.name} 本次杀将额外使用${red}张虚拟【杀（普攻）】。`);
+      if (!result.success) { finish(); return; }
+      ctx.red += 1;
+      step();  // 下一张判定：再次询问
+    };
+    step();
   }
 
   return { beforeKillUsed, beforeKillTargeted, prepareGroupKillTarget };

@@ -54,7 +54,10 @@ window.GameStoreCompact = (() => {
   const transientStateKeys = [
     "selectedCardIndex", "selectedCostCardIndex", "selectedSkillCard",
     "selectedBagIndexes", "pendingTargetUid", "comboPartnerUid", "discardPick",
-    "noaCharmDiscard", "handReveal", "chelseaPhantomHand", "chelseaPhantomChoice", "mannyArmoryPicker", "guyAxePicker", "wendyTutorPicker",
+    "noaCharmDiscard", "handReveal", "chelseaPhantomHand", "chelseaPhantomChoice",
+    // 693【命运邪眼】改判挂起：落盘必须清掉，否则读档拿到 status 牌副本，
+    // pick 的 unit.hand.includes(p.status) 会失效并 cancel，本次判定整段丢失。
+    "fateEyePrompt", "mannyArmoryPicker", "guyAxePicker", "wendyTutorPicker",
     "ailengDrillPicker", "catherineStealPicker", "cadicisResponsibility",
     "mieryulaBloodthirstPicker", "romanRagePicker", "cadicisResponsibilityResume",
     "manualDodge", "manualDodgeResume", "manualCounter", "counterTrigger",
@@ -80,9 +83,19 @@ window.GameStoreCompact = (() => {
     "chiyoChain",
     // 【终极刀魔】挂起的虚拟杀链：同连鬼斩口径，只在该回合内有效。
     "noaUltimateChain",
+    // 695【命运邪眼】改判挂起期的瞬态标记：闭包引用与改判牌不得落盘，
+    // 与 fateEyePrompt 一起清掉（693 挂起态纪律）。
+    "_fateEyeForced", "_fateEyePassAll",
+    // 696 挂起期排队补跑的判定链（函数引用，绝不落盘）。
+    "_fateEyePendingResumes", "_fateEyeReplacementUids",
+    // 698 连续判定链挂起时的循环状态（函数/牌对象引用，绝不落盘）。
+    "_chiyoJudgeCtx", "_shadowDanceCtx",
   ];
   function stripBattleTransientCards(battle) {
     if (!battle || typeof battle !== "object") return battle;
+    // 695：改判挂起态落盘时整键清掉，必须同步释放 b.locked，否则读档后
+    // 界面被锁死、判定链也不会补跑（693 同类纪律的收口）。
+    const eyePrompt = battle.fateEyePrompt;
     transientArrayKeys.forEach(key => {
       if (Array.isArray(battle[key])) battle[key] = [];
     });
@@ -93,6 +106,7 @@ window.GameStoreCompact = (() => {
     });
     battle.animQueue = [];
     battle.shownPlayed = [];
+    if (eyePrompt) battle.locked = false;
     return battle;
   }
   function compactCharacter(c) {

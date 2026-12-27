@@ -29,7 +29,10 @@ window.TenriPakikiCombat = (() => {
     }
     // 施加者被时停：本次判定不结算、不播台词、不画线，标记留到下回合再判。
     if (stopped(pakiki)) return;
-    const judge = window.BattleStatusCardTriggers?.drawJudge?.(state, unit, "梦", red);
+    // 698：前置的敏感递减 / 梦标记检查只跑一次；改判挂起后 step 从本张
+    // 判定重入，不重跑 prepare（否则 pakikiSensitive 会被多减一次）。
+    const step = () => {
+    const judge = window.BattleStatusCardTriggers?.drawJudge?.(state, unit, "梦", red, step);
     if (!judge) return;
     const isRed = red(judge.card);
     if (isRed) {
@@ -52,6 +55,8 @@ window.TenriPakikiCombat = (() => {
       delete unit.pakikiDream;
       unmark(unit, "梦");
     }
+    };
+    step();
   }
 
   // 326：把「这张牌是否会被梦无效化」抽成单一真相源。

@@ -126,7 +126,12 @@ window.DemonCastleKasimSkills = (() => {
     const direct = api.directDamage || window.BattleSystem?.directDamage;
     const draw = api.draw || window.BattleSystem?.draw;
     elegies.forEach(kasim => {
-      const { card: judged } = drawJudge(state, kasim, "人鱼悲歌");
+      // 698：逐个 kasim 的判定抽成无前置 step，改判挂起后从「本张判定」
+      // 重入，不会重跑整条 mermaidElegy 把已处理的凯西姆再判一次。
+      const step = () => {
+      const result = drawJudge(state, kasim, "人鱼悲歌", step);
+      if (!result) return;  // 命运邪眼挂起中，等 pick 续跑
+      const { card: judged } = result;
       const suit = judged?.suit;
       line(state, kasim, "人鱼悲歌", target);
       log(state, `${kasim.name} 发动人鱼悲歌，判定${suit || "?"}${judged?.name || "无牌"}。`);
@@ -153,6 +158,8 @@ window.DemonCastleKasimSkills = (() => {
           log(state, `♠黑桃：${kasim.name}对${actor.name}造成${hit}点攻击力与魔力复合伤害。`);
         } else log(state, `♠黑桃：伤害来源${actor?.name || "目标"}已阵亡，复合伤害无效。`);
       }
+      };
+      step();
     });
     return true;
   }

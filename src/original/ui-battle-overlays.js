@@ -35,7 +35,12 @@ window.GameUIBattleOverlays = U => {
     const compare = result.killSuit !== undefined
       ? `<div class="judge-color-compare">杀牌 ${U.esc(result.killSuit || "无花色")} · 判定 ${U.esc(result.suit || "?")} · ${result.success ? "同色" : "异色"}</div>`
       : "";
-    return `<div class="judgement-popup ${tone}"><b>${U.esc(result.skill)}${outcome}</b><div class="judge-card-wrap">${U.card(card, false)}</div>${compare}</div>`;
+    // 698【命运邪眼】替换演出：改判产生的判定事件带 fateEyeReplace，弹窗里
+    // 先显示原判定牌牌背（::before），埃米尔打出的牌从手牌方向飞入把牌背
+    // 换掉，再显现最终判定牌。纯视觉层，不改判定牌数据与结算时序。
+    const replacing = !!result.fateEyeReplace;
+    const fly = replacing ? `<div class="judge-replace-fly">${U.card(card, false)}</div>` : "";
+    return `<div class="judgement-popup ${tone}${replacing ? " fate-eye-replace" : ""}"><b>${U.esc(result.skill)}${outcome}</b><div class="judge-card-wrap">${U.card(card, false)}${fly}</div>${compare}</div>`;
   }
 
   function dice(battle) {

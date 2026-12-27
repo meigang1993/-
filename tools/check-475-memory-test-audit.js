@@ -159,11 +159,15 @@ const standaloneNames = [...standaloneBlock.matchAll(/"([\w.-]+\.js)"/g)].map(m 
 // 677 三位新角色与解锁事件：登记 3 项（2 check + 1 live），计数 1007→1010、lives 753→754。
 // 678 解锁流程/管家手册/羁绊任务：登记 3 项（2 check + 1 live），计数 1010→1013、lives 754→755。
 // 685 无限搬运 × 迅猛龙姬非先手：登记 1 项（1 live），计数 1023→1024、lives 761→762；
-// 计数与 catalog.tests.length / tools/test-*.js 现数精确同源（663 E2 / 494 A6 动态校验）。
+// 693 起 catalog.tests.length / tools/test-*.js 现数改为动态同源（663 E2 / 494 A6 动态校验）。
+// 686~693 各轮登记：埃米尔三角色、卡图、文案、公告、特殊立绘与 693 挂起态清单等。
 // 非 standalone 数量改成 lives 与 standaloneNames 动态同源，不再写死时点值。
-check("C1 catalog.validate 通过 / 1024 tests / standalone 恰为 10 个 scenes fixture / 762 lives",
-  validateOK && C.tests.length === 1024
-  && dangling.length === 0 && lives.length === 762
+// 693：删除 685 时点的 1024 tests / 762 lives 硬编码，改为与磁盘 tools 目录、
+// catalog.tests 与 standalone 清单动态同源（663 E2 / 494 A6 同纪律）。
+check("C1 catalog.validate 通过 / catalog 与磁盘 tools 动态同源 / standalone 恰为 10 个 scenes fixture",
+  validateOK && C.tests.length === groupFiles.size && C.tests.length >= 1024
+  && dangling.length === 0
+  && lives.length === C.tests.filter(t => t.file.startsWith("test-")).length + standaloneNames.length
   && unregisteredLives.length === scenes.length && scenes.length === 10 && fixtureOK
   && standaloneNames.length === 10
   && standaloneNames.slice().sort().join() === scenes.slice().sort().join()

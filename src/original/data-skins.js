@@ -78,6 +78,8 @@ window.GameSkinData = (() => {
     { id: "chelsea_default", charId: "chelsea", name: "默认", quality: "default", price: 0, art: "./assets/new-portraits/chelsea.f72d1014.webp", desc: "切尔西的初始外观。", initial: true },
     { id: "chelsea_level_10_special", charId: "chelsea", name: "特殊立绘", quality: "special", price: 0, unlockLevel: 10, specialIllustration: true, art: "./assets/generated/chelsea-special.66ffc6b9.webp", desc: "切尔西达到10级后自动解锁，可作为正式战斗立绘装备。" },
     { id: "roman_level_10_special", charId: "roman", name: "特殊立绘", quality: "special", price: 0, unlockLevel: 10, specialIllustration: true, art: "./assets/new-portraits/roman-special.41cbc31d.webp", desc: "罗曼的特殊立绘。" },
+    { id: "emil_default", charId: "emil", name: "默认", quality: "default", price: 0, art: "./assets/new-portraits/emil.82f0f6c1.webp", desc: "埃米尔的初始外观。", initial: true },
+    { id: "emil_level_10_special", charId: "emil", name: "特殊立绘", quality: "special", price: 0, unlockLevel: 10, specialIllustration: true, art: "./assets/generated/emil-special.cbc7a210.webp", desc: "埃米尔达到10级后自动解锁，可作为正式战斗立绘装备。" },
   ];
   return { quality, skins };
 })();

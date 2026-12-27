@@ -5,17 +5,25 @@ window.BattleStatusCardTriggers = (() => {
   const black = card => ["♠", "♣"].includes(card?.suit);
   const red = card => ["♥", "♦"].includes(card?.suit);
 
-  function drawJudge(state, unit, skill, successOf) {
-    window.BattlePileStats?.reshuffle(unit);
-    const card = unit.deck.pop() || { suit: "♠", name: "判定" };
-    const success = successOf(card);
-    if (!card._pendingDraw) unit.discard.push(card);
-    state.battle.animQueue?.push({
-      type: "judgement", id: window.GameRandom.id("sc"), skill,
-      suit: card.suit, name: card.name, card, discardTo: unit.discard,
-      success, color: black(card) ? "black" : "red", uid: unit.uid,
-    });
-    return { card, success };
+  // 695 全库判定单一真相源：状态牌 / 判定类技能 / 觉醒技内含判定 / 饰品判定牌
+  // 都从这里揭牌。第 5 参 resume 是「挂起改判后重跑整条链」的闭包；返回 null
+  // 表示命运邪眼已挂起，调用方必须立即 return（不结算、不写战报）。
+  function drawJudge(state, unit, skill, successOf, resume) {
+    const b = state?.battle, I = window.EmilFateEyeIntercept;
+    const run = forced => {
+      if (!forced) window.BattlePileStats?.reshuffle(unit);
+      const card = forced || unit.deck.pop() || { suit: "♠", name: "判定" };
+      const success = successOf(card);
+      if (!forced && !card._pendingDraw) unit.discard.push(card);
+      const event = {
+        type: "judgement", id: window.GameRandom.id("sc"), skill,
+        suit: card.suit, name: card.name, card, discardTo: unit.discard,
+        success, color: black(card) ? "black" : "red", uid: unit.uid,
+      };
+      b?.animQueue?.push(event);
+      return { card, success, event };
+    };
+    return I?.guardDraw ? I.guardDraw(state, unit, skill, resume, run) : run(null);
   }
 
   function judgeOfKey(key) {
@@ -57,8 +65,10 @@ window.BattleStatusCardTriggers = (() => {
       if (!["stun", "seal", "paralysis", "confusion", "freeze"].includes(key)) continue;
       // 686【命运邪眼】：判定牌生效前可打出一张手牌替换之（不含补充说明）。
       if (window.EmilFateEye?.offer?.(state, unit, status, key)) return;
-      const { card, success } = drawJudge(state, unit, status.name, judgeOfKey(key));
-      settleJudge(state, unit, status, card, success);
+      const judged = drawJudge(state, unit, status.name, judgeOfKey(key),
+        () => judgement(state, unit));
+      if (!judged) return;  // 命运邪眼挂起中，等 pick 续跑
+      settleJudge(state, unit, status, judged.card, judged.success);
     }
   }
 

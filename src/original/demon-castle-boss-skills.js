@@ -83,7 +83,7 @@ window.DemonCastleBossSkills = (() => {
     if (!card?.magicEye || !isEin(actor) || stopped(actor)
         || !has(actor, "回归魔眼") || actor.usedMagicEye) return false;
     const judge = window.BattleStatusCardTriggers?.drawJudge?.(
-      state, actor, "回归魔眼", () => true);
+      state, actor, "回归魔眼", () => true, () => useMagicEye(state, actor, card));
     // 594 严格复查：判定牌没有花色时不能白耗一次限一次机会、写「记录花色 undefined」。
     if (!judge?.card?.suit) return false;
     actor.usedMagicEye = true;

@@ -7,6 +7,8 @@ async function resolveChelseaPhantom(targetUid) {
   if (!prompt || !targetUid || battle.selectedCardIndex != null
     || battle.selectedSkillCard) return false;
   const ok = window.ChelseaSkills?.takeFrom?.(actionState, targetUid);
-  if (ok) persist({ battleOperation: true });
+  // 697：点敌人后 openPick 只写 b.handReveal / targetUid，必须重绘一次，
+  // 否则手牌展示弹窗与「已指定目标」提示都不出现，玩家无法选牌（真实点击链复现）。
+  if (ok) { render(); persist({ battleOperation: true }); }
   return !!ok;
 }

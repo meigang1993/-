@@ -34,7 +34,9 @@ const REPL = {
     "- 328 复查：", "- 327 复查（重复行，328 缺失）："],
   settings: ["docs/original/game-settings.md",
     "## 328 judgement neutral contract", "## 327 judgement neutral contract"],
-  notice: ["src/original/update-notice-recent.js", "【328 调整】", "【327 调整补充】"],
+  // 691 公告重写后旧锚点已删：破坏最新条目声明使 C1 打红。
+  notice: ["src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{",
+    "window.UpdateNoticeLegacy = [{"],
   agents: [".ohmyagent/AGENTS.md",
     "- **328 判定结果口径", "- **327 判定结果口径"],
   catalog: ["tools/qa-test-catalog.js",
@@ -76,7 +78,7 @@ const check = (g, n, ok, d) => results.push({ g, n, ok: !!ok, d });
     /const neutral = !!window\.CardUtils\?\.isNeutralJudgement\?\.\(result\)/.test(ui)
     && /const outcome = neutral \? "" :/.test(ui)
     && /const tone = neutral \? "neutral" : result\.success \? "success" : "fail"/.test(ui)
-    && /<div class="judgement-popup \$\{tone\}">/.test(ui));
+    && /<div class="judgement-popup \$\{tone\}\$\{replacing \? " fate-eye-replace" : ""\}">/.test(ui));
   check("A", "A3 判定 handler：中性事件不播 BattleFX.judgeResult 成败音",
     /if \(!window\.CardUtils\?\.isNeutralJudgement\?\.\(evt\)\) BattleFX\.judgeResult\(evt\.success\)/.test(h));
   check("A", "A4 鬼牌狂欢事件显式标注 neutral: true；CSS 有 .judgement-popup.neutral 中性样式",
@@ -126,7 +128,8 @@ const check = (g, n, ok, d) => results.push({ g, n, ok: !!ok, d });
   check("C", "C1 328 口径写入 docs/05 / docs/12 / 英文契约 / 公告（仍 149 行）/ AGENTS / 开发日记",
     /- 328 口径：/.test(d05) && /- 328 复查：/.test(d12)
     && /## 328 judgement neutral contract/.test(settings)
-    && (notice.match(/title: "/g) || []).length === 1 && notice.includes("window.UpdateNoticeRecent = [{ title:")
+    // 691 公告重写后声明跨行：只核「单一最新条目」语义。
+    && /window\.UpdateNoticeRecent\s*=\s*\[/.test(notice)
     && (notice.match(/title: "/g) || []).length === 1
     && /- \*\*328 判定结果口径/.test(agents) && /## §328/.test(diary));
   check("C", "C2 QA 目录登记 328 护栏与实机",

@@ -5,13 +5,18 @@ window.UnderwaterTrainSkills = (() => {
   const singleSlash = c => window.CardUtils.isSingleKill(c);
   const visible = u => (u?.hand || []).filter(c => !c._pendingDraw);
   const stat = (u, k) => (u.stats?.[k] || 0) + (k === "attack" ? (u.tempAttack || 0) : k === "magic" ? (u.tempMagic || 0) : 0);
-  const drawJudgeAny = (b, actor, skill, successOf = () => false) => {
-    window.BattlePileStats?.reshuffle(actor);
-    const card = actor.deck.pop() || { suit: "♠", name: "判定" }, success = successOf(card);
-    if (!card._pendingDraw) actor.discard.push(card);
-    const event = { type: "judgement", id: window.GameRandom.id("ut"), skill, suit: card.suit, name: card.name, card, discardTo: actor.discard, success, color: black(card) ? "black" : "red", uid: actor.uid };
-    b.animQueue?.push(event);
-    return { card, success, event };
+  const drawJudgeAny = (b, actor, skill, successOf = () => false, resume = null) => {
+    const state = window.state?.battle === b ? window.state : { battle: b };
+    const I = window.EmilFateEyeIntercept;
+    const run = forced => {
+      if (!forced) window.BattlePileStats?.reshuffle(actor);
+      const card = forced || actor.deck.pop() || { suit: "♠", name: "判定" }, success = successOf(card);
+      if (!forced && !card._pendingDraw) actor.discard.push(card);
+      const event = { type: "judgement", id: window.GameRandom.id("ut"), skill, suit: card.suit, name: card.name, card, discardTo: actor.discard, success, color: black(card) ? "black" : "red", uid: actor.uid };
+      b.animQueue?.push(event);
+      return { card, success, event };
+    };
+    return I?.guardDraw ? I.guardDraw(state, actor, skill, resume, run) : run(null);
   };
   function consumeStatusByCharm(state, target, card) {
     return window.BattleStatusCards?.consumeByCharm?.(state, target, card) || false;

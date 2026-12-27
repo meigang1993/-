@@ -6,9 +6,9 @@ window.MuzanBloodThorn = (() => {
   const C = () => window.MuzanCommon;
   // 判定牌优先走既有状态卡判定链（带 judgement 动画与牌堆回收），缺模块时
   // 自行按同一口径从牌堆翻一张，保证真实战斗与 VM 夹具行为一致。
-  function drawJudge(state, unit, skill, successOf) {
+  function drawJudge(state, unit, skill, successOf, resume) {
     if (window.BattleStatusCardTriggers?.drawJudge)
-      return window.BattleStatusCardTriggers.drawJudge(state, unit, skill, successOf);
+      return window.BattleStatusCardTriggers.drawJudge(state, unit, skill, successOf, resume);
     window.BattlePileStats?.reshuffle?.(unit);
     const card = unit.deck?.pop?.() || { suit: "♠", name: "判定" };
     const success = successOf(card);
@@ -37,8 +37,10 @@ window.MuzanBloodThorn = (() => {
     if (!(hpLoss > 0 || blockLoss > 0)) return false;
     if (c.stopped(target)) return false;
     if (!window.CardUtils?.isEntityOrVirtualCard?.(card)) return false;
-    const { card: judged, success: isRed } = drawJudge(
-      state, target, "尸鬼术血刺", c.red);
+    const result = drawJudge(state, target, "尸鬼术血刺", c.red,
+      () => afterDamage(state, actor, target, card, hpLoss, blockLoss, api));
+    if (!result) return true;  // 命运邪眼挂起中，等 pick 续跑
+    const { card: judged, success: isRed } = result;
     c.line(state, target, "尸鬼术血刺");
     c.log(state, `${target.name} 发动尸鬼术血刺，判定${judged.suit}${judged.name}（${isRed ? "红色" : "黑色"}）。`);
     if (isRed) {

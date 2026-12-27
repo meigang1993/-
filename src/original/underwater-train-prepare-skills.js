@@ -1,8 +1,8 @@
 window.UnderwaterTrainPrepareSkills = ({
   alive, black, visible, stat, drawJudgeAny,
 }) => {
-  const drawJudge = (battle, actor, skill) =>
-    drawJudgeAny(battle, actor, skill, card => card.suit === "♥");
+  const drawJudge = (battle, actor, skill, resume = null) =>
+    drawJudgeAny(battle, actor, skill, card => card.suit === "♥", resume);
 
   function prepare(state, unit, damage) {
     if (unit.ai === "terror_slime") {
@@ -21,7 +21,10 @@ window.UnderwaterTrainPrepareSkills = ({
 
   function jokerCarnival(state, unit) {
     const battle = state.battle;
-    const { card, event } = drawJudgeAny(battle, unit, "鬼牌狂欢", item => !black(item));
+    const judged = drawJudgeAny(battle, unit, "鬼牌狂欢", item => !black(item),
+      () => jokerCarnival(state, unit));
+    if (!judged) return;  // 命运邪眼挂起中
+    const { card, event } = judged;
     // 328：红→大鬼牌 / 黑→小鬼牌 两种结果都生效，没有「失败」；
     // 判定弹窗只展示判定牌与技能名，不显示「成功/失败」（口径见 CardUtils.isNeutralJudgement）。
     event.neutral = true;
@@ -39,9 +42,13 @@ window.UnderwaterTrainPrepareSkills = ({
       .filter(target => visible(target).some(card => card.slime));
     if (!targets.length) return;
     const target = window.GameRandom.sample(targets, state);
-    const { card, success } = drawJudge(state.battle, unit, "吞食");
     window.BattleLines?.skill(state, unit, "吞食", target);
     window.BattleTargetLine?.mark?.(state, unit, target, "吞食");
+    // 698：前置台词/目标线只跑一次，改判挂起后 step 从本张判定重入。
+    const step = () => {
+    const judged = drawJudge(state.battle, unit, "吞食", step);
+    if (!judged) return;  // 命运邪眼挂起中
+    const { card, success } = judged;
     window.BattleLog.add(state,
       `${unit.name} 对${target.name}发动吞食判定：${card.suit}${card.name}，${success ? "目标立即死亡" : "未触发"}。`);
     if (success) {
@@ -53,6 +60,8 @@ window.UnderwaterTrainPrepareSkills = ({
         skipDamageModify: true,
       });
     }
+    };
+    step();
   }
 
   function anchorGun(state, unit, damage) {

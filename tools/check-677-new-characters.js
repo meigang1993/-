@@ -50,7 +50,7 @@ check("A1 三角色模板入表且属性/台词/技能文本与用户稿一致",
   && has(F.dargalis, "四次元背包") && has(F.sword, "虚龙连斩")
   && has(F.sword, "虚龙闪") && has(F.sword, "迅猛龙姬")
   && has(F.chelsea, "怪盗神影手") && has(F.chelsea, "盗贼灵巧")
-  && has(F.sword, "unlockCost: 160") && has(F.chelsea, "handLimit: 1"));
+  && has(F.sword, "unlockCost: 160") && has(F.chelsea, "handLimit: 4"));
 check("A2 5 张立绘按内容 SHA8 命名并注册 3 默认 + 2 特殊皮肤",
   ["dargalis.89260b6f.webp", "virtual-dragon-sword.2029f325.webp",
     "chelsea.f72d1014.webp", "dargalis-special.834fc647.webp",

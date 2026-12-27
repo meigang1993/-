@@ -78,7 +78,11 @@ window.GameUIBattleScene = (U, I) => {
     const allyPicking = !!battle.ailengDrillPicker || !!battle.wendyTutorPicker?.cardName
       || !!battle.catherineStealPicker || !!battle.gerdaComfort;
     // 渴血杀戮选定牌名后要点敌方角色：敌方单位行同样要放开点击。
-    const enemyPicking = !!battle.mieryulaBloodthirstPicker?.cardName;
+    // 697：【怪盗神影手】选敌取牌态同样要点敌方角色；此前没纳入判据，
+    // .battle-locked 把 .unit-row 置灰 + pointer-events:none，实测点敌人
+    // 被 .battle-screen 拦截，整个选敌链在真实浏览器里不可用。
+    const enemyPicking = !!battle.mieryulaBloodthirstPicker?.cardName
+      || !!battle.chelseaPhantomHand;
     // 霹雳之锤挂起：发动锤子的唯一交互是点击一张手牌弃置，必须放开手牌区，
     // 否则 .battle-locked 会把手牌面板置灰且 pointer-events:none ——
     // 提示照常显示、点手牌毫无反应，即玩家反馈的「灰屏不能动」。
@@ -91,9 +95,13 @@ window.GameUIBattleScene = (U, I) => {
     // （实测按钮 opacity .35、被 .battle-screen 拦截，玩家点不动）。
     // 400 血之狂暴四档按钮同在底部提示条：挂起时必须一并放开手牌面板，
     // 否则 .battle-locked 的 pointer-events:none 会让四个档位全点不动（实机复现）。
+    // 697：【怪盗神影手】摸牌阶段「发动 / 跳过」按钮与选敌态「完成」按钮
+    // 都在 .hand-panel 底部提示条里，挂起时必须放开手牌面板的点击；
+    // 逻辑层 battle-action-selection 的 locked 守卫仍会挡住误出牌。
     const handSharing = visible.kaiichiVisible || visible.responsibilityVisible
       || visible.dimensionVisible || visible.guardVisible
-      || borrowChoice || allyPicking || enemyPicking || !!battle.romanRagePicker;
+      || borrowChoice || allyPicking || enemyPicking || !!battle.romanRagePicker
+      || !!battle.chelseaPhantomChoice || !!battle.chelseaPhantomHand;
     const headshotPending = battle.judgement?.skill === "爆头一击"
       || battle.animQueue?.some(event => event.type === "judgement" && event.skill === "爆头一击");
     return `${battle.locked ? "battle-locked" : ""} ${headshotPending ? "headshot-pending" : ""} ${visible.dimensionVisible ? "dimension-transfering" : ""} ${visible.guardVisible ? "ophelia-guarding" : ""} ${battle.gerdaComfort ? "gerda-comforting" : ""} ${visible.kaiichiVisible ? "kaiichi-sharing" : ""} ${visible.reactionPending ? "reaction-prompt-pending" : ""} ${handSharing ? "hand-sharing" : ""} ${allyPicking ? "ally-picking" : ""} ${enemyPicking ? "enemy-picking" : ""} ${hammerPicking ? "hammer-picking" : ""} ${karunaBubblePicking ? "karuna-bubble-picking" : ""} ${battle.manualDodge || battle.manualCounter || battle.counterTrigger || battle.recklessPrompt || battle.risaEyePrompt || battle.landmineRpsPrompt || ["magicBullet", "magicBulletReveal"].includes(battle.handReveal?.mode) ? "manual-dodge-active" : ""}`;

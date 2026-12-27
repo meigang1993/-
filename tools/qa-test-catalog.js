@@ -857,6 +857,25 @@ const groups = Object.freeze({
     "test-690-leave-hand-art-live.js",
     // 691 四新角色十技能复查 / 公告只写四新角色 / 按键日期
     "test-691-four-characters-audit-live.js",
+    // 693 特殊皮肤全量解锁 / 埃米尔技能边界复查 / 命运邪眼挂起态清单
+    "test-693-special-skins-emil-audit-live.js",
+    "check-693-fate-eye-persistence.js",
+    "check-693-injects.js",
+    // 694 灵巧×窃取 / 命运邪眼判定覆盖面（状态牌 vs 技能饰品）
+    "test-694-judgement-coverage-live.js",
+    "check-694-judgement-coverage.js",
+    // 695 命运邪眼全量覆盖（判定类技能 / 觉醒技内含判定 / 饰品判定牌）
+    "test-695-fate-eye-full-coverage-live.js",
+    "check-695-fate-eye-full-coverage.js",
+    // 696 命运邪眼断续修复 / 判定弹窗显示与玩家选牌
+    "test-696-fate-eye-continuity-live.js",
+    "check-696-fate-eye-continuity.js",
+    // 697 连续判定断续 / 全量副作用 / 神影手效果流程
+    "test-697-continuous-judgement-phantom-live.js",
+    "check-697-continuous-judgement-side-effects.js",
+    // 698 连续判定逐张弹窗 / 命运邪眼替换演出 / 全量副作用
+    "test-698-stepwise-fate-eye-live.js",
+    "check-698-stepwise-fate-eye.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",

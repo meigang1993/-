@@ -24,8 +24,11 @@ function verifyRegistry() {
     assert.strictEqual(skin.name, "特殊立绘", `${skin.id} 的名称必须为「特殊立绘」`);
     assert.strictEqual(skin.quality, "special", `${skin.id} 的品质必须为 special`);
     assert.strictEqual(skin.price, 0, `${skin.id} 必须免费（等级自动解锁）`);
-    assert(/^\.\/assets\/generated\/[a-z0-9_-]+-level-\d+-special\.[0-9a-f]{8}\.webp$/
-      .test(skin.art), `${skin.id} 的美术路径必须统一为 generated 目录下的 hash webp`);
+    // 680 起同批新角色的特色立绘用 `{char}-special.<sha8>.webp`，历史条目仍为
+    // `{char}-level-10-special.<sha8>.webp`；400 罗曼觉醒链放在 new-portraits。
+    // 统一要求这两个美术目录之一 + `-special` + 8 位内容 hash 的 WebP。
+    assert(/^\.\/assets\/(?:generated|new-portraits)\/[a-z0-9_-]+-special\.[0-9a-f]{8}\.webp$/
+      .test(skin.art), `${skin.id} 的美术路径必须为美术目录下的 -special hash webp`);
     assert(fs.existsSync(`./publish/${skin.art.slice(2)}`),
       `${skin.id} 的图片必须真实存在`);
     assert(SkinSystem.skins.some(item =>

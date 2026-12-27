@@ -30,10 +30,10 @@ window.DemonCastleKasimCommon = (() => {
 
   // 人鱼悲歌判定：走既有状态卡判定链（带 judgement 动画与牌堆回收），
   // 模块缺失时按同口径从牌堆翻一张，保证真实战斗与 VM 夹具行为一致（450 同款）。
-  function drawJudge(state, unit, skill) {
+  function drawJudge(state, unit, skill, resume = null) {
     const successOf = c => SUITS.includes(c?.suit);
     if (window.BattleStatusCardTriggers?.drawJudge)
-      return window.BattleStatusCardTriggers.drawJudge(state, unit, skill, successOf);
+      return window.BattleStatusCardTriggers.drawJudge(state, unit, skill, successOf, resume);
     window.BattlePileStats?.reshuffle?.(unit);
     const card = unit.deck?.pop?.() || { suit: "♠", name: "判定" };
     if (!card._pendingDraw) (unit.discard ||= []).push(card);

@@ -31,8 +31,8 @@ const REPL = {
     '    const compare = result.killSuit !== undefined\n      ? `<div class="judge-color-compare">杀牌 ${U.esc(result.killSuit || "无花色")} · 判定 ${U.esc(result.suit || "?")} · ${result.success ? "同色" : "异色"}</div>`\n      : "";',
     '    const compare = "";'],
   uiRenderCompare: ["src/original/ui-battle-overlays.js",
-    "<div class=\"judge-card-wrap\">${U.card(card, false)}</div>${compare}</div>`;",
-    "<div class=\"judge-card-wrap\">${U.card(card, false)}</div></div>`;"],
+    "\${U.card(card, false)}${fly}</div>${compare}</div>`;",
+    "\${U.card(card, false)}\${fly}</div></div>`;"],
   cssCompare: ["publish/battle-overlays.css",
     ".judgement-popup .judge-color-compare { font-size: 12px; letter-spacing: .5px; color: #ffe9c2; background: rgba(20,12,30,.55); border: 1px solid rgba(255,212,140,.35); border-radius: 999px; padding: 3px 12px; white-space: nowrap; }",
     ""],
@@ -43,7 +43,10 @@ const REPL = {
   d12: ["docs/12-新副本素材-废墟沙城.txt", "- 329 复查：", "- 328 复查（重复行，329 缺失）："],
   settings: ["docs/original/game-settings.md",
     "## 329 judgement audit contract", "## 328 judgement audit contract"],
-  notice: ["src/original/update-notice-recent.js", "【329 调整】", "【328 调整补充】"],
+  // 691 公告重写后旧「【329 调整】」锚点已不存在：改为破坏最新条目声明，
+  // C1 的单一最新条目语义即打红，注入仍精准。
+  notice: ["src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{",
+    "window.UpdateNoticeLegacy = [{"],
   agents: [".ohmyagent/AGENTS.md",
     "- **329 爆头一击", "- **328 爆头一击"],
   catalog: ["tools/qa-test-catalog.js",
@@ -83,8 +86,16 @@ const AUDIT = [
     outcome: true, note: "black(card) 成功反制" },
   { file: "gerlot-revenge-skills.js", skill: "爆头一击",
     outcome: true, note: "判定牌与杀牌同色→成功→伤害×2（329 修同步）" },
-  { file: "manny-skills.js", skill: "巴特雷",
+  // 695 安全拆分：巴特雷判定事件已从 manny-skills.js 移入本文件。
+  { file: "manny-barrett-judge.js", skill: "巴特雷",
     outcome: true, note: "固定 success:true，记录花色；无失败分支" },
+  // 695 全量覆盖新增/登记的产生点：改判后动画、两条复用统一源的 fallback 工厂。
+  { file: "emil-fate-eye.js", skill: "命运邪眼改判后判定动画（pushAnim）",
+    outcome: true, note: "success=judgeOf(statusKey)(改判牌)；挂起前不揭原牌" },
+  { file: "muzan-blood-thorn.js", skill: "尸鬼术血刺（drawJudge 缺失时 fallback 工厂）",
+    outcome: true, note: "success=successOf(card)，真实链走统一判定源" },
+  { file: "demon-castle-kasim-common.js", skill: "人鱼悲歌（统一源缺失时 fallback 工厂）",
+    outcome: true, note: "success=successOf(card)，真实链走统一判定源" },
   { file: "ruins-elite-prepare-skills.js", skill: "影舞步",
     outcome: true, note: "black(card) 连续成功，红牌停止" },
   { file: "underwater-train-prepare-skills.js", skill: "吞食",
@@ -228,7 +239,8 @@ const AUDIT = [
   check("C", "C1 329 口径写入 docs/05 / docs/12 / 英文契约 / 公告（仍 149 行）/ AGENTS / 开发日记",
     /- 329 口径：/.test(d05) && /- 329 复查：/.test(d12)
     && /## 329 judgement audit contract/.test(settings)
-    && (notice.match(/title: "/g) || []).length === 1 && notice.includes("window.UpdateNoticeRecent = [{ title:")
+    // 691 公告重写后声明跨行：只核「单一最新条目」语义，不再锁死行内格式。
+    && /window\.UpdateNoticeRecent\s*=\s*\[/.test(notice)
     && (notice.match(/title: "/g) || []).length === 1
     && /- \*\*329 爆头一击/.test(agents) && /## §329/.test(diary));
   check("C", "C2 QA 目录登记 329 护栏与实机",
