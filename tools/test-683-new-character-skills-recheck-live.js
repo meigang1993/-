@@ -177,7 +177,7 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       W.DargalisSkills.endTurn(st, D, { draw: () => {} });
       out.d1 = { steps, fullBefore, fullAfter: D.dargalisBackpackBonus };
 
-      // ── D2 异次元搬运无限次数（685 口径更正）──
+      // ── D2 异次元搬运出牌阶段限一次（687 调整）──
       reset();
       D.hand = [mk("p1")]; L.hand = [];
       b.activeUid = D.uid; b.phase = 4;
@@ -195,10 +195,14 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       const p3 = W.BattleSystem.playSelectedCard(st);
       const used = !!D.usedDargalisCarry;
       W.BattleTurnState.resetBeginTurn(D, b, 2);
-      out.d2 = { p1, p2, p3, used,
-        afterReset: !D.usedDargalisCarry,
-        canPlay: W.BattleSystem.canPlay(D, { _skill: true, name: "异次元搬运",
-          dargalisCarry: true, allyTarget: true, noIntentCost: true }, b) };
+      const afterReset = !D.usedDargalisCarry;
+      const canPlay = W.BattleSystem.canPlay(D, { _skill: true, name: "异次元搬运",
+        dargalisCarry: true, allyTarget: true, noIntentCost: true }, b);
+      D.hand = [mk("p4")];
+      const afterSel = W.BattleSystem.selectSkill(st, idx2);
+      W.BattleSystem.selectCard(st, 0); W.BattleSystem.chooseTarget(st, L.uid);
+      const p4 = W.BattleSystem.playSelectedCard(st);
+      out.d2 = { p1, p2, p3, p4, afterSel, used, afterReset, canPlay };
       return out;
     });
     const { env, v1, v2, v3, c1, c2, c3, c4, d1, d2 } = O;
@@ -206,7 +210,7 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       env.skills.S.join() === "虚龙连斩,虚龙闪,迅猛龙姬"
       && env.skills.C.join() === "怪盗神影手,盗贼灵巧"
       && env.skills.D.join() === "异次元搬运,四次元背包"
-      && env.handLimitC === 1 && env.drawC === 4 && env.api.onHandGained === "function", env);
+      && env.handLimitC === 4 && env.drawC === 4 && env.api.onHandGained === "function", env);
     ck("S2 虚龙连斩：首张实体杀锁同名、同名免淫气 / 异名仍消耗 / 跨回合清 / 虚拟杀不锁",
       v1.locked === "杀（普攻）" && v1.sameFree === true && v1.otherFree === false
       && v1.hook === true && v1.afterReset.locked === null && v1.afterReset.free === false
@@ -235,9 +239,10 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       && d1.steps.slice(0, 5).every(x => x.hand === x.limit - 1)
       && d1.steps.slice(5).every(x => x.hand === x.limit)
       && d1.fullBefore === 2 && d1.fullAfter === 2, d1);
-    ck("S10 异次元搬运无限次数：同回合三次真实发动、无标记、回合开始后仍可发动",
-      d2.p1 === true && d2.p2 === true && d2.p3 === true
-      && d2.used === false && d2.afterReset === true && d2.canPlay === true, d2);
+    ck("S10 异次元搬运限一次：首轮真实发动成功、同阶段后续两次被拦、回合清零后可再发动",
+      d2.p1 === true && d2.p2 === false && d2.p3 === false
+      && d2.used === true && d2.afterReset === true && d2.canPlay === true
+      && d2.afterSel === true && d2.p4 === true, d2);
     const bad = HELP.relevantErrors(errors);
     ck("S11 真实链零 JS 错误", bad.length === 0, bad);
   } catch (e) { console.log("FATAL " + String(e.stack || e).slice(0, 2000)); fail++; }

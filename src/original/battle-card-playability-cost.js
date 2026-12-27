@@ -7,7 +7,8 @@ window.BattleCardPlayabilityCost = (() => {
   const needsSingleHand = card => !!(card?.bloodPact || card?.idolKiss
     || card?.crazyShooting || card?.demonPoker
     || card?.succubusFork || card?.assassinLatex
-    || card?.elranaHeal || card?.pakikiGlove || card?.ghoulBreast);
+    || card?.elranaHeal || card?.pakikiGlove || card?.ghoulBreast
+    || card?.emilTentacleTrap);
   // 【支援】点击即使用并进入 supportHandoff 挂起分牌态，不占用费用卡选牌态，
   // 也不设 selectedCardIndex；因此不能进 needsHandChoice / needsSingleHand。
   // 680 异次元搬运「任意张手牌」与 elranaBag 同属多选牌类，点手牌不得清掉技能选择。
@@ -25,6 +26,8 @@ window.BattleCardPlayabilityCost = (() => {
     // 【淫技技师手套】与其它选牌饰品同口径：只允许把红色牌当 cost，
     // 避免玩家选了黑牌后 useGlove 又静默改用第一张红牌。
     if (skillCard?.pakikiGlove) return ["♥", "♦"].includes(candidate.suit);
+    // 686 触手陷阱只允许红牌作代价，避免选黑牌后静默改用第一张红牌。
+    if (skillCard?.emilTentacleTrap) return ["♥", "♦"].includes(candidate.suit);
     if (skillCard?.mariaHonorBlessing) {
       const picked = battle?.selectedBagIndexes || [];
       if (picked.includes(cardIndex)) return true;

@@ -14,6 +14,7 @@ window.BattlePreparePrompts = (api) => {
   // 【兽女王之命】的发动与放弃、以及榨取 / 模仿 / 神速的跳过共用这一段，
   // 避免两三条恢复路径各自把 phase 改成 4 绕过 skipPlayPhase。
   async function finishPrepare(state, unit, onStep, current) {
+    window.ChelseaDrawPhase?.settle?.(state, unit);  // 687：摸牌阶段决策统一落地后重入回合开始。
     continueStartPhase(state, unit);
     if (onStep) onStep();
     await waitEffects();

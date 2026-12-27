@@ -41,10 +41,11 @@ window.SkillOncePerTurn = (() => {
     ["waterPrison", "usedWaterPrison"], ["seaGodFork", "usedSeaGodFork"],
     // 642 四大将盖伊【龙眼双刃斧】/【霸龙女王母乳】：出牌阶段限一次。
     ["dragonEyeAxe", "usedDragonEyeAxe"], ["dragonQueenMilk", "usedDragonQueenMilk"],
-    // 685 口径更正：【异次元搬运】技能文本是「出牌阶段，你可以将任意张手牌
-    // 交给我方其他一名角色」，没有「出牌阶段限一次」字样 —— 按三国杀口径
-    // 「出牌阶段」只限定发动时机，不限制次数；写明「限一次」的才是有限制。
-    // 故不登记本表、不写 usedDargalisCarry 标记、不做纵深拒绝，同回合可反复发动。
+    // 686【触手陷阱】：出牌阶段限一次（文本明写「限一次」），随回合开始清零。
+    ["emilTentacleTrap", "usedEmilTentacleTrap"],
+    // 687 用户调整：【异次元搬运】改为「出牌阶段限一次」，登记表 / 纵深拒绝 /
+    // 回合开始清零三处同源；685 的「无限次数」口径自此作废。
+    ["dargalisCarry", "usedDargalisCarry"],
   ];
   const SPECIAL = [
     // 【快乐梦境】/【淫技技师手套】的限一次标记存的是「发动时的 battle.turn」
@@ -86,9 +87,6 @@ window.SkillOncePerTurn = (() => {
     // 【军令状】描述是「出牌阶段，你可以…」无限次，不能被 autoFlags 误推导成
     // usedArmyOrder 限一次；否则本该能连发却因标记被整张置灰。
     "armyOrder",
-    // 685【异次元搬运】同为「出牌阶段，你可以…」无限次：不推导 usedDargalisCarry，
-    // 否则旧存档残留该字段（或 VM 夹具）会把整张技能卡误置灰。
-    "dargalisCarry",
   ]);
   const deriveField = flag => `used${flag[0].toUpperCase()}${flag.slice(1)}`;
   const autoFlags = card => card?._skill

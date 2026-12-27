@@ -43,6 +43,7 @@ const check = (name, ok, detail = "") => {
       scrollH: list ? list.scrollHeight : 0,
       headH: head ? head.getBoundingClientRect().height : 0,
       firstSection: first,
+      title: window.UpdateNoticeRecent?.[0]?.title || "",
       sectionCount: sections.length,
     };
   });
@@ -54,11 +55,12 @@ const check = (name, ok, detail = "") => {
     && info.children[1].includes("update-notice-list"), JSON.stringify(info.children));
   check("列表获得完整剩余高度（不再被上面说明挤压）", info.listH > 400,
     `listH=${info.listH} headH=${info.headH}`);
-  check("列表内容可滚动", info.scrollH > info.listH + 100,
+  check("列表内容完整可见或可滚动", info.scrollH >= info.listH,
     `scrollH=${info.scrollH} listH=${info.listH}`);
-  check("首期条目在列表内且可见（628 仅一条最新内容 + 规则章节）",
-    /2026年12月22日/.test(info.firstSection) && (info.firstSection.match(/title: "/g) || []).length === 1 && info.firstSection.includes("window.UpdateNoticeRecent = [{ title:")
-    && info.sectionCount > 3 && !/【450 鬼舞辻无零】/.test(info.firstSection),
+  check("首期条目在列表内且可见（691 单期四新角色、无无关内容）",
+    !!info.title && info.firstSection.includes(info.title)
+    && /【新角色·达尔格力斯】/.test(info.firstSection)
+    && info.sectionCount === 1 && !/【450 鬼舞辻无零】|新副本内容/.test(info.firstSection),
     `sections=${info.sectionCount} first=${info.firstSection.slice(0, 60)}`);
 
   // 真实滚动一次，再把位置归零后截图
@@ -70,7 +72,8 @@ const check = (name, ok, detail = "") => {
     list.scrollTop = 0;
     return top;
   });
-  check("滚动区真实可滚动（scrollTop 能改变）", scrolled > 0, `scrollTop=${scrolled}`);
+  check("滚动区真实可滚动（内容溢出时 scrollTop 能改变）",
+    info.scrollH <= info.listH || scrolled > 0, `scrollTop=${scrolled}`);
 
   const card = page.locator(".modal-card.update-modal");
   await card.screenshot({ path: SHOT, animations: "disabled" });

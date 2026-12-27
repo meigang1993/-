@@ -1,0 +1,39 @@
+// 686【触手陷阱】：出牌阶段限一次，将一张红色牌当做【束缚陷阱】使用。
+// 归属要点（用户「注意转换敌方卡牌归属问题」）：红牌可能是从敌方偷来的，
+// convertAs 产物经 CardOwnership.inheritOwnership 继承 stolenFromUid/originSide，
+// 代价牌与产物的落堆都由 BattleCards.put → CardOwnership.destination 判阵营，
+// 绝不把敌方牌洗成我方资源（634/635/681/682 同一真相源）。
+window.EmilTrap = (() => {
+  const C = () => window.EmilCore;
+  function costCard(state, actor, card) {
+    const b = state?.battle;
+    const idx = card?._bagIndexes?.[0] ?? card?._costIndex ?? b?.selectedCardIndex;
+    const chosen = actor?.hand?.[idx];
+    return chosen && !chosen._pendingDraw && C().red(chosen) ? chosen : null;
+  }
+  function handleSkillCard(state, actor, target, card, api) {
+    const c = C(), d = c.D();
+    if (!card?.[d.TRAP_FLAG] || !state?.battle || !actor || !target) return false;
+    if (actor.side !== "ally" || target.side === actor.side || target.hp <= 0) return false;
+    if (actor.usedEmilTentacleTrap) return false;
+    const cost = costCard(state, actor, card);
+    if (!cost || !c.visible(actor).includes(cost)) return false;
+    if (window.BattleStatusCards?.has?.(target, "stun")) return false;
+    const b = state.battle;
+    actor.hand.splice(actor.hand.indexOf(cost), 1);
+    // 代价红牌按归属落堆（敌方来源牌归还敌方堆）
+    window.BattleCards?.put?.(b, actor, cost, "discard", { skipAnim: true });
+    const trap = window.CardUtils?.convertAs?.(d.COST_CARD, cost,
+      { _entityConversion: true, emilTentacleTrap: true, noIntentCost: true });
+    if (!trap) return false;
+    c.line(state, actor, "触手陷阱");
+    c.record(state, `${actor.name} 发动触手陷阱，将${cost.suit}${cost.name}当做【束缚陷阱】使用。`);
+    const applied = window.BattleStatusCards?.apply?.(state, actor, target, trap);
+    if (applied !== false) actor.usedEmilTentacleTrap = true;
+    // 产物作为「视为使用」的实体牌，用后按归属落堆（634/635 口径）
+    window.BattleCards?.put?.(b, actor, trap, "discard", { skipAnim: true });
+    api?.checkDefeat?.(state); api?.checkEnd?.(state);
+    return true;
+  }
+  return { handleSkillCard, costCard };
+})();

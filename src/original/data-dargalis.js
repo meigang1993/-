@@ -9,13 +9,13 @@ window.GameDataDargalis = (() => {
     id: "dargalis", name: "达尔格力斯", gender: "male", face: "达",
     art: ART, avatar: ART, role: "霸龙王子", combatRoles: ["辅助/续航"],
     locked: true, entrance: "安洁莉卡姐姐叫我来的。",
-    stats: { attack: 4, magic: 4, speed: 6, maxHp: 80, bloodlust: 1,
+    stats: { attack: 4, magic: 3, speed: 5, maxHp: 78, bloodlust: 1,
       handLimit: 4, drawPerTurn: 1, initialDraw: 1 },
-    evaluation: "手牌转运与后期成长核心。【异次元搬运】可把任意张手牌交给一名其他队友；【四次元背包】结束阶段手牌补至上限并每次令手牌上限+1（最多+5），越打越能装。0级攻魔各4、速6、血80，起手稳、后期靠背包滚手牌优势。",
+    evaluation: "手牌转运与后期成长核心。【异次元搬运】可把任意张手牌交给一名其他队友；【四次元背包】结束阶段手牌补至上限并每次令手牌上限+1（最多+5），越打越能装。0级攻4、魔3、速5、血78，起手稳、后期靠背包滚手牌优势。",
     skills: [
-      { name: "异次元搬运", type: "active", icon: "⚔️", text: "出牌阶段，你可以将任意张手牌交给我方其他一名角色。",
+      { name: "异次元搬运", type: "active", icon: "⚔️", text: "出牌阶段限一次，你可以将任意张手牌交给我方其他一名角色。",
         card: { name: "异次元搬运", type: "skill", dargalisCarry: true, allyTarget: true,
-          noIntentCost: true, icon: "⚔️", text: "将任意张手牌交给我方其他一名角色。" } },
+          noIntentCost: true, icon: "⚔️", text: "出牌阶段限一次，将任意张手牌交给我方其他一名角色。" } },
       { name: "四次元背包", type: "passive", icon: "⭐", text: "锁定技，结束阶段，若你的手牌数小于手牌上限，你将手牌摸至手牌上限。每触发一次此技能，你的手牌上限+1，最多+5。" },
     ],
   }];

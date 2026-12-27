@@ -54,14 +54,14 @@ const check = (name, ok, detail = "") => {
         String(src.label || "__none__").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
         + "\\s*·\\s*今日更新").test(text),
       hasLatestIso: new RegExp(src.iso || "__none__").test(firstDt),
+      // 691：旧期条目已删除，本期只写四名新角色；断言随当期内容走，
+      // 且反向守护「不写无关内容」，避免下轮改公告又整体打红。
       topics: {
-        queen: /女王榨取/.test(text),
-        beast: /快速装弹/.test(text),
-        preshi: /普雷希/.test(text),
-        noa: /怪面诺亚/.test(text),
-        charm: /淫气改造/.test(text),
-        gaianis: /盖亚妮丝护符/.test(text),
-        eagle: /圣鹰剑/.test(text),
+        dargalis: /【新角色·达尔格力斯】/.test(text),
+        sword: /【新角色·虚龙剑】/.test(text),
+        chelsea: /【新角色·切尔西】/.test(text),
+        emil: /【新角色·埃米尔】/.test(text),
+        noOld: !/新副本内容|女王榨取|快速装弹|怪面诺亚|淫气改造|盖亚妮丝护符|圣鹰剑/.test(text),
       },
       len: text.length,
     };
@@ -71,12 +71,11 @@ const check = (name, ok, detail = "") => {
   check("页面含数据源日期文案", notice.hasLatestIso, `src=${notice.srcIso}`);
   check("首期标题形如「2026年10月X日 · 今日更新」", notice.firstTitleOnPage,
     `firstTitle=${notice.firstTitle}`);
-  check("公告含「女王榨取」立绘条目", notice.topics.queen, JSON.stringify(notice.topics));
-  check("公告含「快速装弹」删除条目", notice.topics.beast, JSON.stringify(notice.topics));
-  check("本期公告含新角色【怪面诺亚】", notice.topics.noa, JSON.stringify(notice.topics));
-  check("本期公告含【淫气改造】", notice.topics.charm, JSON.stringify(notice.topics));
-  check("本期公告含重做饰品【盖亚妮丝护符】", notice.topics.gaianis, JSON.stringify(notice.topics));
-  check("本期公告含重做饰品【圣鹰剑】", notice.topics.eagle, JSON.stringify(notice.topics));
+  check("本期公告含新角色【达尔格力斯】", notice.topics.dargalis, JSON.stringify(notice.topics));
+  check("本期公告含新角色【虚龙剑】", notice.topics.sword, JSON.stringify(notice.topics));
+  check("本期公告含新角色【切尔西】", notice.topics.chelsea, JSON.stringify(notice.topics));
+  check("本期公告含新角色【埃米尔】", notice.topics.emil, JSON.stringify(notice.topics));
+  check("本期公告不写无关旧期内容", notice.topics.noOld, JSON.stringify(notice.topics));
   check("公告文本长度合理（非空壳）", notice.len > 200, `len=${notice.len}`);
 
   console.log("\n【二】技能牌图已删除，出牌区不显示技能牌");

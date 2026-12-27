@@ -97,14 +97,15 @@ const ck = (n, ok, d) => { if (ok) pass += 1; else red.push(n); console.log(`${o
     mismatch.length === 0, mismatch);
   // 5 公告：按键日期与页脚/首期一致，条目只写新副本内容
   const n = R.notice;
-  ck('05 654 公告按键日期更新为 2026.12.24，页脚与首期标题同源',
-    n.badge === '2026.12.24' && n.iso === '2026-12-24' && n.label === '2026年12月24日'
-    && n.title === '2026年12月24日 · 今日更新' && n.button === n.badge
+  ck('05 691 公告按键日期更新为 2026.12.27，页脚与首期标题同源',
+    n.badge === '2026.12.27' && n.iso === '2026-12-27' && n.label === '2026年12月27日'
+    && n.title === '2026年12月27日 · 今日更新' && n.button === n.badge
     && n.hasIso && n.hasLabel && n.hasTitle,
     { badge: n.badge, iso: n.iso, label: n.label, title: n.title, button: n.button });
-  ck('06 654 公告清空全部条目更新内容后只剩单期单条新副本内容（无测试/验收说明）',
-    n.sections === 1 && n.recent === 1 && n.archive === 0 && n.rules === 0 && n.items === 1
-    && /【新副本内容】/.test(n.text) && /精英怪与BOSS/.test(n.text) && /随机出场/.test(n.text)
+  ck('06 691 公告删除旧副本条目后只剩单期四条新角色内容（无测试/验收说明）',
+    n.sections === 1 && n.recent === 1 && n.archive === 0 && n.rules === 0 && n.items === 4
+    && ["达尔格力斯", "虚龙剑", "切尔西", "埃米尔"].every(x => n.text.includes("【新角色·" + x + "】"))
+    && !/新副本内容|精英怪与BOSS|随机出场|悬赏讨伐/.test(n.text)
     && !/测试|护栏|验收|REVERT|实机|推送|出包/.test(n.text),
     { sections: n.sections, recent: n.recent, rules: n.rules, items: n.items, text: n.text.slice(0, 120) });
   ck('E1 零 JS 错误', errs.length === 0, errs);

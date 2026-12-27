@@ -24,11 +24,14 @@ window.VirtualDragonSwordSkills = (() => {
       core.record(state, `${actor.name}的虚龙连斩锁定「${card.name}」，本回合同名实体杀不再消耗淫气。`);
     }
   }
-  function afterDamage(state, actor, target, card, hpLoss) {
+  // 689：按 594「造成伤害按真实命中口径含护甲值伤害」，护甲全额吸收时
+  // hpLoss=0 / blockLoss>0 也要累计；X 是「造成的伤害总量」，故两项相加。
+  function afterDamage(state, actor, target, card, hpLoss, blockLoss) {
     const core = C();
     if (!core || !isSword(actor) || !has(actor, "虚龙闪")
-      || !core.entitySlash(card) || !(hpLoss > 0)) return;
-    actor.virtualDragonSlashDamage = (actor.virtualDragonSlashDamage || 0) + hpLoss;
+      || !core.entitySlash(card) || !(hpLoss > 0 || blockLoss > 0)) return;
+    actor.virtualDragonSlashDamage = (actor.virtualDragonSlashDamage || 0)
+      + (Number(hpLoss) || 0) + (Number(blockLoss) || 0);
   }
   // 【迅猛龙姬】：每轮回合开始时，若是我方队伍中最先行动的角色。
   function beginTurn(state, unit) {

@@ -16,7 +16,7 @@ window.GameDataRoman = (() => {
     role: "纯血王子", mother: "普雷希", combatRoles: ["输出"],
     locked: true, unlockCost: 120, unlockFlag: "romanNurseryUnlocked",
     entrance: "",
-    stats: { attack: 5, magic: 1, speed: 4, maxHp: 75, bloodlust: 1,
+    stats: { attack: 7, magic: 1, speed: 4, maxHp: 75, bloodlust: 1,
       handLimit: 4, drawPerTurn: 1, initialDraw: 1 },
     evaluation: "以满血状态换取爆发空间的极端输出。血之狂暴在出牌阶段开始时若生命值为满，可损失当前 50% 生命值并弃置所有非【杀】牌手牌，令本回合淫气上限 +X 并重置淫气（X 为保留的【杀】牌数）；饮欲而战在手牌数不足手牌上限时令实体【杀】伤害翻倍且不可响应；准备杀戮在击杀敌方角色后获得【战斗之勇】与【嗜血杀戮】，队伍里有普雷希时开局直接觉醒并更换觉醒立绘。",
     skills: [

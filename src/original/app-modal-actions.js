@@ -27,6 +27,7 @@ function completeClosableEventModal() {
     // 677 两个新角色解锁事件：点 X 与点完成按钮等价（656 四处登记纪律）。
     dargalisCaravanUnlock: window.completeDargalisCaravanUnlockEvent,
     chelseaArrivalUnlock: window.completeChelseaArrivalUnlockEvent,
+    emilAwakeningUnlock: window.completeEmilAwakeningUnlockEvent,
     newGameIntro: window.completeNewGameIntroEvent,
     firstVictory: window.completeFirstVictoryEvent,
   };

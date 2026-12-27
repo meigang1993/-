@@ -113,6 +113,9 @@ window.BattleCards = window.BattleCards || (() => {
     // 683：牌级去重标记只在「本回合已由盗贼灵巧结算」期间有效，入堆即剥除，
     // 与 _pendingDraw 同口径；重洗摸出再交给切尔西仍能触发，不污染共享牌堆。
     delete landed._chelseaDexDone;
+    // 690：非出牌结算链的离手（弃牌 / 被拆 / 消耗 / 转交入堆）立即撤销
+    // 神影手免淫气资格；正在结算的牌由 spendIntent 消费，本次出牌仍免费。
+    if (!card._cardResolutionId) window.ChelseaSkills?.releasePhantomSlash?.(b, card);
     (zone[pile] ||= []).push(landed);
     if (!opts.skipAfterHandLost) afterHandLost(b, holder);
   }

@@ -81,6 +81,8 @@ window.AppHallBindings = (() => {
     // 677 两个新角色剧情结尾按钮（漏绑时对话能看、点了没反应、永不入队）。
     bind("[data-dargalis-caravan-unlock-complete]", window.completeDargalisCaravanUnlockEvent);
     bind("[data-chelsea-arrival-unlock-complete]", window.completeChelseaArrivalUnlockEvent);
+    // 686 埃米尔解锁事件结尾按钮（开放孕育殿堂 100 精华宝珠兑换）。
+    bind("[data-emil-awakening-unlock-complete]", window.completeEmilAwakeningUnlockEvent);
     bind("[data-new-game-intro-complete]", window.completeNewGameIntroEvent);
     bind("[data-first-victory-complete]", window.completeFirstVictoryEvent);
   }

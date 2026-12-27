@@ -65,6 +65,7 @@ window.BattleTurnStart = ({
     // 620 飞叶快刀：敌方回合开始时判定（同回合重入不重复发动）。
     if (!repeated) { window.DemonCastleMavicaSkills?.onEnemyTurnStart?.(state, unit); resolveJudgement(unit, state); }
     battle.phase = 3; window.NewCharacter677Core?.beginTurn?.(state, unit, repeated);
+    if (!repeated && window.ChelseaDrawPhase?.queue?.(state, unit)) return;  // 687 张辽突袭口径：先问发动/跳过，finishDrawPhase 收口。
     if (unit.skipDrawPhase) record(state, `${unit.name} 因封魔跳过摸牌阶段。`);
     else if (!repeated) draw(unit, turnDrawCount(unit), battle);
     window.CatherineSkills?.syncMagic?.(state, unit);
@@ -183,6 +184,5 @@ window.BattleTurnStart = ({
     return unit;
   }
 
-  return { beginTurn, continuePreparedTurn, resolveReckless, skipExtract,
-    resolveQueenDecree: preparePrompts.resolveQueenDecree, triggerReckless };
+  return { beginTurn, continuePreparedTurn, resolveReckless, skipExtract, finishDrawPhase: preparePrompts.finishPrepare, resolveQueenDecree: preparePrompts.resolveQueenDecree, triggerReckless };
 };

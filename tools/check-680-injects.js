@@ -6,17 +6,15 @@ const injects = {
     'if (p.mode === "chelseaPhantom") { if (shown)', 'if (p.mode === "chelseaPhantomX") { if (shown)'); },
   noStolenGuard: F => { F.chelsea = F.chelsea.replace(
     "if (!card.stolenFromUid && !card.originSide) card.stolenFromUid = victim.uid;", "void 0;"); },
-  reAddOnceFlag: F => { F.once = F.once.replace(
-    "  ];\n  const SPECIAL", "    [\"dargalisCarry\", \"usedDargalisCarry\"],\n  ];\n  const SPECIAL"); },
-  reAddCarryFlagWrite: F => { F.dargalis = F.dargalis.replace(
-    "    if (b) { b.selectedBagIndexes = null;",
-    "    actor.usedDargalisCarry = true;\n    if (b) { b.selectedBagIndexes = null;"); },
-  reAddCarryReject: F => { F.dargalis = F.dargalis.replace(
-    "if (!card?.dargalisCarry || !core?.hasSkill(actor, \"异次元搬运\")) return false;",
-    "if (!card?.dargalisCarry || !core?.hasSkill(actor, \"异次元搬运\")\n      || actor.usedDargalisCarry) return false;"); },
-  reAddTurnStateClear: F => { F.turnState = F.turnState.replace(
-    "    unit.chelseaPhantomActive = false;",
-    "    unit.chelseaPhantomActive = false; unit.usedDargalisCarry = false;"); },
+  noOnceFlag: F => { F.once = F.once.replace(
+    '[\"dargalisCarry\", \"usedDargalisCarry\"],\n', ""); },
+  noCarryFlagWrite: F => { F.dargalis = F.dargalis.replace(
+    "    actor.usedDargalisCarry = true;\n", ""); },
+  noCarryReject: F => { F.dargalis = F.dargalis.replace(
+    "if (!card?.dargalisCarry || !core?.hasSkill(actor, \"异次元搬运\")\n      || actor.usedDargalisCarry) return false;",
+    "if (!card?.dargalisCarry || !core?.hasSkill(actor, \"异次元搬运\")) return false;"); },
+  noTurnStateClear: F => { F.turnState = F.turnState.replace(
+    "  unit.usedDargalisCarry = false;  // 687 出牌阶段限一次，随回合开始清零。\n", ""); },
   noRaptorFirstAlly: F => { F.sword = F.sword.replace(
     "unit.raptorPrincessActive = firstAlly === unit.uid;",
     "unit.raptorPrincessActive = true;"); },
@@ -58,8 +56,8 @@ const injects = {
 };
 const expected = {
   noOpenPick: ["A1"], noPhantomDispatch: ["A1"], noStolenGuard: ["A2"],
-  reAddOnceFlag: ["A3", "A6"], reAddCarryFlagWrite: ["A3"], reAddCarryReject: ["A3"],
-  reAddTurnStateClear: ["A3"], noRaptorFirstAlly: ["A11"], noLive685: ["A11"],
+  noOnceFlag: ["A3", "A6"], noCarryFlagWrite: ["A3"], noCarryReject: ["A3"],
+  noTurnStateClear: ["A3"], noRaptorFirstAlly: ["A11"], noLive685: ["A11"],
   noCarryCost: ["A4"], noBagChoice: ["A4"], noAILink: ["A4"],
   noGiveCards: ["A5"], noLiveAssert: ["A7"], noCatalog: ["A7"], noVersionSync: ["A8"],
   noOwnershipFix: ["A3"], noConvertInherit: ["A9"],

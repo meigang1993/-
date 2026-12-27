@@ -32,5 +32,6 @@ window.BattleTurnFlow = deps => {
     skipTimedSkill,
     triggerReckless: preparation.triggerReckless,
     advanceToInput: preparation.advanceToInput,
+    finishDrawPhase: preparation.finishDrawPhase,
   };
 };

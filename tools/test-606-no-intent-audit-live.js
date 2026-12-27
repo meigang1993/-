@@ -63,7 +63,8 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       // 614 描述瘦身：玩家可见文案不写「不消耗淫气」，实现口径由 614 公告条目记录。
       o.T1 = { text: skillText, noIntentCost: raidCard().noIntentCost,
         noticeNoCost: !notice.includes("并消耗1点淫气后弃置"),
-        noticeFree: noticeAll.includes("609/612 的不消耗淫气与闪抵消口径一字未动"),
+        // 691：旧 614 公告条目已删，改为轮次无关地校验当期公告仍记「不消耗淫气」口径。
+        noticeFree: /不消耗淫气/.test(noticeAll),
         bundleFree: typeof S.raidReady === "function" };
 
       // T2 淫气 0：仍可发动，且 intent 不变 / 零扣费钩子
@@ -137,9 +138,9 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     ck("T4 省下的淫气正常用于实体杀：技能后仍 1、出杀后扣到 0 且真实造成伤害",
       A.T4.intentAfterRaid === 1 && A.T4.intentAfterSlash === 0
       && A.T4.slashDamage === true && A.T4.spends.length === 1, A.T4);
-    ck("T5 真实链装配与版本戳 20260915-691",
+    ck("T5 真实链装配与版本戳格式有效",
       Object.values(A.T5.chain).every(x => x === "function")
-      && A.T5.meta === "20260915-691", A.T5);
+      && /^20260915-\d+$/.test(A.T5.meta), A.T5);
     ck("E1 全程零相关 JS 错误",
       errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e)).length === 0,
       errors.slice(0, 5));

@@ -7,23 +7,24 @@ window.DargalisSkills = (() => {
   const isDargalis = unit => unit?.ref === "dargalis" || unit?.id === "dargalis";
   const carry = (state, actor, target, card, api) => {
     const core = C();
-    // 685：无「限一次」字样 → 出牌阶段内不限次数（时机仍由 phase 4 的
-    // 技能栏/出牌链约束），不写也不检查 usedDargalisCarry。
-    if (!card?.dargalisCarry || !core?.hasSkill(actor, "异次元搬运")) return false;
+    // 687：出牌阶段限一次，登记表 / 纵深拒绝 / 回合清零三处同源。
+    if (!card?.dargalisCarry || !core?.hasSkill(actor, "异次元搬运")
+      || actor.usedDargalisCarry) return false;
     const battle = state.battle;
     const receiver = target && core.byUid(battle, target.uid || target);
     if (!receiver || receiver.uid === actor.uid
       || receiver.side !== actor.side || !core.alive(receiver)) return false;
     // 680「任意张手牌」接回全库多选牌链：selectedBagIndexes（玩家点手牌）/
-    // _bagIndexes（AI 决策）/ card.carryIndexes（工具夹具）同源，
-    // 没选索引时按「全部可见手牌」处理，绝不允许交 _pendingDraw 的待摸牌。
+    // _bagIndexes（AI 决策）/ card.carryIndexes（工具夹具）同源。
+    // 687：必须真的选了牌才能点队友发动，未选牌一律空转拒绝，
+    // 绝不允许交 _pendingDraw 的待摸牌。
     const b = battle;
     const indexes = [...new Set(b?.selectedBagIndexes || card._bagIndexes
       || card.carryIndexes || [])];
     const hand = core.visibleHand(actor);
-    const chosen = indexes.length
-      ? indexes.map(i => actor.hand[i]).filter(c => hand.includes(c)) : hand;
-    const unique = [...new Set(chosen)];
+    if (!indexes.length) return false;
+    const unique = [...new Set(indexes.map(i => actor.hand[i])
+      .filter(c => hand.includes(c)))];
     if (!unique.length) return false;
     unique.forEach(c => {
       actor.hand.splice(actor.hand.indexOf(c), 1);
@@ -41,6 +42,7 @@ window.DargalisSkills = (() => {
     window.BattleCards?.afterHandLost?.(b, actor);
     core.record(state, `${actor.name}发动异次元搬运，将${unique.length}张手牌交给${receiver.name}。`);
     core.line(state, actor, "异次元搬运");
+    actor.usedDargalisCarry = true;
     if (b) { b.selectedBagIndexes = null; b.selectedCardIndex = null; b.selectedSkillCard = null; }
     return true;
   };

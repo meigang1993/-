@@ -9,9 +9,9 @@ window.GameDataVirtualDragonSword = (() => {
     art: ART, avatar: ART, role: "炼金合成兽", combatRoles: ["输出"],
     locked: true, unlockCost: 160, unlockFlag: "virtualDragonSwordNurseryUnlocked",
     entrance: "主人，我会跟着你。",
-    stats: { attack: 7, magic: 4, speed: 8, maxHp: 75, bloodlust: 2,
+    stats: { attack: 7, magic: 3, speed: 9, maxHp: 73, bloodlust: 2,
       handLimit: 4, drawPerTurn: 2, initialDraw: 1 },
-    evaluation: "实体杀连发与收尾清场核心。【虚龙连斩】令本回合第一张实体【杀】的同名牌不再消耗淫气；【虚龙闪】把本回合实体【杀】造成的伤害总量在结束阶段转给全体敌方；【迅猛龙姬】在队伍最先行动时让本回合【杀】不可响应。0级攻7、速8、血75，先手压制力强。",
+    evaluation: "实体杀连发与收尾清场核心。【虚龙连斩】令本回合第一张实体【杀】的同名牌不再消耗淫气；【虚龙闪】把本回合实体【杀】造成的伤害总量在结束阶段转给全体敌方；【迅猛龙姬】在队伍最先行动时让本回合【杀】不可响应。0级攻7、魔3、速9、血73，先手压制力强。",
     skills: [
       { name: "虚龙连斩", type: "passive", icon: "⭐", text: "锁定技，你使用本回合第一张实体【杀】牌后，该【杀】牌的同名牌本回合不再消耗淫气。" },
       { name: "虚龙闪", type: "passive", icon: "⭐", text: "锁定技，若你本回合使用实体【杀】牌造成过伤害，结束阶段你对所有敌方角色造成X点伤害（X为你本回合使用实体【杀】牌造成的伤害总量）。" },

@@ -49,11 +49,11 @@ check("A2 偷牌结算与【偷窃】同口径：状态牌消耗 / 归属守卫 
   && has(F.chelsea, "afterGainCard(state, unit, victim, card)")
   && has(F.chelsea, "window.BattleCards?.afterHandLost?.(b, victim)")
   && !has(F.chelsea, 'if (has(unit, "盗贼灵巧")) core.line'));
-check("A3 异次元搬运无限次数：不登记限次表 / 不写标记 / 无纵深拒绝 / 回合清理无残留",
-  !has(F.once, '["dargalisCarry", "usedDargalisCarry"]')
-  && !has(F.dargalis, "actor.usedDargalisCarry = true")
-  && !has(F.dargalis, "|| actor.usedDargalisCarry) return false")
-  && !has(F.turnState, "unit.usedDargalisCarry = false")
+check("A3 异次元搬运限一次（687 调整）：登记表 / 标记 / 纵深拒绝 / 回合清零 + 存档三张清单",
+  has(F.once, '["dargalisCarry", "usedDargalisCarry"]')
+  && has(F.dargalis, "actor.usedDargalisCarry = true")
+  && has(F.dargalis, "|| actor.usedDargalisCarry) return false")
+  && has(F.turnState, "unit.usedDargalisCarry = false")
   // 680 第二轮复查：怪盗神影手挂起态补进存档三张清单（677 漏登），
   // 与 catherineStealPicker 等瞬时挂起态同口径，落盘不残留、报错恢复不误清。
   && has(F.compact, '"chelseaPhantomHand"')
@@ -85,17 +85,19 @@ check("A5 同阵营交牌整批飞牌：一条 giveCards 带 stagger:0 / onHandG
   && has(F.dargalis, "window.NoaCharmSkills?.onHandGained?.(state, receiver, actor, unique)")
   && has(F.dargalis, "window.BattleCards?.afterHandLost?.(b, actor)")
   && has(F.dargalis, "if (b?.animQueue) c._pendingDraw = true"));
-check("A6 VM 真实装配：无限次数登记表不阻断 + 三技能模块导出齐备",
+check("A6 VM 真实装配：限一次登记表确实阻断 + 三技能模块导出齐备",
   (() => {
     const c = vm.createContext({ window: {}, console, Math, Object, Set, Number, Array });
     [F.once, F.core677, F.dargalis, F.chelsea].forEach(src => vm.runInContext(src, c));
     return vm.runInContext(`!!(window.SkillOncePerTurn?.blocked
       && window.ChelseaSkills?.resolvePhantomPick && window.ChelseaSkills?.openPick
       && window.DargalisSkills?.carry && window.NewCharacter677Core?.gainCard)
+      && window.SkillOncePerTurn.FLAGS.some(([f, k]) => f === "dargalisCarry"
+        && k === "usedDargalisCarry")
       && window.SkillOncePerTurn.blocked({ usedDargalisCarry: true },
-        { _skill: true, dargalisCarry: true }, {}) === false`, c);
+        { _skill: true, dargalisCarry: true }, {}) === true`, c);
   })());
-check("A7 实机与登记：679 实机覆盖选牌链 / 无限次数 / 归属守卫，catalog 登记本轮文件",
+check("A7 实机与登记：679 实机覆盖选牌链 / 限一次 / 归属守卫，catalog 登记本轮文件",
   has(F.live, 'ck("S9 选择手牌真实点击链') && has(F.live, "A.carry4.second")
   && has(F.live, "stolenFromUid") && has(F.catalog, "check-680-new-character-skills-recheck.js")
   && has(F.catalog, "test-679-new-character-skills-effects-live.js")
@@ -119,13 +121,13 @@ check("A10 683 盗贼灵巧统一挂点：全库转交链转发 / 牌级去重 /
   && has(F.catalog, "test-683-new-character-skills-recheck-live.js")
   && has(F.live683, 'ck("S6 683 真缺口修复')
   && has(F.live683, 'ck("S7 去重标记入堆剥除'));
-check("A11 685 口径更正登记：迅猛龙姬非先手判据 / 无限次搬运实机 / catalog / 日记",
+check("A11 685/687 登记：迅猛龙姬非先手判据 / 限一次搬运实机 / catalog / 日记",
   has(F.sword, "unit.raptorPrincessActive = firstAlly === unit.uid")
   && has(F.sword, "!!actor?.raptorPrincessActive")
   && has(F.catalog, "test-685-unlimited-carry-raptor-live.js")
-  && has(F.live685, 'ck("S1 异次元搬运同回合连续 3 次')
+  && has(F.live685, 'ck("S1 异次元搬运出牌阶段限一次')
   && has(F.live685, 'ck("S3 迅猛龙姬不是最先行动')
-  && has(F.diary, "## §685"));
+  && has(F.diary, "## §685") && has(F.diary, "## §687"));
 check("A8 版本戳 html / electron 同源且高于 678 轮次",
   (() => {
     const h = Number((F.html.match(/20260915-(\d+)/) || [])[1] || 0);

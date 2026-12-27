@@ -48,14 +48,14 @@ check("A1 631 源码口径：maxLevel 30 / growthScale 1.4 / 26~30 级经验递�
   && /const expToNext = Object\.freeze\(\[([\s\S]*?)\]\);/.test(f.prog)
   && (f.prog.match(/const expToNext = Object\.freeze\(\[([\s\S]*?)\]\);/)[1].match(/\d+/g) || []).length === 30);
 
-check("A2 VM 真实模块：30 项经验 / need(30)=0 / 递推差值 / statsAt(30) 罗卡尔 516/104/40/52 / grant 封顶 / 31 溢出收敛",
+check("A2 VM 真实模块：30 项经验 / need(30)=0 / 递推差值 / statsAt(30) 罗卡尔 516/106/40/52 / grant 封顶 / 31 溢出收敛",
   (() => { try {
     const ctx = { console, Math, Number, Object, Array, String, JSON };
     ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
     vm.runInContext(f.prog, ctx, { filename: "character-progression.js" });
     const r = vm.runInContext(`(() => {
       const P = window.CharacterProgression;
-      const tpl = { id: "lokar", stats: { maxHp: 124, attack: 10, magic: 5, speed: 11 } };
+      const tpl = { id: "lokar", stats: { maxHp: 124, attack: 12, magic: 5, speed: 11 } };
       const stats = Array.from({ length: 31 }, (_, lv) => P.statsAt(tpl, lv));
       const diffs = P.expToNext.slice(25).map((v, i) => v - (i ? P.expToNext[24 + i] : P.expToNext[24]));
       const hero = { id: "lokar", level: 29, exp: 0, stats: { ...tpl.stats }, locked: false };
@@ -74,7 +74,7 @@ check("A2 VM 真实模块：30 项经验 / need(30)=0 / 递推差值 / statsAt(3
     })()`, ctx);
     return r.cap === 30 && r.scale === 1.4 && r.n === 30 && r.last === 15980
       && r.diffs.join() === "940,980,1020,1060,1100" && r.need30 === 0 && r.need29 === 15980
-      && r.total === 162810 && r.full.maxHp === 516 && r.full.attack === 104
+      && r.total === 162810 && r.full.maxHp === 516 && r.full.attack === 106
       && r.full.magic === 40 && r.full.speed === 52 && r.base.maxHp === 124
       && r.mono && r.integer && r.overflow
       && r.grant.level === 30 && r.grant.exp === 0 && r.grant.eq;

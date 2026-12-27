@@ -71,6 +71,9 @@ window.GameUIBattleTargeting = (() => {
     else if (card?.mimicVoice) allowed = unitData.uid !== battle.activeUid;
     else if (card?.speedAssault) allowed = unitData.side === "enemy";
     else if (card?.demonPoker) allowed = unitData.side === "enemy";
+    // 686【触手陷阱】：红牌当【束缚陷阱】，目标是有手牌空间、未持眩晕的敌方角色。
+    else if (card?.emilTentacleTrap) allowed = unitData.side === "enemy"
+      && unitData.hp > 0 && !window.BattleStatusCards?.has?.(unitData, "stun");
     else if (card?.idolKiss || card?.bertisWhip) {
       allowed = unitData.side === actorSide(battle) && unitData.uid !== battle.activeUid;
     } else if (card?.elranaHeal) allowed = unitData.side === actorSide(battle);

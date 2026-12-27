@@ -1,6 +1,6 @@
-// 685 口径更正实机：异次元搬运「出牌阶段无限次数」+ 迅猛龙姬「非最先行动不触发」。
-// 用户口径：三国杀里「出牌阶段」只限定发动时机，写明「限一次」才是有限制；
-// 【异次元搬运】技能文本没有「限一次」字样，故同回合可反复发动。
+// 685 实机（687 口径更正）：异次元搬运改为「出牌阶段限一次」+ 迅猛龙姬「非最先行动不触发」。
+// 用户 687 调整「搬运修改为限一次」，685 的无限次数口径作废；文件名保留历史编号。
+// 迅猛龙姬部分（S3~S6）与限次无关，原样保留。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || "/data/workspace/.pw-browsers";
 const path = require("path");
 const { chromium } = require(require.resolve("playwright", { paths: [__dirname, "/data/workspace/repo"] }));
@@ -63,6 +63,9 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       out.carry.dHand = D.hand.map(c => c.name);
       out.carry.dex = dex();
       out.carry.logs = (st.battleLog || []).map(String).filter(x => /发动异次元搬运/.test(x));
+      // 687：回合开始清零限次标记后，同一出牌阶段可再发动一次。
+      W.BattleTurnState.resetBeginTurn(D, b, 1);
+      out.carry.r4 = round(["R1", "R2"], [0]);
 
       // ── B 迅猛龙姬：非最先行动 / 最先行动 / 同轮不翻转 / 次轮重判 ──
       clear(); b.roundNo = 3;
@@ -108,23 +111,23 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       out.core = { calls: coreSpy.slice(), active: !!S.raptorPrincessActive };
 
       out.api = { onceRegistry: W.SkillOncePerTurn,
-        hasDargalisRegistry: (() => { const src = String(W.SkillOncePerTurn.blocked);
-          return /dargalisCarry/.test(src); })() };
+        hasDargalisRegistry: W.SkillOncePerTurn.FLAGS.some(([f, k]) =>
+          f === "dargalisCarry" && k === "usedDargalisCarry") };
       return out;
     });
     const { carry, nonFirst, sameRound, first, nextNonFirst, defaultOrder, core, api } = O;
-    ck("S1 异次元搬运同回合连续 3 次真实出牌链全部成功（无限次数，非「限一次」）",
-      carry.idx >= 0
-      && [carry.r1, carry.r2, carry.r3].every(r => r.played === true
-        && r.used === false && r.blocked === false && r.canPlay === true)
-      && carry.r1.indexes.join() === "0" && carry.r2.indexes.join() === "0,1"
-      && carry.r3.indexes.join() === "0,1,2" && carry.usedEnd === false,
-      { r1: carry.r1, r2: carry.r2, r3: carry.r3, usedEnd: carry.usedEnd });
-    ck("S2 三次各交 1/2/3 张、三条 giveCards 整批动画、盗贼灵巧按张触发",
-      carry.gives.length === 3 && carry.gives.map(g => g.count).join() === "1,2,3"
+    ck("S1 异次元搬运出牌阶段限一次：首轮真实出牌成功、同阶段后续两次被置灰与守卫拦下、回合清零后可再发动",
+      carry.idx >= 0 && carry.r1.played === true && carry.r1.indexes.join() === "0"
+      && carry.r1.used === true && carry.r1.blocked === true && carry.r1.canPlay === false
+      && [carry.r2, carry.r3].every(r => r.played === false && r.indexes.length === 0
+        && r.used === true && r.blocked === true && r.canPlay === false)
+      && carry.usedEnd === true && carry.r4.played === true && carry.r4.used === true,
+      { r1: carry.r1, r2: carry.r2, r3: carry.r3, r4: carry.r4, usedEnd: carry.usedEnd });
+    ck("S2 只交 1 张、一条 giveCards 整批动画、盗贼灵巧按张触发 1 次",
+      carry.gives.length === 1 && carry.gives[0].count === 1
       && carry.gives.every(g => g.stagger === 0)
-      && carry.cHand.length === 12 && carry.dex === 6
-      && carry.dHand.join() === "C4" && carry.logs.length === 3,
+      && carry.cHand.length === 2 && carry.dex === 1
+      && carry.dHand.length === 4 && carry.logs.length === 1,
       { gives: carry.gives, cHand: carry.cHand, dex: carry.dex, dHand: carry.dHand, logs: carry.logs });
     ck("S3 迅猛龙姬不是最先行动：不发动、不可响应、无战报无台词",
       nonFirst.active === false && nonFirst.noResp === false
@@ -139,12 +142,12 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       { nextNonFirst, defaultOrder });
     ck("S6 真实回合开始链 core.beginTurn 正常带上迅猛龙姬（非先手仍不触发）",
       core.calls.includes("virtual_dragon_sword") && core.active === false, core);
-    ck("S7 限次登记表不含异次元搬运（装配级复核）",
-      api.hasDargalisRegistry === false, api);
+    ck("S7 限次登记表含异次元搬运（687 限一次口径，装配级复核）",
+      api.hasDargalisRegistry === true, api);
     const bad = HELP.relevantErrors(errors);
     ck("S8 真实链零 JS 错误", bad.length === 0, bad);
   } catch (e) { console.log("FATAL " + String(e.stack || e).slice(0, 2500)); fail++; }
   finally { await br.close(); }
-  console.log("\n685 无限搬运 × 迅猛龙姬非先手实机  " + pass + " 通过 / " + fail + " 失败");
+  console.log("\n685/687 限一次搬运 × 迅猛龙姬非先手实机  " + pass + " 通过 / " + fail + " 失败");
   if (fail) process.exit(1);
 })();

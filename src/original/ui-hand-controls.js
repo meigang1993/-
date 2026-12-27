@@ -3,9 +3,16 @@
 window.GameUIHandControls = ({ selectionTip }) => {
   function renderControls(context, U) {
     const { battle, actor, modes, picks, needDiscard, pickedCard, picked, ready, disabled } = context;
+    if (battle.chelseaPhantomChoice) {
+      return `<span class="discard-prompt">怪盗神影手（摸牌阶段）：发动则少摸一半牌，随后指定1至4名敌方各获得其一张手牌；跳过则摸正常牌数。</span><button data-chelsea-phantom-use="1">发动</button><button class="ghost" data-chelsea-phantom-skip="1">跳过（不发动，正常摸牌）</button>`;
+    }
     if (battle.chelseaPhantomHand) {
-      const picks = battle.chelseaPhantomHand.picks || 0;
-      return `<span class="discard-prompt">怪盗神影手：已取 ${picks}/4 张，点击敌方角色各获得其一张手牌（同一敌人可再次点击）。</span><button data-chelsea-phantom-done="1">完成</button>`;
+      const p = battle.chelseaPhantomHand, picks = p.picks || 0;
+      const victim = battle.allies.concat(battle.enemies).find(u => u.uid === p.targetUid);
+      const tip = victim
+        ? `已指定【${U.esc(victim.name)}】，从其手牌中选择1张获得；再点该敌人可直接再取1张`
+        : "点击敌方角色指定目标，同一敌人可再次点击追加取牌";
+      return `<span class="discard-prompt">怪盗神影手：已取 ${picks}/4 张。${tip}。</span><button data-chelsea-phantom-done="1">完成</button>`;
     }
     if (modes.borrowChoice) {
       const useSlash = battle.handReveal.mode === "borrowSlashChoice";

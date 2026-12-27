@@ -166,7 +166,7 @@ T("C4 满级属性 = 基值 + 成长表×1.4（四舍五入，631 口径）", tw
 T("C5 罗卡尔 0/30 级生命 124/516（631 口径）",
   P.statsAt(chars[0], 0).maxHp === 124 && P.statsAt(chars[0], P.maxLevel).maxHp === Math.round(124 + P.growth.lokar.maxHp * P.growthScale));
 // 罗曼 / 无零不在本夹具的数据源里，单独按数据表基值验算插值。
-const romanTpl = { id: "roman", stats: { maxHp: 75, attack: 5, magic: 1, speed: 4 } };
+const romanTpl = { id: "roman", stats: { maxHp: 75, attack: 7, magic: 1, speed: 4 } };
 const romanFull = P.statsAt(romanTpl, P.maxLevel);
 T("C6 罗曼满级插值全整数且 = 基值 + 专属成长×1.4",
   KEYS.every(k => Number.isInteger(romanFull[k])

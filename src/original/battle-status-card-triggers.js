@@ -18,38 +18,48 @@ window.BattleStatusCardTriggers = (() => {
     return { card, success };
   }
 
+  function judgeOfKey(key) {
+    return key === "stun" ? black : key === "seal" ? red
+      : key === "paralysis" ? card => card.suit === "♥" || card.suit === "♠"
+        : key === "confusion" ? card => card.suit === "♠" || card.suit === "♥"
+          : card => card.suit === "♦" || card.suit === "♣";
+  }
+  // 686：单次状态牌判定结算收在 settleJudge，供正常判定链与【命运邪眼】
+  // 改判续跑共用；【触手爱抚】在状态牌生效（判定结算完毕）后触发。
+  function settleJudge(state, unit, status, card, success) {
+    const key = keyOf(status);
+    if (success && key === "stun") { unit.skipPlayPhase = true; unit.skipPlayReason = "眩晕"; }
+    if (success && key === "seal") { unit.skipDrawPhase = true; unit.drawLockedThisTurn = true; }
+    if (success && key === "paralysis") { unit.skipPlayPhase = true; unit.skipPlayReason = "麻痹"; unit.noResponse = true; unit.noResponseReason = "麻痹"; }
+    if (success && key === "freeze") unit.frozenSlash = true;
+    if (success && key === "confusion") triggerConfusion(state, unit);
+    const resultMap = {
+      stun: "跳过出牌阶段", seal: "跳过摸牌阶段且本回合无法摸牌",
+      paralysis: "跳过出牌阶段，且本回合无法使用或打出响应牌", freeze: "本回合无法使用【杀】牌",
+      confusion: "随机对我方其他角色视为使用虚拟【杀】",
+    };
+    window.BattleLog.add(state,
+      `${unit.name} 的${status.name}判定：${card.suit}${card.name}，${success ? resultMap[key] : "未触发"}，判定结算后消耗${status.name}。`);
+    // 判定结算完毕即消耗「对应这一张」状态牌，不再等回合结束：
+    // 时停 / 跳过出牌阶段等路径会绕过结束阶段钩子，状态牌否则会留到下回合重复判定。
+    consumeRemoved(state, unit, status, false);
+    window.EmilCaress?.onStatusEffect?.(state, unit, status, success);
+  }
+
   function judgement(state, unit) {
-    visible(unit).filter(isStatus).forEach(status => {
+    const b = state.battle;
+    for (const status of visible(unit).filter(isStatus)) {
+      if (b?.fateEyePrompt) return;  // 686 改判挂起中，等 EmilFateEye.pick 续跑
       // 【盖亚妮丝护符】：状态牌对持有者无效。正常链路在 add 阶段已消耗，
       // 这里兜住存档 / 手动注入的残留牌，避免任何判定效果生效。
-      if (window.GaianisAmuletSkills?.suppressJudgement?.(state, unit, status)) return;
+      if (window.GaianisAmuletSkills?.suppressJudgement?.(state, unit, status)) continue;
       const key = keyOf(status);
-      if (!["stun", "seal", "paralysis", "confusion", "freeze"].includes(key)) return;
-      const judgeOf = key === "stun" ? black
-        : key === "seal" ? red
-        : key === "paralysis" ? card => card.suit === "♥" || card.suit === "♠"
-        : key === "confusion" ? card => card.suit === "♠" || card.suit === "♥"
-        : card => card.suit === "♦" || card.suit === "♣";
-      const { card, success } = drawJudge(state, unit, status.name, judgeOf);
-      if (success && key === "stun") { unit.skipPlayPhase = true; unit.skipPlayReason = "眩晕"; }
-      if (success && key === "seal") {
-        unit.skipDrawPhase = true;
-        unit.drawLockedThisTurn = true;
-      }
-      if (success && key === "paralysis") { unit.skipPlayPhase = true; unit.skipPlayReason = "麻痹"; unit.noResponse = true; unit.noResponseReason = "麻痹"; }
-      if (success && key === "freeze") unit.frozenSlash = true;
-      if (success && key === "confusion") triggerConfusion(state, unit);
-      const resultMap = {
-        stun: "跳过出牌阶段", seal: "跳过摸牌阶段且本回合无法摸牌",
-        paralysis: "跳过出牌阶段，且本回合无法使用或打出响应牌", freeze: "本回合无法使用【杀】牌",
-        confusion: "随机对我方其他角色视为使用虚拟【杀】",
-      };
-      window.BattleLog.add(state,
-        `${unit.name} 的${status.name}判定：${card.suit}${card.name}，${success ? resultMap[key] : "未触发"}，判定结算后消耗${status.name}。`);
-      // 判定结算完毕即消耗「对应这一张」状态牌，不再等回合结束：
-      // 时停 / 跳过出牌阶段等路径会绕过结束阶段钩子，状态牌否则会留到下回合重复判定。
-      consumeRemoved(state, unit, status, false);
-    });
+      if (!["stun", "seal", "paralysis", "confusion", "freeze"].includes(key)) continue;
+      // 686【命运邪眼】：判定牌生效前可打出一张手牌替换之（不含补充说明）。
+      if (window.EmilFateEye?.offer?.(state, unit, status, key)) return;
+      const { card, success } = drawJudge(state, unit, status.name, judgeOfKey(key));
+      settleJudge(state, unit, status, card, success);
+    }
   }
 
   function triggerConfusion(state, unit) {
@@ -124,6 +134,6 @@ window.BattleStatusCardTriggers = (() => {
   }
 
   return {
-    drawJudge, judgement, triggerConfusion, triggerLandmine, resolveResistance,
+    drawJudge, judgement, settleJudge, judgeOfKey, triggerConfusion, triggerLandmine, resolveResistance,
   };
 })();

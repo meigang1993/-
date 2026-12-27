@@ -72,7 +72,8 @@ window.GameUIHandView = (() => {
         || picks.kaiichiSet.has(index) || picks.millerSet.has(index)
         || picks.supportSet.has(index)
         || (battle.selectedSkillCard?.elranaBag || battle.selectedSkillCard?.armyOrder
-          || battle.selectedSkillCard?.mariaHonorBlessing)
+          || battle.selectedSkillCard?.mariaHonorBlessing
+          || battle.selectedSkillCard?.dargalisCarry)
           && (battle.selectedBagIndexes || []).includes(index);
       // 地雷状态牌虽然不能作为手牌打出，但在出牌阶段可点击发起猜拳 → 不置灰
       const rpsClickable = battle.phase === 4 && !battle.locked

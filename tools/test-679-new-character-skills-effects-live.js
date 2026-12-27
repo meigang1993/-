@@ -39,16 +39,22 @@ const ck = (n, ok, d) => { if (ok) { pass += 1; console.log("OK " + n); } else {
         give: b.animQueue.filter(e => e.type === "giveCards")
           .map(e => ({ count: e.count, stagger: e.stagger, cards: e.cards.length })),
         logs: logs().filter(x => /异次元搬运/.test(x)).length };
-      reset();  // 685 口径更正：无限次数，同回合连续发动，无需清任何限次标记
+      reset(); delete D.usedDargalisCarry;  // 687：出牌阶段限一次，先清零再验首轮结算
       D.hand = [mk("牌D"), mk("牌E"), mk("待摸2", { _pendingDraw: true })]; b.selectedBagIndexes = null;
+      // 687：没选手牌不能点队友空发动
       out.carry2 = { ok: W.BattleCombatSkillHooks.handleSkillCard(st, D, L.uid, carry, {}),
         dHand: D.hand.map(c => c.name), lHand: L.hand.map(c => c.name) };
-      // 685：给一张新牌再发动，验证同回合第二次成功（不是「限一次」）
-      D.hand.push(mk("牌G"));
+      b.selectedBagIndexes = [0];
+      out.carry2.selected = W.BattleCombatSkillHooks.handleSkillCard(st, D, L.uid, carry, {});
+      // 687：同回合第二次被限次守卫拦下，回合开始清零后可再发动
+      D.hand.push(mk("牌G")); b.selectedBagIndexes = [0];
       const secondInTurn = W.BattleCombatSkillHooks.handleSkillCard(st, D, L.uid, carry, {});
-      out.carry4 = { second: secondInTurn,
-        lHand: L.hand.map(c => c.name),
-        blockedByUsage: W.SkillOncePerTurn.blocked(D, { ...carry, _skill: true }, b) };
+      const blockedByUsage = W.SkillOncePerTurn.blocked(D, { ...carry, _skill: true }, b);
+      W.BattleTurnState.resetBeginTurn(D, b, 1);
+      b.selectedBagIndexes = [0];
+      const afterReset = W.BattleCombatSkillHooks.handleSkillCard(st, D, L.uid, carry, {});
+      out.carry4 = { second: secondInTurn, afterReset,
+        lHand: L.hand.map(c => c.name), blockedByUsage };
       reset(); D.hand = [mk("牌F")];
       const rE = W.BattleCombatSkillHooks.handleSkillCard(st, D, E[0].uid, carry, {});
       const rSelf = W.BattleCombatSkillHooks.handleSkillCard(st, D, D.uid, carry, {});
@@ -105,11 +111,22 @@ const ck = (n, ok, d) => { if (ok) { pass += 1; console.log("OK " + n); } else {
       reset(); E.forEach(u => { u.hand = Array.from({ length: 5 }, (_, i) => mk("敌牌" + i)); u.hp = u.maxHp = 5000; });
       W.BattleTurnState.resetBeginTurn(C, b, 1); C.hand = []; st.battleLog = [];
       const drawBase = RT().turnDrawCount(C);
-      b.activeUid = C.uid;  // 与 BattleTurnStart.beginTurn 真实链同源
-      b._startPhaseToken = `${b.turn}:${C.uid}`;  // 防 render 重入重复挂起
-      W.NewCharacter677Core.beginTurn(st, C, false);
+      b.activeUid = C.uid; b.phase = 3; b.locked = false;
+      delete b._chelseaDrawPhaseToken;
+      // 687 张辽突袭口径：摸牌阶段先询问「发动 / 跳过」，决策由 settle 落地。
+      const queued = W.ChelseaDrawPhase.queue(st, C);
+      const choice = { queued, prompt: !!b.chelseaPhantomChoice, locked: b.locked,
+        beforeDraw: RT().turnDrawCount(C) };
+      W.ChelseaDrawPhase.decide(st, false);
+      W.ChelseaDrawPhase.settle(st, C);
+      const skipped = { active: !!C.chelseaPhantomActive, picker: !!b.chelseaPhantomHand,
+        locked: b.locked, draw: RT().turnDrawCount(C) };
+      delete b._chelseaDrawPhaseToken; b.locked = false;
+      W.ChelseaDrawPhase.queue(st, C); W.ChelseaDrawPhase.decide(st, true);
+      W.ChelseaDrawPhase.settle(st, C);
       out.phantom1 = { active: C.chelseaPhantomActive, picker: !!b.chelseaPhantomHand,
-        drawBase, drawActive: RT().turnDrawCount(C) };
+        drawBase, drawActive: RT().turnDrawCount(C), choice, skipped,
+        locked: b.locked, hand: C.hand.length };
       W.render?.();
       return out;
     });
@@ -177,13 +194,14 @@ const ck = (n, ok, d) => { if (ok) { pass += 1; console.log("OK " + n); } else {
     });
     // ---- 断言 ----
     ck("S1 三角色与技能模板真实装配", A.units.length === 4 && A.units.every(u => u && u.skills.length >= 2) && A.enemies === 2, A.units);
-    ck("S2 异次元搬运：多选任意张交队友、不选索引交全部可见手牌、待摸牌不动、同回合可再发动",
+    ck("S2 异次元搬运：多选任意张交队友、未选牌不能空发动、出牌阶段限一次且回合清零可再发动",
       A.carry1.ok && A.carry1.dHand.includes("牌B")
       && A.carry1.dHand.includes("待摸") && A.carry1.idx === null && A.carry1.logs >= 1
       && A.carry1.cHand.includes("牌A") && A.carry1.cHand.includes("牌C")
-      && A.carry2.ok && A.carry2.lHand.includes("牌D") && A.carry2.lHand.includes("牌E")
-      && A.carry2.dHand.join() === "待摸2" && A.carry4.second
-      && A.carry4.lHand.includes("牌G") && !A.carry4.blockedByUsage
+      && A.carry2.ok === false && A.carry2.selected === true
+      && A.carry2.lHand.length === 0 && A.carry2.dHand.includes("待摸2")
+      && A.carry4.second === false && A.carry4.blockedByUsage === true
+      && A.carry4.afterReset === true && A.carry4.lHand.includes("牌D")
       && A.carry1.give.length === 1 && A.carry1.give[0].count === 2
       && A.carry1.give[0].stagger === 0 && A.carry1.give[0].cards === 2,
       { c1: A.carry1, c2: A.carry2, c4: A.carry4 });
@@ -204,12 +222,18 @@ const ck = (n, ok, d) => { if (ok) { pass += 1; console.log("OK " + n); } else {
     ck("S7 迅猛龙姬：本轮我方最先行动时【杀】不可响应、非杀牌不生效、下一轮失效",
       A.raptor1.active === true && A.raptor1.round === 3 && A.raptor1.slash && !A.raptor1.tactic
       && A.raptor2.active === false && !A.raptor2.slash, { r1: A.raptor1, r2: A.raptor2 });
-    ck("S8 怪盗神影手：摸牌阶段挂起且少摸一半（向下取整）",
+    ck("S8 怪盗神影手：摸牌阶段发动/跳过选择、跳过正常摸牌、发动少摸一半且选敌态锁定",
       A.phantom1.active === true && A.phantom1.picker === true && A.phantom1.drawBase === 4
-      && A.phantom1.drawActive === 2, A.phantom1);
-    ck("S9 选择手牌真实点击链：点敌人弹出手牌展示、选牌后每次取1张、4 次上限收口",
-      domBefore.has && clicks.length === 5
-      && panels.slice(0, 4).every(r => r.mode === "chelseaPhantom" && r.buttons >= 2)
+      && A.phantom1.drawActive === 2 && A.phantom1.locked === true
+      && A.phantom1.choice.queued && A.phantom1.choice.prompt && A.phantom1.choice.locked
+      && A.phantom1.choice.beforeDraw === 4
+      && !A.phantom1.skipped.active && !A.phantom1.skipped.picker
+      && !A.phantom1.skipped.locked && A.phantom1.skipped.draw === 4, A.phantom1);
+    ck("S9 神影手真实点击链：首次点敌人弹出手牌展示并锁定、再点同敌直接发动、每次取1张、4次收口",
+      domBefore.has && /selectable-target/.test(domBefore.cls) && clicks.length === 5
+      && panels[0].mode === "chelseaPhantom" && panels[0].buttons >= 2
+      && panels[0].locked === true && panels[0].sel == null && !panels[0].skill
+      && panels.slice(1).every(r => r.mode === null)
       && clicks.slice(0, 4).every((r, i) => r.enemyHand === 5 - (i + 1))
       && clicks[3].picker === false && clicks[4].enemyHand === 1 && P.picker === false
       && clicks[3].stolenFromUid >= 4,

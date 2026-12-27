@@ -274,9 +274,9 @@ const CHAIN_G = `(async () => {
     ck("G4 专属曲素材真实可解码（原生 Audio 取到 duration > 0）",
       G.audio.ok && G.audio.canPlay && G.audio.duration > 0, G.audio);
 
-    ck("F1 版本戳 20260915-696 / 公告 1 期 1 条最新 637 内容（含立绘与 BGM）",
-      meta.build === "20260915-696" && meta.notice.length === 1
-      && meta.notice[0].endsWith(":1") && meta.first.includes("【637 死亡结算"), meta);
+    ck("F1 版本戳格式有效 / 公告 1 期只写 4 个新角色（无无关内容）",
+      /^20260915-\d+$/.test(meta.build) && meta.notice.length === 1
+      && meta.notice[0].endsWith(":4") && meta.first.includes("【新角色·"), meta);
     const bad = errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e));
     ck("F2 全程零 JS 错误", bad.length === 0, bad.slice(0, 4));
 

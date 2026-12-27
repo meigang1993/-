@@ -6,6 +6,8 @@ window.CharacterSkillAccess = (() => {
     { flags: ["fusedGirlSwoop"], name: "尸鬼飞袭", target: "enemy", prepare: "awaitingFusedGirlSwoopUid" },
     { flags: ["ivandiDuel"], name: "文武决斗", target: "enemy" },
     { flags: ["dargalisCarry"], name: "异次元搬运", target: "friendlyOther", cost: "cards" },
+    // 686 触手陷阱：选一张红牌作代价，转换后指定敌方目标。
+    { flags: ["emilTentacleTrap"], name: "触手陷阱", target: "enemy", cost: "red" },
     { flags: ["mannyArmory"], name: "次元军火库", target: "self" },
     { flags: ["millerSlot"], name: "贪玩老虎机", target: "self" },
     { flags: ["mimicVoice"], name: "模仿之音", target: "other", prepare: "awaitingMimicUid" },

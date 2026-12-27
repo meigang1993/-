@@ -148,7 +148,8 @@ window.GameUIHandState = (() => {
   function needsHandChoice(card) {
     return !!(card?.bloodPact || card?.elranaBag
       || card?.armyOrder || card?.elranaHeal || card?.idolKiss || card?.crazyShooting
-      || card?.demonPoker || card?.mariaHonorBlessing || card?.ghoulBreast);
+      || card?.demonPoker || card?.mariaHonorBlessing || card?.ghoulBreast
+      || card?.dargalisCarry);
   }
 
   function selectionReady(battle, actor, card, handChoice, soulNeed) {
@@ -165,6 +166,9 @@ window.GameUIHandState = (() => {
     }
     if (card?.crazyShooting) return costReady;
     if (card?.elranaBag) return true;
+    // 687：任意张手牌必须真的选过、并点了一名其他队友，确定键才亮。
+    if (card?.dargalisCarry) return (battle.selectedBagIndexes || []).length > 0
+      && !!battle.pendingTargetUid;
     if (card?.mariaHonorBlessing) {
       const list = [...new Set(battle?.selectedBagIndexes || [])]
         .filter(index => actor.hand?.[index] && !actor.hand[index]._pendingDraw);

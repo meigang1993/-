@@ -10,6 +10,7 @@ window.UnlockEventProgress = (() => {
     "demon_castle",  // 481：首次通关天日国鹰7研究所·冒险级
     "dargalis_caravan",  // 677：安洁莉卡在队首次击败盖伊（达尔格力斯/虚龙剑）
     "chelsea_arrival",  // 677：首次击败破灭者贝丝妲
+    "emil_awakening",  // 686：首次击败魔后艾恩（埃米尔开放 100 精华兑换）
   ]);
   const known = new Set(ids);
   const record = value => !!value && typeof value === "object"
@@ -50,6 +51,7 @@ window.UnlockEventProgress = (() => {
       || unlocked(state, "dargalis"),
     chelsea_arrival: state => !!state.flags?.chelseaUnlockSeen
       || unlocked(state, "chelsea"),
+    emil_awakening: state => !!state.flags?.emilUnlockSeen,
   };
   const legacyEvidence = {
     ...durableEvidence,

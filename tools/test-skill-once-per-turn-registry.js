@@ -45,6 +45,8 @@ const NAME_FLAGS = {
   "疯狂屠戮": ["crazySlaughter"],
   // 308 杰明 / 312 帕琦琦：两个按「回合号」登记的技能。
   "潜能爆发": ["jaminPotential"], "快乐梦境": ["pakikiHappyDream"],
+  // 686/687 新技能：出牌阶段限一次，登记表与技能文案同源。
+  "触手陷阱": ["emilTentacleTrap"], "异次元搬运": ["dargalisCarry"],
 };
 
 const skillNames = new Set();

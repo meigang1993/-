@@ -32,5 +32,6 @@ window.BattleTurnPreparation = ({
     skipExtract: start.skipExtract,
     resolveQueenDecree: start.resolveQueenDecree,
     triggerReckless: start.triggerReckless,
+    finishDrawPhase: start.finishDrawPhase,
   };
 };

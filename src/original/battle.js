@@ -161,6 +161,8 @@ window.BattleSystem = (() => {
     holdVisual: combat.holdVisual,
     pushFloat: combat.pushFloat,
     draw: session.draw,
+    turnDrawCount,
+    finishDrawPhase: turnFlow.finishDrawPhase,
     damage: combat.damage,
   };
 })();

@@ -72,6 +72,22 @@ window.BattleActionTargetBindings = (() => {
       event.stopPropagation();
       window.ChelseaSkills?.finish?.(state);
     });
+    // 687 摸牌阶段发动 / 跳过：决策写入挂起态后统一走 finishDrawPhase 收口。
+    const bindDrawChoice = (selector, activate) => {
+      document.querySelector(selector)?.addEventListener("click", event => {
+        event.stopPropagation();
+        BattleActionGuard.run("怪盗神影手摸牌阶段选择失败", async ({ state: actionState, isCurrent }) => {
+          if (!window.ChelseaDrawPhase?.decide?.(actionState, activate)) return false;
+          const unit = window.BattleSystem.active(actionState.battle);
+          await window.BattleSystem.finishDrawPhase?.(actionState, unit, render);
+          if (!isCurrent()) return false;
+          render(); persist({ battleOperation: true });
+          return true;
+        }, { control: event.currentTarget });
+      });
+    };
+    bindDrawChoice("[data-chelsea-phantom-use]", true);
+    bindDrawChoice("[data-chelsea-phantom-skip]", false);
     document.querySelector("[data-cancel-target]")?.addEventListener(
       "click",
       event => {

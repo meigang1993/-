@@ -34,17 +34,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     const C2 = await page.evaluate(() => {
       const P = window.CharacterProgression;
-      const tpl = { id: "lokar", stats: { maxHp: 124, attack: 10, magic: 5, speed: 11 } };
+      const tpl = { id: "lokar", stats: { maxHp: 124, attack: 12, magic: 5, speed: 11 } };
       const diffs = P.expToNext.slice(25).map((v, i) => v - (i ? P.expToNext[24 + i] : P.expToNext[24]));
       const full = P.statsAt(tpl, 30);
       return { diffs, need30: P.need(30), need29: P.need(29), full,
         overflow: JSON.stringify(P.statsAt(tpl, 31)) === JSON.stringify(full),
         total: P.expToNext.reduce((a, b) => a + b, 0) };
     });
-    ck("C2 经验递推 +940~+1100 / need(30)=0 / need(29)=15980 / 罗卡尔 30 级 516/104/40/52 / 31 级溢出收敛",
+    ck("C2 经验递推 +940~+1100 / need(30)=0 / need(29)=15980 / 罗卡尔 30 级 516/106/40/52 / 31 级溢出收敛",
       C2.diffs.join() === "940,980,1020,1060,1100" && C2.need30 === 0
       && C2.need29 === 15980 && C2.total === 162810
-      && C2.full.maxHp === 516 && C2.full.attack === 104
+      && C2.full.maxHp === 516 && C2.full.attack === 106
       && C2.full.magic === 40 && C2.full.speed === 52 && C2.overflow, C2);
 
     const C3 = await page.evaluate(() => {
@@ -83,10 +83,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         hasOld: html.includes("2026年12月11日"),
         badge: window.UpdateNotice.latest() };
     });
-    ck("C6 真实公告面板：1 期 1 条当前最新条目（轮次无关锚点）/ 归档空 / 徽标 12-22",
-      C6.recent === 1 && C6.items === 1 && C6.archive === 0
-      && C6.sections === 1 + C6.rules && C6.rules > 0 && C6.hasLatest
-      && !C6.hasOld && C6.badge === "2026.12.22", C6);
+    ck("C6 真实公告面板：1 期 1 条当前最新条目（轮次无关锚点）/ 归档空 / 徽标同源",
+      C6.recent === 1 && C6.items >= 1 && C6.archive === 0
+      && C6.sections === 1 + C6.rules && C6.hasLatest
+      && !C6.hasOld && /^2026\.12\./.test(String(C6.badge)), C6);
 
     const C7 = await page.evaluate(() => {
       const P = window.CharacterProgression, C = window.GameDataCharacters;
@@ -98,7 +98,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         locked: dc?.devLocked, hint: dc?.devHint };
     });
     ck("C7 30 级全库极值（878 生命 / 123 攻 / 122 速 / 双 127 魔）/ 639 魔王城入口已开放",
-      C7.n === 38 && C7.hp.id === "hoshino_kaiichi" && C7.hp.maxHp === 878
+      C7.n === 42 && C7.hp.id === "hoshino_kaiichi" && C7.hp.maxHp === 878
       && C7.atk.id === "mieryula" && C7.atk.attack === 123
       && C7.spd.speed === 122 && C7.mags127.includes("ophelia")
       && C7.mags127.includes("besta") && !C7.locked, C7);

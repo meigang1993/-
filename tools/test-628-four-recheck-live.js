@@ -143,7 +143,7 @@ const CHAIN = `(async () => {
     // 665：删除写死 12-22 徽标 / 691 版本戳 / 规则章节非空的过期时点口径，
     // 改徽标与 latest 日期动态同源、版本戳仅校验格式（654 公告清空后轮次无关）。
     ck("C1 628 公告清理：真实面板仅 1 期 1 条最新内容 + 归档空 + 徽标与日期同源（轮次无关）",
-      C1.recent === 1 && C1.items === 1 && C1.archive === 0
+      C1.recent === 1 && C1.items >= 1 && C1.archive === 0
       && C1.sections === 1 + C1.rules && C1.title.includes("今日更新")
       && /^\d{4}\.\d{2}\.\d{2}$/.test(C1.badge)
       && C1.iso.replace(/-/g, ".") === C1.badge

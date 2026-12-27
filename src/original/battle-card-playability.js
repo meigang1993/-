@@ -16,10 +16,9 @@ window.BattleCardPlayability = deps => {
   if (!window.BattleCardPlayabilityCost?.canSelectHandCost)
     throw new Error("[battle-card-playability-cost] 模块未装配：battle-card-playability-cost.js 必须先于 battle-card-playability.js 加载");
   const { needsSingleHand, needsHandChoice, canSelectHandCost } = window.BattleCardPlayabilityCost;
-  // 免淫气只认 noIntentCost 标记与专属技能判据：普通实体全体【杀】
-  // （手牌打出的【机枪扫杀】）与单体杀一样消耗1点淫气，符合设定；
-  // 由技能/饰品转化而来的全体杀由转化方自行打上 noIntentCost（疯狂射击、
-  // 机尾机枪、火力压制等），不会误免、也不会误扣。
+  // 免淫气只认 noIntentCost 标记与专属技能判据：普通实体全体【杀】（手牌打出的
+  // 【机枪扫杀】）与单体杀一样消耗1点淫气；由技能/饰品转化而来的全体杀由转化方
+  // 自行打上 noIntentCost（疯狂射击、机尾机枪、火力压制等），不误免也不误扣。
   const hasNoIntentCost = (actor, card) => !!(card?.noIntentCost
     || card?.rageKill && actor?.hp < actor?.maxHp
     // 兽人「火力压制」：单体杀转全体杀后免淫气（技能文本），由转化方预判。
@@ -29,7 +28,8 @@ window.BattleCardPlayability = deps => {
     || window.AbeKarunaBubbleSkills?.isIntentFree?.(card)
     // 606 冰哈酒 / 677 虚龙连斩：本回合符合条件的【杀】牌不再消耗淫气。
     || card?.type === "slash" && !!actor?.iceHaNoIntent
-    || !!window.VirtualDragonSwordSkills?.noIntentCost?.(actor, card));
+    || !!window.VirtualDragonSwordSkills?.noIntentCost?.(actor, card)
+    || !!window.ChelseaSkills?.noIntentCost?.(actor, card));  // 687 神影手获得的杀牌免淫气
   const canComboAttack = (battle, actor, card) => !card?.comboAttack || !!(battle
     && sameSideUnits(battle, actor).some(unit => unit.uid !== actor?.uid && unit.hp > 0)
     && opposingUnits(battle, actor).some(unit => unit.hp > 0));

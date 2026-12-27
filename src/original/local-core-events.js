@@ -39,6 +39,7 @@ window.LocalCoreEventOps = (() => {
       demon_castle: () => !!flags.demonCastleUnlocked,
       dargalis_caravan: () => !!flags.dargalisCaravanUnlockSeen,
       chelsea_arrival: () => !!flags.chelseaUnlockSeen,
+      emil_awakening: () => !!flags.emilUnlockSeen,
     };
     return window.UnlockEventProgress.isCompleted(core, id) || !!checks[id]?.();
   }
@@ -105,6 +106,12 @@ window.LocalCoreEventOps = (() => {
       && character(core, "dargalis")) {
       setFlag("dargalisCaravanUnlockSeen"); setFlag("virtualDragonSwordNurseryUnlocked");
       clearFlag("dargalisCaravanUnlockPending"); unlock("dargalis");
+    }
+    // 686 埃米尔：首次击败魔后艾恩后剧情完成，只开放孕育殿堂 100 精华兑换。
+    else if (id === "emil_awakening" && core.flags.emilUnlockPending
+      && core.defeatedElites?.includes("demon_queen_ein") && character(core, "emil")) {
+      setFlag("emilUnlockSeen"); setFlag("emilNurseryUnlocked");
+      clearFlag("emilUnlockPending");
     }
     // 677 切尔西：首次击败破灭者贝丝妲后剧情完成直接入队。
     else if (id === "chelsea_arrival" && core.flags.chelseaUnlockPending

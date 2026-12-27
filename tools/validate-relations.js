@@ -24,6 +24,8 @@ context.window = context;
   "data-roman.js", "data-muzan.js", "data-fused-girl.js", "data-ivandi.js",
   // 677 三位新角色由各自数据文件注入 data-characters.js 的展开项。
   "data-dargalis.js", "data-virtual-dragon-sword.js", "data-chelsea.js",
+  // 686 埃米尔由 data-emil.js 注入 data-characters.js 的展开项。
+  "data-emil.js",
   "data-characters.js",
   "character-progression.js",
   "character-enhance.js",

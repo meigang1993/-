@@ -88,10 +88,13 @@ window.DungeonRunRewards = (() => {
     // 只置 pending 不抢已有弹窗，回大厅由 triggerAll / triggerPending 链式补弹（同 481 范式）。
     window.DargalisUnlockEvents?.triggerClear?.(state, run);
     window.ChelseaUnlockEvents?.triggerClear?.(state, run);
+    // 686 埃米尔：首次击败魔后艾恩后回大厅排队剧情。
+    window.EmilUnlockEvents?.triggerClear?.(state, run);
     window.DemonCastleUnlockEvents?.triggerPending?.(state);
     window.NewCharacterUnlockEvents?.triggerPending?.(state);
     window.DargalisUnlockEvents?.triggerPending?.(state);
     window.ChelseaUnlockEvents?.triggerPending?.(state);
+    window.EmilUnlockEvents?.triggerPending?.(state);
   }
 
   // 难度解锁按副本独立：只推进本次通关副本的难度链，不影响其他副本。

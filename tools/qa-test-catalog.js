@@ -845,6 +845,18 @@ const groups = Object.freeze({
     "test-683-new-character-skills-recheck-live.js",
     "test-684-transfer-dexterity-live.js",
     "test-685-unlimited-carry-raptor-live.js",
+    // 686 埃米尔：装配/解锁/孕育兑换/手册羁绊 + 三技能专项实机
+    "test-686-emil-live.js", "test-686-emil-skills-live.js",
+    // 688 全角色属性 / 怪锚守恒 / 神影手免淫气 / 术语复查
+    "check-688-character-balance.js",
+    "check-688-injects.js",
+    "check-688-injects-rows.js",
+    // 689 虚龙 / 神影手 / 灵巧×窃取联动专项实机
+    "test-689-linkage-audit-live.js",
+    // 690 神影手离手清残留 / 敌方摸牌 / 埃米尔新立绘替换专项实机
+    "test-690-leave-hand-art-live.js",
+    // 691 四新角色十技能复查 / 公告只写四新角色 / 按键日期
+    "test-691-four-characters-audit-live.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",

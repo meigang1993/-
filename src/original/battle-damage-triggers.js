@@ -126,7 +126,7 @@ window.BattleDamageTriggers = (api) => {
     window.IvandiSkills?.afterDamage?.(state, cardUser || actor, target, card, hpLoss, blockLoss);
     // 677【虚龙闪】：累计本回合实体【杀】造成的伤害总量。
     window.VirtualDragonSwordSkills?.afterDamage?.(state, cardUser || actor,
-      target, card, hpLoss);
+      target, card, hpLoss, blockLoss);
     window.IvandiSkills?.resetDuelOnDamage?.(state, cardUser || actor, target, card, hpLoss, blockLoss);
     // 674 ⭐【淫气改造】：对男性角色造成伤害时的台词挂点（payload 带 noaMaleHit）。
     window.NoaSideEffectSkills?.afterDamage?.(state, actor, target, card, hpLoss, blockLoss);
