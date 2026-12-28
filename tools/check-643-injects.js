@@ -13,7 +13,7 @@ const injects = {
   noFixtureGap: f => { f.fixtures = f.fixtures.split('"battle-card-playability-cost.js", ').join(''); },
   noHooksText: f => { f.hooks = f.hooks.split("window.SakuraRisaSkills?.playPhaseStart?.(state, unit);").join(""); },
   // 663 旧时点删除：643/644/645 公告条目已被 654 清空，改用当前结构锚点。
-  noNotice: f => { f.recent = f.recent.split("window.UpdateNoticeRecent = [{ title:").join("window.UpdateNoticeRecentX = [{ title:"); },
+  noNotice: f => { f.recent = f.recent.replace("window.UpdateNoticeRecent = [{", "window.UpdateNoticeRecentX = [{"); },
   noCatalog: f => { f.catalog = f.catalog.split('"check-643-dedup-side-effects.js",').join('"check-643X.js",'); },
   noVersion: f => { f.html = f.html.replace(/20260915-\d+/g, "20260915-600"); },
   brokenPool: f => { f.helpers = f.helpers.split('sources.filter(card => card.type === type').join('sources.filter(card => card.type !== type'); },

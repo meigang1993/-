@@ -61,7 +61,10 @@ const ck = (n, ok, d) => { if (ok) pass += 1; else red.push(n); console.log(`${o
         const proto = AudioContext.prototype.createBufferSource;
         AudioContext.prototype.createBufferSource = function () { const n = proto.call(this); node = n; return n; };
         try { adapter.src = r; adapter.volume = 0.5; adapter.play();
-          for (let i = 0; i < 40; i++) await new Promise(q => setTimeout(q, 30));
+          // 708 出包必检收口：40×30ms=1.2s 窗口在并发解码 39 首时偶发赶不上
+          // createBufferSource（历史 7/7 曾偶发 6/7，与具体曲目无关），放宽到 80 次
+          // 仅影响夹具等待上限，不改产品 BGM 链与任何断言口径。
+          for (let i = 0; i < 80; i++) { if (node) break; await new Promise(q => setTimeout(q, 30)); }
         } finally { AudioContext.prototype.createBufferSource = proto; }
       }
       await ctx.close();

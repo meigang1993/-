@@ -18,19 +18,15 @@ const injects = {
     .split('if (slashCap !== "zero")').join('if (true)'); },
   noFlowerGuard: f => { f.effects = f.effects
     .split('if (!S.canReviveWithElixir?.(target)) return false;').join('if (false) return false;'); },
-  noRecentClean: f => { f.recent = f.recent
-    .split('window.UpdateNoticeRecent = [{ title: "2026年12月22日 · 今日更新", items: [')
-    .join('window.UpdateNoticeRecent = [{ title: "2026年12月11日 · 今日更新", items: [')
-    .replace('"] }];\n', '", "【450 鬼舞辻无零】历史条目" }, { title: "2026年12月7日 · 今日更新", items: [] }];\n'); },
+  noRecentClean: f => { f.recent += '\n// items: [ 708X 注入：破坏公告结构'; },
   noArchiveClean: f => { f.recent += '\n// title: "历史条目"'; },
   // 665：A4 版本戳互校同源，按当前 pkg 版本戳动态替换以真实打红。
   noLatest: f => { f.pkg = f.pkg.replace(/26\.0915\.\d+/g, "26.0915.1"); },
-  noNotice: f => { f.recent = f.recent
-    .split("window.UpdateNoticeRecent = [{ title:").join("window.UpdateNoticeRecent = [{ headline:"); },
+  noNotice: f => { f.recent = f.recent.replace('title: "', 'headline: "'); },
   noLive: f => { f.live = f.live.split('ck("C7').join('ckX("C7'); },
   noCatalog: f => { f.catalog = f.catalog
     .split('"check-628-four-recheck.js",').join('"check-628X.js",'); },
-  noAudit: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === \d+/, "C.tests.length === 1"); },
+  noAudit: f => { f.audit475 = f.audit475.replace("C.tests.length === groupFiles.size", "C.tests.length === 1"); },
   noVersion: f => { f.html = f.html.replace(/20260915-\d+/, "20260915-1"); },
   noAgents: f => { f.agents = f.agents.split("628 四项复查").join("628X 四项复查"); },
   noDiary: f => { f.diary = f.diary.split("## §628").join("## 628X"); },
@@ -38,7 +34,7 @@ const injects = {
   noContinuation: f => { f.reactionQueue = f.reactionQueue
     .split("battle.manualDodgeResume = base").join("battle.manualDodgeResumeX = base"); },
   no627Guard: f => { f.g627 = f.g627.split("627 手动响应牌").join("627X 手动响应牌"); },
-  no346Guard: f => { f.g346 = f.g346.split("628 清理后单一最新条目").join("628X 清理后单一最新条目"); },
+  no346Guard: f => { f.g346 = f.g346.split("691 重写后单一最新条目").join("691X 重写后单一最新条目"); },
   noSplitHard: f => { f.lineCount = f.lineCount.split("const HARD = 189;").join("const HARD = 199;"); },
 };
 module.exports = injects;

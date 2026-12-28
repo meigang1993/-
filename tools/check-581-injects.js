@@ -34,9 +34,9 @@ const injects = {
   noButtonFlex: f => { f.overlays = f.overlays.replace(".counter-trigger-actions { grid-column: 1 / -1; display: flex;", ".counter-trigger-actions { display: grid;"); },
   noButtonWidth: f => { f.overlays = f.overlays.replace("min-width: 96px; max-width: 180px;", "min-width: 0;"); },
   noVersion: f => { f.html = f.html.replace(/20260915-\d+/g, "v-legacy"); },
-  noNotice: f => { f.notice = f.notice.replace("【新副本内容", "【628X 公告清理"); },
+  noNotice: f => { f.notice = f.notice.replace("【新角色·达尔格力斯】", "【708X 公告清理"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"test-581-four-fixes-live.js"', '"test-581-four-fixes-live-removed.js"'); },
-  noAudit475: f => { f.audit475 = f.audit475.replace(/C\.tests\.length === \d+/g, "C.tests.length === 799"); },
+  noAudit475: f => { f.audit475 = f.audit475.replace("C.tests.length === groupFiles.size", "C.tests.length === 799"); },
   noLive: f => { f.live = f.live.replace("E1 浏览器零相关 JS 错误", "E1 占位"); },
 };
 module.exports = injects;
@@ -59,7 +59,7 @@ Object.assign(module.exports, {
   noAgents581: f => { f.agents = f.agents.replace("581 四项修复 + 582 主动饰品置灰全库复查", "581X"); },
   noDiary581: f => { f.diary = f.diary.replace("## §581 四项修复 + §582 主动饰品置灰全库复查", "## §581X"); },
   noEnglish581: f => { f.english = f.english.replace("581 four fixes and 582 active-relic grey-out audit (canonical)", "581X"); },
-  noNotice582: f => { f.notice = f.notice.replace("【新副本内容", "【628X 公告清理"); },
+  noNotice582: f => { f.notice = f.notice.replace("【新角色·达尔格力斯】", "【708X 公告清理"); },
 });
 
 Object.assign(module.exports, {
