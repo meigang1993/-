@@ -18,6 +18,8 @@ window.BattleActionHandVisibility = (() => {
       || battle?.newMoonShare?.unitUid
       || battle?.millerShare?.unitUid
       || battle?.supportHandoff?.unitUid
+      // 700【命运邪眼】挂起：手牌区展示埃米尔本人，不是当前行动角色。
+      || battle?.fateEyePrompt?.emilUid
       || BattleSystem.active(battle)?.uid
       || "";
   }

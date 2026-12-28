@@ -6,6 +6,28 @@ window.StoreMergedSkillsRepair = (() => {
   // 旧被动型【狂战意志】（没有主动按钮）与「能打出但无效果」的死卡；
   // checkpoint 的 played 与共享牌堆同样是完整牌对象。
   const MERGED_REMOVED = new Set(["改造副作用", "猩红暴走"]);
+  // 699【征服欲望】觉醒态：技能组是「模板 + 失去/获得」的合法结果，不是旧档脏数据。
+  // 觉醒只改战斗单位（guest-aileng-skills replaceSkill 纪律），落盘完整保留；
+  // 读档若按模板补齐，会留着【战斗之勇】/【充能精华】又把【征服欲望】补回，
+  // 衍生技能一直存在，且 onDeath 的 hasSkill 守卫重新成立、觉醒态反复抖动。
+  // 标记优先，旧档无标记时按技能组反推。
+  function ailengAwakened(unit) {
+    if (unit?.ref !== "aileng" && unit?.id !== "aileng") return false;
+    if (unit.ailengAwakened === "success" || unit.ailengAwakened === "fail") return true;
+    const names = (Array.isArray(unit.skills) ? unit.skills : []).map(s => s?.name);
+    return !names.includes("征服欲望")
+      && (names.includes("战斗之勇") || names.includes("充能精华"));
+  }
+  // 699 之前读档半回滚的旧存档：【征服欲望】与【充能精华】并存，按失败态重建。
+  function repairStaleAileng(unit) {
+    if (unit?.ref !== "aileng" || !Array.isArray(unit.skills)) return false;
+    const names = unit.skills.map(s => s?.name);
+    if (!names.includes("充能精华") || !names.includes("征服欲望")) return false;
+    unit.skills = unit.skills.filter(s => !["征服欲望", "计算下注"].includes(s?.name));
+    unit.ailengAwakened = "fail";
+    window.GuestAilengSkills?.normalizeSkills?.(unit);
+    return true;
+  }
   function normalizeMergedSkills(state) {
     const b = state?.battle;
     if (!b) return false;
@@ -17,7 +39,8 @@ window.StoreMergedSkillsRepair = (() => {
     units.forEach(unit => {
       if (!unit || typeof unit !== "object") return;
       const tpl = templates.find(c => c?.id === (unit.ref || unit.id));
-      if (Array.isArray(tpl?.skills)) {
+      if (repairStaleAileng(unit)) changed = true;
+      if (Array.isArray(tpl?.skills) && !ailengAwakened(unit)) {
         const current = Array.isArray(unit.skills) ? unit.skills : [];
         const stale = !Array.isArray(unit.skills)
           || current.some(s => MERGED_REMOVED.has(s?.name)

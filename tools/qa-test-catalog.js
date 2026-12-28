@@ -876,6 +876,36 @@ const groups = Object.freeze({
     // 698 连续判定逐张弹窗 / 命运邪眼替换演出 / 全量副作用
     "test-698-stepwise-fate-eye-live.js",
     "check-698-stepwise-fate-eye.js",
+    // 699 觉醒态读档不半回滚 / 迅猛龙姬额外回合重判 / 埃米尔回归
+    "test-699-awakening-raptor-live.js",
+    "check-699-awakening-and-raptor.js",
+    // 700 命运邪眼改判改走手牌区选已有卡牌 / 全判定类状态牌覆盖
+    "test-700-fate-eye-hand-pick-live.js",
+    "check-700-fate-eye-hand-pick.js",
+    // 701 全量全体/连击上下文 × 命运邪眼断续 / 改判改变技能效果
+    "test-701-fate-eye-all-combo-live.js",
+    "check-701-fate-eye-all-combo.js",
+    // 702 命运邪眼挂起时判定牌弹窗翻开原判定牌供玩家确认
+    "test-702-fate-eye-judge-preview-live.js",
+    "check-702-fate-eye-judge-preview.js",
+    // 703 埃米尔不在队里 / 阵亡 / 无手牌时走正常判定
+    "test-703-emil-absent-normal-judge-live.js",
+    "check-703-emil-absent-normal-judge.js",
+    // 704 命运全判定类技能 / 魔王城牌与怀表 / 替换判定弹窗动画
+    "test-704-fate-eye-all-judges-dc-watch-live.js",
+    "check-704-all-judges-dc-watch.js",
+    // 705 埃米尔解锁流程 / 事件点击与 X 等价 + 改判录像
+    "test-705-emil-unlock-flow-x-live.js",
+    "check-705-emil-unlock-flow.js",
+    // 706 命运邪眼/触手陷阱敌方牌归属 + 神影手流程
+    "test-706-emil-enemy-card-ownership-phantom-live.js",
+    "check-706-emil-enemy-card-ownership.js",
+    // 707 全角色羁绊 / 满级点亮 / 全副本通关 + 历史红项收口
+    "test-707-bond-maxlevel-clear-butler-live.js",
+    "check-707-bond-maxlevel-clear-butler.js",
+    // 708 神影手多选 1~4 名 / 统一发动 / 各偷一张
+    "test-708-phantom-multi-target-live.js",
+    "check-708-phantom-multi-target.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",

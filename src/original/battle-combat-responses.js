@@ -36,8 +36,9 @@ window.BattleCombatResponses = (api) => {
     // （归属守卫 / 飞牌 / 盗贼灵巧 / 次数），点关闭则保留挂起态继续点敌人。
     if (p.mode === "chelseaPhantom") {
       const prompt = b.chelseaPhantomHand;
-      if (prompt) { prompt.targetUid = null; prompt.stage = null; }
+      if (prompt) prompt.targetUid = null;
       if (shown) window.ChelseaSkills?.resolvePhantomPick?.(state, actor, target, shown);
+      else window.ChelseaSkills?.skipPhantomPick?.(state);
       return true;
     }
     if (p.mode === "droneExtract") { window.OrcDungeonSkills?.resolveDroneExtract?.(state, actor, target, p, shown); checkDefeat(state); checkEnd(state); return true; }

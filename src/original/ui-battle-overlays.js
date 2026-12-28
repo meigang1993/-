@@ -28,8 +28,12 @@ window.GameUIBattleOverlays = U => {
     // 328：两种结果都生效的「技能效果判定」（鬼牌狂欢红/黑双模式、鬼王扑克）
     // 只展示技能名与判定牌，不显示「成功 / 失败」；状态牌等有成败语义的判定保持原样。
     const neutral = !!window.CardUtils?.isNeutralJudgement?.(result);
-    const outcome = neutral ? "" : `<span>${result.success ? "成功" : "失败"}</span>`;
-    const tone = neutral ? "neutral" : result.success ? "success" : "fail";
+    // 702【命运邪眼】挂起期间判定牌先翻开给玩家确认：展示牌面但不结算，
+    // 不显示「成功/失败」，标签提示等玩家选改判牌或「不发动」。
+    const pending = !!result.fateEyePending;
+    const outcome = pending ? "<span>待命运邪眼确认</span>"
+      : neutral ? "" : `<span>${result.success ? "成功" : "失败"}</span>`;
+    const tone = pending || neutral ? "neutral" : result.success ? "success" : "fail";
     // 329【爆头一击】：成败由「杀牌花色 × 判定牌花色」是否同色决定，
     // 弹窗把两张牌的花色并排显示，玩家才能核对成功/失败与杀牌颜色同步。
     const compare = result.killSuit !== undefined
@@ -40,7 +44,7 @@ window.GameUIBattleOverlays = U => {
     // 换掉，再显现最终判定牌。纯视觉层，不改判定牌数据与结算时序。
     const replacing = !!result.fateEyeReplace;
     const fly = replacing ? `<div class="judge-replace-fly">${U.card(card, false)}</div>` : "";
-    return `<div class="judgement-popup ${tone}${replacing ? " fate-eye-replace" : ""}"><b>${U.esc(result.skill)}${outcome}</b><div class="judge-card-wrap">${U.card(card, false)}${fly}</div>${compare}</div>`;
+    return `<div class="judgement-popup ${tone}${pending ? " fate-eye-pending" : ""}${replacing ? " fate-eye-replace" : ""}"><b>${U.esc(result.skill)}${outcome}</b><div class="judge-card-wrap">${U.card(card, false)}${fly}</div>${compare}</div>`;
   }
 
   function dice(battle) {

@@ -1,4 +1,4 @@
-// 677 新角色点击链：怪盗神影手点敌方取牌（同一敌人可再点），
+// 708 新角色点击链：怪盗神影手点敌方多选 / 取消（同一敌人只取 1 张），
 // 与 battle-action-share-selection.js 的挂起态点击同口径。
 async function resolveChelseaPhantom(targetUid) {
   const actionState = state;
@@ -7,8 +7,8 @@ async function resolveChelseaPhantom(targetUid) {
   if (!prompt || !targetUid || battle.selectedCardIndex != null
     || battle.selectedSkillCard) return false;
   const ok = window.ChelseaSkills?.takeFrom?.(actionState, targetUid);
-  // 697：点敌人后 openPick 只写 b.handReveal / targetUid，必须重绘一次，
-  // 否则手牌展示弹窗与「已指定目标」提示都不出现，玩家无法选牌（真实点击链复现）。
+  // 点敌人后多选名单 / 统一发动的 openPick 只写状态，必须重绘一次，
+  // 否则已选提示与手牌展示弹窗不出现（真实点击链复现）。
   if (ok) { render(); persist({ battleOperation: true }); }
   return !!ok;
 }

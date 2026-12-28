@@ -7,7 +7,8 @@ const INJ = R ? require("./check-680-injects.js") : null;
 const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
 const S = "src/original/";
 const F = {
-  chelsea: read(S + "chelsea-skills.js"), dargalis: read(S + "dargalis-skills.js"),
+  chelsea: read(S + "chelsea-skills.js"), picker: read(S + "chelsea-phantom-picker.js"),
+  dargalis: read(S + "dargalis-skills.js"),
   core677: read(S + "new-character-677-core.js"),
   responses: read(S + "battle-combat-responses.js"), revealUI: read(S + "battle-response-ui.js"),
   once: read(S + "skill-once-per-turn.js"), turnState: read(S + "battle-turn-state.js"),
@@ -37,9 +38,10 @@ const has = (s, x) => !!s && s.includes(x);
 let pass = 0; const red = [];
 const check = (name, ok) => { if (ok) pass += 1; else red.push(name.slice(0, name.indexOf(" "))); };
 
-check("A1 偷牌走【偷窃】同款手牌展示：openPick 挂起 / responses 分发 / 敌方手牌背面",
+check("A1 偷牌走【偷窃】同款手牌展示：多选统一发动 / 逐敌 openPick / responses 分发 / 敌方手牌背面",
   has(F.chelsea, 'mode: "chelseaPhantom"') && has(F.chelsea, "b.locked = true")
-  && has(F.chelsea, 'return openPick(state, unit, victim);')
+  && has(F.picker, "function activate(state)")
+  && has(F.picker, 'S()?.openPick?.(state, unit, victim);')
   && has(F.responses, 'if (p.mode === "chelseaPhantom")')
   && has(F.responses, "ChelseaSkills?.resolvePhantomPick")
   && has(F.revealUI, '|| p.mode === "chelseaPhantom"'));

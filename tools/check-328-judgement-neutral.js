@@ -76,9 +76,12 @@ const check = (g, n, ok, d) => results.push({ g, n, ok: !!ok, d });
     && /isNeutralJudgement, NEUTRAL_JUDGEMENTS,/.test(cu));
   check("A", "A2 判定弹窗 UI：neutral 不渲染成功/失败 span，class 用 neutral；非中性保持 success/fail",
     /const neutral = !!window\.CardUtils\?\.isNeutralJudgement\?\.\(result\)/.test(ui)
-    && /const outcome = neutral \? "" :/.test(ui)
-    && /const tone = neutral \? "neutral" : result\.success \? "success" : "fail"/.test(ui)
-    && /<div class="judgement-popup \$\{tone\}\$\{replacing \? " fate-eye-replace" : ""\}">/.test(ui));
+    // 702：命运邪眼挂起预览态不显示成功/失败，改标「待命运邪眼确认」，
+    // 但仍沿用 neutral 配色；非中性判定保持 success/fail 不变。
+    && /const pending = !!result\.fateEyePending/.test(ui)
+    && /const outcome = pending \? "<span>待命运邪眼确认<\/span>"\s*: neutral \? "" :/.test(ui)
+    && /const tone = pending \|\| neutral \? "neutral" : result\.success \? "success" : "fail"/.test(ui)
+    && /<div class="judgement-popup \$\{tone\}\$\{pending \? " fate-eye-pending" : ""\}\$\{replacing \? " fate-eye-replace" : ""\}">/.test(ui));
   check("A", "A3 判定 handler：中性事件不播 BattleFX.judgeResult 成败音",
     /if \(!window\.CardUtils\?\.isNeutralJudgement\?\.\(evt\)\) BattleFX\.judgeResult\(evt\.success\)/.test(h));
   check("A", "A4 鬼牌狂欢事件显式标注 neutral: true；CSS 有 .judgement-popup.neutral 中性样式",

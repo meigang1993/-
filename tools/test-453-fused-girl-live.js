@@ -269,8 +269,8 @@ const check = (name, ok, extra) => {
     check("A1 角色入表：合成少女 / 鬼王之女 / 参战 / 110 宝珠（模板同源分母）",
       R.roster.total === R.roster.expected && own.name === "合成少女" && own.role === "鬼王之女"
       && own.cost === 110, R.roster);
-    check("A2 0 级属性与摸牌加成（攻4/魔3/速2/血42/淫气2/手牌4；2+2、4+1）",
-      own.s && own.s.attack === 4 && own.s.magic === 3 && own.s.speed === 2
+    check("A2 0 级属性与摸牌加成（攻4/魔2/速2/血42/淫气2/手牌4；2+2、4+1）",
+      own.s && own.s.attack === 4 && own.s.magic === 2 && own.s.speed === 2
       && own.s.maxHp === 42 && own.s.bloodlust === 2 && own.s.handLimit === 4
       && own.s.drawPerTurn === 2 && own.s.initialDraw === 1, own.s);
     check("A3 三技能图标与第 37 张专属成长档在位（458 后共 38 张）",

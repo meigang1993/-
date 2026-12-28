@@ -65,8 +65,9 @@ const initTpl = `(() => {
 const snapTpl = `(() => {
   const b = window.state.battle, g = b.allies[0], m = b.allies[1];
   const keys = ${JSON.stringify(KEYS)};
+  // 只收「真值残留」：used*=false / null 是该角色正常状态，不是标签串过来。
   const unitResidue = u => Object.keys(u)
-    .filter(k => /queen|decree|romanRage/i.test(k))
+    .filter(k => /queen|decree|romanRage/i.test(k) && !!u[k])
     .map(k => k + "=" + String(u[k]));
   return {
     phase: b.phase, active: b.activeUid, roundNo: b.roundNo, turn: b.turn,

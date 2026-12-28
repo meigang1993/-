@@ -145,6 +145,9 @@ window.GuestAilengSkills = (() => {
     actor.ailengDamageHits = (actor.ailengDamageHits || 0) + 1;
     if (actor.ailengDamageHits <= 7 || !hasSkill(actor, "征服欲望")) return;
     replaceSkill(actor, ["征服欲望"], { name: "战斗之勇", type: "passive", icon: "⭐", text: "锁定技，当你使用实体【杀】或使用【与我一战】时，你从摸牌堆摸一张牌。若以此法摸到【杀】或【与我一战】，你恢复1点淫气。" });
+    // 699：觉醒态标记随战斗单位落盘，读档由 StoreMergedSkillsRepair 按标记跳过
+    // 模板补全，避免【征服欲望】被补回、衍生技能一直存在（只改战斗单位，绝不写 chars）。
+    actor.ailengAwakened = "success";
     line(state, actor, "征服欲望成功"); window.BattleLog.add(state, `${actor.name} 征服欲望成功，获得战斗之勇。`);
   }
   function onDeath(state) {
@@ -152,6 +155,7 @@ window.GuestAilengSkills = (() => {
   }
   function failConquer(state, actor) {
     replaceSkill(actor, ["征服欲望", "计算下注"], skills({ ref: "aileng", skills: [] })[0]);
+    actor.ailengAwakened = "fail";  // 699 同口径：读档按标记保留失败态技能组。
     line(state, actor, "征服欲望失败"); window.BattleLog.add(state, `${actor.name} 征服欲望失败，获得充能精华。`);
   }
   // 觉醒只改战斗单位，绝不回写 state.chars。

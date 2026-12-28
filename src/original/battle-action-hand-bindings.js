@@ -20,6 +20,10 @@ window.BattleActionHandBindings = (() => {
       render();
       return;
     }
+    // 700 命运邪眼：挂起时在 locked 早退之前交给手牌区点牌分流模块。
+    if (battle?.fateEyePrompt) {
+      return window.BattleActionFateEyePick?.handle?.(state, index, cardNode, render, persist);
+    }
     // 【支援】挂起分牌态：牌已使用离手，手牌区点任意 1 张 = 选要交出的牌，
     // 不落到猜拳 / 弃牌 / 选中出牌源等既有分支；再点一次取消选择。
     if (battle?.supportHandoff) {
@@ -147,7 +151,7 @@ window.BattleActionHandBindings = (() => {
     const battle = state.battle;
     if (!cardMatchesHandOwner(cardNode, battle) || battle?.dimensionTransfer || battle?.kaiichiShare
       || battle?.cadicisResponsibility || battle?.newMoonShare || battle?.millerShare
-      || battle?.supportHandoff || battle?.noaCharmDiscard
+      || battle?.supportHandoff || battle?.noaCharmDiscard || battle?.fateEyePrompt
       || ["borrowSlashChoice", "borrowGainChoice"].includes(battle?.handReveal?.mode)) return;
     const index = Number(cardNode.dataset.cardIndex);
     const skillCard = battle?.selectedSkillCard;

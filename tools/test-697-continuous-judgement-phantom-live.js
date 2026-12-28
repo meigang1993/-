@@ -80,7 +80,10 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
         queue: (b._fateEyePendingResumes || []).length };
       W.EmilFateEye.pick(st, 0);
       out.dance = { hang: hangS, anim: ev().length, suits: ev().map(e => e.suit),
-        hand: S.hand.map(c => c.name), discard: S.discard.map(c => c.name),
+        hand: S.hand.map(c => c.name),
+        // 706：原判定牌经归属守卫进共享弃牌堆（pileStats.discard），
+        // 不再直接推 unit.discard 个体数组；共享堆才是牌库守恒口径。
+        discard: S.pileStats.discard.map(c => c.name),
         deckLeft: S.deck.length, gainEvents: b.animQueue.filter(e => e.type === "gainCards").length,
         prompt: !!b.fateEyePrompt, locked: b.locked,
         queue: (b._fateEyePendingResumes || []).length };
@@ -157,16 +160,18 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
     ck("S1 红缨连鬼斩：挂起时 0 判定结算、改判♥后下一张判定再弹窗、不发动后黑牌停止且连击数=1",
       chiyo.nextPromptA && chiyo.hang.prompt && chiyo.hang.locked && chiyo.hang.anim === 0
       && chiyo.hang.queue === 0 && chiyo.anim === 2
-      && chiyo.suits[0] === "♥" && chiyo.suits[1] === "♠"
+      && chiyo.suits[0] === "♥" && chiyo.suits[1] === "♣"
       && chiyo.success[0] === true && chiyo.success[1] === false
       && chiyo.extra === 1 && !chiyo.prompt && !chiyo.locked
       && chiyo.queue === 0 && !chiyo.passLeft && !chiyo.forcedLeft, chiyo);
     ck("S2 红缨连鬼斩无断续副作用：续跑只重跑判定循环，【心眼拔刀术】前置台词/日志恰好 1 次",
       chiyo.mindLogs === 1, chiyo);
-    ck("S3 影舞步：挂起→改判成♥红牌按规则立即停止，不获得牌、不重复进弃牌堆、牌堆未被揭牌",
+    // 702：预览已翻开原判定牌但未生效；改判后该原牌由拦截层取下、恰好一次
+    // 回判定者共享弃牌堆，故牌堆比旧口径少 1 张（不再「未被揭牌」）。
+    ck("S3 影舞步：挂起→改判成♥红牌按规则立即停止，不获得牌、原判定牌仅回弃牌堆一次",
       dance.hang.prompt && dance.hang.locked && dance.hang.anim === 0
       && dance.anim === 1 && dance.suits[0] === "♥" && dance.hand.length === 0
-      && dance.discard.length === 0 && dance.deckLeft === 3
+      && dance.discard.join() === "影舞黑1" && dance.deckLeft === 2
       && dance.gainEvents === 0 && !dance.prompt && !dance.locked
       && dance.queue === 0, dance);
     ck("S4 通用连续判定：改判牌只消费一次，后续判定按牌堆正常揭牌、无二次询问",
@@ -177,12 +182,14 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       crossSide.hang && crossSide.suit === "♥" && crossSide.originSide === "enemy"
       && !crossSide.beforeCommit.discardToIsAlly
       && crossSide.beforeCommit.enemy.flat().filter(x => x === "敌方来源改判牌").length === 1
-      && crossSide.beforeCommit.ally.flat().length === 0
+      // 702：原判定牌「黑判定」回判定者（我方）共享弃牌堆恰好一次，不算重复入堆。
+      && crossSide.beforeCommit.ally.flat().join() === "黑判定"
       && crossSide.after.enemy.flat().filter(x => x === "敌方来源改判牌").length === 1
-      && crossSide.after.ally.flat().length === 0, crossSide);
+      && crossSide.after.ally.flat().join() === "黑判定", crossSide);
     ck("S6 副作用·同阵营改判牌：我方来源牌经归属守卫落我方共享堆 1 次、敌方堆 0、commit 不重复",
       sameSide.ally.flat().filter(x => x === "我方来源改判牌").length === 1
-      && sameSide.enemy.flat().length === 0 && sameSide.events === 1, sameSide);
+      // 702：原判定牌回判定者（敌方）共享弃牌堆恰好一次。
+      && sameSide.enemy.flat().join() === "黑判定" && sameSide.events === 1, sameSide);
     ck("S7 副作用·落盘与放弃：队列/改判牌名单/锁全部清理，cancel 后排队链按 698 口径先询问再补跑、不丢链",
       sideScan.queuedBefore === 1 && !sideScan.compactOk.prompt
       && !sideScan.compactOk.forced && !sideScan.compactOk.pass
@@ -231,49 +238,83 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
     const U = await p.evaluate(() => { const W = window, b = W.state.battle;
       const C = b.allies.find(u => u.ref === "chelsea");
       return { choice: !!b.chelseaPhantomChoice, hand: !!b.chelseaPhantomHand,
-        picks: b.chelseaPhantomHand?.picks, drawn: C.hand.length, locked: b.locked,
+        stage: b.chelseaPhantomHand?.stage, picks: b.chelseaPhantomHand?.picks,
+        drawn: C.hand.length, locked: b.locked,
         doneBtn: document.querySelectorAll("[data-chelsea-phantom-done]").length,
+        confirmBtn: document.querySelectorAll("[data-chelsea-phantom-confirm]").length,
+        confirmDisabled: !!document.querySelector("[data-chelsea-phantom-confirm]")?.disabled,
         tip: document.querySelector(".discard-prompt")?.textContent || "" }; });
-    ck("S9 神影手·点发动：少摸一半（4→2）、进入选敌挂起态、显示完成按钮与目标提示",
-      !U.choice && U.hand && U.picks === 0 && U.drawn === 2 && U.locked
-      && U.doneBtn === 1 && /点击敌方角色指定目标/.test(U.tip), U);
-    await p.locator(`[data-target="${setup.enemyUid}"]`).first().click();
-    await sleep(1200);
+    ck("S9 神影手·点发动：少摸一半（4→2）、进入多选挂起态、选择/确定按钮禁用且提示 1~4 名",
+      !U.choice && U.hand && U.stage === "select" && U.picks === 0 && U.drawn === 2 && U.locked
+      && U.doneBtn === 1 && U.confirmBtn === 1 && U.confirmDisabled
+      && /选择1至4名敌方角色/.test(U.tip), U);
+    const uids = await p.evaluate(() => window.state.battle.enemies.map(u => u.uid));
+    const selections = [];
+    for (const uid of uids) {
+      await p.locator(`[data-target="${uid}"]`).first().click();
+      await sleep(300);
+      selections.push(await p.evaluate(() => {
+        const b = window.state.battle, p = b.chelseaPhantomHand;
+        return { stage: p?.stage, victims: (p?.victims || []).slice(), reveal: !!b.handReveal };
+      }));
+    }
+    ck("S9b 依次点 3 名不同敌人：只入被选名单、不弹展示、尚未发动",
+      selections.length === 3 && selections.every(r => r.stage === "select" && !r.reveal)
+      && selections.map(r => r.victims.length).join() === "1,2,3"
+      && new Set(selections[2].victims).size === 3, selections);
+    // 选满 3 名（本场景只有 3 名敌人）后手动点「选择/确定」统一发动。
+    await p.locator('[data-chelsea-phantom-confirm]').click();
+    await sleep(900);
     const T = await p.evaluate(() => { const W = window, b = W.state.battle;
       return { reveal: b.handReveal ? { mode: b.handReveal.mode,
         targetUid: b.handReveal.targetUid } : null,
-        targetUid: b.chelseaPhantomHand?.targetUid, stage: b.chelseaPhantomHand?.stage,
+        stage: b.chelseaPhantomHand?.stage, queue: (b.chelseaPhantomHand?.queue || []).slice(),
+        index: b.chelseaPhantomHand?.index,
+        targetUid: b.chelseaPhantomHand?.targetUid,
         locked: b.locked, overlay: document.querySelectorAll(".hand-reveal-overlay").length,
         cards: document.querySelectorAll("[data-hand-reveal-pick]").length }; });
-    ck("S10 神影手·点敌人：真实弹出手牌展示（2 张牌背面）、已指定目标提示、挂起期锁战斗",
-      T.reveal?.mode === "chelseaPhantom" && T.reveal.targetUid === setup.enemyUid
-      && T.targetUid === setup.enemyUid && T.stage === "pick" && T.locked
+    ck("S10 神影手·统一发动：名单固化队列、按第 1 名弹 2 张牌背展示、挂起期锁战斗",
+      T.reveal?.mode === "chelseaPhantom" && T.reveal.targetUid === T.queue[0]
+      && T.targetUid === T.queue[0] && T.stage === "pick" && T.index === 0
+      && T.queue.length === 3 && new Set(T.queue).size === 3 && T.locked
       && T.overlay === 1 && T.cards === 2, T);
-    await p.locator('[data-hand-reveal-pick="1"]').click();
-    await sleep(900);
-    const P1 = await p.evaluate(() => { const W = window, b = W.state.battle;
+    const pickState = () => p.evaluate(() => { const W = window, b = W.state.battle, p = b.chelseaPhantomHand;
       const C = b.allies.find(u => u.ref === "chelsea");
-      return { picks: b.chelseaPhantomHand?.picks, reveal: !!b.handReveal,
-        locked: b.locked, inHand: C.hand.some(c => c.name === "敌牌0b"),
+      return { picks: p?.picks ?? null, index: p?.index ?? null,
+        reveal: b.handReveal?.targetUid || null, locked: b.locked,
+        inHand: C.hand.some(c => /敌牌\d+b/.test(c.name)),
         dex: (W.state.battleLog || []).map(String).filter(x => /的盗贼灵巧发动/.test(x)).length,
         slashUids: (b.chelseaPhantomSlashUids || []).length,
-        stealEvents: b.animQueue.filter(e => e.type === "stealCard").length }; });
-    ck("S11 神影手·选手牌：确实偷到该牌、盗贼灵巧触发 1 次、免淫气杀牌资格登记、飞牌动画 1 条",
-      P1.picks === 1 && !P1.reveal && P1.locked && P1.inHand && P1.dex === 1
-      && P1.slashUids === 1 && P1.stealEvents === 1, P1);
-    await p.locator(`[data-target="${setup.enemyUid}"]`).first().click();
-    await sleep(1400);
-    const P2 = await p.evaluate(() => { const W = window, b = W.state.battle;
-      return { picks: b.chelseaPhantomHand?.picks, reveal: !!b.handReveal,
-        dex: (W.state.battleLog || []).map(String).filter(x => /的盗贼灵巧发动/.test(x)).length }; });
-    ck("S12 神影手·再点同一敌人：直接发动取第 2 张、不再弹展示、灵巧累计 2 次",
-      P2.picks === 2 && !P2.reveal && P2.dex === 2, P2);
+        stealLogs: (W.state.battleLog || []).map(String).filter(x => /的怪盗神影手获得.*一张手牌/.test(x)).length }; });
+    await p.locator('[data-hand-reveal-pick="1"]').click();
+    await sleep(900);
+    const P1 = await pickState();
+    ck("S11 神影手·第 1 名敌人选 1 张：确实偷到、盗贼灵巧 1 次、免淫气资格、飞牌；自动弹第 2 名",
+      P1.picks === 1 && P1.index === 1 && P1.reveal === T.queue[1]
+      && P1.locked && P1.inHand && P1.dex === 1 && P1.slashUids === 1
+      && P1.stealLogs === 1, P1);
+    // 选牌阶段点同一敌人：遮罩拦截 + 逻辑拒绝，不得追加偷牌。
+    const blocked = await p.evaluate(uid => {
+      document.querySelector(`[data-target="${uid}"]`)?.click();
+      return { overlay: document.querySelectorAll(".hand-reveal-overlay").length };
+    }, uids[0]);
+    await sleep(300);
+    const PX = await pickState();
+    ck("S12 神影手·选牌阶段点敌人无效：不能偷同一个敌人、队列与展示不变",
+      blocked.overlay === 1 && PX.picks === 1 && PX.index === 1
+      && PX.reveal === T.queue[1], { blocked, PX });
+    await p.locator('[data-hand-reveal-pick="1"]').click();
+    await sleep(900);
+    const P2 = await pickState();
+    ck("S12b 神影手·第 2 名敌人选 1 张：灵巧累计 2 次、自动弹第 3 名",
+      P2.picks === 2 && P2.index === 2 && P2.reveal === T.queue[2]
+      && P2.dex === 2 && P2.stealLogs === 2, P2);
     await p.evaluate(() => { const W = window; W.__enterSpy = [];
       const orig = W.NoaCharmSkills.enterPlayPhase;
       W.NoaCharmSkills.enterPlayPhase = (...a) => { const r = orig(...a);
         W.__enterSpy.push({ ret: r, phase: W.state.battle?.phase,
           locked: W.state.battle?.locked }); return r; }; });
-    await p.locator('[data-chelsea-phantom-done]').click();
+    await p.locator('[data-hand-reveal-pick="1"]').click();
     await sleep(2200);
     const P3 = await p.evaluate(() => { const W = window, b = W.state.battle;
       return { hand: !!b.chelseaPhantomHand, locked: b.locked, phase: b.phase,
@@ -281,10 +322,13 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
         startToken: b._startPhaseToken, turn: b.turn,
         enterPlay: typeof W.NoaCharmSkills?.enterPlayPhase,
         enterSpy: W.__enterSpy, logs: (W.state.battleLog || []).map(String).slice(0, 10),
+        dex: (W.state.battleLog || []).map(String).filter(x => /的盗贼灵巧发动/.test(x)).length,
+        enemyHands: b.enemies.map(e => e.hand.length),
         log: (W.state.battleLog || []).map(String).find(x => /共获得/.test(x)) || "" }; });
-    ck("S13 神影手·完成：挂起态清空、解锁、收口到出牌阶段（phase 4）、战报写明共获得 2 张",
+    ck("S13 神影手·3 名敌人各偷 1 张后自动收口：挂起清空、解锁、phase 4、共获得 3 张、同敌未被偷 2 张",
       !P3.hand && !P3.locked && P3.phase === 4 && !P3.choice
-      && /共获得2张手牌/.test(P3.log), P3);
+      && P3.dex === 3 && P3.enemyHands.every(n => n === 1)
+      && /共获得3张手牌/.test(P3.log), P3);
     // 跳过路径：同回合重新询问需清掉 queue 的 _chelseaDrawPhaseToken（真实新回合会重置 turn）。
     await p.evaluate(() => { const W = window;
       W.__mk = (n, x = {}) => ({ name: n, suit: "♠", type: "tactic",

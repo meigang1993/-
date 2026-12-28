@@ -1,6 +1,7 @@
 // 687【切尔西】🔵怪盗神影手 / ⭐盗贼灵巧。
-// 挂点：chelsea-draw-phase（摸牌阶段发动/跳过选择）、battle-runtime-helpers.turnDrawCount、
-// battle-action-677（点敌人取牌 / 完成）、battle-turn-state.cleanupPrompts（回合清理）。
+// 挂点：chelsea-draw-phase（摸牌阶段发动/跳过选择）、chelsea-phantom-picker（多选统一发动/逐敌推进）、
+// battle-runtime-helpers.turnDrawCount、battle-action-677（点敌人多选/取消 / 完成）、battle-turn-state.cleanupPrompts。
+// 708 口径：先选 1~4 名不同敌人（再点取消），统一发动后各弹展示各取 1 张。
 // 流程参考三国杀张辽【突袭】：摸牌阶段可放弃部分摸牌，改为指定若干角色各获得其一张手牌。
 window.ChelseaSkills = (() => {
   const D = () => window.GameDataChelsea;
@@ -19,7 +20,8 @@ window.ChelseaSkills = (() => {
     if (!core || !b || !isChelsea(unit) || !has(unit, "怪盗神影手")) return;
     if (unit.side === "ally" && !state.settings?.autoEnemy) return;
     unit.chelseaPhantomActive = true;
-    b.chelseaPhantomHand = { unitUid: unit.uid, picks: 0, victims: [], targetUid: null };
+    b.chelseaPhantomHand = { unitUid: unit.uid, picks: 0, victims: [], targetUid: null,
+      stage: "auto", queue: [], index: -1 };
     core.line(state, unit, "怪盗神影手");
     autoTake(state, unit);
     delete b.chelseaPhantomHand;
@@ -31,9 +33,7 @@ window.ChelseaSkills = (() => {
       .filter(u => core.alive(u) && core.visibleHand(u).length)
       .slice(0, maxTargets()).forEach(v => takeFrom(state, v.uid, { quiet: true }));
   }
-  // 680 用户「偷牌是不是选择手牌，参考偷窃」：我方侧第一次点敌人打开手牌展示，
-  // 由 battle-combat-responses 的 "chelseaPhantom" 分发回 resolvePhantomPick；
-  // 与【偷窃】一样「选择一张手牌」，敌方 / 自动出牌链直接取一张不弹面板。
+  // 708：统一发动后按名单依次弹手牌展示，responses 的 chelseaPhantom 分发回结算。
   function openPick(state, unit, victim) {
     const b = state.battle, p = picker(state);
     if (p) { p.targetUid = victim.uid; p.stage = "pick"; }
@@ -43,8 +43,8 @@ window.ChelseaSkills = (() => {
     b.locked = true;
     return true;
   }
-  // 687：首次点敌人 = 指定目标并展示手牌；已指定的敌人再点一次 = 直接发动取牌
-  // （三国杀多选目标「再点已选目标即确认」口径，不再反复弹同一个面板）。
+  // 708 多选阶段：点未选敌人加入名单、点已选敌人取消；选满 4 名或点确定统一发动。
+  // options.quiet 是敌方 / 自动出牌链与 vm 夹具的即时结算入口，语义保持不变。
   function takeFrom(state, targetUid, options = {}) {
     const core = C(), b = state?.battle;
     const prompt = picker(state);
@@ -54,12 +54,23 @@ window.ChelseaSkills = (() => {
     if (!unit || !victim || victim.side === unit.side || !core.alive(victim)
       || prompt.picks >= maxTargets() || !core.visibleHand(victim).length) return false;
     const card = core.visibleHand(victim)[0];
-    if (unit.side !== "ally" || state.settings?.autoEnemy || options.quiet
-      || prompt.victims.includes(targetUid))
+    if (unit.side !== "ally" || state.settings?.autoEnemy || options.quiet)
       return resolvePhantomPick(state, unit, victim, card, { direct: true });
-    prompt.victims.push(targetUid);
-    return openPick(state, unit, victim);
+    if (prompt.stage !== "select") return false;   // 逐敌选牌阶段不接受点敌人
+    const victims = prompt.victims ||= [];
+    const at = victims.indexOf(targetUid);
+    if (at >= 0) { victims.splice(at, 1); return true; }   // 再点已选敌人 = 取消
+    if (victims.length >= maxTargets()) return false;
+    victims.push(targetUid);
+    core.record(state, `${unit.name}选择【${victim.name}】为怪盗神影手目标（已选${victims.length}/${maxTargets()}名）。`);
+    if (victims.length >= maxTargets()) window.ChelseaPhantomPicker?.activate?.(state);
+    return true;
   }
+  // 708 安全拆分：逐敌推进搬到 chelsea-phantom-picker.js，严格转发。
+  const pickerModule = () => window.ChelseaPhantomPicker;
+  function activate(state) { return pickerModule()?.activate?.(state); }
+  function advancePick(state, given) { return pickerModule()?.advancePick?.(state, given); }
+  function skipPhantomPick(state) { return pickerModule()?.skipPhantomPick?.(state); }
   // 与【偷窃】"steal" 结算同口径：状态牌被偷走立即消耗，普通牌带归属守卫、
   // stealCard 飞牌 / afterHandLost / onHandGained；【盗贼灵巧】由 afterGainCard 单一挂点转发。
   function resolvePhantomPick(state, unit, victim, card, options = {}) {
@@ -73,13 +84,8 @@ window.ChelseaSkills = (() => {
       core.record(state, `${unit.name}的怪盗神影手偷走并消耗${victim.name}的${card.name}状态牌。`);
     } else {
       if (!card.stolenFromUid && !card.originSide) card.stolenFromUid = victim.uid;
-      // 687 追加效果：神影手获得的【杀】牌不消耗淫气。用专属牌级标记 +
-      // hasNoIntentCost 聚合判据，避免直接写 noIntentCost 污染共享牌堆；
-      // 入堆由 BattleCards.put 剥除（与 _chelseaDexDone 同口径）。
-      // 689 追加效果：只记「本回合由神影手获得的杀牌 uid」名单，不在牌上留痕。
-      // 牌级 _ 标记会在出牌链先入堆、再走 spendIntent 时被提前剥掉（实测），
-      // 且会被 CardUtils.clean / 存档 round-trip 剥离；战斗级名单随回合开始清零，
-      // 既保证本次出牌免淫气，也不污染共享牌堆、跨回合不白嫖。
+      // 687/689：所得【杀】牌用战斗级 uid 名单 + hasNoIntentCost 聚合判据免淫气，
+      // 不在牌上留痕；名单随回合开始清零、入堆剥除，不污染共享牌堆、跨回合不白嫖。
       if (isSlashCard(card)) (b.chelseaPhantomSlashUids ||= []).push(card.uid);
       if (b.animQueue) card._pendingDraw = true;
       unit.hand.push(card);
@@ -92,11 +98,21 @@ window.ChelseaSkills = (() => {
       core.record(state, `${unit.name}的怪盗神影手获得${victim.name}一张手牌（${card.name}）。`);
     }
     prompt.picks += 1;
-    prompt.targetUid = null; prompt.stage = null;
+    prompt.targetUid = null;
     core.line(state, unit, "怪盗神影手");
-    if (!options.direct) b.locked = !!b.chelseaPhantomHand;
-    if (prompt.picks >= maxTargets()) finish(state);
-    else if (typeof render === "function") render();
+    if (options.direct) {
+      if (prompt.picks >= maxTargets()) finish(state);
+      else if (typeof render === "function") render();
+    } else if (prompt.stage === "pick" && Array.isArray(prompt.queue)) {
+      b.locked = !!b.chelseaPhantomHand;
+      const r = window.ChelseaPhantomPicker?.advancePick?.(state, prompt);
+      if (r === "opened" && typeof render === "function") render();
+    } else {
+      // 708 兼容旧挂起态（vm 夹具 / 旧档快照）：不逐敌推进、不误收口。
+      b.locked = !!b.chelseaPhantomHand;
+      prompt.stage = null;
+      if (typeof render === "function") render();
+    }
     return true;
   }
   // 687/689/690 追加效果：只认「切尔西本人 + 本回合神影手获得且尚在手/正在结算
@@ -164,7 +180,8 @@ window.ChelseaSkills = (() => {
     if (typeof persist === "function") persist({ battleOperation: true });
     return true;
   }
-  return { drawHalf, beginDrawPhase, takeFrom, resolvePhantomPick, afterGainCard,
+  return { drawHalf, beginDrawPhase, takeFrom, activate, advancePick, skipPhantomPick,
+    resolvePhantomPick, afterGainCard,
     onHandGained, isSlashCard, isPhantomSlash, releasePhantomSlash, noIntentCost,
     finish, autoTake, openPick, picker, isChelsea };
 })();

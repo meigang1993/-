@@ -69,7 +69,7 @@ check("A3 前置不重复：有副作用的判定链都拆成无前置 step 重�
 check("A4 落盘瞬态：连续判定循环状态与 695/696/697 瞬态键同纪律",
   ["_chiyoJudgeCtx", "_shadowDanceCtx", "_fateEyePendingResumes",
     "_fateEyeReplacementUids", "fateEyePrompt"].every(k => has(F.compact, '"' + k + '"'))
-  && has(F.compact, "if (eyePrompt) battle.locked = false;"));
+  && has(F.compact, "if (eyePrompt || hadChelseaPrompt) battle.locked = false;"));
 check("A5 698 专项实机与护栏登记 QA catalog",
   has(F.catalog, "test-698-stepwise-fate-eye-live.js")
   && has(F.catalog, "check-698-stepwise-fate-eye.js"));

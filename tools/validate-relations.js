@@ -208,7 +208,7 @@ const dependencies = [
   ["battle-audio-samples.js", "battle-audio.js", "battle-bump-fx.js", "battle-hit-fx-fallback.js", "battle-float-numbers.js", "battle-float-fx.js", "battle-fx.js"],
   ["dungeon-map.js", "dungeon-icons.js", "dungeon-render.js"],
   ["dungeon-reward-core.js", "dungeon-reward-payload.js", "settlement-recovery.js", "dungeon-settlement-actions.js", "dungeon-node-rewards.js", "dungeon-run-rewards.js", "dungeon-rewards.js"],
-  ["battle-action-share-selection.js", "battle-action-selection.js", "battle-action-hand-bindings.js", "battle-action-prompt-bindings.js", "battle-action-target-bindings.js", "battle-action-special-bindings.js", "battle-actions.js"],
+  ["battle-action-share-selection.js", "battle-action-selection.js", "battle-action-fate-eye-pick.js", "battle-action-hand-bindings.js", "battle-action-prompt-bindings.js", "battle-action-target-bindings.js", "battle-action-special-bindings.js", "battle-actions.js"],
   ["ui-common-skill-model.js", "ui-common-skill-view.js", "ui-common-skills.js", "ui-common-art.js", "ui-common-relics.js", "ui-common.js", "adv-dialogue.js", "villa-event-renderer.js", "villa-defeat-events.js", "villa-family-events.js", "villa-events.js", "villa.js"],
   ["villa-test.js", "villa.js"],
   ["app.js", "app-battle-persistence.js", "app-settings-persistence.js", "app-persistence.js", "app-state.js", "app-render.js"],

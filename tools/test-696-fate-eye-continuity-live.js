@@ -137,9 +137,11 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       return out;
     });
     const C = O.cases;
-    ck("S1 4 条判定链（血刺/悲歌/电磁/铁甲）挂起时判定牌未生效、判定弹窗未显示、无判定事件",
+    // 702 口径：挂起时判定牌已翻开供玩家确认（battle.judgement 预览态），
+    // 但尚未生效 —— 无判定事件推进动画链、success 未结算。
+    ck("S1 4 条判定链（血刺/悲歌/电磁/铁甲）挂起时判定牌已展示待确认、但未生效、无判定事件",
       C.length === 4 && C.every(c => c.hang.prompt && c.hang.locked
-        && c.hang.kind === "chain" && !c.hang.judgement && c.hang.anim === 0), C.map(c => c.hang));
+        && c.hang.kind === "chain" && c.hang.judgement && c.hang.anim === 0), C.map(c => c.hang));
     ck("S2 4 条链点牌后整链续跑：判定牌换成♥改判牌、挂起/锁/瞬态全释放、无残留队列",
       C.every(c => c.after.picked && !c.after.prompt && !c.after.locked
         && c.after.anim === 1 && c.after.suits[0] === "♥"
@@ -179,16 +181,17 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       W.render?.();
       return { prompt: !!b.fateEyePrompt, locked: b.locked, judgement: !!b.judgement,
         eyeOverlay: document.querySelectorAll(".manual-dodge-overlay").length,
-        pickBtns: [...document.querySelectorAll("[data-fate-eye-pick]")].map(x => x.textContent),
+        pickBtns: [...document.querySelectorAll(".active-hand .fate-eye-pickable .card-title b")].map(x => x.textContent),
+        handOwner: document.querySelector(".active-hand")?.dataset.handOwner,
         skipBtn: document.querySelectorAll("[data-fate-eye-skip]").length,
         judgePopup: document.querySelectorAll(".judgement-popup").length };
     });
-    ck("S6 触发命运弹窗后：判定牌弹窗暂停显示（battle.judgement 空、DOM 无 judgement-popup）",
-      D.prompt && D.locked && !D.judgement && D.judgePopup === 0, D);
-    ck("S7 是玩家选择手牌替换：弹窗列出埃米尔可见手牌按钮（♥改判红牌）并有「不发动」",
-      D.eyeOverlay === 1 && D.pickBtns.length === 1 && D.pickBtns[0] === "♥改判红牌"
-      && D.skipBtn === 1, D);
-    await p.locator('[data-fate-eye-pick="0"]').click();
+    ck("S6 702 触发命运邪眼挂起后：判定牌弹窗翻开原判定牌显示「待命运邪眼确认」供玩家确认（未生效）",
+      D.prompt && D.locked && D.judgement && D.judgePopup === 1, D);
+    ck("S7 700 是玩家在手牌区选已有卡牌替换：无遮罩弹窗、切到埃米尔手牌（♥改判红牌）并有「不发动」",
+      D.eyeOverlay === 0 && D.pickBtns.length === 1 && D.pickBtns[0] === "改判红牌"
+      && D.skipBtn === 1 && !!D.handOwner, D);
+    await p.locator('.active-hand [data-card-index="0"]').click();
     await sleep(150);
     const A = await p.evaluate(() => {
       const W = window, st = W.state, b = st.battle;

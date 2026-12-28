@@ -130,19 +130,29 @@ const ck = (n, ok, d) => { if (ok) { pass += 1; console.log("OK " + n); } else {
       W.render?.();
       return out;
     });
-    // ---- 怪盗神影手：真实点击链（同一敌人重复点击）----
-    const uid0 = await p.evaluate(() => window.state.battle.enemies[0].uid);
+    // ---- 怪盗神影手：708 先选 1~4 名不同敌人 → 统一发动 → 各选一张 ----
+    const uids = await p.evaluate(() => window.state.battle.enemies.map(u => u.uid));
     const domBefore = await p.evaluate(uid => ({
       has: !!document.querySelector('[data-target="' + uid + '"]'),
       cls: document.querySelector('[data-target="' + uid + '"]')?.className || "",
-    }), uid0);
-    const clicks = [], panels = [];
-    for (let i = 0; i < 5; i += 1) {
-      await p.evaluate(uid => window.selectBattleTarget(uid), uid0);
+    }), uids[0]);
+    const selections = [];
+    for (const uid of uids) {
+      await p.evaluate(uid => window.selectBattleTarget(uid), uid);
       await p.evaluate(() => window.render?.());
       await sleep(200);
+      selections.push(await p.evaluate(() => {
+        const p = window.state.battle.chelseaPhantomHand;
+        return { stage: p?.stage, victims: (p?.victims || []).slice(), reveal: !!window.state.battle.handReveal };
+      }));
+    }
+    await p.locator("[data-chelsea-phantom-confirm]").click();
+    await sleep(400);
+    const clicks = [], panels = [];
+    for (let i = 0; i < uids.length; i += 1) {
       const panel = await p.evaluate(() => ({
         mode: window.state.battle.handReveal?.mode || null,
+        target: window.state.battle.handReveal?.targetUid || null,
         cards: (window.state.battle.handReveal?.targetUid
           ? window.state.battle.enemies.find(u => u.uid === window.state.battle.handReveal.targetUid)?.hand.length : 0),
         buttons: document.querySelectorAll("[data-hand-reveal-pick]").length,
@@ -229,22 +239,25 @@ const ck = (n, ok, d) => { if (ok) { pass += 1; console.log("OK " + n); } else {
       && A.phantom1.choice.beforeDraw === 4
       && !A.phantom1.skipped.active && !A.phantom1.skipped.picker
       && !A.phantom1.skipped.locked && A.phantom1.skipped.draw === 4, A.phantom1);
-    ck("S9 神影手真实点击链：首次点敌人弹出手牌展示并锁定、再点同敌直接发动、每次取1张、4次收口",
-      domBefore.has && /selectable-target/.test(domBefore.cls) && clicks.length === 5
-      && panels[0].mode === "chelseaPhantom" && panels[0].buttons >= 2
-      && panels[0].locked === true && panels[0].sel == null && !panels[0].skill
-      && panels.slice(1).every(r => r.mode === null)
-      && clicks.slice(0, 4).every((r, i) => r.enemyHand === 5 - (i + 1))
-      && clicks[3].picker === false && clicks[4].enemyHand === 1 && P.picker === false
-      && clicks[3].stolenFromUid >= 4,
-      { domBefore, panels, clicks, picker: P.picker });
+    ck("S9 神影手真实点击链：先选 2 名不同敌人、统一发动后逐敌各弹展示各取 1 张、自动收口",
+      domBefore.has && /selectable-target/.test(domBefore.cls)
+      && selections.length === 2 && selections.every(r => r.stage === "select" && !r.reveal)
+      && selections[0].victims.length === 1 && selections[1].victims.length === 2
+      && new Set(selections[1].victims).size === 2
+      && panels.length === 2 && panels.every(r => r.mode === "chelseaPhantom"
+        && r.buttons >= 2 && r.locked === true && r.sel == null && !r.skill)
+      && new Set(panels.map(r => r.target)).size === 2
+      && clicks.length === 2 && clicks[0].picks === 1 && clicks[1].picks === null
+      && clicks[0].enemyHand === 4 && clicks[1].enemyHand === 4
+      && clicks[1].stolenFromUid === 2 && P.picker === false,
+      { domBefore, selections, panels, clicks, picker: P.picker });
     const thiefLogs = P.logs.filter(x => /的盗贼灵巧发动/.test(x)).length;
     const skillLogs = P.logs.filter(x => /发动技能【盗贼灵巧】/.test(x)).length;
     ck("S10 盗贼灵巧：获得其他角色手牌摸1张、自己来源不触发",
       T.ok === true && T.handAfterGain === 2 && T.selfLogs.filter(x => /盗贼灵巧/.test(x)).length === 0
       && /盗贼灵巧/.test(T.logs.join(" ")), T);
-    ck("S11 每次获得牌恰好 1 条【盗贼灵巧】发动战报（重复点敌人 4 次 = 4 条），台词无重复叠加",
-      thiefLogs === 4 && skillLogs === 4, { thiefLogs, skillLogs, logs: P.logs.slice(0, 24) });
+    ck("S11 每次获得牌恰好 1 条【盗贼灵巧】发动战报（2 名敌人各 1 张 = 2 条），台词无重复叠加",
+      thiefLogs === 2 && skillLogs === 2, { thiefLogs, skillLogs, logs: P.logs.slice(0, 24) });
     const bad = HELP.relevantErrors(errors);
     ck("S12 真实链零 JS 错误", bad.length === 0, bad);
   } catch (e) {

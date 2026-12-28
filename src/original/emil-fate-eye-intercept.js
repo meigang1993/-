@@ -19,8 +19,31 @@ window.EmilFateEyeIntercept = (() => {
     b[d.EYE_PROMPT] = { kind: "chain", unitUid: unit.uid, emilUid: emil.uid,
       skill, resume };
     b.locked = true;
+    // 702：挂起期间把原判定牌亮出来给玩家确认（只展示、不 pop、不结算）。
+    previewCard(state, unit, skill);
     c.record(state, `${emil.name} 可以发动命运邪眼，打出一张手牌替换${unit.name} 的${skill}判定牌。`);
     return true;
+  }
+  // 702「判定牌弹窗没有显示，玩家不知道判定牌，没办法确认」：鬼才口径下判定牌
+  // 应先翻开给玩家看，但「生效前」仍可改判——展示 ≠ 生效。这里只看牌堆顶、
+  // 不 pop、不结算 success、不进弃牌堆、不推进动画链，仅把判定弹窗的数据源
+  // 设成 fateEyePending 预览态；不发动时原链 run(null) 会 pop 到同一张牌。
+  function previewCard(state, unit, skill) {
+    const b = state?.battle;
+    if (!b || !unit) return;
+    window.BattlePileStats?.reshuffle?.(unit);
+    const card = unit.deck?.[unit.deck.length - 1] || { suit: "♠", name: "判定" };
+    // 不带判定事件类型标记：这是弹窗预览态，不是 animQueue 判定事件，
+    // 329 全量审计据此把「事件产生点」与「预览展示」区分开。
+    b.judgement = { id: window.GameRandom?.id?.("fep") || "fate-eye-preview",
+      skill, suit: card.suit, name: card.name, card,
+      uid: unit.uid, success: false, fateEyePending: true };
+  }
+  // 玩家做出选择（改判 / 不发动 / 放弃 / 落盘清理）后撤掉预览，让动画链
+  // 正常展示最终判定牌；只清自己那一份，不误伤正在播放的判定弹窗。
+  function dismissPreview(state) {
+    const b = state?.battle;
+    if (b?.judgement?.fateEyePending) b.judgement = null;
   }
   // 取出改判牌，由 guardDraw 在揭牌前消费。
   function forcedCard(state) {
@@ -43,6 +66,7 @@ window.EmilFateEyeIntercept = (() => {
       if (!chosen) return false;  // 非法索引保留挂起，允许重选
     }
     b[d.EYE_PROMPT] = null; b.locked = false;
+    dismissPreview(state);
     if (chosen) {
       emil.hand.splice(emil.hand.indexOf(chosen), 1);
       // 「打出一张手牌」：归属守卫同源，敌方来源牌归还敌方共享堆（681/682 口径）。
@@ -85,6 +109,15 @@ window.EmilFateEyeIntercept = (() => {
     const forced = forcedCard(state), queue = b?.animQueue;
     const mark = queue?.length || 0;
     if (b?._fateEyePass) delete b._fateEyePass;  // 一次性「不发动」通行证
+    // 702：预览已展示但未生效的原判定牌，改判时各 run(forced) 都不会再 pop，
+    // 由拦截层统一从判定者牌堆顶取下放回其共享弃牌堆（与 686 status 分支同口径）。
+    if (forced) {
+      window.BattlePileStats?.reshuffle?.(unit);
+      const original = unit.deck?.pop();
+      // 706：同 status 分支，原判定牌按归属归堆，避免我方来源牌被塞进敌方堆。
+      if (original && !original._pendingDraw) window.BattleCards?.put?.(b, unit, original,
+        "discard", { skipAnim: true, skipAfterHandLost: true });
+    }
     const result = run(forced);
     // 697 副作用修复：改判牌已经 put 归堆，判定动画 commit 原会把 evt.card
     // 再推入 evt.discardTo（判定者的个体弃牌堆），跨阵营时一牌两堆。
@@ -121,5 +154,6 @@ window.EmilFateEyeIntercept = (() => {
     const list = state?.battle?._fateEyeReplacementUids;
     return !!card?.uid && Array.isArray(list) && list.includes(card.uid);
   }
-  return { shouldAsk, forcedCard, settle, guardDraw, flushPending, isReplacement, black };
+  return { shouldAsk, forcedCard, settle, guardDraw, flushPending, isReplacement,
+    previewCard, dismissPreview, black };
 })();

@@ -101,8 +101,11 @@ window.GameUIBattleScene = (U, I) => {
     const handSharing = visible.kaiichiVisible || visible.responsibilityVisible
       || visible.dimensionVisible || visible.guardVisible
       || borrowChoice || allyPicking || enemyPicking || !!battle.romanRagePicker
-      || !!battle.chelseaPhantomChoice || !!battle.chelseaPhantomHand;
-    const headshotPending = battle.judgement?.skill === "爆头一击"
+      || !!battle.chelseaPhantomChoice || !!battle.chelseaPhantomHand
+      // 700【命运邪眼】：提示条与「不发动」都在手牌面板底部，挂起时必须放开点击。
+      || !!battle.fateEyePrompt;
+    const headshotPending = !battle.judgement?.fateEyePending
+      && battle.judgement?.skill === "爆头一击"
       || battle.animQueue?.some(event => event.type === "judgement" && event.skill === "爆头一击");
     return `${battle.locked ? "battle-locked" : ""} ${headshotPending ? "headshot-pending" : ""} ${visible.dimensionVisible ? "dimension-transfering" : ""} ${visible.guardVisible ? "ophelia-guarding" : ""} ${battle.gerdaComfort ? "gerda-comforting" : ""} ${visible.kaiichiVisible ? "kaiichi-sharing" : ""} ${visible.reactionPending ? "reaction-prompt-pending" : ""} ${handSharing ? "hand-sharing" : ""} ${allyPicking ? "ally-picking" : ""} ${enemyPicking ? "enemy-picking" : ""} ${hammerPicking ? "hammer-picking" : ""} ${karunaBubblePicking ? "karuna-bubble-picking" : ""} ${battle.manualDodge || battle.manualCounter || battle.counterTrigger || battle.recklessPrompt || battle.risaEyePrompt || battle.landmineRpsPrompt || ["magicBullet", "magicBulletReveal"].includes(battle.handReveal?.mode) ? "manual-dodge-active" : ""}`;
   }

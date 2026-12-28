@@ -394,6 +394,9 @@ const clickMateTpl = `(() => {
     // 等价恢复链重入：prepareUnitUid / prepareStep 已删，不得再跑一次饰品。
     const again = seq.resolve(st, g);
     b.awaitingQueenDecreeUid = g.uid; b.queenDecreePrompted = true;
+    // 夹具用自定义 BattlePrepareSequence 同步 resolve，会留下 draining/animating
+    // 残留；点击守卫据此拦下真实 DOM 点击。先收口动画态再点击（产品链无此问题）。
+    window.BattleEffects?.restart?.(st);
     window.render();
     return { gerda: g.uid, mate: b.allies[1].uid,
       first, firstCount, again, afterAgain: countRelic() };

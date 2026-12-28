@@ -20,7 +20,9 @@ window.GameUIHandState = (() => {
       || battle.ailengDrillPicker?.actorUid
       || battle.catherineStealPicker?.actorUid
       || battle.wendyTutorPicker?.uid
-      || battle.mieryulaBloodthirstPicker?.uid;
+      || battle.mieryulaBloodthirstPicker?.uid
+      // 700【命运邪眼】挂起：底部手牌区切到埃米尔本人，玩家直接点她的已有手牌。
+      || battle.fateEyePrompt?.emilUid;
     const actor = transferUid
       ? battle.allies.find(unit => unit.uid === transferUid)
       : BattleSystem.active(battle);
@@ -56,6 +58,7 @@ window.GameUIHandState = (() => {
         && battle.awaitingBloodWallUid === actor.uid,
       fusedGirlSwoop: battle.phase === 1
         && battle.awaitingFusedGirlSwoopUid === actor.uid,
+      fateEye: battle.fateEyePrompt?.emilUid === actor.uid,
     };
     // 402 收尾：血之狂暴弹窗挂起期间，把手牌区里「将被弃置的非【杀】牌」
     // 标出来给玩家预览代价（不改动任何选牌态，也不影响发动后从手牌区移除）。
@@ -66,7 +69,7 @@ window.GameUIHandState = (() => {
         .map(([, idx]) => idx))
       : new Set();
     modes.transferLocked = modes.dimensionTransfer || modes.kaiichiShare
-      || modes.cadicisShare || modes.borrowChoice
+      || modes.cadicisShare || modes.borrowChoice || modes.fateEye
       || modes.ailengDrill || modes.catherineSteal || modes.wendyTutor || modes.mieryulaBloodthirst;
     // 【淫气改造】溢出弃牌：出牌阶段内复用弃牌阶段同一套手牌区选牌 + 确认弃置，
     // 不弹专用选牌窗。挂起期间出牌按钮禁用，选够后点确认才回到出牌。
@@ -78,7 +81,7 @@ window.GameUIHandState = (() => {
       || modes.queenDecreeStart || modes.speedStart || modes.fusedGirlSwoop
       || modes.dimensionTransfer || modes.share || modes.kaiichiShare
       || modes.cadicisShare || modes.millerShare || modes.borrowChoice
-      || modes.supportHandoff;
+      || modes.supportHandoff || modes.fateEye;
 
     const canDiscardInPhase = card => !card._pendingDraw
       && (window.GuestCharacterSkills?.countsForLimit?.(actor, card) ?? true)

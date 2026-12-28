@@ -1,18 +1,10 @@
-// 686【命运邪眼】改判提示：判定牌生效前展示埃米尔可见手牌，点牌即替换，可跳过。
+// 686【命运邪眼】改判提示。700 用户口径更正：不弹独立遮罩弹窗，而是「手牌区
+// 选择已有卡牌替换」——挂起时底部手牌区切到埃米尔的手牌，玩家直接点其中一张
+// 打出（数据流经 UISelectionTip / GameUIHandControls 的提示条与「不发动」按钮）。
 // 与 evilEyePrompt / chelseaPhantomHand 的挂起态同口径，b.locked 由技能模块管理。
+// 本模块保留为 overlay 链的显式空实现（ui-battle-overlays 仍调用 prompt），
+// 避免任何调用点靠可选链静默放行时误以为提示还挂在弹窗层。
 window.EmilFateEyeUI = (() => {
-  const esc = s => window.UICommon?.esc?.(s) || String(s ?? "");
-  function prompt(b) {
-    const p = b?.[window.GameDataEmil?.EYE_PROMPT];
-    if (!p) return "";
-    const emil = window.EmilCore?.byUid?.(b, p.emilUid);
-    const cards = window.EmilCore?.visible?.(emil) || [];
-    const buttons = cards.map((c, i) =>
-      `<button data-fate-eye-pick="${i}">${esc(c.suit)}${esc(c.name)}</button>`).join("");
-    return `<div class="manual-dodge-overlay"><div class="manual-dodge-box"><h2>命运邪眼：替换判定牌</h2>` +
-      `<p>${esc(p.skill)}判定生效前，可打出一张手牌替换之。</p>` +
-      `<div class="actions">${buttons || "<span class=\"muted\">没有可打出的手牌</span>"}</div>` +
-      `<button class="ghost" data-fate-eye-skip="1">不发动</button></div></div>`;
-  }
+  function prompt() { return ""; }
   return { prompt };
 })();

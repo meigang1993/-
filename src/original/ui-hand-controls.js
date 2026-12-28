@@ -6,13 +6,26 @@ window.GameUIHandControls = ({ selectionTip }) => {
     if (battle.chelseaPhantomChoice) {
       return `<span class="discard-prompt">怪盗神影手（摸牌阶段）：发动则少摸一半牌，随后指定1至4名敌方各获得其一张手牌；跳过则摸正常牌数。</span><button data-chelsea-phantom-use="1">发动</button><button class="ghost" data-chelsea-phantom-skip="1">跳过（不发动，正常摸牌）</button>`;
     }
+    // 700【命运邪眼】：不弹遮罩弹窗，判定牌生效前直接在埃米尔的手牌区点一张
+    // 已有手牌打出替换之；提示条只负责说明与「不发动」，与次元转移 / 神影手
+    // 的手牌区选牌同口径。点牌由 BattleActionHandBindings 分流到 pickFromHand。
+    if (modes.fateEye) {
+      const p = battle.fateEyePrompt, j = battle.judgement;
+      // 702：判定弹窗已翻开原判定牌，提示条同步点名，玩家能确认后再决定改判。
+      const shown = j?.fateEyePending
+        ? `当前判定牌 ${U.esc(j.suit || "")}${U.esc(j.name || "")}，` : "";
+      return `<span class="discard-prompt">命运邪眼：${U.esc(p?.skill || "判定")}判定生效前，${shown}从${U.esc(actor.name)}的手牌区点一张已有手牌打出替换之；不发动则原判定牌照常生效。</span><button class="ghost" data-fate-eye-skip="1">不发动</button>`;
+    }
     if (battle.chelseaPhantomHand) {
       const p = battle.chelseaPhantomHand, picks = p.picks || 0;
-      const victim = battle.allies.concat(battle.enemies).find(u => u.uid === p.targetUid);
-      const tip = victim
-        ? `已指定【${U.esc(victim.name)}】，从其手牌中选择1张获得；再点该敌人可直接再取1张`
-        : "点击敌方角色指定目标，同一敌人可再次点击追加取牌";
-      return `<span class="discard-prompt">怪盗神影手：已取 ${picks}/4 张。${tip}。</span><button data-chelsea-phantom-done="1">完成</button>`;
+      if (p.stage === "pick") {
+        const victim = battle.allies.concat(battle.enemies).find(u => u.uid === p.targetUid);
+        return `<span class="discard-prompt">怪盗神影手：已获得 ${picks} 张，正从【${U.esc(victim?.name || "敌方角色")}】的手牌中选择1张（每名敌方角色只取1张）。</span>`;
+      }
+      const chosen = (p.victims || []).map(uid =>
+        battle.allies.concat(battle.enemies).find(u => u.uid === uid)?.name || uid);
+      const tip = chosen.length ? `已选 ${chosen.length}/4 名：${U.esc(chosen.join("、"))}；点已选敌人可取消` : "点击敌方角色选择目标";
+      return `<span class="discard-prompt">怪盗神影手：${tip}；选择1至4名敌方角色后统一发动，各获得其一张手牌。</span><button data-chelsea-phantom-confirm="1" ${chosen.length ? "" : "disabled"}>选择/确定（发动）</button><button class="ghost" data-chelsea-phantom-done="1">放弃</button>`;
     }
     if (modes.borrowChoice) {
       const useSlash = battle.handReveal.mode === "borrowSlashChoice";

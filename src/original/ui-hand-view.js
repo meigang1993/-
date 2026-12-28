@@ -93,7 +93,7 @@ window.GameUIHandView = (() => {
         && !modes.dimensionTransfer && !modes.share && !modes.kaiichiShare
         && !modes.cadicisShare && !modes.borrowChoice && !modes.discard
         && !modes.bloodWallStart && !modes.fusedGirlSwoop
-        && !modes.supportHandoff
+        && !modes.supportHandoff && !modes.fateEye
         && (!modes.playable || modes.extractStart || modes.mimicStart || modes.speedStart || modes.fusedGirlSwoop
           || costLocked
           || !handChoice && !BattleSystem.canPlay(actor, card));
@@ -103,9 +103,13 @@ window.GameUIHandView = (() => {
       // 402：弹窗期间给「将被弃置」的牌加红色角标，玩家在手牌区直接看到代价。
       const rageDiscard = modes.romanRage && !card._pendingDraw
         && rageDiscardSet?.has(index);
+      // 700：命运邪眼挂起时给每张可打出的已有手牌加统一标记，供选牌链与护栏识别。
+      const fateEyePickable = modes.fateEye && !card._pendingDraw;
+      const extraClass = [rageDiscard ? "rage-discard" : "",
+        fateEyePickable ? "fate-eye-pickable" : ""].filter(Boolean).join(" ");
       return U.card(card, false, {
         index: interactionIndex, selected,
-        extraClass: rageDiscard ? "rage-discard" : "",
+        extraClass,
         discard: modes.discard && canDiscard && !shareFull, actor,
         disabled: battle.locked && !modes.transferLocked && !modes.hammer
           && !modes.karunaBubble
@@ -117,6 +121,7 @@ window.GameUIHandView = (() => {
   }
 
   function phaseLabel({ modes }) {
+    if (modes.fateEye) return "命运邪眼";
     if (modes.borrowChoice) return "借刀杀人";
     if (modes.dimensionTransfer) return "次元转移";
     if (modes.kaiichiShare) return "半魅魔血";

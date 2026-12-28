@@ -11,6 +11,10 @@ Object.entries({
   compact: "src/original/store-compact.js",
   overlays: "src/original/ui-battle-overlays.js",
   eyeUi: "src/original/emil-fate-eye-ui.js",
+  controls: "src/original/ui-hand-controls.js",
+  bindings: "src/original/battle-action-hand-bindings.js",
+  handView: "src/original/ui-hand-view.js",
+  handState: "src/original/ui-hand-state.js",
   css: "publish/battle-overlays.css",
 }).forEach(([k, v]) => F[k] = read(v));
 const INJECTS = {
@@ -39,9 +43,13 @@ check("A3 cancel 对 chain 挂起等价「不发动」继续本张判定，statu
   && has(F.eye, "window.EmilFateEyeIntercept?.flushPending?.(state);"));
 check("A4 排队链（函数引用）登记为落盘瞬态键，与 fateEyePrompt 同纪律",
   has(F.compact, '"_fateEyePendingResumes"') && has(F.compact, '"fateEyePrompt"'));
-check("A5 判定牌弹窗只在 battle.judgement 存在时渲染；命运邪眼弹窗列出可见手牌按钮与跳过",
+check("A5 判定牌弹窗只在 battle.judgement 存在时渲染；700 命运邪眼改判走手牌区选已有卡牌而非遮罩弹窗",
   has(F.overlays, "if (!battle.judgement) return") && has(F.overlays, "EmilFateEyeUI?.prompt")
-  && has(F.eyeUi, "data-fate-eye-pick") && has(F.eyeUi, "data-fate-eye-skip")
+  && !has(F.eyeUi, "manual-dodge-overlay") && has(F.eyeUi, 'function prompt() { return ""; }')
+  && has(F.controls, "modes.fateEye") && has(F.controls, "data-fate-eye-skip")
+  && has(F.bindings, "battle?.fateEyePrompt") && has(F.bindings, "BattleActionFateEyePick")
+  && has(F.handView, "fate-eye-pickable") && has(F.handView, "!modes.fateEye")
+  && has(F.handState, "fateEye: battle.fateEyePrompt?.emilUid === actor.uid")
   && has(F.css, ".judgement-popup"));
 const want = R && EXPECTED[R];
 if (R) {

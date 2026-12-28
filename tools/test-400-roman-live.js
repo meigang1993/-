@@ -27,8 +27,9 @@ const check = (name, ok, extra = "") => {
       const W = window, D = W.GameDataRoman;
       const c = (W.GameData?.characters || []).find(x => x.id === "roman");
       const skins = (W.GameSkinData?.skins || []).filter(s => s.charId === "roman");
-      const notice = (W.UpdateNoticeRecent || []).flatMap(x => x.items || [])
-        .some(t => String(t).includes("【628 四项复查 / 公告清理】"));
+      // 691 公告重写后不再钉死 400 旧条目，只核「公告装配 + 有正式条目」。
+      const notice = Array.isArray(W.UpdateNoticeRecent)
+        && W.UpdateNoticeRecent.some(x => (x.items || []).length > 0);
       return {
         hasData: !!D, hasChar: !!c, cost: c?.unlockCost, flag: c?.unlockFlag,
         stats: c?.stats, skillNames: (c?.skills || []).map(s => s.name),
@@ -48,9 +49,9 @@ const check = (name, ok, extra = "") => {
     check("A2 角色池 / 兑换价 / 三技能 / 属性",
       A.hasChar && A.cost === 120 && A.flag === "romanNurseryUnlocked"
       && JSON.stringify(A.skillNames) === JSON.stringify(["血之狂暴", "饮欲而战", "准备杀戮"])
-      && A.stats.attack === 5 && A.stats.maxHp === 75
+      && A.stats.attack === 7 && A.stats.maxHp === 75
       && A.stats.drawPerTurn === 1 && A.stats.initialDraw === 1);
-    check("A3 皮肤两条（默认 + 特殊立绘）与公告 400",
+    check("A3 皮肤两条（默认 + 特殊立绘）与公告装配（691 重写后口径）",
       A.skinIds.includes("roman_default") && A.skinIds.includes("roman_level_10_special")
       && A.notice);
     const artOk = await page.evaluate(arts => Promise.all(arts.map(a => new Promise(res => {

@@ -4,9 +4,10 @@ window.BattleActionTargetBindings = (() => {
       && (window.MannySkills?.dimensionTransferVisible?.(battle) ?? true)) {
       return ["dimensionTransfer", battle.dimensionTransfer];
     }
-    // 677 怪盗神影手只在「未选牌」时接管敌方点击，避免劫持正常出牌选目标。
-    if (battle?.chelseaPhantomHand && battle.selectedCardIndex == null
-      && !battle.selectedSkillCard)
+    // 708 怪盗神影手只在多选阶段接管敌方点击（选中/取消），逐敌选牌阶段
+    // 由 handReveal 弹窗负责，避免劫持正常出牌选目标。
+    if (battle?.chelseaPhantomHand && battle.chelseaPhantomHand.stage === "select"
+      && battle.selectedCardIndex == null && !battle.selectedSkillCard)
       return ["chelseaPhantomHand", battle.chelseaPhantomHand];
     const key = ["millerShare", "newMoonShare", "kaiichiShare", "gerdaComfort",
       "ailengDrillPicker", "catherineStealPicker", "supportHandoff"]
@@ -71,6 +72,15 @@ window.BattleActionTargetBindings = (() => {
     document.querySelector("[data-chelsea-phantom-done]")?.addEventListener("click", event => {
       event.stopPropagation();
       window.ChelseaSkills?.finish?.(state);
+    });
+    // 708 多选完毕统一发动：固化被选敌人名单，依次各弹手牌展示。
+    document.querySelector("[data-chelsea-phantom-confirm]")?.addEventListener("click", event => {
+      event.stopPropagation();
+      BattleActionGuard.run("怪盗神影手统一发动失败", ({ state: actionState }) => {
+        if (!window.ChelseaSkills?.activate?.(actionState)) return false;
+        persist({ battleOperation: true });
+        return true;
+      }, { control: event.currentTarget });
     });
     // 687 摸牌阶段发动 / 跳过：决策写入挂起态后统一走 finishDrawPhase 收口。
     const bindDrawChoice = (selector, activate) => {

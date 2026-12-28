@@ -34,11 +34,18 @@ window.VirtualDragonSwordSkills = (() => {
       + (Number(hpLoss) || 0) + (Number(blockLoss) || 0);
   }
   // 【迅猛龙姬】：每轮回合开始时，若是我方队伍中最先行动的角色。
+  // 699：额外回合（兽女王之命 / 斯安威斯坦 / 1124 号镰刀插入）不改 roundNo、
+  // 不改 roundIndex，只由 cleanupTurn 推进 b.turn；此前仅用 raptorPrincessRound
+  // 守卫，而 resetBeginTurn 每回合都清 raptorPrincessActive，额外回合会直接
+  // return 不再重判 —— 本轮最先行动的虚龙剑在额外回合的【杀】又能被响应。
+  // 守卫补上 b.turn：同一回合重入（含准备阶段 repeated）仍幂等，额外回合重判。
   function beginTurn(state, unit) {
     const b = state?.battle;
     if (!b || !isSword(unit) || !has(unit, "迅猛龙姬")) return;
-    if (unit.raptorPrincessRound === b.roundNo) return;
+    if (unit.raptorPrincessRound === b.roundNo
+      && unit.raptorPrincessTurn === b.turn) return;
     unit.raptorPrincessRound = b.roundNo;
+    unit.raptorPrincessTurn = b.turn;
     const order = b.roundOrder || C()?.units(b).map(u => u.uid) || [];
     const firstAlly = order.find(uid => {
       const u = C().byUid(b, uid);

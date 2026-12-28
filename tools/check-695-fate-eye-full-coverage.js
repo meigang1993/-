@@ -33,7 +33,7 @@ const INJECTS = {
   noIntercept: f => { f.intercept = f.intercept.replace("function guardDraw(", "function guardDrawRemoved("); },
   noGuardSource: f => { f.barrett = f.barrett.replace("I.guardDraw", "I.guardDrawRemoved"); },
   noResume: f => { f.boss = f.boss.replace("() => useMagicEye(state, actor, card)", "null"); },
-  noCompactRelease: f => { f.compact = f.compact.replace("if (eyePrompt) battle.locked = false;", "void eyePrompt;"); },
+  noCompactRelease: f => { f.compact = f.compact.replace("if (eyePrompt || hadChelseaPrompt) battle.locked = false;", "void eyePrompt;"); },
 };
 const EXPECTED = { noIntercept: ["A1"], noGuardSource: ["A2"],
   noResume: ["A3"], noCompactRelease: ["A5"] };
@@ -72,7 +72,7 @@ check("A4 分类口径：歼灭模式是觉醒技（内含判定）、剪刀刃�
 check("A5 三张挂起清单 + 瞬态标记清理 + 落盘释放 locked",
   ["compact", "checkpoint", "recovery"].every(k => has(F[k], '"fateEyePrompt"'))
   && has(F.compact, '"_fateEyeForced"') && has(F.compact, '"_fateEyePassAll"')
-  && has(F.compact, "if (eyePrompt) battle.locked = false;"));
+  && has(F.compact, "if (eyePrompt || hadChelseaPrompt) battle.locked = false;"));
 const want = R && EXPECTED[R];
 if (R) {
   const ok = want && red.length === want.length && want.every((x, i) => red[i] === x);

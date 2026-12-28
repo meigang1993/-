@@ -158,8 +158,9 @@ window.GameUIBattleTargeting = (() => {
       && window.GuestCharacterSkills?.guardVisible?.(battle) !== false
       && unitData.side === "ally" && unitData.ref !== "ophelia";
     // 【兽女王之命】：准备阶段指定我方一名「其他存活」角色。
-    // 677【怪盗神影手】：未选牌时，有手牌的敌方单位可点（同一敌人可再点）。
+    // 708【怪盗神影手】：多选阶段有手牌的敌方单位可点（已选的可再点取消）。
     const chelseaPhantomReady = !!battle.chelseaPhantomHand
+      && battle.chelseaPhantomHand.stage === "select"
       && battle.selectedCardIndex == null && !battle.selectedSkillCard
       && unitData.side === "enemy" && unitData.hp > 0 && hasVisibleHand(unitData);
     const queenDecreeReady = battle.phase === 1 && battle.awaitingQueenDecreeUid

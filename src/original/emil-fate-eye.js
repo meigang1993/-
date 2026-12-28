@@ -17,6 +17,8 @@ window.EmilFateEye = (() => {
     b[d.EYE_PROMPT] = { unitUid: unit.uid, emilUid: emil.uid, skill: status.name,
       statusKey: key, status };
     b.locked = true;
+    // 702：判定牌先翻开供玩家确认，但尚未生效（生效前可改判）。
+    window.EmilFateEyeIntercept?.previewCard?.(state, unit, status.name);
     c.record(state, `${emil.name} 可以发动命运邪眼，打出一张手牌替换本次判定牌。`);
     return true;
   }
@@ -28,6 +30,7 @@ window.EmilFateEye = (() => {
     if (p.kind === "chain")
       return !!window.EmilFateEyeIntercept?.settle?.(state, p, null);
     b[d.EYE_PROMPT] = null; b.locked = false;
+    window.EmilFateEyeIntercept?.dismissPreview?.(state);
     // 696：放弃/异常清理挂起态时，排队的其他判定链照常补跑，不丢效果。
     window.EmilFateEyeIntercept?.flushPending?.(state);
     return true;
@@ -54,7 +57,10 @@ window.EmilFateEye = (() => {
     // 原判定牌不生效，直接进持有者弃牌堆（与既有 drawJudge 同口径）。
     window.BattlePileStats?.reshuffle?.(unit);
     const original = unit.deck.pop() || { suit: "♠", name: "判定" };
-    if (!original._pendingDraw) unit.discard.push(original);
+    // 706：原判定牌也可能是「我方来源、被敌方摸走」的牌（originSide=ally），
+    // 直接 push 判定者弃牌堆会把玩家牌洗成敌方资源。与改判牌同口径走归属守卫。
+    if (!original._pendingDraw) window.BattleCards?.put?.(b, unit, original,
+      "discard", { skipAnim: true, skipAfterHandLost: true });
     let card = original;
     if (index != null) {
       const chosen = c.visible(emil)[index];
@@ -68,11 +74,25 @@ window.EmilFateEye = (() => {
       c.record(state, `${emil.name} 发动命运邪眼，打出${chosen.suit}${chosen.name}替换${unit.name} 的判定牌${original.suit}${original.name}。`);
     }
     b[d.EYE_PROMPT] = null; b.locked = false;
+    window.EmilFateEyeIntercept?.dismissPreview?.(state);
     const success = judgeOf(p.statusKey)(card);
     pushAnim(state, unit, p.status, card, success, index != null);
     window.BattleStatusCardTriggers?.settleJudge?.(state, unit, p.status, card, success);
     window.BattleStatusCardTriggers?.judgement?.(state, unit);
     return true;
   }
-  return { offer, pick, cancel, judgeOf, pushAnim };
+  // 700：手牌区点击传入的是 emil.hand 的原始下标（U.card 的 interactionIndex），
+  // 而 pick / settle 的 index 一直是「可见手牌数组」下标（历史实机与 CLI 同口径）。
+  // 换算收在此处，逻辑层不改：_pendingDraw 牌不会造成错位，也不能被打出。
+  function pickFromHand(state, rawIndex) {
+    const b = state?.battle, c = C(), d = c.D(), p = b?.[d.EYE_PROMPT];
+    if (!p || rawIndex == null) return false;
+    const emil = c.byUid(b, p.emilUid);
+    if (!emil) return false;
+    const card = emil.hand[rawIndex];
+    if (!card || card._pendingDraw) return false;
+    const visibleIndex = c.visible(emil).indexOf(card);
+    return visibleIndex >= 0 && pick(state, visibleIndex);
+  }
+  return { offer, pick, pickFromHand, cancel, judgeOf, pushAnim };
 })();

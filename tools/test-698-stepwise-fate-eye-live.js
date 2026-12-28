@@ -167,7 +167,8 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       && chiyo.a2.prompt && chiyo.a2.locked && chiyo.a2.anim === 1
       && chiyo.a2.suits[0] === "♥" && chiyo.a2.eyeButtonCount === 1, chiyo);
     ck("S2 红缨连鬼斩：第 2 次弹窗「不发动」也能继续链，本张正常揭牌后停止、连击数=1、整链收口",
-      chiyo.a2pick && chiyo.a3.anim === 2 && chiyo.a3.suits[1] === "♠"
+      // 702：原判定牌改判后已取下回弃牌堆，后续判定从剩余牌堆揭牌（♣）。
+      chiyo.a2pick && chiyo.a3.anim === 2 && chiyo.a3.suits[1] === "♣"
       && chiyo.a3.success[1] === false && chiyo.extra === 1
       && !chiyo.a3.prompt && !chiyo.a3.locked && !chiyo.a3.chiyoCtx
       && chiyo.a3.queue === 0 && !chiyo.a3.forcedLeft && !chiyo.a3.passLeft
@@ -187,11 +188,12 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       && ds[3].suits.join("") === "♠♣♥" && dance.hand.length === 2
       && dance.gainEvents === 1 && dance.deckLeft === 0
       && !ds[3].danceCtx && ds[3].queue === 0, dance);
-    ck("S6 影舞步：改判成♥红牌按规则立即停止，不再对下一张弹窗、不获得牌、牌堆未被提前揭牌",
+    // 702：预览翻开的原判定牌在改判时恰好消耗一次，牌堆由 2 变 1。
+    ck("S6 影舞步：改判成♥红牌按规则立即停止，不再对下一张弹窗、不获得牌、原判定牌已取下",
       danceReplace.d1.prompt && danceReplace.d1pick
       && danceReplace.d2.anim === 1 && danceReplace.d2.suits[0] === "♥"
       && !danceReplace.d2.prompt && !danceReplace.d2.danceCtx
-      && danceReplace.hand === 0 && danceReplace.deckLeft === 2, danceReplace);
+      && danceReplace.hand === 0 && danceReplace.deckLeft === 1, danceReplace);
     ck("S7 严格副作用：改判重入不重跑前置（敏感层数/台词不重复），且无瞬态残留",
       preEffect.e1.prompt && preEffect.sensitive === 2
       && !preEffect.e2.prompt && !preEffect.e2.forcedLeft
@@ -287,23 +289,23 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       W.RuinsElitePrepareSkills.shadowDance(st, S);
       W.render?.();
       return { prompt: !!b.fateEyePrompt, locked: b.locked,
-        pickBtns: [...document.querySelectorAll("[data-fate-eye-pick]")].map(x => x.textContent),
+        pickBtns: [...document.querySelectorAll(".active-hand .fate-eye-pickable .card-title b")].map(x => x.textContent),
         skipBtn: document.querySelectorAll("[data-fate-eye-skip]").length };
     });
-    ck("S14 真实 DOM：连续判定第 1 张弹出命运邪眼，列出两张可见手牌与「不发动」",
+    ck("S14 真实 DOM：连续判定第 1 张挂起命运邪眼，手牌区列出两张可见手牌与「不发动」",
       domSetup.prompt && domSetup.locked && domSetup.pickBtns.length === 2
-      && domSetup.pickBtns[0] === "♥改判红牌" && domSetup.skipBtn === 1, domSetup);
+      && domSetup.pickBtns[0] === "改判红牌" && domSetup.skipBtn === 1, domSetup);
     await p.locator('[data-fate-eye-skip]').click();
     const dom2 = await p.evaluate(() => {
       const W = window, b = W.state.battle;
       return { prompt: !!b.fateEyePrompt, locked: b.locked,
-        pickBtns: [...document.querySelectorAll("[data-fate-eye-pick]")].map(x => x.textContent),
+        pickBtns: [...document.querySelectorAll(".active-hand .fate-eye-pickable .card-title b")].map(x => x.textContent),
         anim: b.animQueue.filter(e => e.type === "judgement").length };
     });
     // 真实点击会驱动动画 drain，已播的判定事件会被移出 animQueue，故只核弹窗本身。
     ck("S15 真实 DOM：第 1 张「不发动」后第 2 张判定立刻再弹窗，仍可选手牌",
       dom2.prompt && dom2.locked && dom2.pickBtns.length === 2, dom2);
-    await p.locator('[data-fate-eye-pick="0"]').click();
+    await p.locator('.active-hand [data-card-index="0"]').click();
     const dom3 = await p.evaluate(() => {
       const W = window, b = W.state.battle, evs = b.animQueue.filter(e => e.type === "judgement");
       return { prompt: !!b.fateEyePrompt, locked: b.locked,

@@ -1,5 +1,5 @@
 // 687【怪盗神影手】摸牌阶段「发动 / 跳过」选择链（三国杀张辽【突袭】口径）。
-// 摸牌阶段先询问：发动 → 少摸一半牌（向下取整）并进入选敌取牌态；
+// 摸牌阶段先询问：发动 → 少摸一半牌（向下取整）并进入选敌多选态；
 // 跳过（不发动）→ 摸正常牌数、不进入选敌态。询问期间锁战斗，手牌不可使用。
 // 挂点：battle-turn-start.continueStartPhase（phase 3 摸牌前排队）、
 // battle-prepare-prompts.finishPrepare（决策后统一收口）、按钮绑定在
@@ -50,10 +50,11 @@ window.ChelseaDrawPhase = (() => {
       return true;
     }
     // 张辽突袭式「先选目标再各获得一张」：挂起态直到点完成 / 取满 4 张。
-    b.chelseaPhantomHand = { unitUid: unit.uid, picks: 0, victims: [], targetUid: null };
-    b.locked = true;   // 选敌 / 选手牌期间不得使用手牌
+    b.chelseaPhantomHand = { unitUid: unit.uid, picks: 0, victims: [], targetUid: null,
+      stage: "select", queue: [], index: -1 };
+    b.locked = true;   // 多选 / 选手牌期间不得使用手牌
     core?.line(state, unit, "怪盗神影手");
-    core?.record(state, `${unit.name}发动怪盗神影手，少摸一半牌（本回合摸${count}张），可指定1至4名敌方各获得其一张手牌。`);
+    core?.record(state, `${unit.name}发动怪盗神影手，少摸一半牌（本回合摸${count}张），请选择1至4名敌方角色，各获得其一张手牌。`);
     return true;
   }
   return { KEY, TOKEN, queue, decide, settle, victims };

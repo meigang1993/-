@@ -106,21 +106,23 @@ const ck = (n, ok, d) => { if (ok) { pass += 1; console.log("OK " + n); } else {
     const D = await p.evaluate(() => {
       const s = window.state, P = window.ButlerManualProgress;
       const list = P.heroList(s), overall = P.overall(s);
+      const expected = (window.GameData.characters || []).length;
       s.butlerManual = true; s.butlerTab = "hero"; s.view = "hall"; window.render?.();
       const grid = [...document.querySelectorAll(".butler-hero-grid .butler-hero")];
-      return { total: list.length, overallTotal: overall.heroes.total,
+      return { total: list.length, overallTotal: overall.heroes.total, expected,
         ids: ["dargalis", "virtual_dragon_sword", "chelsea"].map(id => list.some(h => h.id === id)),
         unlocked: ["dargalis", "virtual_dragon_sword", "chelsea"].map(id => list.find(h => h.id === id)?.unlocked),
         arts: ["dargalis", "virtual_dragon_sword", "chelsea"].map(id => list.find(h => h.id === id)?.art),
         domCount: grid.length, domNames: grid.map(g => g.querySelector("b")?.textContent),
         sum: document.querySelector(".butler-sum")?.textContent };
     });
-    ck("D1 管家手册魅魔目标分母 41 且三新角色全部在表（模板同源、已解锁态正确）",
-      D.total === 41 && D.overallTotal === 41 && D.ids.every(Boolean) && D.unlocked.every(Boolean)
+    ck("D1 管家手册魅魔目标分母按角色模板同源且三新角色全部在表（已解锁态正确）",
+      D.expected === 42 && D.total === D.expected && D.overallTotal === D.expected
+      && D.ids.every(Boolean) && D.unlocked.every(Boolean)
       && D.arts.every(a => /\.webp$/.test(a || "")), D);
-    ck("D2 手册 DOM 渲染 41 格、含三角色名与「已满级 X / 41」",
-      D.domCount === 41 && ["达尔格力斯", "虚龙剑", "切尔西"].every(n => D.domNames.includes(n))
-      && /已满级：\d+ \/ 41/.test(D.sum || ""), { domCount: D.domCount, sum: D.sum });
+    ck("D2 手册 DOM 渲染全角色格、含三角色名与「已满级 X / 总数」",
+      D.domCount === D.expected && ["达尔格力斯", "虚龙剑", "切尔西"].every(n => D.domNames.includes(n))
+      && new RegExp("已满级：\\d+ \\/ " + D.expected).test(D.sum || ""), { domCount: D.domCount, sum: D.sum });
 
     // ---------- E. 羁绊任务 ----------
     const E = await p.evaluate(() => {

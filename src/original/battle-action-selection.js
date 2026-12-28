@@ -5,7 +5,7 @@ function battleCardView(actor, card) {
 async function selectBattleTarget(targetUid) {
   // 【支援】挂起分牌：点队友直接交出，点自己 / 敌人 / 未选牌都不推进挂起态。
   if (await resolveSupportHandoff(targetUid) || state.battle?.supportHandoff) return;
-  // 677 怪盗神影手：点敌方（含重复点同一敌人）取一张手牌。
+  // 708 怪盗神影手：多选阶段点敌方选中 / 取消，统一发动后逐敌各取一张。
   if (await resolveChelseaPhantom(targetUid)) return;
   if (await resolveAilengDrill(targetUid) || state.battle?.ailengDrillPicker) return;
   if (await resolveCatherineSteal(targetUid) || state.battle?.catherineStealPicker) return;

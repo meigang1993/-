@@ -15,6 +15,9 @@ window.BattleTurnState = (() => {
     const hadFusedGirlSwoop = !!b.awaitingFusedGirlSwoopUid;
     // 687 摸牌阶段选择 / 选敌挂起：回合流转强制清空，locked 必须兜底解锁。
     const hadChelseaDraw = !!b.chelseaPhantomChoice || !!b.chelseaPhantomHand;
+    // 700【命运邪眼】手牌区选牌挂起：回合流转强清时也要释放 b.locked，
+    // 否则弹窗（提示条）消失但界面仍灰，与 693 落盘清理同口径。
+    const hadFateEye = !!b.fateEyePrompt;
     b.selectedCardIndex = null; b.selectedCostCardIndex = null; b.selectedSkillCard = null; b.selectedBagIndexes = null; b.pendingTargetUid = null; b.pendingTargetUids = null; b.comboPartnerUid = null;
     b.mannyArmoryPicker = null; b.wendyTutorPicker = null; b.ailengDrillPicker = null; b.cadicisResponsibility = null; b.cadicisResponsibilityResume = null; b.millerSlot = null; b.guyAxePicker = null;
     // 【窃取】接收者选择已改为点击我方角色（弹窗删除），picker 必须随回合流转清空：
@@ -33,7 +36,7 @@ window.BattleTurnState = (() => {
     delete b.einPlayFlags;
     b.manualDodge = null; b.manualDodgeResume = null; b.manualCounter = null; b.counterTrigger = null; b.counterTriggerQueue = null; delete b._counterTriggerResolving; b.recklessPrompt = null; b.risaEyePrompt = null; b.landmineRpsPrompt = null; b.thunderHammer = null; b.greenGatlingResume = null; b.crazySlaughterResume = null; b.ghoulSwarmResume = null; b.hundredEyesResume = null; b.krowRepeatResume = null; b.demonInvasionResume = null; b.bakarInvasionCapture = null; b.comboAttackResume = null; b.opheliaGuard = null; b.opheliaGuardUid = null; b.opheliaGuardRedirectUid = null; b.opheliaGuardRepeats = 0; b.dimensionTransfer = null; delete b.targetLineHold; b.newMoonShare = null; b.gerdaComfort = null; b.millerShare = null; b.kaiichiShare = null; b.kaiichiShareQueue = null; b.kaiichiShareScheduled = false; b.reactionQueue = null; delete b._reactionFlushing; delete b._reactionNested; b.discardPick = null; b.noaCharmDiscard = null; b.chelseaPhantomHand = null; b.chelseaPhantomChoice = null;
     delete b._chelseaDrawPhaseToken; b.fateEyePrompt = null; delete b.endPhaseStep; delete b.endPhaseUnitUid; delete b.prepareUnitUid; delete b.prepareStep; delete b.enemyPrepareUnitUid; delete b.enemyPrepareStep; delete b.enemyPrepareHandled;
-    if ((hadLandminePrompt || hadStealPicker || hadBloodthirstPicker || hadRomanRage || hadBloodWall || hadFusedGirlSwoop || hadChelseaDraw) && !b.pendingVictory && !b.pendingDefeat
+    if ((hadLandminePrompt || hadStealPicker || hadBloodthirstPicker || hadRomanRage || hadBloodWall || hadFusedGirlSwoop || hadChelseaDraw || hadFateEye) && !b.pendingVictory && !b.pendingDefeat
       && !b.victoryScreen && !b.defeat) b.locked = false;
   }
   function resetBeginTurn(unit, b, intent) {

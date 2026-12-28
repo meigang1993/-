@@ -47,10 +47,11 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       A.eyeOffer.prompt && A.eyeOffer.locked && A.eyeOffer.key === "stun"
       && A.eyeOffer.anim === 0, A.eyeOffer);
     await p.evaluate(() => window.render?.());
-    const dom = await p.locator("[data-fate-eye-pick]").count();
+    const dom = await p.locator(".active-hand .fate-eye-pickable").count();
     const skipBtn = await p.locator("[data-fate-eye-skip]").count();
-    ck("S2 改判提示渲染可见手牌按钮与跳过按钮", dom === 2 && skipBtn === 1, { dom, skipBtn });
-    await p.locator('[data-fate-eye-pick="0"]').click();
+    const overlay = await p.locator(".manual-dodge-overlay").count();
+    ck("S2 700 手牌区选择已有卡牌：埃米尔两张手牌可点、无不发动遮罩弹窗、跳过按钮在位", dom === 2 && skipBtn === 1 && overlay === 0, { dom, skipBtn, overlay });
+    await p.locator('.active-hand [data-card-index="0"]').click();
     await sleep(200);
     const B = await p.evaluate(() => {
       const W = window, st = W.state, b = st.battle;

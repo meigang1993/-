@@ -1,9 +1,9 @@
 // 680 REVERT 注入表：纯内存字符串替换，绝不改磁盘文件。
 const injects = {
-  noOpenPick: F => { F.chelsea = F.chelsea.replace('    return openPick(state, unit, victim);',
-    '    return resolvePhantomPick(state, unit, victim, core.visibleHand(victim)[0]);'); },
+  noOpenPick: F => { F.picker = F.picker.replace(
+    '    S()?.openPick?.(state, unit, victim);', '    void 0;'); },
   noPhantomDispatch: F => { F.responses = F.responses.replace(
-    'if (p.mode === "chelseaPhantom") { if (shown)', 'if (p.mode === "chelseaPhantomX") { if (shown)'); },
+    'if (p.mode === "chelseaPhantom") {', 'if (p.mode === "chelseaPhantomX") {'); },
   noStolenGuard: F => { F.chelsea = F.chelsea.replace(
     "if (!card.stolenFromUid && !card.originSide) card.stolenFromUid = victim.uid;", "void 0;"); },
   noOnceFlag: F => { F.once = F.once.replace(
@@ -25,7 +25,7 @@ const injects = {
   noAILink: F => { F.aiMoves = F.aiMoves.replace("if (skill?.dargalisCarry) {",
     "if (skill?.dargalisCarryX) {"); },
   noGiveCards: F => { F.dargalis = F.dargalis.replace('type: "giveCards"', 'type: "giveCardsX"'); },
-  noLiveAssert: F => { F.live = F.live.replace('ck("S9 选择手牌真实点击链', 'ck("S9X 选择手牌真实点击链'); },
+  noLiveAssert: F => { F.live = F.live.replace('ck("S9 神影手真实点击链', 'ck("S9X 神影手真实点击链'); },
   noCatalog: F => { F.catalog = F.catalog.replace('"check-680-new-character-skills-recheck.js",', '"check-680-x.js",'); },
   noOwnershipFix: F => { F.compact = F.compact.replace(
     "    fixBattleOwnership(data);\n", ""); },
