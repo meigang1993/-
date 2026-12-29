@@ -924,6 +924,9 @@ const groups = Object.freeze({
     // 714 命运邪眼 × 杀牌前置判定吞伤害 BUG
     "test-714-slash-void-live.js",
     "check-714-slash-void.js",
+    // 716 全库判定类技能改判/不发动双路径 + 神影手 4 名专项
+    "test-716-all-judge-skills-both-paths-live.js",
+    "check-716-all-judge-skills-coverage.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",
