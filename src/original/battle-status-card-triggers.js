@@ -14,12 +14,21 @@ window.BattleStatusCardTriggers = (() => {
       if (!forced) window.BattlePileStats?.reshuffle(unit);
       const card = forced || unit.deck.pop() || { suit: "♠", name: "判定" };
       const success = successOf(card);
-      if (!forced && !card._pendingDraw) unit.discard.push(card);
+      // 712【归属复查】：正常揭出的判定牌若带阵营归属（我方来源牌被敌方摸到
+      // 判定），与 706 的「被替换原判定牌」同口径走归属守卫归堆，不落判定者堆。
+      const owned = !!(card.originSide || card.stolenFromUid);
+      if (!forced && !card._pendingDraw) {
+        if (owned) window.BattleCards?.put?.(b, unit, card, "discard",
+          { skipAnim: true, skipAfterHandLost: true });
+        else unit.discard.push(card);
+      }
       const event = {
         type: "judgement", id: window.GameRandom.id("sc"), skill,
         suit: card.suit, name: card.name, card, discardTo: unit.discard,
         success, color: black(card) ? "black" : "red", uid: unit.uid,
       };
+      // 已由归属守卫归堆的判定牌不再交给动画 commit 兜底推入判定者弃牌堆。
+      if (owned) delete event.discardTo;
       b?.animQueue?.push(event);
       return { card, success, event };
     };

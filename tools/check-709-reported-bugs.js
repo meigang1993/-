@@ -11,6 +11,7 @@ Object.entries({
   prompts: "src/original/battle-prepare-prompts.js",
   resume: "src/original/battle-prepare-resume.js",
   intercept: "src/original/emil-fate-eye-intercept.js",
+  eyeResume: "src/original/emil-fate-eye-resume.js",
   eye: "src/original/emil-fate-eye.js",
   judgement: "src/original/battle-effect-handlers-judgement.js",
   compact: "src/original/store-compact.js",
@@ -23,7 +24,7 @@ const INJECTS = {
   noPhasePause: f => { f.turnStart = f.turnStart.replace("battle._fateEyePhaseResume = drawPhase.pause(state, unit, repeated);", "void repeated;"); },
   noPhaseProceed: f => { f.drawPhase = f.drawPhase.replace("if (!repeated && window.ChelseaDrawPhase?.queue?.(state, unit)) return;", "void repeated;"); },
   noPrepareResume: f => { f.prompts = f.prompts.replace("state.battle._fateEyePrepareResume = () => resumePrepare(state, unit, onStep, current);", "void resumePrepare;"); },
-  noFlushPhase: f => { f.intercept = f.intercept.replace("function flushPhaseResume(state) {", "function flushPhaseResumeRemoved(state) {"); },
+  noFlushPhase: f => { f.eyeResume = f.eyeResume.replace("function flushPhaseResume(state) {", "function flushPhaseResumeRemoved(state) {"); },
   noEyeFlush: f => { f.eye = f.eye.split("window.EmilFateEyeIntercept?.flushPhaseResume?.(state);").join("void state;"); },
   noPreviewGuard: f => { f.judgement = f.judgement.replace("const previewing = !!(state.battle?.fateEyePrompt && state.battle?.judgement?.fateEyePending);", "const previewing = false;"); },
   noCompactKeys: f => { f.compact = f.compact.replace('"_fateEyePhaseResume", "_fateEyePrepareResume",', ""); },
@@ -57,10 +58,10 @@ check("A1 判定挂起暂停回合开始链：continueStartPhase 登记 phaseRes
   && iPromptRules >= 0 && iPromptRules < flow.indexOf("battle-turn-start.js")
   && iResume >= 0 && iResume < flow.indexOf("battle-prepare-prompts.js"));
 check("A2 命运邪眼收口统一驱动 phaseResume / prepareResume，落盘与回合清理同源登记",
-  has(F.intercept, "function flushPhaseResume(state) {")
+  has(F.eyeResume, "function flushPhaseResume(state) {")
   && has(F.intercept, "flushPhaseResume, isReplacement")
   && has(F.intercept, "if (!b[d.EYE_PROMPT]) { b._fateEyePendingResumes = []; flushPhaseResume(state); }")
-  && has(F.intercept, "delete b._fateEyePrepareResume;")
+  && has(F.eyeResume, "delete b._fateEyePrepareResume;")
   && has(F.eye, "window.EmilFateEyeIntercept?.flushPhaseResume?.(state);")
   && has(F.prompts, "state.battle._fateEyePrepareResume = () => resumePrepare(state, unit, onStep, current);")
   && has(F.resume, "delete battleAtStart._fateEyePrepareResume;")

@@ -314,9 +314,14 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       && /选择1至4名敌方角色/.test(U.tip), U);
     const uids = await p.evaluate(() => window.state.battle.enemies.map(u => u.uid));
     const selections = [];
-    for (const uid of uids) {
-      await p.locator(`[data-target="${uid}"]`).first().click();
-      await sleep(300);
+    // 点敌人走 runWhenIdle；711 后飞牌/重绘链变长，固定 sleep 偶发在 guard
+    // running 位未释放时点下一位（夹具时序漂移，非产品 BUG）。等空闲再点、
+    // 等名单真正累加再读状态。
+    for (let i = 0; i < uids.length; i++) {
+      await p.evaluate(() => window.BattleActionGuard?.whenIdle?.());
+      await p.locator(`[data-target="${uids[i]}"]`).first().click();
+      await p.waitForFunction(n => (window.state.battle?.chelseaPhantomHand?.victims || []).length === n,
+        i + 1, { timeout: 15000 });
       selections.push(await p.evaluate(() => {
         const b = window.state.battle, p = b.chelseaPhantomHand;
         return { stage: p?.stage, victims: (p?.victims || []).slice(), reveal: !!b.handReveal };
@@ -366,10 +371,28 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
     ck("S12 神影手·选牌阶段点同一敌人无效：队列/展示不变、不重复偷",
       blocked.overlay === 1 && PX.picks === 1 && PX.index === 1
       && PX.reveal === T.queue[1], { blocked, PX });
+    // 711 后飞牌 / 展示重绘链变长，固定 sleep 会在第 3 名展示尚未渲染时点击，
+    // 导致第 3 张偷牌丢失（夹具时序漂移，非产品 BUG）。按 DOM 状态等待再点。
+    const waitPick = () => p.waitForFunction(() =>
+      document.querySelectorAll('[data-hand-reveal-pick="1"]').length === 1,
+      { timeout: 15000 });
+    // S12 的点敌人走 runWhenIdle，其 whenIdle 链可能在 711 后仍占据 guard；
+    // 先等 guard 空闲再点，避免点击被 running 静默拒绝（夹具时序，非产品 BUG）。
+    await p.evaluate(() => window.BattleActionGuard?.whenIdle?.());
     await p.locator('[data-hand-reveal-pick="1"]').click();
-    await sleep(900);
+    await waitPick();
+    await p.waitForFunction(uid => window.state.battle?.handReveal?.targetUid === uid,
+      T.queue[2], { timeout: 15000 });
+    // 711 后飞牌动画链更长：等动画队列清空 + guard 空闲再点第 3 名，
+    // 否则 run() 的 running 位未释放，按钮 locked / pointer-events:none，点击被拒。
+    await p.waitForFunction(() => !window.state.battle?.animQueue?.length,
+      { timeout: 20000 }).catch(() => {});
+    await p.evaluate(() => window.BattleActionGuard?.whenIdle?.());
+    await sleep(300);
     await p.locator('[data-hand-reveal-pick="1"]').click();
-    await sleep(2200);
+    await p.waitForFunction(() => window.state.battle?.phase === 4,
+      { timeout: 20000 }).catch(() => {});
+    await sleep(300);
     const P3 = await pickState();
     ck("S12b 神影手·3 名敌人各偷 1 张后自动收口：解锁、phase 4、共获得 3 张、同敌未被偷 2 张",
       !P3.hand && !P3.locked && P3.phase === 4 && P3.dex === 3
@@ -386,8 +409,11 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       const q = W.ChelseaDrawPhase.queue(st, C); W.render?.();
       return { q, skipBtn: document.querySelectorAll("[data-chelsea-phantom-skip]").length }; });
     ck("S13 神影手·跳过路径按钮可点", skip.q && skip.skipBtn === 1, skip);
+    await p.evaluate(() => window.BattleActionGuard?.whenIdle?.());
     await p.locator('[data-chelsea-phantom-skip]').click();
-    await sleep(1000);
+    await p.waitForFunction(() => window.state.battle?.phase === 4,
+      { timeout: 20000 }).catch(() => {});
+    await sleep(400);
     const S = await p.evaluate(() => { const W = window, b = W.state.battle;
       const C = b.allies.find(u => u.ref === "chelsea");
       return { drawn: C.hand.length, hand: !!b.chelseaPhantomHand,

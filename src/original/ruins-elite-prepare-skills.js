@@ -24,7 +24,19 @@ window.RuinsElitePrepareSkills = (() => {
       cap: ((unit.deck?.length || 0) + (unit.discard?.length || 0)) * 2 + 8,
     });
     const finish = () => {
-      ctx.judged.forEach(card => unit.discard.push(card));
+      // 712【归属复查】：判定牌可能带阵营归属（我方来源牌被敌方摸到判定），
+      // 直接 push 判定者共享弃牌堆会让我方牌流失、敌方堆凭空多牌；与 706 的
+      // 原判定牌同口径走归属守卫。摘掉对应判定事件的 discardTo，否则判定动画
+      // commit 会把它再推回判定者堆，形成一牌两堆。
+      ctx.judged.forEach(card => {
+        if (!card.originSide && !card.stolenFromUid) { unit.discard.push(card); return; }
+        window.BattleCards?.put?.(b, unit, card, "discard",
+          { skipAnim: true, skipAfterHandLost: true });
+        (b.animQueue || []).forEach(e => {
+          if (e?.type === "judgement" && e.skill === "影舞步" && e.card === card)
+            delete e.discardTo;
+        });
+      });
       if (ctx.drawn) {
         state.battle?.animQueue?.push({ type: "gainCards", uid: unit.uid,
           side: unit.side, count: ctx.drawn, cards: unit.hand.slice(-ctx.drawn) });

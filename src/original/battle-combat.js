@@ -55,7 +55,7 @@ window.BattleCombat = (deps) => {
         else { const i = battleAtStart.played.indexOf(trailEntry); if (i >= 0) battleAtStart.played.splice(i, 1); }
       }
       window.BattleCombatPakikiHooks?.revert?.(state, actor, target, card);
-      cardResume?.finalizeUse(state, actor, target, card, counted);
+      const fin = () => cardResume?.finalizeUse(state, actor, target, card, counted); if (battleAtStart?.fateEyePrompt) (battleAtStart._fateEyeCardFinalizes ||= []).push(fin); else fin(); // 714 前置判定挂起时收尾钩子等判定收口再跑
       // 技能 / 虚拟牌发动时补一条指向目标的线；实体牌由飞牌动画负责，模块内去重。
       if (resolved !== false) window.BattleTargetLine?.record?.(state, actor, target, card);
     }

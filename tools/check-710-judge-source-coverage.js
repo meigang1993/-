@@ -13,6 +13,7 @@ Object.entries({
   turnFlow: "src/original/battle-turn-flow.js",
   battle: "src/original/battle.js",
   intercept: "src/original/emil-fate-eye-intercept.js",
+  resume: "src/original/emil-fate-eye-resume.js",
   compact: "src/original/store-compact.js",
   turnState: "src/original/battle-turn-state.js",
   css: "publish/battle-overlays.css",
@@ -28,7 +29,7 @@ const INJECTS = {
   noTurnResume: f => { f.turnInput = f.turnInput.replace("state.battle._fateEyeTurnResume = () => {", "void 0; //"); },
   noResumeUnit: f => { f.turnInput = f.turnInput.replace("const unit = pendingUnit || beginTurn(state);", "const unit = beginTurn(state);"); },
   noContinuePrepared: f => { f.turnInput = f.turnInput.replace("window.BattleSystem?.continuePreparedTurn?.(state, unit);", "void unit;"); },
-  noTurnFlush: f => { f.intercept = f.intercept.replace("const turn = b._fateEyeTurnResume;", "const turn = null;"); },
+  noTurnFlush: f => { f.resume = f.resume.replace("const turn = b._fateEyeTurnResume;", "const turn = null;"); },
   noAdvanceExport: f => { f.battle = f.battle.replace("continuePreparedTurn: turnFlow.continuePreparedTurn,", ""); },
   noFlowExport: f => { f.turnFlow = f.turnFlow.split("continuePreparedTurn: preparation.continuePreparedTurn,").join(""); },
   noCompactTurn: f => { f.compact = f.compact.replace('"_fateEyeTurnResume",', ""); },
@@ -76,8 +77,8 @@ check("A3 710 同类 BUG：准备阶段技能判定挂起后由最外层回合�
   && has(F.turnInput, "&& !state.battle._fateEyePrepareResume && !state.battle._fateEyeTurnResume")
   && has(F.turnInput, "window.BattleSystem?.continuePreparedTurn?.(state, unit);")
   && has(F.turnInput, "return advanceToInput(state, onStep, current, unit);")
-  && has(F.intercept, "const turn = b._fateEyeTurnResume;")
-  && has(F.intercept, "if (turn && !r && !prep && !b[d.EYE_PROMPT] && !b.locked)")
+  && has(F.resume, "const turn = b._fateEyeTurnResume;")
+  && has(F.resume, "if (turn && !r && !prep && !b[d.EYE_PROMPT] && !b.locked)")
   && has(F.turnFlow, "continuePreparedTurn: preparation.continuePreparedTurn,")
   && has(F.battle, "continuePreparedTurn: turnFlow.continuePreparedTurn,"));
 check("A4 续跑闭包落盘 / 回合清理 / 预览态保护 / CSS 同源登记",

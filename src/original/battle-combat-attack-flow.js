@@ -54,6 +54,21 @@ window.BattleCombatAttackFlow = (api, values) => {
     base = values.cardPower(card);
     const clashOk =
       card.clash ? specials.resolveClash(state, actor, target) : true;
+    // 714【命运邪眼 × 杀牌前置判定】：铁甲红怒 / 红缨连鬼斩等判定链的挂起
+    // 发生在 prepareSlash 内，b.locked 会让攻击流程在这里直接 return，而 698
+    // 的续跑闭包只重跑「本张判定」——本次【杀】的伤害、封闪、连击整段丢失，
+    // 改判与不发动都表现为「杀牌无效」。把剩余结算包成闭包登记到战斗级瞬态
+    // 队列，由 flushPhaseResume 在判定全部收口后补跑（闭包只读 card 上由判定
+    // 结算写好的标记，不重跑 spendIntent / prepareSlash 等前置）。
+    const tail = () => settleAttack(state, actor, target, card, base, attacks, clashOk);
+    if (state.battle?.fateEyePrompt) {
+      (state.battle._fateEyeAttackResumes ||= []).push(tail);
+      return;
+    }
+    tail();
+  }
+
+  function settleAttack(state, actor, target, card, base, attacks, clashOk) {
     if (checkDefeat(state) || state.battle?.locked) return;
     if (clashOk && card.charm) window.BattleStatus?.mark(target, "魅惑");
     if (checkDefeat(state) || state.battle?.locked) return;

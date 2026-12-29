@@ -91,7 +91,7 @@ window.GameStoreCompact = (() => {
     // 698 连续判定链挂起时的循环状态（函数/牌对象引用，绝不落盘）。
         "_chiyoJudgeCtx", "_shadowDanceCtx",
     // 709 状态牌判定挂起时暂停的回合开始链续跑闭包（函数引用，绝不落盘）。
-    "_fateEyePhaseResume", "_fateEyePrepareResume", "_fateEyeTurnResume",
+    "_fateEyePhaseResume", "_fateEyePrepareResume", "_fateEyeTurnResume", "_fateEyeAttackResumes", "_fateEyeCardFinalizes", // 714 判定挂起期攻击/收尾闭包
   ];
   function stripBattleTransientCards(battle) {
     if (!battle || typeof battle !== "object") return battle;

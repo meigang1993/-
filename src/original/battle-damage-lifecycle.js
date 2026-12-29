@@ -6,6 +6,22 @@ window.BattleDamageLifecycle = ({
   function scheduleAfterDamage(fn) {
     if (typeof fn === "function") pendingAfterDamage.push(fn);
   }
+  // 711【命运邪眼 × 连击/全体/连续全体】：判定挂起发生在「伤害结算之后的
+  // afterDamage 钩子链」里，此时 locked=true，同一次连击剩余段 / AOE 其余目标 /
+  // 后续虚拟 AOE 波次的 damage 入口会直接 return 0，既不结算也不进反应队列
+  // （captureHitContinuation 只在 resolveDamage 内部跑，这里根本没走到）。
+  // 结果是挂起期后续段静默丢失、改判收口后也不补跑（断续 BUG）。
+  // 只在 fateEyePrompt 挂起时把这段伤害登记进反应队列，解锁后按序补跑；
+  // 其他 locked 提示（手动闪避/护驾/交牌）沿用既有 captureHitContinuation 口径。
+  function queueLockedHit(state, kind, args) {
+    const b = state?.battle, Q = window.BattleReactionQueue;
+    if (!b?.fateEyePrompt || !Q?.enqueue) return;
+    const action = kind === "direct"
+      ? Q.directDamageAction(args.actor, args.target, args.amount, args.source,
+        args.card, args.delay || 0)
+      : Q.damageAction(args.actor, args.target, args.amount, args.source, args.card);
+    Q.enqueue(state, action);
+  }
   function flushAfterDamage(state) {
     if (flushingAfterDamage) return;
     flushingAfterDamage = true;
@@ -50,7 +66,10 @@ window.BattleDamageLifecycle = ({
     state, target, amount, source, actor, delay = 0, card = null
   ) {
     if (delay && typeof delay === "object") { card = delay; delay = 0; }
-    if (state.battle?.locked) return { dodged: false, hpLoss: 0 };
+    if (state.battle?.locked) {
+      queueLockedHit(state, "direct", { actor, target, amount, source, card, delay });
+      return { dodged: false, hpLoss: 0 };
+    }
     const rootDamage = !state.battle._damageDepth;
     state.battle._damageDepth = (state.battle._damageDepth || 0) + 1;
     try {
@@ -91,7 +110,10 @@ window.BattleDamageLifecycle = ({
   // baseAmount（343）：主目标未做按目标修正的伤害基数，仅供连锁出口重算额外目标；
   // 全库既有调用点不传，为 undefined 时行为完全不变。
   function damage(state, target, amount, source, actor, card, baseAmount) {
-    if (state.battle?.locked) return { dodged: false, hpLoss: 0 };
+    if (state.battle?.locked) {
+      queueLockedHit(state, "damage", { actor, target, amount, source, card });
+      return { dodged: false, hpLoss: 0 };
+    }
     // 米尔尤拉【无谋霸姬】：战术牌对她无效。AOE 战术牌（targetless）不走
     // resolveCard 的单体拦截，兜底放在伤害入口，确保任何路径都打不掉她的血。
     if (window.MieryulaSkills?.blockTacticDamage?.(state, target, card, actor)) {

@@ -1,0 +1,60 @@
+// 711 安全拆分（189 行硬约束）：emil-fate-eye-intercept.js 的「判定链全部收口后」
+// 统一驱动段。709 的两个回合开始续跑闭包 + 710 的最外层回合推进闭包 +
+// 711 挂起期伤害动作补跑，都收在这里；装配顺序登记在 publish-bundles.json。
+window.EmilFateEyeResume = ({ C }) => {
+  function flushPhaseResume(state) {
+    const b = state?.battle, d = C().D();
+    if (!b || b[d.EYE_PROMPT] || b.locked) return false;
+    // 711：先按序补跑挂起期被 locked 吞掉的连击/全体/连续全体伤害动作。
+    // 每段补跑都会再走 afterDamage 钩子 → 可能再次挂起命运邪眼，此时
+    // 保留回合续跑闭包，等玩家下一次改判/不发动收口再继续，形成逐段闭环。
+    const Q = window.BattleReactionQueue;
+    if (b.reactionQueue?.length && Q?.flush) {
+      Q.flush(state, window.BattleSystem?.damage);
+      if (b[d.EYE_PROMPT] || b.locked) return true;
+    }
+    // 714：判定挂起发生在【杀】前置钩子（prepareSlash）时，攻击流程剩余段
+    // 与卡牌收尾钩子都登记为闭包，判定全部收口后按序补跑——否则改判/不发动
+    // 后本次杀牌的伤害、封闪、连击整段丢失。补跑若再次挂起（受击后判定），
+    // 保留队列交下一次收口，形成逐段闭环。
+    const attacks = b._fateEyeAttackResumes;
+    if (attacks?.length) {
+      while (attacks.length && !b[d.EYE_PROMPT] && !b.locked) {
+        const fn = attacks.shift();
+        try { fn(); } catch (_) {}
+      }
+      b._fateEyeAttackResumes = attacks.length ? attacks : null;
+      if (b[d.EYE_PROMPT] || b.locked) return true;
+    }
+    const finals = b._fateEyeCardFinalizes;
+    if (finals?.length) {
+      while (finals.length && !b[d.EYE_PROMPT] && !b.locked) {
+        const fn = finals.shift();
+        try { fn(); } catch (_) {}
+      }
+      b._fateEyeCardFinalizes = finals.length ? finals : null;
+      if (b[d.EYE_PROMPT] || b.locked) return true;
+    }
+    const r = b._fateEyePhaseResume;
+    if (r) { delete b._fateEyePhaseResume; r(state); }
+    // 709：回合开始链恢复后，把被挂起推迟的「准备阶段收口」继续跑完。
+    // phaseResume 若弹出神影手询问（locked），旧收口闭包不再挂在
+    // idleResolvers 上等待（否则永不 resolve、残留到跨局）；交给按钮的
+    // finishDrawPhase 重入 finishPrepare 重新收口。
+    const prep = b._fateEyePrepareResume;
+    if (prep) {
+      delete b._fateEyePrepareResume;
+      if (!b[d.EYE_PROMPT] && !b.locked) prep();
+    }
+    // 710：准备阶段技能判定挂起没有上面两个专用闭包时，兜底驱动最外层
+    // 回合推进循环（advanceToInput 从当前 unit 重入，不重复 beginTurn）。
+    // 若内层刚弹出神影手询问等新挂起，保留闭包等下一次收口。
+    const turn = b._fateEyeTurnResume;
+    if (turn && !r && !prep && !b[d.EYE_PROMPT] && !b.locked) {
+      delete b._fateEyeTurnResume;
+      turn();
+    }
+    return !!(r || prep || turn);
+  }
+  return { flushPhaseResume };
+};

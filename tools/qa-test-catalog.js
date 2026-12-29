@@ -912,6 +912,18 @@ const groups = Object.freeze({
     // 710 判定弹窗来源显示 / 命运邪眼 × 全库判定类技能同类 BUG / 神影手组合
     "test-710-judge-source-coverage-live.js",
     "check-710-judge-source-coverage.js",
+    // 711 全库判定类技能 × 连击/全体/连续全体上下文断续 BUG 复核
+    "test-711-judge-context-matrix-live.js",
+    "check-711-judge-context-matrix.js",
+    // 712 鬼斩/影舞步连续判定 × 邪眼改判归属复查
+    "test-712-chain-judge-ownership-live.js",
+    "check-712-chain-judge-ownership.js",
+    // 713 橘千樱鬼斩改判归属 / 掉落与商店花色随机性
+    "test-713-chiyo-suits-live.js",
+    "check-713-chiyo-suits.js",
+    // 714 命运邪眼 × 杀牌前置判定吞伤害 BUG
+    "test-714-slash-void-live.js",
+    "check-714-slash-void.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",
