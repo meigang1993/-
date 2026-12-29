@@ -19,7 +19,7 @@ const REPL = {
     // 回退后 A2 精确打红，不依赖整段 return 文本。
     "    const neutral = !!window.CardUtils?.isNeutralJudgement?.(result);",
     "    // (328 回退：无中性判据)"],
-  handlerSfx: ["src/original/battle-effect-handlers.js",
+  handlerSfx: ["src/original/battle-effect-handlers-judgement.js",
     "    if (!window.CardUtils?.isNeutralJudgement?.(evt)) BattleFX.judgeResult(evt.success);",
     "    BattleFX.judgeResult(evt.success);"],
   jokerNeutral: ["src/original/underwater-train-prepare-skills.js",
@@ -65,7 +65,7 @@ const check = (g, n, ok, d) => results.push({ g, n, ok: !!ok, d });
 {
   const cu = src("src/original/card-utils.js");
   const ui = src("src/original/ui-battle-overlays.js");
-  const h = src("src/original/battle-effect-handlers.js");
+  const h = src("src/original/battle-effect-handlers-judgement.js");
   const joker = src("src/original/underwater-train-prepare-skills.js");
   const css = src("publish/battle-overlays.css");
   const demon = raw("src/original/battle-card-active-relics-demon.js");

@@ -8,6 +8,8 @@ window.BattlePreparePrompts = (api) => {
   const actionGuard = state => window.BattleActionGuard?.guard?.(state)
     || window.AppRuntimeErrors?.guard?.(state)
     || (() => !window.state || window.state === state);
+  // 709 安全拆分：阶段收口执行块。
+  const { resumePrepare } = window.BattlePrepareResume({ waitEffects, record, finishTurn, advanceToInput });
 
   // 准备阶段统一收口：判定 / 摸牌照常跑；本回合被标记跳过出牌时直接
   // finishTurn 进入弃牌 / 结束阶段，否则进正常出牌阶段。
@@ -20,27 +22,14 @@ window.BattlePreparePrompts = (api) => {
   async function finishPrepare(state, unit, onStep, current = () => true) {
     window.ChelseaDrawPhase?.settle?.(state, unit);  // 687：摸牌阶段决策统一落地后重入回合开始。
     continueStartPhase(state, unit);
-    if (onStep) onStep();
-    await waitEffects();
-    if (!current() || !state.battle || state.battle.locked
-      || state.battle.activeUid !== unit.uid) return true;
-    if (unit.skipPlayPhase) {
-      record(state, `${unit.name} 因${unit.skipPlayReason || "状态牌"}跳过出牌阶段。`);
-      const done = finishTurn(state);
-      if (onStep) onStep();
-      if (!done) return true;
-      await advanceToInput(state, onStep, current);
+    // 709：命运邪眼在状态牌判定前挂起时，下面这段阶段收口会因 b.locked
+    // 提前返回；登记续跑闭包，等改判 / 不发动解除挂起后由拦截层统一驱动，
+    // 否则回合停在 phase 3（咬杀已结算却不再推进弃牌 / 结束阶段）。
+    if (state.battle?.fateEyePrompt) {
+      state.battle._fateEyePrepareResume = () => resumePrepare(state, unit, onStep, current);
       return true;
     }
-    if (!window.NoaCharmSkills?.enterPlayPhase?.(state, unit, undefined, onStep)) return true;
-    window.SakuraRisaSkills?.playPhaseStart?.(state, unit);
-    window.RomanSkills?.playPhaseStart?.(state, unit);
-    // 606【暗影奇袭】X = 出牌阶段开始时黑色牌数（400 四条旁路纪律）。
-    window.DemonCastleBestaSkills?.playPhaseStart?.(state, unit);
-    window.RuinsEnemySkills?.landmineRps?.playPhaseStart?.(state, unit);
-    record(state, `${unit.name} 可以出牌。`);
-    if (onStep) onStep();
-    return true;
+    return resumePrepare(state, unit, onStep, current);
   }
 
   // 【兽女王之命】响应后不能立刻收口准备阶段：continuePreparedTurn 把

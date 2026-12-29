@@ -14,7 +14,10 @@ window.GameUIHandControls = ({ selectionTip }) => {
       // 702：判定弹窗已翻开原判定牌，提示条同步点名，玩家能确认后再决定改判。
       const shown = j?.fateEyePending
         ? `当前判定牌 ${U.esc(j.suit || "")}${U.esc(j.name || "")}，` : "";
-      return `<span class="discard-prompt">命运邪眼：${U.esc(p?.skill || "判定")}判定生效前，${shown}从${U.esc(actor.name)}的手牌区点一张已有手牌打出替换之；不发动则原判定牌照常生效。</span><button class="ghost" data-fate-eye-skip="1">不发动</button>`;
+      // 710：提示条与判定弹窗同源标出「状态牌 / 技能」，玩家能确认是哪一种判定。
+      const label = window.BattleJudgeSource?.labelOf?.(p?.skill)
+        || `${U.esc(p?.skill || "判定")}判定`;
+      return `<span class="discard-prompt">命运邪眼：${U.esc(label)}生效前，${shown}从${U.esc(actor.name)}的手牌区点一张已有手牌打出替换之；不发动则原判定牌照常生效。</span><button class="ghost" data-fate-eye-skip="1">不发动</button>`;
     }
     if (battle.chelseaPhantomHand) {
       const p = battle.chelseaPhantomHand, picks = p.picks || 0;

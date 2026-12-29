@@ -15,6 +15,7 @@ Object.entries({
   devour: "src/original/underwater-train-prepare-skills.js",
   kasim: "src/original/demon-castle-kasim-skills.js",
   handlers: "src/original/battle-effect-handlers.js",
+  handlersJudgement: "src/original/battle-effect-handlers-judgement.js",
   overlays: "src/original/ui-battle-overlays.js",
   css: "publish/battle-overlays.css",
   anim: "publish/animations.css",
@@ -31,7 +32,7 @@ const INJECTS = {
   // 摘掉飞入层渲染 → A2 红
   noFly: f => { f.overlays = f.overlays.replace("<div class=\"judge-replace-fly\">", "<div class=\"judge-replace-none\">"); },
   // 摘掉 handler 延迟标记 → A2 红
-  noLateMark: f => { f.handlers = f.handlers.replace("if (window.EmilFateEyeIntercept?.isReplacement?.(state, evt.card)) evt.fateEyeReplace = true;", ""); },
+  noLateMark: f => { f.handlersJudgement = f.handlersJudgement.replace("if (window.EmilFateEyeIntercept?.isReplacement?.(state, evt.card)) evt.fateEyeReplace = true;", ""); },
   // 梦恢复整链重跑 → A3 红
   // 状态牌改判也应有替换演出
   noStatusFx: f => { f.eye = f.eye.replace("fateEyeReplace: replacing,", "fateEyeReplace: false,"); },
@@ -55,7 +56,7 @@ check("A1 逐张弹窗：无 passAll 压制、一次性 pass 由 guardDraw 消�
 check("A2 替换演出：事件标记 / 弹窗飞入层 / 三段 CSS 动画 / 延迟入队补标记",
   has(F.intercept, "e.fateEyeReplace = true;") && has(F.intercept, "e.replaceCard = forced;")
   && has(F.overlays, "judge-replace-fly") && has(F.overlays, "fate-eye-replace")
-  && has(F.handlers, "evt.fateEyeReplace = true;")
+  && has(F.handlersJudgement, "evt.fateEyeReplace = true;")
   && has(F.eye, "fateEyeReplace: replacing") && has(F.eye, "index != null")
   && has(F.css, "fateEyeBackSwap") && has(F.css, "fateEyeReplaceFly")
   && has(F.css, "fateEyeReveal")

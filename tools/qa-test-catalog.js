@@ -906,6 +906,12 @@ const groups = Object.freeze({
     // 708 神影手多选 1~4 名 / 统一发动 / 各偷一张
     "test-708-phantom-multi-target-live.js",
     "check-708-phantom-multi-target.js",
+    // 709 用户报告 BUG 专项：命运邪眼挂起回合续跑 / 淫气改造封魔咬杀 / 连续判定逐张弹窗 / 神影手摸牌询问
+    "test-709-reported-bugs-live.js",
+    "check-709-reported-bugs.js",
+    // 710 判定弹窗来源显示 / 命运邪眼 × 全库判定类技能同类 BUG / 神影手组合
+    "test-710-judge-source-coverage-live.js",
+    "check-710-judge-source-coverage.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",

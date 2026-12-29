@@ -130,6 +130,7 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
         stealEvents: (b.animQueue || []).filter(e => e.type === "stealCard").length,
         stealLogs: (W.state.battleLog || []).map(String).filter(x => /的怪盗神影手获得.*一张手牌/.test(x)).length,
         logs: (W.state.battleLog || []).map(String).filter(x => /共获得|各获得其一张|选择了.*名/.test(x)) }; });
+    await p.evaluate(() => window.BattleEffects.whenIdle());
     await p.locator('[data-hand-reveal-pick="1"]').click();
     await sleep(900);
     const P1 = await pickState();
@@ -138,12 +139,14 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       && P1.reveal === P1.queue[1] && P1.cards === 2
       && P1.CHand.includes("敌牌1b") && P1.dex === 1
       && P1.slashUids === 1 && P1.stealLogs === 1 && P1.stealEvents >= 1, P1);
+    await p.evaluate(() => window.BattleEffects.whenIdle());
     await p.locator('[data-hand-reveal-pick="1"]').click();
     await sleep(900);
     const P2 = await pickState();
     ck("S10 第 2 名敌人选 1 张：灵巧累计 2 次、飞牌 2 条；自动弹第 3 名",
       P2.picks === 2 && P2.index === 2 && P2.reveal === P2.queue[2]
       && P2.CHand.includes("敌牌0b") && P2.dex === 2 && P2.stealLogs === 2, P2);
+    await p.evaluate(() => window.BattleEffects.whenIdle());
     await p.locator('[data-hand-reveal-pick="1"]').click();
     await sleep(2200);
     const P3 = await pickState();
@@ -208,7 +211,8 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
           || !b.chelseaPhantomHand;
       }, full.uids[i], { timeout: 10000 });
       if (!(await p.evaluate(() => !!window.state.battle.chelseaPhantomHand))) break;
-      await p.locator('[data-hand-reveal-pick="1"]').click();
+      await p.evaluate(() => window.BattleEffects.whenIdle());
+    await p.locator('[data-hand-reveal-pick="1"]').click();
       await sleep(450);
     }
     await sleep(1400);
@@ -249,7 +253,8 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
           return b.handReveal?.mode === "chelseaPhantom" && b.handReveal.targetUid === uid
             && prompt?.index === idx && !!document.querySelector("[data-hand-reveal-pick]");
         }, { uid: setup2.uids[i], idx: i }, { timeout: 20000 });
-        await p.locator('[data-hand-reveal-pick="1"]').click(); await sleep(600);
+        await p.evaluate(() => window.BattleEffects.whenIdle());
+    await p.locator('[data-hand-reveal-pick="1"]').click(); await sleep(600);
       }
       await sleep(1400);
       await p.waitForFunction(() => window.state.battle.phase === 4,

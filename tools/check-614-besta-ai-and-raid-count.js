@@ -72,7 +72,7 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
   const slashPlan = src("battle-ai-slash-planner.js");
   const coverage = file("tools/check-ai-card-coverage.js");
   const hooks = ["battle-turn-input.js", "battle-share-flow.js",
-    "battle-manual-continuation.js", "battle-prepare-prompts.js"]
+    "battle-manual-continuation.js", "battle-prepare-resume.js"]
     .map(f => [f, src(f)]);
   check("A", "A1 676 无限发动：playPhaseStart 只清 uses 与 616 铺垫态，不再写 X 快照",
     /unit\.shadowRaidUses = 0;/.test(skills)

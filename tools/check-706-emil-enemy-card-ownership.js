@@ -13,6 +13,7 @@ Object.entries({
   cardUtils: "src/original/card-utils.js",
   cards: "src/original/battle-cards-system.js",
   handlers: "src/original/battle-effect-handlers.js",
+  handlersJudgement: "src/original/battle-effect-handlers-judgement.js",
   chelsea: "src/original/chelsea-draw-phase.js",
   finish: "src/original/chelsea-draw-phase.js",
   scene: "src/original/ui-battle-scene.js",
@@ -29,7 +30,7 @@ const INJECTS = {
   noOrigPutStatus: f => { f.eye = f.eye.replace(/window\.BattleCards\?\.put\?\.\(b, unit, original,\s*"discard", \{ skipAnim: true, skipAfterHandLost: true \}\);/, "unit.discard.push(original);"); },
   noOrigPutChain: f => { f.intercept = f.intercept.replace(/window\.BattleCards\?\.put\?\.\(b, unit, original,\s*"discard", \{ skipAnim: true, skipAfterHandLost: true \}\);/, "unit.discard?.push?.(original);"); },
   noReplacementList: f => { f.intercept = f.intercept.replace("(b._fateEyeReplacementUids ||= []).push(chosen.uid);", "void chosen.uid;"); },
-  noDiscardGuard: f => { f.handlers = f.handlers.replace("&& !window.EmilFateEyeIntercept?.isReplacement?.(state, evt.card)) evt.discardTo.push(evt.card);", ") evt.discardTo.push(evt.card);"); },
+  noDiscardGuard: f => { f.handlersJudgement = f.handlersJudgement.replace("&& !window.EmilFateEyeIntercept?.isReplacement?.(state, evt.card)) evt.discardTo.push(evt.card);", ") evt.discardTo.push(evt.card);"); },
   noTrapCostPut: f => { f.trap = f.trap.replace("window.BattleCards?.put?.(b, actor, cost, \"discard\", { skipAnim: true });", "actor.discard.push(cost);"); },
   noTrapProductPut: f => { f.trap = f.trap.replace("window.BattleCards?.put?.(b, actor, trap, \"discard\", { skipAnim: true });", "actor.discard.push(trap);"); },
   noConvertInherit: f => { f.cardUtils = f.cardUtils.replace("window.CardOwnership?.inheritOwnership?.(costCard)", "void costCard"); },
@@ -60,7 +61,7 @@ check("A1 命运邪眼改判牌：status/chain 两分支都走 BattleCards.put �
   && has(F.intercept, 'window.BattleCards?.put?.(b, emil, chosen, "discard", { skipAnim: true });')
   && has(F.intercept, "(b._fateEyeReplacementUids ||= []).push(chosen.uid);")
   && has(F.intercept, "delete e.discardTo;")
-  && has(F.handlers, "!window.EmilFateEyeIntercept?.isReplacement?.(state, evt.card)) evt.discardTo.push(evt.card);")
+  && has(F.handlersJudgement, "!window.EmilFateEyeIntercept?.isReplacement?.(state, evt.card)) evt.discardTo.push(evt.card);")
   && has(F.cards, "window.CardOwnership?.fix?.(b, landed);")
   && has(F.compact, "fixBattleOwnership(data);")
   && has(F.ownership, "function inheritOwnership(costCard)"));

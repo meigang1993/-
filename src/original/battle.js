@@ -163,6 +163,9 @@ window.BattleSystem = (() => {
     draw: session.draw,
     turnDrawCount,
     finishDrawPhase: turnFlow.finishDrawPhase,
+    // 710：准备阶段判定挂起收口后需要重新驱动回合推进（与 finishDrawPhase 同层）。
+    advanceToInput: turnFlow.advanceToInput,
+    continuePreparedTurn: turnFlow.continuePreparedTurn,
     damage: combat.damage,
   };
 })();

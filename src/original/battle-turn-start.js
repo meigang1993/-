@@ -8,30 +8,11 @@ window.BattleTurnStart = ({
   const prepareSequence = window.BattlePrepareSequence({
     combat, draw, intentMax, nextAnim, record, relicPrepare,
   });
-  // 无谋冲拳属响应牌；麻痹（noResponse）禁止打出，准备阶段一并封堵。
-  const shouldPromptReckless = (unit, battle) =>
-    !unit.noResponse
-    && !unit.recklessPromptDone
-    && unit.hand.some(card => card.reckless && !card._pendingDraw)
-    && (unit.side === "enemy" ? battle.allies : battle.enemies)
-      .some(enemy => enemy.hp > 0);
-  const shouldPromptSpeedAssault = (unit, battle) =>
-    unit.side === "ally"
-    && !unit.usedSpeedAssaultPrepare
-    && UICommon.skillsOf(unit).some(skill => skill.name === "神速之袭")
-    && battle.enemies.some(enemy => enemy.hp > 0);
-  const shouldPromptMimic = unit =>
-    unit.side === "ally"
-    && UICommon.skillsOf(unit).some(skill => skill.name === "模仿之音");
-  const shouldPromptExtract = (unit, battle) =>
-    unit.side === "ally"
-    && UICommon.skillsOf(unit).some(skill => skill.name === "榨取精华")
-    && battle.allies.some(ally => ally.gender === "male" && ally.hp > 0);
-  // 【兽女王之命】🔵：格尔达 / 另有存活队友 / 未时停 / 本回合未提示过。
-  const shouldPromptQueenDecree = (unit, battle) => unit.side === "ally"
-    && unit.ref === "gerda" && UICommon.skillsOf(unit).some(s => s.name === "兽女王之命")
-    && !window.MieryulaTimeStop?.isSkillDisabled?.(unit) && !battle.queenDecreePrompted
-    && battle.allies.some(ally => ally.uid !== unit.uid && ally.hp > 0);
+  // 709 安全拆分：判定阶段之后的摸牌 / 技能段与挂起续跑闭包。
+  const drawPhase = window.BattleTurnStartDrawPhase({ draw, turnDrawCount, record });
+  // 709 安全拆分：5 个准备阶段提示判据。
+  const { shouldPromptReckless, shouldPromptSpeedAssault, shouldPromptMimic,
+    shouldPromptExtract, shouldPromptQueenDecree } = window.BattleTurnStartPromptRules();
 
   function continueStartPhase(state, unit) {
     const battle = state.battle;
@@ -64,13 +45,14 @@ window.BattleTurnStart = ({
     }
     // 620 飞叶快刀：敌方回合开始时判定（同回合重入不重复发动）。
     if (!repeated) { window.DemonCastleMavicaSkills?.onEnemyTurnStart?.(state, unit); resolveJudgement(unit, state); }
-    battle.phase = 3; window.NewCharacter677Core?.beginTurn?.(state, unit, repeated);
-    if (!repeated && window.ChelseaDrawPhase?.queue?.(state, unit)) return;  // 687 张辽突袭口径：先问发动/跳过，finishDrawPhase 收口。
-    if (unit.skipDrawPhase) record(state, `${unit.name} 因封魔跳过摸牌阶段。`);
-    else if (!repeated) draw(unit, turnDrawCount(unit), battle);
-    window.CatherineSkills?.syncMagic?.(state, unit);
-    // 【淫气改造】只在 phase 4 生效；出牌入口由 battle-turn-input.js 统一 balanceHand。
-    if (!repeated) window.NoaSideEffectSkills?.beginPlayPhase?.(state, unit);
+    // 709：命运邪眼在状态牌判定前挂起时，摸牌阶段及以下必须整体暂停。
+    // 此前 offer 只锁了界面，回合开始链仍继续把牌堆摸空、跳过神影手询问、
+    // 甚至把淫气改造的狂暴咬杀提前结算；pick/不发动后无人续跑，回合永久卡死。
+    if (battle.fateEyePrompt) {
+      battle._fateEyePhaseResume = drawPhase.pause(state, unit, repeated);
+      return;
+    }
+    drawPhase.proceed(state, unit, repeated);
   }
 
   const finishTurn = (...args) => getFinishTurn()(...args);

@@ -29,7 +29,7 @@ const files = {
   resume: "src/original/battle-card-resume-hooks.js",
   flow: "src/original/battle-combat-attack-flow.js",
   dmg: "src/original/battle-damage-triggers.js",
-  turn: "src/original/battle-turn-start.js",
+  turn: "src/original/battle-turn-start-draw-phase.js",
   butler: "src/original/butler-manual-progress.js",
   lines: "src/original/new-character-677-lines.js",
   core677: "src/original/new-character-677-core.js",

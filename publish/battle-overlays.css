@@ -28,6 +28,8 @@
 .judgement-popup.success .play-card { box-shadow: 0 0 28px rgba(255,212,95,.95), 0 0 50px rgba(255,212,95,.42); }
 .judgement-popup.fail .play-card { box-shadow: 0 0 24px rgba(190,190,190,.7), 0 0 42px rgba(120,120,120,.35); }
 .judgement-popup.neutral .play-card { box-shadow: 0 0 22px rgba(220,235,255,.45), 0 0 40px rgba(160,200,255,.25); }
+/* 710 判定来源：状态牌 / 技能分类与名称，玩家能看清这是什么判定 */
+.judgement-popup .judge-source { font-size: 12px; letter-spacing: .5px; color: #ffe9c2; background: rgba(20,12,30,.55); border: 1px solid rgba(255,212,140,.35); border-radius: 999px; padding: 3px 12px; white-space: nowrap; }
 /* 702 命运邪眼挂起预览：判定牌已翻开但未生效，等玩家选改判牌或「不发动」 */
 .judgement-popup.fate-eye-pending b span { color: #ffe9c2; background: rgba(20,12,30,.62); border: 1px solid rgba(255,212,140,.45); font-size: 13px; letter-spacing: .5px; }
 /* 698 命运邪眼替换演出：牌背（原判定牌）被飞入的改判牌换掉 */

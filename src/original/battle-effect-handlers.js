@@ -6,39 +6,10 @@ window.BattleEffectHandlers = (() => {
   const cards = window.BattleEffectCards(U);
   const motion = window.BattleEffectCardMotion(U);
   const targetLineFx = window.BattleEffectTargetLine(U);
-  const DEATH_ANIM_MS = 760, CLASH_WAIT_MS = 1700, JUDGEMENT_WAIT_MS = 1100, DICE_WAIT_MS = 900, REVEAL_WAIT_MS = 1000;
+  const DEATH_ANIM_MS = 760, REVEAL_WAIT_MS = 1000;
   const fatal = unit => (unit?.visualHp ?? unit?.hp ?? 0) <= 0 && !window.SakuraRisaSkills?.pendingRevival?.(unit);
-  async function clash(state, evt, renderStep, active = () => true) {
-    if (state.battle) state.battle.lastClash = evt;
-    renderStep();
-    const screen = document.querySelector(".battle-screen"), unit = unitEl(evt.uid);
-    if (evt.result === "成功") screen?.classList.add("clash-shake");
-    if (evt.result === "抵抗") unit?.classList.add("clash-resisted");
-    await wait(CLASH_WAIT_MS); if (!active()) return; screen?.classList.remove("clash-shake"); unit?.classList.remove("clash-resisted");
-    if (state.battle?.lastClash?.id === evt.id) state.battle.lastClash = null; renderStep();
-  }
-  async function judgement(state, evt, renderStep, active = () => true) {
-    // 698 替换演出：延迟入队的判定事件由改判牌名单补打标记，与 guardDraw 同源。
-    if (window.EmilFateEyeIntercept?.isReplacement?.(state, evt.card)) evt.fateEyeReplace = true;
-    state.battle.judgement = evt; renderStep();
-    // 328：中性判定没有成败，不再播成功/失败音效（黑色被标成失败会误导）。
-    if (!window.CardUtils?.isNeutralJudgement?.(evt)) BattleFX.judgeResult(evt.success);
-    await wait(JUDGEMENT_WAIT_MS);
-    if (!active()) return;
-    // 697：改判牌已由 put 归堆，commit 不得再推入判定者弃牌堆（跨阵营会一牌两堆）。
-    if (evt.discardTo && evt.card && !evt.discardTo.includes(evt.card) && !window.EmilFateEyeIntercept?.isReplacement?.(state, evt.card)) evt.discardTo.push(evt.card);
-    evt.commit?.();
-    if (state.battle?.judgement?.id === evt.id) state.battle.judgement = null; const fatal = applyDeferredDeath(state, evt.uid); renderStep(); if (fatal) await wait(DEATH_ANIM_MS);
-  }
-  async function dice(state, evt, renderStep, active = () => true) {
-    // 机械AI龙·电钻火花：弹窗展示骰子点数
-    if (!state.battle) return;
-    state.battle.dice = evt; renderStep();
-    await wait(DICE_WAIT_MS);
-    if (!active()) return;
-    if (state.battle?.dice?.id === evt.id) state.battle.dice = null;
-    renderStep();
-  }
+  // 709 安全拆分：clash / judgement / dice 与预览态保护。
+  const { clash, judgement, dice } = window.BattleEffectHandlersJudgement({ wait, DEATH_ANIM_MS, unitEl });
   async function response(state, evt, renderStep, active = () => true) {
     const actor = state.battle?.allies?.concat(state.battle?.enemies || [])
       .find(unit => unit.uid === evt.uid);
@@ -169,16 +140,6 @@ window.BattleEffectHandlers = (() => {
     // checkDefeat 内：若队列里还有指向该死者的伤害浮字则照旧挂起，纪律不变。
     if (fatalNow) window.BattleSystem?.checkDefeat?.(state);
     return fatalNow;
-  }
-  function applyDeferredDeath(state, uid) {
-    const unit = state.battle?.allies?.concat(state.battle?.enemies || []).find(u => u.uid === uid);
-    if (!unit?.deferredDeathVisual) return false;
-    const v = unit.deferredDeathVisual;
-    unit.visualHp = v.hp;
-    if (v.block != null) unit.visualBlock = v.block;
-    if (v.defense != null) unit.visualDefense = v.defense;
-    delete unit.deferredDeathVisual;
-    return fatal(unit);
   }
   function clearVisuals(state) {
     state.battle?.allies?.concat(state.battle?.enemies || []).forEach(u => { delete u.visualHp; delete u.visualBlock; delete u.visualDefense; delete u.visualHandCount; });

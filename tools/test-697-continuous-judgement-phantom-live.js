@@ -286,6 +286,7 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
         dex: (W.state.battleLog || []).map(String).filter(x => /的盗贼灵巧发动/.test(x)).length,
         slashUids: (b.chelseaPhantomSlashUids || []).length,
         stealLogs: (W.state.battleLog || []).map(String).filter(x => /的怪盗神影手获得.*一张手牌/.test(x)).length }; });
+    await p.evaluate(() => window.BattleEffects.whenIdle());
     await p.locator('[data-hand-reveal-pick="1"]').click();
     await sleep(900);
     const P1 = await pickState();
@@ -303,6 +304,7 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
     ck("S12 神影手·选牌阶段点敌人无效：不能偷同一个敌人、队列与展示不变",
       blocked.overlay === 1 && PX.picks === 1 && PX.index === 1
       && PX.reveal === T.queue[1], { blocked, PX });
+    await p.evaluate(() => window.BattleEffects.whenIdle());
     await p.locator('[data-hand-reveal-pick="1"]').click();
     await sleep(900);
     const P2 = await pickState();
@@ -314,6 +316,7 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       W.NoaCharmSkills.enterPlayPhase = (...a) => { const r = orig(...a);
         W.__enterSpy.push({ ret: r, phase: W.state.battle?.phase,
           locked: W.state.battle?.locked }); return r; }; });
+    await p.evaluate(() => window.BattleEffects.whenIdle());
     await p.locator('[data-hand-reveal-pick="1"]').click();
     await sleep(2200);
     const P3 = await p.evaluate(() => { const W = window, b = W.state.battle;

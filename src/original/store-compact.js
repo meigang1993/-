@@ -89,7 +89,9 @@ window.GameStoreCompact = (() => {
     // 696 挂起期排队补跑的判定链（函数引用，绝不落盘）。
     "_fateEyePendingResumes", "_fateEyeReplacementUids",
     // 698 连续判定链挂起时的循环状态（函数/牌对象引用，绝不落盘）。
-    "_chiyoJudgeCtx", "_shadowDanceCtx",
+        "_chiyoJudgeCtx", "_shadowDanceCtx",
+    // 709 状态牌判定挂起时暂停的回合开始链续跑闭包（函数引用，绝不落盘）。
+    "_fateEyePhaseResume", "_fateEyePrepareResume", "_fateEyeTurnResume",
   ];
   function stripBattleTransientCards(battle) {
     if (!battle || typeof battle !== "object") return battle;

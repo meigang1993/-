@@ -33,6 +33,7 @@ window.EmilFateEye = (() => {
     window.EmilFateEyeIntercept?.dismissPreview?.(state);
     // 696：放弃/异常清理挂起态时，排队的其他判定链照常补跑，不丢效果。
     window.EmilFateEyeIntercept?.flushPending?.(state);
+    window.EmilFateEyeIntercept?.flushPhaseResume?.(state);
     return true;
   }
   function pushAnim(state, unit, status, card, success, replacing = false) {
@@ -79,6 +80,8 @@ window.EmilFateEye = (() => {
     pushAnim(state, unit, p.status, card, success, index != null);
     window.BattleStatusCardTriggers?.settleJudge?.(state, unit, p.status, card, success);
     window.BattleStatusCardTriggers?.judgement?.(state, unit);
+    // 709：剩余状态牌判定完毕（或又挂起）后，收口被暂停的回合开始链。
+    window.EmilFateEyeIntercept?.flushPhaseResume?.(state);
     return true;
   }
   // 700：手牌区点击传入的是 emil.hand 的原始下标（U.card 的 interactionIndex），

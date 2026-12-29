@@ -4,16 +4,36 @@ window.BattleTurnInput = ({
 }) => {
   const finishTurn = (...args) => getFinishTurn()(...args);
 
-  async function advanceToInput(state, onStep, actionCurrent = null) {
+  // 710：resumeUnit 非空时表示「命运邪眼挂起收口后重入」——跳过 beginTurn
+  // （它已经跑过，重跑会重置淫气 / prepareStep / 再挂一次），从当前 unit
+  // 的循环体续跑，之后 while 照常推进下一回合单位。
+  async function advanceToInput(state, onStep, actionCurrent = null, resumeUnit = null) {
     const runtimeCurrent = actionCurrent
       || window.AppRuntimeErrors?.guard?.(state) || (() => true);
     const current = () => runtimeCurrent() && isCurrentState(state);
     let guard = 0;
+    let pendingUnit = resumeUnit;
     while (current() && state.battle && guard++ < 12) {
-      const unit = beginTurn(state);
+      const unit = pendingUnit || beginTurn(state);
+      pendingUnit = null;
       if (!unit || !state.battle) return;
       onStep?.();
-      if (state.battle.locked) return;
+      if (state.battle.locked) {
+        // 710【同类 BUG】：准备阶段技能判定（鬼牌狂欢 / 影舞步 / 吞食 …）
+        // 在 continuePreparedTurn 里挂起命运邪眼时，709 的两个专用续跑闭包
+        // 都还没登记，改判 / 不发动收口后无人推进回合，永远停在准备阶段。
+        // 这类挂起由最外层回合推进循环登记续跑，收口后从本 unit 重入。
+        if (state.battle.fateEyePrompt && !state.battle._fateEyePhaseResume
+          && !state.battle._fateEyePrepareResume && !state.battle._fateEyeTurnResume)
+          state.battle._fateEyeTurnResume = () => {
+            // 先补跑「准备阶段剩余 step + 判定/摸牌链」，再从本 unit 的
+            // 回合推进循环重入；都不重新 beginTurn，不重置淫气与回合标记。
+            if (state.battle && !state.battle.locked)
+              window.BattleSystem?.continuePreparedTurn?.(state, unit);
+            return advanceToInput(state, onStep, current, unit);
+          };
+        return;
+      }
       await waitEffects();
       if (!current() || !state.battle || state.battle.locked) return;
       if (unit.faceDownTurnSkipped) {

@@ -11,6 +11,7 @@ Object.entries({
   eye: "src/original/emil-fate-eye.js",
   triggers: "src/original/battle-status-card-triggers.js",
   handlers: "src/original/battle-effect-handlers.js",
+  handlersJudgement: "src/original/battle-effect-handlers-judgement.js",
   compact: "src/original/store-compact.js",
   catalog: "tools/qa-test-catalog.js",
   diary: "docs/开发日记.md",
@@ -22,7 +23,7 @@ const INJECTS = {
   noVisible: f => { f.intercept = f.intercept.replace("if (!emil || !c.visible(emil).length) return false;", "if (!emil) return false;"); },
   noOfferEmil: f => { f.eye = f.eye.replace("if (!b || !unit || !status || !emil || b[d.EYE_PROMPT]) return false;", "if (!b || !unit || !status || b[d.EYE_PROMPT]) return false;"); },
   noJudgePop: f => { f.triggers = f.triggers.replace("const card = forced || unit.deck.pop()", "const card = forced || null"); },
-  noHandler: f => { f.handlers = f.handlers.replace("state.battle.judgement = evt; renderStep();", "void evt;"); },
+  noHandler: f => { f.handlersJudgement = f.handlersJudgement.replace("state.battle.judgement = evt; renderStep();", "void evt;"); },
   noDismiss: f => { f.intercept = f.intercept.replace("    dismissPreview(state);\n    if (chosen) {", "    if (chosen) {"); },
   noCompact: f => { f.compact = f.compact.replace("if (eyePrompt && battle.judgement?.fateEyePending) battle.judgement = null;", "void eyePrompt;"); },
   noCatalog: f => { f.catalog = f.catalog.replace('"test-703-emil-absent-normal-judge-live.js",', '"test-703-x-live.js",'); },
@@ -54,9 +55,9 @@ check("A3 无挂起时正常揭牌结算：原牌从判定者牌堆 pop、succes
   has(F.triggers, "const card = forced || unit.deck.pop()")
   && has(F.triggers, "const success = successOf(card);")
   && has(F.triggers, "b?.animQueue?.push(event);")
-  && has(F.handlers, "state.battle.judgement = evt; renderStep();")
-  && has(F.handlers, "await wait(JUDGEMENT_WAIT_MS);")
-  && has(F.handlers, "state.battle.judgement = null"));
+  && has(F.handlersJudgement, "state.battle.judgement = evt; renderStep();")
+  && has(F.handlersJudgement, "await wait(JUDGEMENT_WAIT_MS);")
+  && has(F.handlersJudgement, "state.battle.judgement = null"));
 check("A4 预览态只在挂起时建立、解除挂起与落盘时同源清除，不影响正常判定路径",
   has(F.intercept, "    previewCard(state, unit, skill);")
   && has(F.eye, "previewCard?.(state, unit, status.name)")

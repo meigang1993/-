@@ -11,6 +11,7 @@ Object.entries({
   intercept: "src/original/emil-fate-eye-intercept.js",
   eye: "src/original/emil-fate-eye.js",
   handlers: "src/original/battle-effect-handlers.js",
+  handlersJudgement: "src/original/battle-effect-handlers-judgement.js",
   prompts: "src/original/battle-prepare-prompts.js",
   reckless: "src/original/battle-prepare-reckless-core.js",
   scene: "src/original/ui-battle-scene.js",
@@ -23,7 +24,7 @@ const INJECTS = {
   // 698：连续判定改为逐张 step 重入，注入锚点同步。
   noLoopSplit: f => { f.chiyo = f.chiyo.split("b._chiyoJudgeCtx").join("b._chiyoLoopStateRemoved"); },
   noReplacement: f => { f.intercept = f.intercept.replace("(b._fateEyeReplacementUids ||= []).push(chosen.uid);", "void chosen.uid;"); },
-  noCommitGuard: f => { f.handlers = f.handlers.replace("!window.EmilFateEyeIntercept?.isReplacement?.(state, evt.card)", "true"); },
+  noCommitGuard: f => { f.handlersJudgement = f.handlersJudgement.replace("!window.EmilFateEyeIntercept?.isReplacement?.(state, evt.card)", "true"); },
   noFinishExport: f => { f.prompts = f.prompts.replace("resolveJudgement, queueRecklessPrompt, autoReckless, finishPrepare };", "resolveJudgement, queueRecklessPrompt, autoReckless };"); },
   noDefaultCurrent: f => { f.prompts = f.prompts.replace("current = () => true", "current"); },
   noHandSharing: f => { f.scene = f.scene.replace("|| !!battle.chelseaPhantomChoice || !!battle.chelseaPhantomHand;", ";"); },
@@ -47,7 +48,7 @@ check("A2 改判牌经 put 归堆后不再被判定动画 commit 二次入堆（
   has(F.intercept, "(b._fateEyeReplacementUids ||= []).push(chosen.uid);")
   && has(F.intercept, "function isReplacement(")
   && has(F.intercept, "delete e.discardTo")
-  && has(F.handlers, "!window.EmilFateEyeIntercept?.isReplacement?.(state, evt.card)")
+  && has(F.handlersJudgement, "!window.EmilFateEyeIntercept?.isReplacement?.(state, evt.card)")
   && has(F.compact, '"_fateEyeReplacementUids"'));
 // A3 696 排队补跑纪律未被 697 改动破坏
 check("A3 696 排队纪律在 698 新口径下仍在：挂起排队 / 逐条补跑 / cancel 等价不发动",

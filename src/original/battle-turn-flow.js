@@ -32,6 +32,8 @@ window.BattleTurnFlow = deps => {
     skipTimedSkill,
     triggerReckless: preparation.triggerReckless,
     advanceToInput: preparation.advanceToInput,
+    // 710：准备阶段判定挂起收口后从 continuePreparedTurn 重入，不重新 beginTurn。
+    continuePreparedTurn: preparation.continuePreparedTurn,
     finishDrawPhase: preparation.finishDrawPhase,
   };
 };

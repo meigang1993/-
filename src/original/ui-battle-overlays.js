@@ -44,7 +44,15 @@ window.GameUIBattleOverlays = U => {
     // 换掉，再显现最终判定牌。纯视觉层，不改判定牌数据与结算时序。
     const replacing = !!result.fateEyeReplace;
     const fly = replacing ? `<div class="judge-replace-fly">${U.card(card, false)}</div>` : "";
-    return `<div class="judgement-popup ${tone}${pending ? " fate-eye-pending" : ""}${replacing ? " fate-eye-replace" : ""}"><b>${U.esc(result.skill)}${outcome}</b><div class="judge-card-wrap">${U.card(card, false)}${fly}</div>${compare}</div>`;
+    // 710：明确写出「状态牌 / 技能」来源，玩家不用猜这是什么判定；
+    // 命运邪眼挂起预览态（fateEyePending）与正常判定动画共用同一行。
+    const src = window.BattleJudgeSource;
+    const label = src?.labelOf?.(result.skill)
+      || `${U.esc(result.skill || "判定")}判定`;
+    const detail = src?.detailOf?.(result.skill)
+      || { source: `判定来源：${U.esc(result.skill || "判定")}`, text: "" };
+    const sourceLine = `<div class="judge-source"${detail.text ? ` title="${U.esc(detail.text)}"` : ""}>${U.esc(detail.source)}</div>`;
+    return `<div class="judgement-popup ${tone}${pending ? " fate-eye-pending" : ""}${replacing ? " fate-eye-replace" : ""}"><b>${U.esc(label)}${outcome}</b>${sourceLine}<div class="judge-card-wrap">${U.card(card, false)}${fly}</div>${compare}</div>`;
   }
 
   function dice(battle) {

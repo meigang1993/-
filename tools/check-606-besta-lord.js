@@ -27,7 +27,7 @@ const f = {
   turnInput: read(S + "battle-turn-input.js"),
   shareFlow: read(S + "battle-share-flow.js"),
   manualContinuation: read(S + "battle-manual-continuation.js"),
-  preparePrompts: read(S + "battle-prepare-prompts.js"),
+  preparePrompts: read(S + "battle-prepare-prompts.js") + read(S + "battle-prepare-resume.js"),
   cardMotion: read(S + "battle-effect-card-motion.js"),
   turnState: read(S + "battle-turn-state.js"),
   once: read(S + "skill-once-per-turn.js"),

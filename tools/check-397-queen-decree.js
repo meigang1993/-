@@ -21,7 +21,7 @@ const check = (id, name, ok, extra) => {
 const files = {
   chars: raw(SRC + "data-new-characters.js"),
   lines: raw(SRC + "new-character-line-data.js"),
-  turnStart: raw(SRC + "battle-turn-start.js"),
+  turnStart: raw(SRC + "battle-turn-start.js") + raw(SRC + "battle-turn-start-prompt-rules.js"),
   prompts: raw(SRC + "battle-prepare-prompts.js"),
   controls: raw(SRC + "ui-hand-controls.js"),
   handState: raw(SRC + "ui-hand-state.js"),

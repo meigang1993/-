@@ -90,9 +90,38 @@ window.EmilFateEyeIntercept = (() => {
       if (!b[d.EYE_PROMPT]) drainPending(state);
     } finally {
       delete b._fateEyeForced; delete b._fateEyePass;
-      if (!b[d.EYE_PROMPT]) b._fateEyePendingResumes = [];
+      // 709：判定链全部收口后，补跑命运邪眼挂起期间暂停的回合开始链。
+      if (!b[d.EYE_PROMPT]) { b._fateEyePendingResumes = []; flushPhaseResume(state); }
     }
     return ok;
+  }
+  // 709：回合开始链在状态牌判定挂起时停住，把「phase 3 起」的续跑闭包放在
+  // battle._fateEyePhaseResume（函数引用，落盘由 store-compact 清掉）。
+  // 所有命运邪眼收口点（status pick / chain settle / cancel）统一从这里驱动，
+  // 只在没有新挂起、界面未锁时调用一次；闭包自身取走即删，天然幂等。
+  function flushPhaseResume(state) {
+    const b = state?.battle, d = C().D();
+    if (!b || b[d.EYE_PROMPT] || b.locked) return false;
+    const r = b._fateEyePhaseResume;
+    if (r) { delete b._fateEyePhaseResume; r(state); }
+    // 709：回合开始链恢复后，把被挂起推迟的「准备阶段收口」继续跑完。
+    // phaseResume 若弹出神影手询问（locked），旧收口闭包不再挂在
+    // idleResolvers 上等待（否则永不 resolve、残留到跨局）；交给按钮的
+    // finishDrawPhase 重入 finishPrepare 重新收口。
+    const prep = b._fateEyePrepareResume;
+    if (prep) {
+      delete b._fateEyePrepareResume;
+      if (!b[d.EYE_PROMPT] && !b.locked) prep();
+    }
+    // 710：准备阶段技能判定挂起没有上面两个专用闭包时，兜底驱动最外层
+    // 回合推进循环（advanceToInput 从当前 unit 重入，不重复 beginTurn）。
+    // 若内层刚弹出神影手询问等新挂起，保留闭包等下一次收口。
+    const turn = b._fateEyeTurnResume;
+    if (turn && !r && !prep && !b[d.EYE_PROMPT] && !b.locked) {
+      delete b._fateEyeTurnResume;
+      turn();
+    }
+    return !!(r || prep || turn);
   }
   // 各判定产生点统一包装：挂起返回 null；否则把改判牌（可能为空）交给揭牌逻辑。
   // run(forced) 里 forced 非空时不得再从牌堆揭牌、也不得把该牌推进弃牌堆
@@ -154,6 +183,6 @@ window.EmilFateEyeIntercept = (() => {
     const list = state?.battle?._fateEyeReplacementUids;
     return !!card?.uid && Array.isArray(list) && list.includes(card.uid);
   }
-  return { shouldAsk, forcedCard, settle, guardDraw, flushPending, isReplacement,
+  return { shouldAsk, forcedCard, settle, guardDraw, flushPending, flushPhaseResume, isReplacement,
     previewCard, dismissPreview, black };
 })();

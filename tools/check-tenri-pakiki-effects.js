@@ -97,6 +97,9 @@ function src(rel) {
   ctx.NoaSideEffectSkills = { beginPlayPhase: () => true };
   ctx.SakuraRisaSkills = {}; ctx.RuinsEnemySkills = {};
   ctx.MieryulaTimeStop = {};
+  // 709 安全拆分：回合开始链依赖两个前置工厂，VM 装配需同源加载。
+  vm.runInContext(src("src/original/battle-turn-start-prompt-rules.js"), ctx, { filename: "battle-turn-start-prompt-rules.js" });
+  vm.runInContext(src("src/original/battle-turn-start-draw-phase.js"), ctx, { filename: "battle-turn-start-draw-phase.js" });
   vm.runInContext(src("src/original/battle-turn-start.js"), ctx, { filename: "battle-turn-start.js" });
   const unit = { uid: "a1", side: "ally", hp: 100, hand: [], stats: { speed: 10 }, skills: [],
     skipPlayPhase: true, skipPlayReason: "快乐梦境", pakikiDreamSkipTurn: 1 };
@@ -131,8 +134,8 @@ function src(rel) {
   const ai = src("src/original/tenri-pakiki-ai-response.js");
   check("A", "A5 battle-turn-input / skipExtract 仍在 continueStartPhase 之后读取 skipPlayPhase",
     /unit\.skipPlayPhase\) \{/.test(src("src/original/battle-turn-input.js"))
-    && /continueStartPhase\(state, unit\);[\s\S]{0,400}unit\.skipPlayPhase\)/
-      .test(src("src/original/battle-prepare-prompts.js")));
+    && /continueStartPhase\(state, unit\);/.test(src("src/original/battle-prepare-prompts.js"))
+    && /if \(unit\.skipPlayPhase\) \{/.test(src("src/original/battle-prepare-resume.js")));
   check("A", "A6 源码：combat 不再写 skip/回合戳，turn-start 无条件清 false 并清旧戳",
     !/unit\.skipPlayPhase = true/.test(combat)
     && !/unit\.pakikiDreamSkipTurn =/.test(combat)
