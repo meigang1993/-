@@ -7,6 +7,9 @@ window.BattleAITactics = (() => {
         !card._pendingDraw && window.BattleStatusCards?.isStatus?.(card)));
   const statusTarget = (units, card) => units.find(unit =>
     unit.hp > 0 && !window.BattleStatusCards?.has?.(unit, card.statusKey));
+  // 720【拆解】只打有非状态牌手牌的对手：只有状态牌时 pickIndex 会移除消耗状态牌（反向帮忙）；与 statusHolder 严格区分。
+  const realHandFoe = (ctx, foes) => ctx.withHand(ctx.alive(foes).filter(u =>
+    (u.hand || []).some(c => !c._pendingDraw && !window.BattleStatusCards?.isStatus?.(c))));
   // 647【人鱼圣水】可净化目标：与 633 专属 AI / canPlay 置灰同款
   // （负面标记、状态徽章或手中的状态牌），评分与目标两处共用这一份。
   const purifyTarget = (team) => (team || []).find(unit => unit && unit.hp > 0
@@ -26,8 +29,7 @@ window.BattleAITactics = (() => {
     const { alive, hpPct, visible, handLimit, healTarget, lowHandAllies, withHand, hasDodge, keyCount, stat, slashScore, slashTarget, magicBulletTarget, borrowPartner, otherAlly, comboPartner } = ctx;
     if (!["tactic", "consume", "obstacle"].includes(card.type)) return 0;
     if (card.statusKey) return statusTarget(aliveFoes, card) ? 86 : 0;
-    // 【嘲讽】只认「有手牌」的敌人：空手目标既逼不出杀也无牌可弃，
-    // 必须给 0 分让整步放弃，不能像以前那样退化到"弃 1 张牌"的 48 分。
+    // 【嘲讽】只认「有手牌」的敌人：空手目标必须给 0 分整步放弃，不退化到"弃 1 张牌"的 48 分。
     if (card.taunt) {
       const holder = aliveFoes.find(unit => (unit.hand || []).some(item =>
         item && !item._pendingDraw));
@@ -37,8 +39,7 @@ window.BattleAITactics = (() => {
       return armed ? 92 : 72;
     }
     // 【支援】把最不值钱的一张牌交给缺手牌的队友；没有队友或没牌可交直接 0 分。
-    // 基础分 72 必须踩过 battle-ai.js 主流程 tacticMove 的 70 门槛，否则
-    // 只在杀牌/技能全用尽后的 fallback 里才可能出，等于"补了分支却不会用"。
+    // 基础分 72 必须踩过主流程 tacticMove 的 70 门槛，否则等于"补了分支却不会用"。
     if (card.support) {
       const partner = otherAlly(actor, team);
       if (!partner) return 0;
@@ -49,7 +50,7 @@ window.BattleAITactics = (() => {
     if (card.teamHealPct) { const hurt = alive(team).filter(u => hpPct(u) < HEAL_THRESHOLD); if (!hurt.length) return 0; const critical = hurt.some(u => hpPct(u) < .3), lowest = Math.min(...hurt.map(hpPct)); return hurt.length >= 2 || critical ? 88 + hurt.length * 8 + (critical ? 18 : 0) : lowest < .55 ? 72 : 0; }
     if (card.heal || card.healPct) { const low = healTarget(team); return low ? (low.uid === actor.uid ? 76 : 88) : 0; }
     if (card.drawTeam) { const low = lowHandAllies(team); return low.length ? 74 + low.length * 10 : 24; }
-    if (card.discardTarget) { const own = statusHolder(team, actor), t = own || withHand(foes); return t ? (own ? 112 : 82 + (hasDodge(t) && ensureSlash?.() ? 18 : 0)) : 0; }
+    if (card.discardTarget) { const own = statusHolder(team, actor), t = own || realHandFoe(ctx, foes); return t ? (own ? 112 : 82 + (hasDodge(t) && ensureSlash?.() ? 18 : 0)) : 0; }
     if (card.stealCard) { const own = statusHolder(team, actor), t = own || withHand(foes); return t ? (own ? 108 : 78 + keyCount(t) * 5) : 0; }
     if (card.magicBullet) return magicBulletTarget(actor, foes, card) ? 84 : 0;
     if (card.magicDuel) return magicDuelTarget(ctx, foes, card) ? 76 : 0;
@@ -71,9 +72,8 @@ window.BattleAITactics = (() => {
     if (card.bloodletting) { const intentCap = Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0) + (window.NoaSideEffectSkills?.intentMaxBonus?.(actor) || 0))), needsIntent = (actor.intent || 0) < intentCap && ((actor.intent || 0) <= 0 || actor.playedSlashThisTurn); return actor.hp > Math.max(1, Math.floor(actor.maxHp * .25)) && needsIntent ? 72 : 0; }
     if (card.armSelf) return (actor.block || 0) < stat(actor, "attack") ? 70 : 24;
     if (card.warHorn) { const intentCap = Math.min(99, Math.max(1, (actor.stats?.bloodlust || 1) + (actor.intentMaxBonus || 0) + (window.NoaSideEffectSkills?.intentMaxBonus?.(actor) || 0))), spent = Math.max(0, intentCap - (actor.intent || 0)), size = alive(team).length; return spent > 0 ? 78 + spent * 6 + size * 6 : size >= 2 ? 46 : 0; }
-    // 614 魔王城掉落牌补 AI 评分（571/591/606 落地时漏在覆盖审计之外）：
-    // 淫斗按拼杀目标、淫肉派对按存活敌方数、整理箱按当前手牌、冰哈酒按
-    // 淫气耗尽且手里有需扣淫气的杀牌，四张牌都跨过主流程 70 门槛。
+    // 614 魔王城掉落牌补 AI 评分（571/591/606 漏在覆盖审计之外）：淫斗/淫肉派对/
+    // 整理箱/冰哈酒四张牌都跨过主流程 70 门槛。
     if (card.pleasureDuel) return duelTarget(ctx, actor, foes) ? 82 : 24;
     if (card.pleasureParty) return aliveFoes.length >= 2 ? 96 : aliveFoes.length ? 76 : 0;
     if (card.organizeBox) return visible(actor) >= 2 ? 74 : 24;
@@ -93,10 +93,9 @@ window.BattleAITactics = (() => {
     // 620 【花妖秘药】：仅当我方有已死亡的其他角色时才有价值，避免白用。
     if (card.flowerElixir)
       return (team || []).some(u => u && u.hp <= 0 && u.uid !== actor.uid) ? 88 : 0;
-    // 647 魔王城 633/642 三张掉落牌补 AI 评分（614 同款覆盖审计缺口）：
-    // 人鱼圣水只净化有负面标记/状态牌的队友、人鱼肉只在残血低于 60% 上限时吃、
-    // 远古记忆只在手里有能吃翻倍伤害的战术牌时蓄力；三者都跨过主流程 70 门槛，
-    // 无收益一律 0 分整步放弃（618 冰哈酒纪律，绝不 fallback 白用）。
+    // 647 魔王城 633/642 三张掉落牌补 AI 评分（614 同款缺口）：人鱼圣水净化、
+    // 人鱼肉残血吃、远古记忆有可翻倍战术牌才蓄力；三者跨过 70 门槛，无收益
+    // 一律 0 分整步放弃（618 冰哈酒纪律，绝不 fallback 白用）。
     if (card.mermaidHolyWater) return purifyTarget(team) ? 86 : 0;
     if (card.mermaidFlesh) return hpPct(actor) < .6 ? 82 : 0;
     // 651：【媚药】研究所掉落消耗牌，本场战斗淫气上限 +1，targetless 对自己用。
@@ -175,7 +174,8 @@ window.BattleAITactics = (() => {
     if (card.allyTarget && card.excludeSelf) return ctx.otherAlly(actor, team) || actor;
     if (card.heal || card.healPct || card.teamHealPct || card.drawTeam || card.drawCards || card.charge || card.bloodletting || card.armSelf || card.warHorn || card.demonInvasion) return (card.heal || card.healPct) ? (ctx.healTarget(team) || actor) : actor;
     if (card.statusKey) return statusTarget(ctx.alive(foes), card);
-    if (card.discardTarget || card.stealCard) return statusHolder(team, actor) || ctx.withHand(foes);
+    if (card.discardTarget) return statusHolder(team, actor) || realHandFoe(ctx, foes);
+    if (card.stealCard) return statusHolder(team, actor) || ctx.withHand(foes);
     if (card.magicBullet) return ctx.magicBulletTarget(actor, foes, card);
     if (card.magicDuel) return magicDuelTarget(ctx, foes, card);
     if (card.duel) return duelTarget(ctx, actor, foes, card);

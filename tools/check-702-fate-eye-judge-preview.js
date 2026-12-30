@@ -7,6 +7,8 @@ const F = {};
 const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
 Object.entries({
   intercept: "src/original/emil-fate-eye-intercept.js",
+  // 719 安全拆分：判定牌预览态三函数搬到独立模块，护栏断言与 REVERT 同步。
+  preview: "src/original/emil-fate-eye-preview.js",
   eye: "src/original/emil-fate-eye.js",
   triggers: "src/original/battle-status-card-triggers.js",
   overlays: "src/original/ui-battle-overlays.js",
@@ -20,14 +22,14 @@ Object.entries({
   pkg: "electron-entry/package.json",
 }).forEach(([k, v]) => F[k] = read(v));
 const INJECTS = {
-  noPreview: f => { f.intercept = f.intercept.replace("function previewCard(", "function previewCardRemoved("); },
+  noPreview: f => { f.preview = f.preview.replace("function previewCard(", "function previewCardRemoved("); },
   noPreviewCall: f => { f.intercept = f.intercept.replace("    previewCard(state, unit, skill);", "    void skill;"); },
   noOfferPreview: f => { f.eye = f.eye.replace("window.EmilFateEyeIntercept?.previewCard?.(state, unit, status.name);", "void status;"); },
   noPendingLabel: f => { f.overlays = f.overlays.replace('const outcome = pending ? "<span>待命运邪眼确认</span>"', 'const outcome = pending ? ""'); },
   noPendingClass: f => { f.overlays = f.overlays.replace('${pending ? " fate-eye-pending" : ""}', '""'); },
   noTipCard: f => { f.controls = f.controls.replace('? `当前判定牌 ${U.esc(j.suit || "")}${U.esc(j.name || "")}，` : ""', '? "" : ""'); },
   noCss: f => { f.css = f.css.replace(".judgement-popup.fate-eye-pending b span", ".judgement-popup.fate-eye-pending-x b span"); },
-  noPeek: f => { f.intercept = f.intercept.replace("const card = unit.deck?.[unit.deck.length - 1]", "const card = unit.deck?.pop()"); },
+  noPeek: f => { f.preview = f.preview.replace("const card = unit.deck?.[unit.deck.length - 1]", "const card = unit.deck?.pop()"); },
   noDismiss: f => { f.intercept = f.intercept.replace("    dismissPreview(state);\n    if (chosen) {", "    if (chosen) {"); },
   noPickDismiss: f => { f.eye = f.eye.replace("    window.EmilFateEyeIntercept?.dismissPreview?.(state);\n    const success = judgeOf", "    const success = judgeOf"); },
   noCancelDismiss: f => { f.eye = f.eye.replace("    window.EmilFateEyeIntercept?.dismissPreview?.(state);\n    // 696", "    // 696"); },
@@ -50,7 +52,7 @@ const has = (s, x) => s.includes(x);
 let pass = 0; const red = [];
 const check = (name, ok) => { if (ok) pass += 1; else red.push(name.slice(0, name.indexOf(" "))); };
 check("A1 判定牌弹窗预览：拦截层提供 preview / UI 标「待命运邪眼确认」/ 提示条点名判定牌 / CSS 标签",
-  has(F.intercept, "function previewCard(") && has(F.intercept, "fateEyePending: true")
+  has(F.preview, "function previewCard(") && has(F.preview, "fateEyePending: true")
   && has(F.intercept, "    previewCard(state, unit, skill);")
   && has(F.eye, "previewCard?.(state, unit, status.name)")
   && has(F.overlays, 'const pending = !!result.fateEyePending')
@@ -59,8 +61,8 @@ check("A1 判定牌弹窗预览：拦截层提供 preview / UI 标「待命运�
   && has(F.controls, "当前判定牌 ")
   && has(F.css, ".judgement-popup.fate-eye-pending b span"));
 check("A2 展示≠生效：预览只 peek 牌堆顶不 pop、无判定事件 / success 结算；改判时原牌恰好取下一次归堆",
-  has(F.intercept, "const card = unit.deck?.[unit.deck.length - 1]")
-  && !/previewCard[\s\S]{0,500}animQueue\?\.push/.test(F.intercept)
+  has(F.preview, "const card = unit.deck?.[unit.deck.length - 1]")
+  && !/previewCard[\s\S]{0,500}animQueue\?\.push/.test(F.preview)
   && has(F.intercept, "if (forced) {")
   && has(F.intercept, "const original = unit.deck?.pop();")
   && has(F.intercept, "if (original && !original._pendingDraw) window.BattleCards?.put?.(b, unit, original,")
@@ -68,8 +70,8 @@ check("A2 展示≠生效：预览只 peek 牌堆顶不 pop、无判定事件 / 
   && has(F.triggers, "const card = forced || unit.deck.pop()")
   && has(F.triggers, "const success = successOf(card);"));
 check("A3 status/chain 两分支同源：挂起时预览、pick/settle/cancel 解除挂起时撤预览",
-  has(F.intercept, "function dismissPreview(")
-  && has(F.intercept, "b?.judgement?.fateEyePending")
+  has(F.preview, "function dismissPreview(")
+  && has(F.preview, "b?.judgement?.fateEyePending")
   && has(F.intercept, "    dismissPreview(state);")
   // status 分支的 pick 与 cancel 各自都要撤预览（两处），缺一不可。
   && (F.eye.match(/window\.EmilFateEyeIntercept\?\.dismissPreview\?\.\(state\)/g) || []).length === 2

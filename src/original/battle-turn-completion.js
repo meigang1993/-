@@ -57,7 +57,22 @@ window.BattleTurnCompletion = ({
     handLimit,
   });
   const endPhase = window.BattleEndPhase({ allUnits, combat, draw });
-  const enterEndPhase = (state, unit) => endPhase.run(state, unit);
+  // 720：结束阶段被命运邪眼挂起时 endPhase.run 保留 endPhaseStep 并 return false，
+  // 这里登记专用续跑闭包（与 717 敌方出牌阶段同形），由 flushPhaseResume 收口后
+  // 从当前步骤重入；跑完再驱动回合推进，不重跑准备/摸牌/出牌。
+  const enterEndPhase = (state, unit) => {
+    const b = state.battle;
+    const done = endPhase.run(state, unit);
+    if (b?.fateEyePrompt && !b._fateEyeEndPhaseResume) {
+      b._fateEyeEndPhaseResume = async () => {
+        if (state.battle !== b || b.locked) return;
+        const ok = endPhase.run(state, unit);
+        if (ok && state.battle && !state.battle.locked)
+          await advanceToInput(state, () => window.render?.());
+      };
+    }
+    return done;
+  };
   async function resumeEndSpeedAssault(state, onStep) {
     const battle = state?.battle;
     const unit = battle && active(battle);

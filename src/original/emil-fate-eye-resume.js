@@ -54,7 +54,30 @@ window.EmilFateEyeResume = ({ C }) => {
       delete b._fateEyeTurnResume;
       turn();
     }
-    return !!(r || prep || turn);
+    // 720：敌方弃牌/结束阶段挂起时，battle-end-phase 保留 endPhaseStep 并挂起，
+    // 由 enterEndPhase 登记的专用闭包从该步骤重入结束阶段并推进回合。
+    // 与最外层 turnResume 互斥：同一次挂起若两者都在，只走专用闭包，避免重复推进。
+    const endPhase = b._fateEyeEndPhaseResume;
+    if (endPhase && !r && !prep && !turn && !b[d.EYE_PROMPT] && !b.locked) {
+      delete b._fateEyeEndPhaseResume;
+      delete b._fateEyeTurnResume;
+      endPhase();
+    }
+    // 717：敌方出牌阶段（借刀杀人 / AOE / 连击等动画 commit 内判定）挂起时，
+    // 由 advanceToInput 登记的专用闭包恢复「敌方出牌阶段 → 收尾 → 回合推进」。
+    // 与上面四个闭包互斥登记，绝不重跑准备阶段与摸牌。
+    const enemyPlay = b._fateEyeEnemyPlayResume;
+    if (enemyPlay && !r && !prep && !turn && !b[d.EYE_PROMPT] && !b.locked) {
+      delete b._fateEyeEnemyPlayResume;
+      delete b._fateEyeEnemyPlayCapture;
+      enemyPlay();
+    }
+    // 717：判定弹窗若还停在「命运邪眼已确认」软清理态且动画链已无判定事件，
+    // 这里兜底撤掉，避免异常路径留下常驻弹窗（正常路径由判定动画接管并清掉）。
+    if (b.judgement?.fateEyeSettled && !b[d.EYE_PROMPT]
+      && !(b.animQueue || []).some(e => e?.type === "judgement"))
+      b.judgement = null;
+    return !!(r || prep || turn || enemyPlay);
   }
   return { flushPhaseResume };
 };

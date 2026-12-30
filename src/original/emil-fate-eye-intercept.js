@@ -21,32 +21,21 @@ window.EmilFateEyeIntercept = (() => {
     b[d.EYE_PROMPT] = { kind: "chain", unitUid: unit.uid, emilUid: emil.uid,
       skill, resume };
     b.locked = true;
+    // 717：敌方出牌阶段（借刀杀人 / AOE / 连击等动画 commit 内判定）挂起时，
+    // 在该阶段入口预置的捕获闭包在这里第一时间转存为续跑闭包；等
+    // autoEnemy 返回再登记会错过玩家点牌，且 709/710 三闭包都覆盖不到。
+    if (b._fateEyeEnemyPlayCapture && !b._fateEyeEnemyPlayResume)
+      b._fateEyeEnemyPlayResume = b._fateEyeEnemyPlayCapture;
     // 702：挂起期间把原判定牌亮出来给玩家确认（只展示、不 pop、不结算）。
     previewCard(state, unit, skill);
     c.record(state, `${emil.name} 可以发动命运邪眼，打出一张手牌替换${unit.name} 的${skill}判定牌。`);
     return true;
   }
-  // 702「判定牌弹窗没有显示，玩家不知道判定牌，没办法确认」：鬼才口径下判定牌
-  // 应先翻开给玩家看，但「生效前」仍可改判——展示 ≠ 生效。这里只看牌堆顶、
-  // 不 pop、不结算 success、不进弃牌堆、不推进动画链，仅把判定弹窗的数据源
-  // 设成 fateEyePending 预览态；不发动时原链 run(null) 会 pop 到同一张牌。
-  function previewCard(state, unit, skill) {
-    const b = state?.battle;
-    if (!b || !unit) return;
-    window.BattlePileStats?.reshuffle?.(unit);
-    const card = unit.deck?.[unit.deck.length - 1] || { suit: "♠", name: "判定" };
-    // 不带判定事件类型标记：这是弹窗预览态，不是 animQueue 判定事件，
-    // 329 全量审计据此把「事件产生点」与「预览展示」区分开。
-    b.judgement = { id: window.GameRandom?.id?.("fep") || "fate-eye-preview",
-      skill, suit: card.suit, name: card.name, card,
-      uid: unit.uid, success: false, fateEyePending: true };
-  }
-  // 玩家做出选择（改判 / 不发动 / 放弃 / 落盘清理）后撤掉预览，让动画链
-  // 正常展示最终判定牌；只清自己那一份，不误伤正在播放的判定弹窗。
-  function dismissPreview(state) {
-    const b = state?.battle;
-    if (b?.judgement?.fateEyePending) b.judgement = null;
-  }
+  // 719 安全拆分：预览态三函数搬到 emil-fate-eye-preview.js，严格转发。
+  const preview = () => window.EmilFateEyePreview;
+  const previewCard = (...a) => preview()?.previewCard?.(...a);
+  const dismissPreview = (...a) => preview()?.dismissPreview?.(...a);
+  const adoptJudgementEvent = (...a) => preview()?.adoptJudgementEvent?.(...a);
   // 取出改判牌，由 guardDraw 在揭牌前消费。
   function forcedCard(state) {
     const b = state?.battle;
@@ -86,7 +75,10 @@ window.EmilFateEyeIntercept = (() => {
     const resume = p.resume;
     let ok;
     try {
+      const mark = b.animQueue?.length || 0;
       ok = resume(state) !== false;
+      // 717：本次判定事件已入队，立刻把预览弹窗换成最终判定牌，不留空窗。
+      adoptJudgementEvent(state, mark);
       // 698：resume 走到下一张判定会再次挂起；只有当前链不再挂起时，
       // 才逐条驱动挂起期间排队的其它判定链，遇到新挂起即停（不覆盖提示）。
       if (!b[d.EYE_PROMPT]) drainPending(state);
@@ -158,5 +150,5 @@ window.EmilFateEyeIntercept = (() => {
     return !!card?.uid && Array.isArray(list) && list.includes(card.uid);
   }
   return { shouldAsk, forcedCard, settle, guardDraw, flushPending, flushPhaseResume, isReplacement,
-    previewCard, dismissPreview, black };
+    previewCard, dismissPreview, adoptJudgementEvent, black };
 })();

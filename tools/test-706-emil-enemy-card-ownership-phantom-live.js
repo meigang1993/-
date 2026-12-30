@@ -354,8 +354,17 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
         stealLogs: (W.state.battleLog || []).map(String).filter(x => /的怪盗神影手获得.*一张手牌/.test(x)).length,
         enemyHands: b.enemies.map(e => e.hand.length),
         log: (W.state.battleLog || []).map(String).find(x => /共获得/.test(x)) || "" }; });
+    // 718 夹具同步：偷到牌后下一个选牌弹窗要等移牌 + 灵巧摸牌动画播完才出现。
+    const waitAfterPick = async prevPicks => {
+      await p.waitForFunction(n => {
+        const b = window.state.battle, p = b.chelseaPhantomHand;
+        return (b.handReveal?.mode === "chelseaPhantom" && (p?.picks || 0) > n)
+          || !p;
+      }, prevPicks, { timeout: 20000 });
+      await p.evaluate(() => window.BattleEffects.whenIdle());
+    };
     await p.locator('[data-hand-reveal-pick="1"]').click();
-    await sleep(900);
+    await waitAfterPick(0);
     const P1 = await pickState();
     ck("S11 神影手·第 1 名敌人选 1 张：偷到、灵巧 1 次、免淫气资格、飞牌；自动弹第 2 名",
       P1.picks === 1 && P1.index === 1 && P1.reveal === T.queue[1]

@@ -54,6 +54,12 @@ window.BattleEndPhase = deps => {
       b.endPhaseStep = index + 1;
       if (steps[index++]() === false) return false;
       if (state.battle !== b) return false;
+      // 720【敌方弃牌/结束阶段同类断续】：步骤内判定触发命运邪眼时 locked 会被
+      // 置起，但 steps 循环不检查 locked，会继续跑完 cleanupTurn（turn 提前 +1、
+      // 回合清理早于玩家点牌），判定结果跨回合才结算，且没有续跑闭包恢复结束阶段。
+      // 与 310【火龙火箭筒】同口径：保留 endPhaseStep 并挂起整个结束阶段，
+      // 由 _fateEyeEndPhaseResume 在收口后从本步骤重入。
+      if (b.fateEyePrompt) return false;
     }
     delete b.endPhaseStep;
     delete b.endPhaseUnitUid;

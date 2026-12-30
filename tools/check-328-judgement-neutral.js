@@ -81,7 +81,9 @@ const check = (g, n, ok, d) => results.push({ g, n, ok: !!ok, d });
     && /const pending = !!result\.fateEyePending/.test(ui)
     && /const outcome = pending \? "<span>待命运邪眼确认<\/span>"\s*: neutral \? "" :/.test(ui)
     && /const tone = pending \|\| neutral \? "neutral" : result\.success \? "success" : "fail"/.test(ui)
-    && /<div class="judgement-popup \$\{tone\}\$\{pending \? " fate-eye-pending" : ""\}\$\{replacing \? " fate-eye-replace" : ""\}">/.test(ui));
+    // 719 翻牌动画：弹窗类新增 fate-eye-revealed / fate-eye-replace-done 两段，
+    // 锚点保持对 tone / pending / replacing 三段的严格断言。
+    && /<div class="judgement-popup \$\{tone\}\$\{pending \? " fate-eye-pending" : ""\}[\s\S]{0,220}\$\{replacing \? " fate-eye-replace" : ""\}/.test(ui));
   check("A", "A3 判定 handler：中性事件不播 BattleFX.judgeResult 成败音",
     /if \(!window\.CardUtils\?\.isNeutralJudgement\?\.\(evt\)\) BattleFX\.judgeResult\(evt\.success\)/.test(h));
   check("A", "A4 鬼牌狂欢事件显式标注 neutral: true；CSS 有 .judgement-popup.neutral 中性样式",

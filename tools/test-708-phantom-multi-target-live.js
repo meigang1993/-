@@ -130,25 +130,38 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
         stealEvents: (b.animQueue || []).filter(e => e.type === "stealCard").length,
         stealLogs: (W.state.battleLog || []).map(String).filter(x => /的怪盗神影手获得.*一张手牌/.test(x)).length,
         logs: (W.state.battleLog || []).map(String).filter(x => /共获得|各获得其一张|选择了.*名/.test(x)) }; });
+    // 718 夹具同步：偷到牌后下一个选牌弹窗要等移牌 + 灵巧摸牌动画播完才出现，
+    // 固定 sleep 会误判，改为按 DOM/挂起态等待，再等动画 idle。
+    const waitAfterPick = async prevPicks => {
+      await p.waitForFunction(n => {
+        const b = window.state.battle, p = b.chelseaPhantomHand;
+        return (b.handReveal?.mode === "chelseaPhantom" && (p?.picks || 0) > n)
+          || !p;
+      }, prevPicks, { timeout: 20000 });
+      await p.evaluate(() => window.BattleEffects.whenIdle());
+    };
     await p.evaluate(() => window.BattleEffects.whenIdle());
     await p.locator('[data-hand-reveal-pick="1"]').click();
-    await sleep(900);
+    await waitAfterPick(0);
     const P1 = await pickState();
     ck("S9 第 1 名敌人选 1 张：确实偷到杀牌 + 灵巧 1 次 + 免淫气资格 + 飞牌；自动弹第 2 名",
       P1.picks === 1 && P1.stage === "pick" && P1.index === 1
       && P1.reveal === P1.queue[1] && P1.cards === 2
       && P1.CHand.includes("敌牌1b") && P1.dex === 1
-      && P1.slashUids === 1 && P1.stealLogs === 1 && P1.stealEvents >= 1, P1);
+      && P1.slashUids === 1 && P1.stealLogs === 1
+      && P1.stealEvents === 0, P1); // 718：等动画 idle 后 stealCard 事件已播完消费
     await p.evaluate(() => window.BattleEffects.whenIdle());
     await p.locator('[data-hand-reveal-pick="1"]').click();
-    await sleep(900);
+    await waitAfterPick(1);
     const P2 = await pickState();
     ck("S10 第 2 名敌人选 1 张：灵巧累计 2 次、飞牌 2 条；自动弹第 3 名",
       P2.picks === 2 && P2.index === 2 && P2.reveal === P2.queue[2]
       && P2.CHand.includes("敌牌0b") && P2.dex === 2 && P2.stealLogs === 2, P2);
     await p.evaluate(() => window.BattleEffects.whenIdle());
     await p.locator('[data-hand-reveal-pick="1"]').click();
-    await sleep(2200);
+    await p.waitForFunction(() => !window.state.battle?.chelseaPhantomHand,
+      null, { timeout: 20000 }).catch(() => {});
+    await p.evaluate(() => window.BattleEffects.whenIdle());
     const P3 = await pickState();
     const hands = await p.evaluate(en => en.map(x => {
       const u = window.state.battle.allies.concat(window.state.battle.enemies).find(v => v.uid === x.uid);

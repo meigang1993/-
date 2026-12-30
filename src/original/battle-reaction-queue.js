@@ -49,6 +49,29 @@ window.BattleReactionQueue = (() => {
     // 在解锁后结算，与疯狂刺刀/幻影剑舞/魔之连杀同一机制。
     // 注：双重打杀两段在两种路径下都齐全；此前「间歇只结算 1 段」是受击方
     // 自动打出【闪】合法抵消了第二段，非段丢失，勿再据此改动。
+    // 719【命运邪眼 × 全体杀】：sweepDamage 挂起时把「当前目标剩余次数 +
+    // 后续目标」按 711 口径逐段展开进 reactionQueue，由 flushPhaseResume 的
+    // Q.flush 一次补跑；每段补跑若再触发命运邪眼挂起，damage 入口的
+    // queueLockedHit 会重新入队，形成已验证的逐段闭环。此前统一落到
+    // demonInvasionResume，而命运邪眼收口不走玩家响应恢复链，队列残到
+    // 回合清理 → 铁甲红怒 × 全体杀实测只落地首目标（改判/不发动都断续）。
+    if (battle.fateEyePrompt) {
+      const actions = [], left = Math.max(0, remainingHits || 0);
+      for (let i = 0; i < left; i += 1) {
+        actions.push({ kind: "damage", actorUid: actor.uid, targetUid: base.targetUid,
+          amount, source, card: { ...card, ...(battle.einPlayFlags || {}) } });
+      }
+      const uids = groupCard?.targetUids || group?.targetUids || [];
+      const from = groupCard?.nextTargetIndex ?? group?.nextTargetIndex ?? 0;
+      for (let i = from; i < uids.length; i += 1) {
+        actions.push({ kind: "damage", actorUid: actor.uid, targetUid: uids[i],
+          amount, source, prepareGroupKill: true,
+          card: { ...(groupCard || group?.card || card), targetUids: [...uids],
+            nextTargetIndex: i + 1 } });
+      }
+      if (actions.length) enqueue({ battle }, actions);
+      return true;
+    }
     const shareLocked = battle.kaiichiShare || battle.kaiichiShareQueue?.length;
     if (shareLocked) {
       const left = Math.max(0, remainingHits || 0);

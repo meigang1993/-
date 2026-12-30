@@ -39,11 +39,15 @@ window.EmilFateEye = (() => {
   function pushAnim(state, unit, status, card, success, replacing = false) {
     const b = state?.battle;
     if (!b?.animQueue) return;
-    b.animQueue.push({ type: "judgement", id: window.GameRandom.id("fe"),
+    const evt = { type: "judgement", id: window.GameRandom.id("fe"),
       skill: status.name, suit: card.suit, name: card.name, card,
       success, color: black(card) ? "black" : "red", uid: unit.uid,
       // 698 替换演出：状态牌改判与判定链改判共用同一套飞入换牌动画。
-      fateEyeReplace: replacing, replaceCard: replacing ? card : undefined });
+      fateEyeReplace: replacing, replaceCard: replacing ? card : undefined };
+    b.animQueue.push(evt);
+    // 717：状态牌分支与 chain 同口径，预览弹窗软清理后立刻接管为最终判定牌，
+    // 不出现「点完牌弹窗闪一下消失、过很久才重新出现」的空窗。
+    window.EmilFateEyeIntercept?.adoptJudgementEvent?.(state, b.animQueue.length - 1);
   }
   function pick(state, index = null) {
     const b = state?.battle, c = C(), d = c.D(), p = b?.[d.EYE_PROMPT];

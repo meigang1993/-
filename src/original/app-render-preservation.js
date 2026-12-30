@@ -2,6 +2,12 @@ const repeatableEntryAnimations = [
   [".villa-modal", "fadeIn"], [".modal-card", "modalIn"],
   [".dungeon-screen", "dungeonRise"], [".judgement-popup", "judgePop"],
   [".judge-card-wrap", "judgeFlip"], [".reveal-card-wrap", "judgeFlip"],
+  // 719：命运邪眼接管态的「第二次牌背翻正面」由 fate-eye-revealed 类在 CSS
+  // 层禁用；替换演出（伪元素 fateEyeBackSwap + 子元素飞入/显现）在整屏 render
+  // 重建时会重播，纳入清单由 subtree 动画跳过（首次出现不跳过、只播一次）。
+  [".judge-replace-fly", "fateEyeReplaceFly"],
+  [".judgement-popup.fate-eye-replace .judge-card-wrap", "fateEyeBackSwap"],
+  [".judgement-popup.fate-eye-replace .judge-card-wrap > .play-card", "fateEyeReveal"],
   [".clash-popup", "popIn"], [".reveal-popup", "revealPopIn"],
   [".defeat-card", "popIn"],
   [".slot-card", "popIn"],
@@ -43,7 +49,9 @@ function finishRepeatedAnimations(root, repeated) {
   void root.offsetHeight;
   repeated.forEach(([selector, name]) => {
     root.querySelectorAll(selector).forEach(element => {
-      (element.getAnimations?.() || []).filter(animation => animation.animationName === name).forEach(animation => {
+      // subtree:true 才能拿到 ::before 伪元素动画（judgeBack / fateEyeBackSwap），
+      // 普通 getAnimations() 只返回元素自身动画；按 animationName 精确过滤不误伤。
+      (element.getAnimations?.({ subtree: true }) || []).filter(animation => animation.animationName === name).forEach(animation => {
         animation.currentTime = animation.effect.getComputedTiming().endTime;
         animation.pause();
       });

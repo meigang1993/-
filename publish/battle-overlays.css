@@ -37,6 +37,19 @@
 .judgement-popup.fate-eye-replace .judge-card-wrap > .play-card { animation: fateEyeReveal var(--battle-ms-700, .7s) ease-out both; }
 .judge-replace-fly { position: absolute; inset: 0; z-index: 4; pointer-events: none; animation: fateEyeReplaceFly var(--battle-ms-700, .7s) cubic-bezier(.22, .8, .3, 1) both; }
 .judge-replace-fly .play-card { box-shadow: 0 0 30px rgba(255, 150, 220, .85), 0 0 60px rgba(160, 90, 255, .45); }
+/* 719：命运邪眼预览态已翻开过判定牌，接管态不再第二次播「牌背翻正面」；
+   judgeFlip / judgeBack 都是 CSS 伪元素或元素动画，整屏 render 重建会重播，
+   这里按接管标记直接停用，牌面始终可见。替换演出不受影响（仍走 698 三段）。 */
+.judgement-popup.fate-eye-revealed:not(.fate-eye-replace) .judge-card-wrap,
+.judgement-popup.fate-eye-revealed:not(.fate-eye-replace) .judge-card-wrap::before { animation: none; }
+.judgement-popup.fate-eye-revealed:not(.fate-eye-replace) .judge-card-wrap::before { opacity: 0; }
+/* 替换演出只播一次：判定动画播放到该事件后标记 done，后续重建不重播飞入/推开 */
+.judgement-popup.fate-eye-replace-done .judge-card-wrap::before,
+.judgement-popup.fate-eye-replace-done .judge-card-wrap > .play-card,
+.judgement-popup.fate-eye-replace-done .judge-replace-fly { animation: none; }
+.judgement-popup.fate-eye-replace-done .judge-card-wrap::before,
+.judgement-popup.fate-eye-replace-done .judge-replace-fly { opacity: 0; }
+.judgement-popup.fate-eye-replace-done .judge-card-wrap > .play-card { opacity: 1; }
 .judgement-popup .judge-color-compare { font-size: 12px; letter-spacing: .5px; color: #ffe9c2; background: rgba(20,12,30,.55); border: 1px solid rgba(255,212,140,.35); border-radius: 999px; padding: 3px 12px; white-space: nowrap; }
 .clash-popup { position: absolute; inset: 30% 32%; z-index: 34; display: grid; place-items: center; gap: 8px; min-width: 0; padding: 12px; overflow: hidden; border-radius: 20px; background: rgba(20,5,28,.94); border: 1px solid rgba(255,255,255,.24); box-shadow: 0 20px 70px rgba(0,0,0,.5); animation: popIn var(--battle-ms-320, .32s) ease-out; }
 .clash-popup b span { font-size: 24px; }

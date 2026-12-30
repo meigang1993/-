@@ -86,12 +86,12 @@ window.GameStoreCompact = (() => {
     // 695【命运邪眼】改判挂起期的瞬态标记：闭包引用与改判牌不得落盘，
     // 与 fateEyePrompt 一起清掉（693 挂起态纪律）。
     "_fateEyeForced", "_fateEyePassAll",
-    // 696 挂起期排队补跑的判定链（函数引用，绝不落盘）。
-    "_fateEyePendingResumes", "_fateEyeReplacementUids",
+    "_fateEyePendingResumes", "_fateEyeReplacementUids", // 696 挂起期排队补跑的判定链
     // 698 连续判定链挂起时的循环状态（函数/牌对象引用，绝不落盘）。
-        "_chiyoJudgeCtx", "_shadowDanceCtx",
+    "_chiyoJudgeCtx", "_shadowDanceCtx",
     // 709 状态牌判定挂起时暂停的回合开始链续跑闭包（函数引用，绝不落盘）。
     "_fateEyePhaseResume", "_fateEyePrepareResume", "_fateEyeTurnResume", "_fateEyeAttackResumes", "_fateEyeCardFinalizes", // 714 判定挂起期攻击/收尾闭包
+    "_fateEyeEnemyPlayResume", "_fateEyeEnemyPlayCapture", "_chelseaPhantomAdvanceToken", "_fateEyeEndPhaseResume", // 717 出牌阶段挂起续跑/捕获闭包 + 718 神影手动画推进令牌 + 720 结束阶段续跑闭包（函数引用绝不落盘）
   ];
   function stripBattleTransientCards(battle) {
     if (!battle || typeof battle !== "object") return battle;

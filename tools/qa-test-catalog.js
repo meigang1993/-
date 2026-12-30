@@ -927,6 +927,15 @@ const groups = Object.freeze({
     // 716 全库判定类技能改判/不发动双路径 + 神影手 4 名专项
     "test-716-all-judge-skills-both-paths-live.js",
     "check-716-all-judge-skills-coverage.js",
+    // 718 神影手动画时序 + 717 敌方出牌阶段挂起/判定弹窗转正
+    "test-718-phantom-animation-gate-live.js",
+    "check-718-phantom-animation-gate.js",
+    // 719 判定翻牌动画 / 我方同类 / 铁甲红怒全体杀断续
+    "test-719-judge-flip-and-aoe-resume-live.js",
+    "check-719-judge-flip-and-aoe-resume.js",
+    // 720 敌方六阶段 / 通用 AI 拆解 / 触手陷阱 / 快乐特效 / 神影手目标
+    "test-720-six-phases-and-ai-targets-live.js",
+    "check-720-six-phases-and-ai-targets.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",

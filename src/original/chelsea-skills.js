@@ -105,8 +105,8 @@ window.ChelseaSkills = (() => {
       else if (typeof render === "function") render();
     } else if (prompt.stage === "pick" && Array.isArray(prompt.queue)) {
       b.locked = !!b.chelseaPhantomHand;
-      const r = window.ChelseaPhantomPicker?.advancePick?.(state, prompt);
-      if (r === "opened" && typeof render === "function") render();
+      // 718：移牌飞牌与盗贼灵巧摸牌动画播完后才显示下一名敌人的选牌弹窗。
+      window.ChelseaPhantomPicker?.deferAdvance?.(state, prompt);
     } else {
       // 708 兼容旧挂起态（vm 夹具 / 旧档快照）：不逐敌推进、不误收口。
       b.locked = !!b.chelseaPhantomHand;

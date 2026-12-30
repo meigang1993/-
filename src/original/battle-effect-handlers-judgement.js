@@ -31,6 +31,9 @@ window.BattleEffectHandlersJudgement = ({ wait, DEATH_ANIM_MS, unitEl }) => {
     // 命运邪眼弹窗不显示判定牌。动画效果链 / commit / 归堆仍照常执行。
     const previewing = !!(state.battle?.fateEyePrompt && state.battle?.judgement?.fateEyePending);
     if (!previewing) state.battle.judgement = evt; renderStep();
+    // 719：接管态弹窗已在 adoptJudgementEvent 时显示并播过一次替换演出；
+    // 判定动画播放到本事件后标记已播，后续 render 重建不再重播飞入/推开动画。
+    if (evt.fateEyeRevealed && !previewing) evt.fateEyeReplaceDone = true;
     // 328：中性判定没有成败，不再播成功/失败音效（黑色被标成失败会误导）。
     if (!window.CardUtils?.isNeutralJudgement?.(evt)) BattleFX.judgeResult(evt.success);
     await wait(JUDGEMENT_WAIT_MS);

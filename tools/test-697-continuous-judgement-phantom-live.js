@@ -286,9 +286,18 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
         dex: (W.state.battleLog || []).map(String).filter(x => /的盗贼灵巧发动/.test(x)).length,
         slashUids: (b.chelseaPhantomSlashUids || []).length,
         stealLogs: (W.state.battleLog || []).map(String).filter(x => /的怪盗神影手获得.*一张手牌/.test(x)).length }; });
+    // 718 夹具同步：偷到牌后下一个选牌弹窗要等移牌 + 灵巧摸牌动画播完才出现。
+    const waitAfterPick = async prevPicks => {
+      await p.waitForFunction(n => {
+        const b = window.state.battle, p = b.chelseaPhantomHand;
+        return (b.handReveal?.mode === "chelseaPhantom" && (p?.picks || 0) > n)
+          || !p;
+      }, prevPicks, { timeout: 20000 });
+      await p.evaluate(() => window.BattleEffects.whenIdle());
+    };
     await p.evaluate(() => window.BattleEffects.whenIdle());
     await p.locator('[data-hand-reveal-pick="1"]').click();
-    await sleep(900);
+    await waitAfterPick(0);
     const P1 = await pickState();
     ck("S11 神影手·第 1 名敌人选 1 张：确实偷到、盗贼灵巧 1 次、免淫气资格、飞牌；自动弹第 2 名",
       P1.picks === 1 && P1.index === 1 && P1.reveal === T.queue[1]
@@ -306,7 +315,7 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       && PX.reveal === T.queue[1], { blocked, PX });
     await p.evaluate(() => window.BattleEffects.whenIdle());
     await p.locator('[data-hand-reveal-pick="1"]').click();
-    await sleep(900);
+    await waitAfterPick(1);
     const P2 = await pickState();
     ck("S12b 神影手·第 2 名敌人选 1 张：灵巧累计 2 次、自动弹第 3 名",
       P2.picks === 2 && P2.index === 2 && P2.reveal === T.queue[2]
@@ -318,7 +327,9 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
           locked: W.state.battle?.locked }); return r; }; });
     await p.evaluate(() => window.BattleEffects.whenIdle());
     await p.locator('[data-hand-reveal-pick="1"]').click();
-    await sleep(2200);
+    await p.waitForFunction(() => !window.state.battle?.chelseaPhantomHand,
+      null, { timeout: 20000 }).catch(() => {});
+    await p.evaluate(() => window.BattleEffects.whenIdle());
     const P3 = await p.evaluate(() => { const W = window, b = W.state.battle;
       return { hand: !!b.chelseaPhantomHand, locked: b.locked, phase: b.phase,
         choice: !!b.chelseaPhantomChoice, activeUid: b.activeUid,
