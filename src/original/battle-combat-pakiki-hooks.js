@@ -23,7 +23,8 @@ window.BattleCombatPakikiHooks = (() => {
       card._countAsPlayed = true;
     };
     if (s.interceptCard?.(state, actor, target, card)) { consume(); return true; }
-    // 梦穴突袭命中时模块内部已把牌移出手牌并直接推入消耗堆，这里只记账。
+    // 梦穴突袭命中时模块内部已把牌移出手牌、经 BattleCards.put 归属守卫归堆
+    // （723 修复），这里只记账，不重复入堆。
     if (s.interceptConsume?.(state, actor, target, card,
       { useVirtualKill: api.useVirtualKill }) === true) {
       card._countAsPlayed = true; return true;

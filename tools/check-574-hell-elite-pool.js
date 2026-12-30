@@ -92,14 +92,14 @@ try {
   const mf = ["mechanical_bull_king", "pursuer_edis"];
   const ctx = { window: { state: { random: 1 }, RelicSystem: {
     enemyRelics: id => id === "four_general_preshi" ? ["魅魔女王鞭", "魅魔女王母乳"] : [] },
-    GameDataDemonCastleEnemies: normals.map(id => ({ id, type: "normal", hp: 400, attack: 62, magic: 45, speed: 60 })),
+    GameDataDemonCastleEnemies: normals.map(id => ({ id, type: "normal", hp: 320, attack: 62, magic: 45, speed: 60 })),
     GameDataDemonCastleElite: [{ id: "four_general_preshi", type: "elite", ref: "preshi",
       hp: 820, attack: 51, magic: 65, speed: 64 }],
     GameDataDemonCastleEliteGroup: GROUP },
     GameData: { difficulties: { hell: { enemyRelics: true,
       enemy: { elite: { hp: 300, power: 300, speed: 300 } } } },
       enemies: { machine_factory: mf.map(id => ({ id, type: "boss" })),
-        demon_castle: normals.map(id => ({ id, type: "normal", hp: 400, attack: 62, magic: 45, speed: 60 }))
+        demon_castle: normals.map(id => ({ id, type: "normal", hp: 320, attack: 62, magic: 45, speed: 60 }))
           .concat([{ id: "four_general_preshi", type: "elite", ref: "preshi",
             hp: 820, attack: 51, magic: 65, speed: 64 }]) },
       scaleEnemyStats: (base, diff, type) => ({ ...base,

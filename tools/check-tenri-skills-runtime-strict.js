@@ -346,8 +346,8 @@ check("F", "F2 突击队杀牌洗回重抽后，非突击队使用不加成", ((
   const four = ["tenri_assault", "tenri_guard", "tenri_railgun", "tenri_ghoul"];
   check("G", "G1 四只怪与四个被动一一对应、数值为 349 平衡口径",
     four.every(id => data.includes(`id: "${id}"`))
-    && ["hp: 235, attack: 36", "hp: 270, attack: 30", "hp: 200, attack: 37",
-      "hp: 180, attack: 42"].every(x => data.includes(x)));
+    && ["hp: 188, attack: 36", "hp: 216, attack: 30", "hp: 160, attack: 37",
+      "hp: 144, attack: 42"].every(x => data.includes(x)));
   check("G", "G2 清理机器人技能描述与实现口径一致（全体类实体牌）",
     /全体类实体牌不可被响应，且造成的伤害翻倍/.test(data)
     && /card\.demonInvasion/.test(raw("tenri-railgun-skills.js")));

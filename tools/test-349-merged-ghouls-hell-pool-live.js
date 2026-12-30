@@ -417,8 +417,8 @@ const ROOT = path.resolve(__dirname, "..");
     "src/original/data-tenri-institute-enemies.js"), "utf8");
   const bossSrc = fs.readFileSync(path.join(ROOT,
     "src/original/data-tenri-ghoul-content.js"), "utf8");
-  const newVals = ["hp: 235, attack: 36", "hp: 270, attack: 30",
-    "hp: 200, attack: 37", "hp: 180, attack: 42", "hp: 630, attack: 45",
+  const newVals = ["hp: 188, attack: 36", "hp: 216, attack: 30",
+    "hp: 160, attack: 37", "hp: 144, attack: 42", "hp: 630, attack: 45",
     "hp: 540, attack: 36", "hp: 800, attack: 50"];
   const bossVal = "hp: 440, attack: 37, magic: 34, speed: 52";
   console.log(`  8 只新值 ${newVals.filter(v => dataSrc.includes(v)).length}/7 + BOSS ${bossSrc.includes(bossVal) ? "1/1" : "0/1"}`);

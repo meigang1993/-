@@ -110,7 +110,13 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
           W.EmilFateEye.pick(st, mode === "改判" ? 0 : null); picks++;
         }
         await waitFor(() => b.turn > 141 || (!b.locked && b.phase >= 6), 100);
-        await sleep(900);
+        // 725 收口：改判/不发动后下一单位还要 await waitEffects() 才把 phase 推到 4，
+        // 固定 sleep 在改判路径会偶发拍到 phase 3（夹具时序漂移，非产品 BUG）。
+        // 改为条件等待「turn 已推进 + 回到出牌阶段」，等待期间同步 render 驱动 drain。
+        for (let i = 0; i < 200 && !(b.turn > 141 && b.phase === 4 && !b.locked); i++) {
+          W.render(); await sleep(30);
+        }
+        await sleep(300);
         try { await Promise.race([W.BattleEffects.whenIdle(), sleep(1500)]); } catch (_) {}
         // 不发动路径的判定动画要等 JUDGEMENT_WAIT_MS 才消费事件，观察窗需覆盖；
         // 真实链由 advanceToInput 的 onStep 反复 render 驱动 drain，夹具同步补上。

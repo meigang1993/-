@@ -76,9 +76,10 @@ check("A3", "战场扫射两张代价牌 put(discard, {showDiscard:true}) 不再
 const INDIRECT = new Set(["flora-skills.js", "battle-card-tactics.js"]);
 // 686/695/697 后新增链：改判牌已由归属守卫入堆、触手陷阱消耗、魔王城本地 put
 // 包装均属设计内免飞牌路径，不要求同窗口的 response/virtualPlay 替代事件。
+// 723 梦穴突袭无效化消耗牌：直接消耗、不结算效果，属设计内免飞牌路径。
 const NO_FLIGHT = new Set(["demon-castle-boss-card-effects.js",
   "demon-castle-card-effects.js", "emil-fate-eye-intercept.js",
-  "emil-tentacle-trap.js"]);
+  "emil-tentacle-trap.js", "tenri-pakiki-combat.js"]);
 const altPatterns = [
   /queueResponse/, /animQueue\??\.push/, /type:\s*"response"/,
   /type:\s*"virtualPlay"/, /type:\s*"burnCard"/, /type:\s*"sealCards"/,

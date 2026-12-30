@@ -34,7 +34,10 @@ window.UICommon = (() => {
       ? `<div class="stat"><span>防御系统</span><b>${character.defenseSystem}</b></div>` : "")
     + ((character.shock || 0) > 0
       ? `<div class="stat"><span>感电</span><b>${character.shock}层</b></div>` : "");
-  const handLimit = unit => window.NoaSideEffectSkills?.handLimit?.(unit) ?? (unit.stats?.handLimit || 5);
+  // 723【四次元背包】：与 BattleRuntimeHelpers().handLimit 同源（+ 整场成长 bonus）。
+  // bonus 只挂在战斗单位上，离开战斗后换成 state.chars 调本函数即恢复原上限。
+  const handLimit = unit => (window.NoaSideEffectSkills?.handLimit?.(unit)
+    ?? (unit.stats?.handLimit || 5)) + (unit?.dargalisBackpackBonus || 0);
   // 621：头像手牌数显示真实可见张数（含不计入上限的牌）；handCount 仍为
   // 计入上限口径，专供弃牌阶段 needDiscard / 提示，不被显示改动带偏。
   const handCount = unit => unit.visualHandCount

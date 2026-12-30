@@ -95,10 +95,10 @@ check("A", "A3 数据表注释明确「加成值 N」而非绝对值",
   && /2 \+ drawPerTurn/.test(patched("data-tenri-institute-enemies.js")));
 check("A", "A4 八项基础属性其余六项未被误改", [
   // 688 起 42 名可玩角色属性重分配，研究所四怪锚值同步到当前数据表。
-  ["tenri_assault", 235, 36, 30, 44, 2, 4],
-  ["tenri_guard", 270, 30, 29, 40, 1, 4],
-  ["tenri_railgun", 200, 37, 34, 46, 2, 3],
-  ["tenri_ghoul", 180, 42, 40, 48, 2, 3],
+  ["tenri_assault", 188, 36, 30, 44, 2, 4],
+  ["tenri_guard", 216, 30, 29, 40, 1, 4],
+  ["tenri_railgun", 160, 37, 34, 46, 2, 3],
+  ["tenri_ghoul", 144, 42, 40, 48, 2, 3],
 ].every(([id, hp, atk, mag, spd, bl, hl]) => {
   const e = byId[id];
   return e && [e.hp, e.attack, e.magic, e.speed, e.bloodlust, e.handLimit]
@@ -148,8 +148,8 @@ check("D", "D2 docs/reference 快照改为加成值口径（不再写「按字�
 const noticeLines = notice.replace(/\n$/, "").split("\n").length;
 // 664：删除过期时点快照断言 D4（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("D", "D5 严格检查期望值已同步为加成值",
-  /tenri_assault: \[235, 36, 30, 44, 2, 4, 1, 1\]/.test(rel("tools/test-tenri-normal-enemies-strict.js"))
-  && /tenri_guard: \[270, 30, 29, 40, 1, 4, 2, 3\]/.test(rel("tools/test-tenri-normal-enemies-strict.js")));
+  /tenri_assault: \[188, 36, 30, 44, 2, 4, 1, 1\]/.test(rel("tools/test-tenri-normal-enemies-strict.js"))
+  && /tenri_guard: \[216, 30, 29, 40, 1, 4, 2, 3\]/.test(rel("tools/test-tenri-normal-enemies-strict.js")));
 
 if (REVERT) {
   const want = EXPECT[REVERT] || [];

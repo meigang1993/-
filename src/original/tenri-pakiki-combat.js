@@ -124,8 +124,19 @@ window.TenriPakikiCombat = (() => {
     card._pakikiVoided = true;
     const handIndex = (actor.hand || []).indexOf(card);
     if (handIndex >= 0) actor.hand.splice(handIndex, 1);
-    actor.consumed ||= [];
-    if (!actor.consumed.includes(card)) actor.consumed.push(card);
+    // 723【消耗牌堆归属】：此前直接 push 到 actor.consumed（持有者阵营共享堆），
+    // 绕过 BattleCards.put → CardOwnership.destination 的阵营守卫。若这张消耗牌
+    // 是从敌方拿来的（originSide / stolenFromUid），会被永久扣在我方消耗堆，
+    // 敌方牌库少一张、我方多一张。统一走 put 的 consumed 口径，按归属归堆；
+    // skipAnim + skipAfterHandLost 保持「直接消耗、不结算效果」的原有行为。
+    if (window.BattleCards?.put) window.BattleCards.put(state.battle, actor, card, "consumed",
+      { skipAnim: true, skipAfterHandLost: true });
+    else {
+      // VM 夹具 / 未装配 BattleCards 时按同一归属守卫归堆，不让牌凭空消失。
+      const dest = window.CardOwnership?.destination?.(state.battle, actor, card) || actor;
+      const zone = dest?.pileStats || dest;
+      (zone.consumed ||= []).push(card);
+    }
     log(state, `${card.name} 被梦穴突袭无效化并直接消耗，不再结算效果。`);
     return true;
   }

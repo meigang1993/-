@@ -59,10 +59,10 @@ const has = (s, x) => !!s && s.includes(x);
 
 // ---------- A 静态契约 ----------
 const SPEC = [
-  ["demon_queen_thrall", "魔后的精奴", "male", [400, 62, 45, 60, 1, 5, 3, 2]],
-  ["elf_ninja", "精灵忍者", "female", [340, 52, 63, 70, 2, 3, 2, 1]],
-  ["dragon_swordsman", "龙人剑士", "female", [440, 65, 52, 55, 1, 4, 1, 1]],
-  ["succubus_nurse", "魅魔护士", "female", [310, 47, 60, 50, 1, 3, 2, 2]],
+  ["demon_queen_thrall", "魔后的精奴", "male", [320, 62, 45, 60, 1, 5, 3, 2]],
+  ["elf_ninja", "精灵忍者", "female", [272, 52, 63, 70, 2, 3, 2, 1]],
+  ["dragon_swordsman", "龙人剑士", "female", [352, 65, 52, 55, 1, 4, 1, 1]],
+  ["succubus_nurse", "魅魔护士", "female", [248, 47, 60, 50, 1, 3, 2, 2]],
 ];
 check("A1 数据表 4 只正式普通怪逐项对齐用户稿（属性 / 性别 / 摸牌加成 N）",
   SPEC.every(([id, name, gender, v]) => {

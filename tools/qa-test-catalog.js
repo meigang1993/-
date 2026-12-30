@@ -936,6 +936,22 @@ const groups = Object.freeze({
     // 720 敌方六阶段 / 通用 AI 拆解 / 触手陷阱 / 快乐特效 / 神影手目标
     "test-720-six-phases-and-ai-targets-live.js",
     "check-720-six-phases-and-ai-targets.js",
+    // 721 血刺 × 连击/全体 × 命运改判或不发动 + 全副本普通怪 HP -20%
+    "test-721-blood-thorn-context-live.js",
+    "check-721-blood-thorn-context.js",
+    "check-721-normal-enemy-hp.js",
+    // 722 全量判定状态牌/技能 × 改判或不发动 × 回合推进复查
+    "test-722-fate-eye-all-judges-turn-resume-live.js",
+    "check-722-fate-eye-all-judges-turn-resume.js",
+    // 723 消耗类技能归属守卫 / 四次元背包离战恢复
+    "test-723-consume-ownership-backpack-exit-live.js",
+    "check-723-consume-ownership-backpack-exit.js",
+    // 724 全库消耗类技能与饰品归属复查
+    "test-724-all-consume-skills-relics-ownership-live.js",
+    "check-724-all-consume-skills-relics-ownership.js",
+    // 725 全库转换类技能与饰品归属复查
+    "test-725-conversion-ownership-live.js",
+    "check-725-conversion-ownership.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",

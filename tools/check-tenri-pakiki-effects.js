@@ -167,7 +167,13 @@ const logs = [];
 Ctx.BattleLog = { add: (s, t) => logs.push(t) };
 Ctx.BattleLines = { skill: (s, u, n) => logs.push(`[台词]${u?.name}:${n}`) };
 Ctx.RelicSystem = { hasEquipped: () => false };
-Ctx.BattleCards = { putMany: () => {}, put: () => {}, syncStatusCards: () => {}, afterHandLost: () => {} };
+// 723：put 改为真实落堆 stub（此前空实现会让梦穴突袭归属修复后的牌凭空消失）。
+// 产品 put 走 CardOwnership.destination 归堆，夹具按 holder 落堆即可，口径同源。
+Ctx.BattleCards = { putMany: () => {},
+  put: (b, holder, card, pile = "discard") => {
+    const zone = holder?.pileStats || holder;
+    if (zone && pile) (zone[pile] ||= []).push(card);
+  }, syncStatusCards: () => {}, afterHandLost: () => {} };
 Ctx.BattlePileStats = { reshuffle: () => {} };
 Ctx.BattleStatusCardTriggers = { drawJudge: (state, unit) => {
   const card = unit.deck.pop() || { suit: "♠", name: "判定" };

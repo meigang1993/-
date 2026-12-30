@@ -7,7 +7,9 @@ window.BattleAIHelpers = (() => {
   const hpPct = (u) => u.hp / Math.max(1, u.maxHp || u.stats?.maxHp || 1);
   // 621：AI 判断「有没有牌 / 有几张牌」必须用真实手牌数；上限豁免牌同样是手牌。
   const visible = (u) => window.GuestCharacterSkills?.realHandCount?.(u) ?? (u.hand || []).filter(c => !c._pendingDraw).length;
-  const handLimit = (u) => window.NoaSideEffectSkills?.handLimit?.(u) ?? (u.stats?.handLimit || 5);
+  // 723：与 BattleRuntimeHelpers().handLimit 同源，计入【四次元背包】整场成长。
+  const handLimit = (u) => (window.NoaSideEffectSkills?.handLimit?.(u)
+    ?? (u.stats?.handLimit || 5)) + (u?.dargalisBackpackBonus || 0);
   const hasDodge = (u) => (u?.hand || []).some(c => c.name === "闪" && !c._pendingDraw);
   const hasKill = (u) => (u?.hand || []).some(c => isKill(c) && !c._pendingDraw);
   const singleKill = c => window.CardUtils.isSingleKillCard(c);

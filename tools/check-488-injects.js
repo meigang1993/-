@@ -6,7 +6,7 @@ const expected = {
 };
 const injects = {
   noDataTable: f => { f.data = f.data.replace('id: "demon_queen_thrall"', 'id: "demon_queen_thrall_x"'); },
-  noStats: f => { f.data = f.data.replace('hp: 400, attack: 62', 'hp: 401, attack: 62'); },
+  noStats: f => { f.data = f.data.replace('hp: 320, attack: 62', 'hp: 401, attack: 62'); },
   noText: f => { f.data = f.data.replace('非锁定技，当我方其他角色消耗淫气后', '当我方其他角色消耗淫气后'); },
   noAiLogic: f => { f.data = f.data.replace('女性角色存活时不会对男性发动此技能。', '总是发动。'); },
   noArt: f => { f.arts['thrall.10eb604d.webp'] = ''; },

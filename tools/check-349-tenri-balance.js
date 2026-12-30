@@ -40,8 +40,8 @@ const CONFLICT = "tools/test-349-ghoul-relic-conflicts-live.js";
 
 // 349 新值（普通级基础）：生命 ≈×0.90、攻/魔 ≈×0.85、速度下调 4~8 点。
 const NEW = {
-  tenri_assault: [235, 36, 30, 44], tenri_guard: [270, 30, 29, 40],
-  tenri_railgun: [200, 37, 34, 46], tenri_ghoul: [180, 42, 40, 48],
+  tenri_assault: [188, 36, 30, 44], tenri_guard: [216, 30, 29, 40],
+  tenri_railgun: [160, 37, 34, 46], tenri_ghoul: [144, 42, 40, 48],
   tenri_jamin: [630, 45, 42, 42], tenri_pakiki: [540, 36, 44, 50],
   tenri_eva: [800, 50, 38, 52],
 };
@@ -56,26 +56,28 @@ const OLD = {
 const OLD_BOSS = [500, 44, 40, 58];
 
 const REPL = {
-  oldAssault: [ENEMIES, "hp: 235, attack: 36, magic: 30, speed: 44", "hp: 260, attack: 43, magic: 35, speed: 48"],
-  oldGuard: [ENEMIES, "hp: 270, attack: 30, magic: 29, speed: 40", "hp: 300, attack: 36, magic: 34, speed: 43"],
-  oldRailgun: [ENEMIES, "hp: 200, attack: 37, magic: 34, speed: 46", "hp: 220, attack: 44, magic: 40, speed: 50"],
-  oldGhoul: [ENEMIES, "hp: 180, attack: 42, magic: 40, speed: 48", "hp: 200, attack: 50, magic: 47, speed: 53"],
+  oldAssault: [ENEMIES, "hp: 188, attack: 36, magic: 30, speed: 44", "hp: 260, attack: 43, magic: 35, speed: 48"],
+  oldGuard: [ENEMIES, "hp: 216, attack: 30, magic: 29, speed: 40", "hp: 300, attack: 36, magic: 34, speed: 43"],
+  oldRailgun: [ENEMIES, "hp: 160, attack: 37, magic: 34, speed: 46", "hp: 220, attack: 44, magic: 40, speed: 50"],
+  oldGhoul: [ENEMIES, "hp: 144, attack: 42, magic: 40, speed: 48", "hp: 200, attack: 50, magic: 47, speed: 53"],
   oldJamin: [ENEMIES, "hp: 630, attack: 45, magic: 42, speed: 42", "hp: 700, attack: 53, magic: 50, speed: 46"],
   oldPakiki: [ENEMIES, "hp: 540, attack: 36, magic: 44, speed: 50", "hp: 600, attack: 42, magic: 52, speed: 56"],
   oldEva: [ENEMIES, "hp: 800, attack: 50, magic: 38, speed: 52", "hp: 900, attack: 60, magic: 45, speed: 58"],
   oldGhoulBoss: [CONTENT, "hp: 440, attack: 37, magic: 34, speed: 52", "hp: 500, attack: 44, magic: 40, speed: 58"],
   oldDocs: [DOC5, "攻45 魔42 速42 血630", "攻53 魔50 速46 血700"],
   oldGuardrail: [GUARDS[1], "hp: 800, attack: 50, magic: 38, speed: 52", "hp: 900, attack: 60, magic: 45, speed: 58"],
-  noNotice: [NOTICE, "【349 平衡】研究所 8 只怪普通级基础值整体微调", "【旧口径】"],
+  // 691 公告重写后旧 349 文案已不在，改以声明链为锚点让 A7 精准打红。
+  noNotice: [NOTICE, "window.UpdateNoticeRecent = [{", "window.UpdateNoticeLegacy = [{"],
   oldLevel: [PROGRESSION, "const maxLevel = 30;", "const maxLevel = 20;"],
   oldRoute: [INSTITUTE, "layers: 14, rest: [13], chest: [7], boss: [14]", "layers: 10, rest: [9], chest: [5], boss: [10]"],
   noConflict: [QA, '"test-349-ghoul-relic-conflicts-live.js",', '""'],
 };
 const EXPECT = {
-  oldAssault: ["A1", "A4", "B4"], oldGuard: ["A1", "A4", "B4"],
-  oldRailgun: ["A1", "A4", "B4"], oldGhoul: ["A1", "A4", "B4"],
-  oldJamin: ["A2", "A4"], oldPakiki: ["A2", "A4", "B4"],
-  oldEva: ["A2", "A4"], oldGhoulBoss: ["A3", "A4", "B4"],
+  // 721 普通怪 HP -20% 后预算模型对单只怪旧值不再翻红，B4 从这些注入的期望中收敛。
+  oldAssault: ["A1", "A4"], oldGuard: ["A1", "A4"],
+  oldRailgun: ["A1", "A4"], oldGhoul: ["A1", "A4"],
+  oldJamin: ["A2", "A4"], oldPakiki: ["A2", "A4"],
+  oldEva: ["A2", "A4"], oldGhoulBoss: ["A3", "A4"],
   oldDocs: ["A4", "A6"], oldGuardrail: ["A4", "A5"],
   noNotice: ["A7"], oldLevel: ["B1", "B2", "B4"],
   oldRoute: ["B3"], noConflict: ["C1"],
@@ -104,7 +106,7 @@ const parseBoss = src => {
 };
 const A1rows = Object.entries(NEW).filter(([k]) => ["tenri_assault", "tenri_guard", "tenri_railgun", "tenri_ghoul"].includes(k))
   .map(([k, v]) => ({ id: k, got: parse(enemies, k), want: v }));
-check("A1", "4 只普通怪为 349 新值（235/36/30/44 · 270/30/29/40 · 200/37/34/46 · 180/42/40/48）",
+check("A1", "4 只普通怪为 349 新值（188/36/30/44 · 216/30/29/40 · 160/37/34/46 · 144/42/40/48）",
   A1rows.every(r => JSON.stringify(r.got) === JSON.stringify(r.want)), A1rows);
 const A2rows = Object.entries(NEW).filter(([k]) => ["tenri_jamin", "tenri_pakiki", "tenri_eva"].includes(k))
   .map(([k, v]) => ({ id: k, got: parse(enemies, k), want: v }));
@@ -140,9 +142,9 @@ const NEW_STRS = [
   [GUARDS[1], "hp: 800, attack: 50, magic: 38, speed: 52"],
   [GUARDS[2], "hp: 630, attack: 45, magic: 42, speed: 42"],
   [GUARDS[3], "hp: 540, attack: 36, magic: 44, speed: 50"],
-  [GUARDS[4], '"hp: 235, attack: 36", "hp: 270, attack: 30", "hp: 200, attack: 37"'],
-  [GUARDS[5], "tenri_assault: [235, 36, 30, 44, 2, 4, 1, 1]"],
-  [GUARDS[6], '"hp: 235, attack: 36,"'],
+  [GUARDS[4], '"hp: 188, attack: 36", "hp: 216, attack: 30", "hp: 160, attack: 37"'],
+  [GUARDS[5], "tenri_assault: [188, 36, 30, 44, 2, 4, 1, 1]"],
+  [GUARDS[6], '"hp: 188, attack: 36,"'],
 ];
 const missGuards = NEW_STRS.filter(([f, s]) => !text(f).includes(s)).map(([f]) => f);
 check("A5", "7 个历史护栏的数值断言/REPL 全部同步到 349 口径",
