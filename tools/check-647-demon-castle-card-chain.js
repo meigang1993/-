@@ -75,7 +75,7 @@ ck("D1 三张新牌都有评分分支且无收益给 0 分",
   && has(f.tactics, "return Math.max(100, best + 1);"));
 ck("D2 三张新牌目标层各自有合法目标，不退化到敌方",
   has(f.tactics, "if (card.mermaidHolyWater) return purifyTarget(team) || actor;")
-  && has(f.tactics, "if (card.mermaidFlesh || card.ancientMemory) return actor;")
+  && has(f.tactics, "if (card.mermaidFlesh || card.ancientMemory || card.ghoulAphrodisiac) return actor;")
   && has(f.tactics, "const purifyTarget = (team)"));
 ck("D3 damageTactic 收敛到 guy-common，专属 AI 与通用评分同源",
   has(f.guyCommon, "const damageTactic = c => !!c && c.type === \"tactic\" && !c.ancientMemory")
@@ -84,7 +84,7 @@ ck("D3 damageTactic 收敛到 guy-common，专属 AI 与通用评分同源",
 ck("D4 覆盖审计装配清单补齐 633/642 数据源与 guy-common / registry",
   ["data-demon-castle-kasim-cards.js", "data-demon-castle-guy-cards.js",
     "demon-castle-guy-common.js", "tenri-content-registry.js"].every(x => has(f.coverage, `"${x}"`))
-  && has(f.coverage, "S10") && has(f.coverage, "audit.rows.length === 66"));
+  && has(f.coverage, "S10") && has(f.coverage, "audit.rows.length === 72"));
 
 // REVERT 期望：撤掉任一评分分支 / 装配清单都会打红对应组
 const EXPECT = { noMermaidFlesh: ["D"], noMermaidHolyWater: ["D"], noAncientMemory: ["D"], noCoverageRegistries: ["D"] };

@@ -110,7 +110,16 @@ function chooseCatherineReceiver(uid) {
 function chooseMieryulaSlashCard(name) {
   if (!state.battle?.mieryulaBloodthirstPicker
     || state.battle.mieryulaBloodthirstPicker.cardName) return;
-  if (window.MieryulaSkills?.chooseBloodthirstCard?.(state, name)) render();
+  if (!window.MieryulaSkills?.chooseBloodthirstCard?.(state, name)) return;
+  // 728：群体/无目标虚拟牌在选牌名这一步就直接打出（不再点敌方角色），
+  // 与「点敌人」收口路径同口径补战斗结束判定与存档，避免最后一击后不结算。
+  if (!state.battle?.mieryulaBloodthirstPicker) {
+    BattleSystem.checkEnd(state);
+    render();
+    setTimeout(() => persist({ battleOperation: true }), 0);
+    return;
+  }
+  render();
 }
 function chooseMieryulaSkip() {
   if (!state.battle?.mieryulaBloodthirstPicker) return;

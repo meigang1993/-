@@ -77,9 +77,11 @@ ck('C1 catalog 登记 659 两项（1 check + 1 live）',
 // 轮次无关动态一致性（651/631 同款）：每轮 catalog 登记后计数自然抬升，锚点同源即通过。
 ck('C2 475 计数与 catalog 实际登记同源且不低于 661 基线 981 / lives 742',
   (() => { const C = require('./qa-test-catalog.js');
-    const m = f.audit475.match(/C\.tests\.length === (\d+)/), l = f.audit475.match(/lives\.length === (\d+)/);
-    return m && l && Number(m[1]) === C.tests.length && Number(m[1]) >= 981
-      && Number(l[1]) >= 742 && has(f.audit475, '659 普通怪生命退回'); })());
+    const m = f.audit475.match(/C\.tests\.length >= (\d+)/),
+      l = f.audit475.match(/lives\.length === C\.tests\.filter/);
+    return m && l && Number(m[1]) >= 981 && C.tests.length >= Number(m[1])
+      && has(f.audit475, 'C.tests.length === groupFiles.size')
+      && has(f.audit475, '659 普通怪生命退回'); })());
 // 664：删除过期时点快照断言 C3（公告/计数/版本戳旧轮次口径，654 后已失效）
 const htmlVer = (f.html.match(/20260915-(\d+)/) || [])[1] || '';
 const pkgVer = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || '';

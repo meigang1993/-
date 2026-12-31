@@ -26,7 +26,9 @@ window.BattlePreparePrompts = (api) => {
     // 提前返回；登记续跑闭包，等改判 / 不发动解除挂起后由拦截层统一驱动，
     // 否则回合停在 phase 3（咬杀已结算却不再推进弃牌 / 结束阶段）。
     if (state.battle?.fateEyePrompt) {
-      state.battle._fateEyePrepareResume = () => resumePrepare(state, unit, onStep, current);
+      // 728：标记这条 resume 是命运邪眼收口链，敌方单位需在此补驱 AI 出牌
+      // （正常路径由 advanceToInput 循环负责，不能重复驱动）。
+      state.battle._fateEyePrepareResume = () => resumePrepare(state, unit, onStep, current, true);
       return true;
     }
     return resumePrepare(state, unit, onStep, current);

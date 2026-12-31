@@ -23,6 +23,12 @@ loadRuntime();
   // 338/347 研究所：第 5 个正式副本 + 第二位领主，赏金路径必须一起对比
   "data-tenri-institute-enemies.js", "data-tenri-institute.js",
   "data-tenri-ghoul-content.js",
+  // 729：魔王城（第 6 个正式副本）数据源此前漏在夹具装配清单外，
+  // data-world.js 在 loadRuntime 里先展开 enemies（当时全局尚未装配），
+  // 故按 data-world.js:133 同口径手动重建 demon_castle 池 + 各固定组合 Group。
+  "data-demon-castle-enemies.js", "data-demon-castle-elite.js", "data-demon-castle-boss.js",
+  "data-demon-castle-besta.js", "data-demon-castle-mavica.js",
+  "data-demon-castle-kasim.js", "data-demon-castle-guy.js",
 ].forEach(f => vm.runInThisContext(fs.readFileSync(`./src/original/${f}`, "utf8"), { filename: f }));
 
 for (const m of (window.GameDataFutureDungeons || [])) {
@@ -36,6 +42,8 @@ if (window.GameDataTenriInstitute?.mission && !GameData.missions.some(x => x.id 
   GameData.missions.push(window.GameDataTenriInstitute.mission);
 }
 GameData.enemies.tenri_institute = window.GameDataTenriInstituteEnemies || [];
+GameData.enemies.demon_castle = (window.GameDataDemonCastleEnemies || [])
+  .concat(window.GameDataDemonCastleElite || [], window.GameDataDemonCastleBoss || []);
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = "") => {

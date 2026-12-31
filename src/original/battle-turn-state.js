@@ -108,6 +108,22 @@ window.BattleTurnState = (() => {
       delete unit.skipPlayReason;
     }
     if (unit) { if (counted) unit.actionCount = (unit.actionCount || 0) + 1; if (unit.ai === "shark_captain_mordio" && unit.rageExpireTurn != null && (unit.actionCount || 0) >= unit.rageExpireTurn) { unit.intentMaxBonus = 0; unit.rageExpireTurn = null; } else if (unit.ai !== "shark_captain_mordio") unit.intentMaxBonus = unit.opheliaIntentBonus || 0; unit.intent = 0; unit.tempMagic = 0; unit.tempAttack = 0; unit.extractMagicAttack = false; unit.skipDrawPhase = false; unit.drawLockedThisTurn = false; delete unit.usedTakeFood; }
+    // 730：677 三角色「本回合」态在【回合结束】就清，不再拖到该角色下个回合开始。
+    // 此前只在 resetBeginTurn（仅作用于新的行动单位）清零：虚龙剑回合结束后，
+    // 其它角色的回合里 S 身上仍留着 virtualDragonChainName（虚龙连斩免淫气）
+    // 与 raptorPrincessActive（迅猛龙姬不可响应）。实测：装备【螺旋桨】的虚龙剑
+    // 在别人回合受击摸牌「视为使用虚拟杀」时，noResponse 把这张杀置成
+    // ignoreResponse，目标连【闪】都打不出 —— 上回合的迅猛龙姬越回合生效。
+    // cleanupTurn 是时停 / 翻面 / 阵亡 / 结束阶段正常收口共用的唯一收口点，
+    // 挂起（endPhase.run 返回 false）不会走到这里，回合内的效果照常保留。
+    if (unit?.ref === "virtual_dragon_sword" || unit?.id === "virtual_dragon_sword") {
+      unit.virtualDragonChainName = null; unit.virtualDragonChainTurn = null;
+      unit.virtualDragonSlashDamage = 0; unit.raptorPrincessActive = false;
+      delete unit.raptorPrincessRound; delete unit.raptorPrincessTurn;
+    }
+    // 687【异次元搬运】出牌阶段限一次标记同批清：额外回合是新的出牌阶段，
+    // 与 resetBeginTurn 的回合开始清零同口径，不留跨回合残留。
+    if (unit?.ref === "dargalis" || unit?.id === "dargalis") unit.usedDargalisCarry = false;
     window.BattleCardAnimationEvents?.queueTurnTrailExit?.(b, units);
     b.thinkingUid = null; b.millerSlot = null; b.played = []; b.shownPlayed = []; delete b.endPhaseStep; delete b.endPhaseUnitUid; delete b._fateEyeAdvanceResume; delete b._fateEyeJudgeDeferred; delete b._fateEyeNextJudge; b.mimicLinks = (b.mimicLinks || []).filter(x => units.some(u => u.uid === x.ownerUid && u.hp > 0)); b.turn += 1; b.combo = 0;
   }

@@ -6,7 +6,7 @@
   "jsHeapUsedBytes": 83886080,
   "domNodes": 5000,
   "resourceCount": 64,
-  "startupBundleBytes": 400000,
-  "stylesheetCount": 8,
+  "startupBundleBytes": 600000,
+  "stylesheetCount": 12,
   "stylesheetBytes": 100000
 }

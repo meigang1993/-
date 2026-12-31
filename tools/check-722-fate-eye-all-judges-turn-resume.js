@@ -22,7 +22,7 @@ const INJECTS = {
   noPhaseResume: f => { f["battle-turn-start.js"] = f["battle-turn-start.js"].replace(
     "battle._fateEyePhaseResume = drawPhase.pause(state, unit, repeated);", "void 0;"); },
   noPrepareResume: f => { f["battle-prepare-prompts.js"] = f["battle-prepare-prompts.js"].replace(
-    "state.battle._fateEyePrepareResume = () => resumePrepare(state, unit, onStep, current);", "void 0;"); },
+    "state.battle._fateEyePrepareResume = () => resumePrepare(state, unit, onStep, current, true);", "void 0;"); },
   noFlushPhase: f => { f["emil-fate-eye-intercept.js"] = f["emil-fate-eye-intercept.js"].replace(
     "flushPhaseResume(state);", "void 0;"); },
   noTurnResume: f => { f["battle-turn-input.js"] = f["battle-turn-input.js"].replace(
@@ -58,7 +58,7 @@ check("A1 722 实机：5 状态牌×4 花色×双路径 40 例 + 18 技能名×�
   && has(live, '["改判", "不发动"]'));
 check("A2 产品续跑链：709 两闭包 + 710 turnResume + flushPhaseResume 消费 + 711/717/720 闭包齐全",
   has(F["battle-turn-start.js"], "battle._fateEyePhaseResume = drawPhase.pause(state, unit, repeated);")
-  && has(F["battle-prepare-prompts.js"], "state.battle._fateEyePrepareResume = () => resumePrepare(state, unit, onStep, current);")
+  && has(F["battle-prepare-prompts.js"], "state.battle._fateEyePrepareResume = () => resumePrepare(state, unit, onStep, current, true);")
   && has(F["battle-turn-input.js"], "state.battle._fateEyeTurnResume = () => {")
   && has(F["emil-fate-eye-intercept.js"], "flushPhaseResume(state);")
   && has(F["emil-fate-eye-resume.js"], "const r = b._fateEyePhaseResume;")

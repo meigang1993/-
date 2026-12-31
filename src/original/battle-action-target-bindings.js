@@ -42,11 +42,18 @@ window.BattleActionTargetBindings = (() => {
         window.BattleTargetLinePicker?.aim?.(actionState, targetUid);
         if (queued) {
           const [key, prompt] = queued;
+          // 728【渴血杀戮 / 解答迷惑点目标卡死】：挂起态锁界面时动画队列里
+          // 常留着上一技能伤害的 float 事件，drain 被 locked 阻断，
+          // BattleEffects.whenIdle() 永不 resolve —— 原 runWhenIdle 会一直挂着，
+          // 点了角色毫无反应（牌名选了却选不了目标 / 全体牌发动不了）。
+          // 这里只跳过动画链空闲等待，排队互斥、换局 generation 与
+          // isCurrent 守卫照旧保留，避免放松其它挂起态的时序语义。
           BattleActionGuard.runWhenIdle(
             "目标选择处理失败",
             () => selectBattleTarget(targetUid),
             {
               control: target,
+              skipBattleEffectsIdle: true,
               isCurrent: () => window.state === actionState
                 && actionState.battle === battle && battle[key] === prompt,
             },

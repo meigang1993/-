@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "capturedAt": "2026-08-17",
+  "capturedAt": "2026-12-31",
   "platform": "debian12-x64",
-  "playwrightChromium": "149.0.7827.55",
+  "playwrightChromium": "142.0.7444.175",
   "installCommand": "npm run playwright:install:deps",
   "packages": {
     "fonts-freefont-ttf": "20120503-10",
@@ -39,6 +39,6 @@
     "xvfb": "2:21.1.7-3+deb12u13"
   },
   "criticalLibraries": {
-    "/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0": "/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0.7400.6"
+    "/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0": "/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0.7200.4"
   }
 }

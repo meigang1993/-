@@ -85,6 +85,16 @@ window.EmilFateEyeResume = ({ C }) => {
       droveAdvance = true;
       adv();
     } else if (adv && (dedicated || b.phase >= 4)) delete b._fateEyeAdvanceResume;
+    // 727【齐攻 × 鬼斩】：群尸齐攻的虚拟杀在判定挂起期整批登记为
+    // ghoulSwarmResume（385 口径），而出牌阶段挂起的命运收口不走
+    // resumeInterruptedActions，该链无人驱动 → 扩散虚拟杀全丢且残留。
+    // 在所有闭包与补跑队列之后驱动一次；补跑若再次挂起，剩余队友由
+    // resumeGhoulSwarm 重新登记，交下一次收口形成逐段闭环。
+    const swarm = b.ghoulSwarmResume;
+    if (swarm && !b[d.EYE_PROMPT] && !b.locked) {
+      window.TenriGhoulSkills?.resumeGhoulSwarm?.(state);
+      if (b[d.EYE_PROMPT] || b.locked) return true;
+    }
     // 717：判定弹窗若还停在「命运邪眼已确认」软清理态且动画链已无判定事件，
     // 这里兜底撤掉，避免异常路径留下常驻弹窗（正常路径由判定动画接管并清掉）。
     if (b.judgement?.fateEyeSettled && !b[d.EYE_PROMPT]

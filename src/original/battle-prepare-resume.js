@@ -3,7 +3,7 @@
 // battle._fateEyePrepareResume，由拦截层 flushPhaseResume 在解除挂起后驱动。
 // 只搬执行块、逐字保留语义；装配顺序登记在 publish-bundles.json。
 window.BattlePrepareResume = ({ waitEffects, record, finishTurn, advanceToInput }) => {
-  async function resumePrepare(state, unit, onStep, current = () => true) {
+  async function resumePrepare(state, unit, onStep, current = () => true, afterFateEye = false) {
     const battleAtStart = state.battle;
     if (battleAtStart) delete battleAtStart._fateEyePrepareResume;
     if (onStep) onStep();
@@ -28,6 +28,13 @@ window.BattlePrepareResume = ({ waitEffects, record, finishTurn, advanceToInput 
     window.RuinsEnemySkills?.landmineRps?.playPhaseStart?.(state, unit);
     record(state, `${unit.name} 可以出牌。`);
     if (onStep) onStep();
+    // 728【所有状态牌 × 命运邪眼改判/不发动：敌方单位卡住不动】：
+    // 本函数把 phase 推到 4 就返回，正常路径由 advanceToInput 循环接着调
+    // runEnemyPlayPhase；但命运收口时那个循环已在挂起瞬间 return，敌方单位
+    // 只留下「可以出牌」日志却永远不出牌、turn 不推进。仅收口链补驱一次，
+    // thinkingUid / actingBattles 由 runEnemyPlayPhase 内部继续守卫去重。
+    if (afterFateEye && unit.side === "enemy" && !battleAtStart.thinkingUid)
+      window.BattleSystem?.resumeEnemyPlayAfterFateEye?.(state, onStep);
     return true;
   }
   return { resumePrepare };

@@ -24,10 +24,11 @@ const INJECT = {
     ['      romanNurseryUnlock: state => window.RomanUnlockEvents?.romanUnlock?.(state) || "",\n', ''],
     ['"tenriInstituteUnlock", "romanNurseryUnlock", "muzanGhoulUnlock",', '"tenriInstituteUnlock", "muzanGhoulUnlock",']] },
   noArt: { "src/original/data-roman.js": [['roman-slaughter.dbb6e90f.webp', 'roman-slaughter.MISSING.webp']] },
-  noNotice: { "src/original/update-notice-recent.js": [['【400 罗曼】', '【400 描述】']] },
+  noNotice: { "src/original/update-notice-recent.js": [[
+    '  title: "2026年12月27日 · 今日更新",', '']] },
   noCatalog: { "tools/qa-test-catalog.js": [['  "check-400-roman.js",\n', '']] },
   noBond: { "src/original/data.js": [['    roman: "首次击败夏娃重刃后触发剧情，消耗精华宝珠 ×120",\n', '']] },
-  noRageHandSharing: { "src/original/ui-battle-scene.js": [[' || !!battle.romanRagePicker;', ';']] },
+  noRageHandSharing: { "src/original/ui-battle-scene.js": [[' || !!battle.romanRagePicker', '']] },
   noSlaughterReuse: { "src/original/angelica-luka-skills.js": [[' || hasSkill(actor, "嗜血杀戮")', '']] },
   noCardCleanup: { "src/original/battle-card-cleanup.js": [['  delete card._romanBloodDrink;\n', '']] },
   noFeatsAssembly: { "src/original/butler-manual-progress.js": [[
@@ -36,9 +37,9 @@ const INJECT = {
     'return { DIFFS, KINDS, feats, valid, key, has, record, legacy, doneDiffs };',
     'return { DIFFS, KINDS, valid, key, legacy, doneDiffs };']] },
   noCodexMother: { "src/original/succubus-codex.js": [['roman: "普雷希"', 'roman: ""']] },
-  noButler35: { "src/original/butler-manual-progress.js": [['（当前 38）', '（当前 37）']] },
+  noButler35: { "src/original/butler-manual-progress.js": [['（当前 41）', '（当前 37）']] },
   noFixture35: { "tools/test-butler-manual-hero-locked-live.js": [[
-    'const EXPECT_TOTAL = 38;', 'const EXPECT_TOTAL = 37;']] },
+    'let EXPECT_TOTAL = 0;', 'let EXPECT_TOTAL = 38;']] },
   noRomanBind: { "src/original/app-hall-bindings.js": [[
     '    // 400：罗曼剧情结尾按钮。漏绑时对话能渲染、按钮能点但无响应，\n'
     + '    // romanNurseryUnlocked 永远不写 → 孕育殿堂永不开放兑换（400 复查补）。\n'
@@ -93,11 +94,6 @@ const INJECT = {
     + '      log(state, `${unit.name} 被时停，无法发动血之狂暴。`);\n'
     + '      return true;\n'
     + '    }\n', '']] },
-  noNoticeNewDate: { "src/original/update-notice-recent.js": [[
-    'title: "2026年12月11日 · 今日更新"', 'title: "2026年11月23日 · 今日更新"']],
-    "src/original/update-notice.js": [[
-      'iso: "2026-12-11", label: "2026年12月11日", badge: "2026.12.11"',
-      'iso: "2026-12-03", label: "2026年12月3日", badge: "2026.12.03"']] },
   noBgmPrimed: { "src/original/bgm.js": [[
     '    primedBattle = key;\n', '']] },
   noBgmKeyFor: { "src/original/bgm.js": [[
@@ -107,10 +103,6 @@ const INJECT = {
     + '    }\n', '']] },
   noBgmClear: { "src/original/bgm.js": [[
     '    if (state?.view && state.view !== "battleLoading") primedBattle = "";\n', '']] },
-  noBgmNotice: { "src/original/update-notice-recent.js": [[
-    '400 复查六', '400 描述']] },
-  noBgmCatalog: { "tools/qa-test-catalog.js": [[
-    '  "test-400-roman-bgm-live.js",\n', '']] },
   noDeletedArtReceipt: { ".ohmyagent/AGENTS.md": [[
     'tools/deleted-arts-400.json', 'tools/deleted-arts-MISSING.json']] },
   noGameArtsPath: { "src/original/data-roman.js": [[
@@ -124,8 +116,6 @@ const INJECT = {
     '      const share = window.HoshinoKaiichiShare?.(deps); share?.activateShare?.(state);\n']] },
   noResumeHook: { "src/original/battle-manual-continuation-resume.js": [[
     '        window.RuinsWithererSkills?.resumeHundredEyes?.(state);\n', '']] },
-  noNotice400_7: { "src/original/update-notice-recent.js": [[
-    '【400 复查七】', '【400 描述】']] },
   noBgmR4: { "tools/test-400-roman-bgm-live.js": [[
     'R4-1 真实副本', 'R4-1 普通']] },
   noDeletedArtBlobMap: { "tools/deleted-arts-400.json": [[
@@ -145,15 +135,9 @@ const INJECT = {
     '"VP8L"', '"VP8 "']] },
   noInstituteArtRef: { "src/original/data-tenri-institute-enemies.js": [[
     'assault-guard.af228605.webp', 'assault-guard.d3589992.png']] },
-  no401Notice: { "src/original/update-notice-recent.js": [[
-    '【401】', '【401 描述】']] },
-  no401Catalog: { "tools/qa-test-catalog.js": [[
-    '  "test-401-queen-decree-extra-turn-skills-live.js",\n', '']] },
   noRomanDraw11: { "src/original/data-roman.js": [[
     'handLimit: 4, drawPerTurn: 1, initialDraw: 1',
     'handLimit: 4, drawPerTurn: 3, initialDraw: 2']] },
-  noRomanDrawNotice: { "src/original/update-notice-recent.js": [[
-    '【401 罗曼摸牌】', '【401 描述】']] },
   noRomanDrawCatalog: { "tools/qa-test-catalog.js": [[
     '  "test-401-roman-draw-live.js",\n', '']] },
   // N5 是运行时判据，注入护栏自身源码无效；改注入预算白名单的 SHA，
@@ -184,8 +168,6 @@ const INJECT = {
     '{ showDiscard: true }', '{ showDiscard: false }']] },
   no402Ui: { "src/original/ui-hand-controls.js": [[
     'st?.disabled ? "disabled" : ""', '""']] },
-  no402Notice: { "src/original/update-notice-recent.js": [[
-    '【402 血之狂暴重做】', '【402 描述】']] },
   no402Docs03: { "docs/03-角色与角色技能.txt": [[
     '非锁定技，出牌阶段开始时，若你的生命值为满', '出牌阶段开始时，若你的生命值为满']] },
   no402Settings: { "docs/original/game-settings.md": [[
@@ -254,7 +236,7 @@ check("A1", "4 张罗曼立绘落盘且路径与数据表一致",
   ARTS.every(a => data.includes(a) && exists("publish/" + a.replace("./", ""))),
   ARTS.filter(a => !exists("publish/" + a.replace("./", ""))));
 check("A2", "0 级属性 / 摸牌加成值 / 120 宝珠 / 解锁标记",
-  /attack: 5, magic: 1, speed: 4, maxHp: 75, bloodlust: 1/.test(data)
+  /attack: 7, magic: 1, speed: 4, maxHp: 75, bloodlust: 1/.test(data)
   && /handLimit: 4, drawPerTurn: 1, initialDraw: 1/.test(data)
   && /unlockCost: 120, unlockFlag: "romanNurseryUnlocked"/.test(data));
 check("A3", "三技能图标与三国杀式标签：⚔️ 血之狂暴（402 白名单「非锁定技，」）/ ⭐ 锁定技 / 💰 觉醒技",
@@ -282,7 +264,7 @@ check("B2", "角色池 / 皮肤 / runtime globals / 解锁提示同步",
   && has("src/original/runtime-globals.js", '"RomanUnlockEvents"')
   && has("src/original/data.js", 'roman: "首次击败夏娃重刃后触发剧情'));
 check("B3", "出牌阶段 4 条旁路都挂 playPhaseStart",
-  ["battle-turn-input.js", "battle-prepare-prompts.js", "battle-share-flow.js",
+  ["battle-turn-input.js", "battle-prepare-resume.js", "battle-share-flow.js",
    "battle-manual-continuation.js"].every(f => has("src/original/" + f,
     "window.RomanSkills?.playPhaseStart?.(state, unit);")));
 check("B4", "指定目标 / 伤害翻倍 / 不可响应 / 击杀觉醒 / 回合清理钩子齐备",
@@ -316,7 +298,7 @@ check("B10", "嗜血杀戮按技能本体判定（罗曼觉醒后复用生效，
 check("B11", "饮欲而战牌标记随 clearPlayFlags 收尾清除（防重洗残留）",
   has("src/original/battle-card-cleanup.js", "delete card._romanBloodDrink"));
 check("B9", "血之狂暴挂起时 handSharing 放行底部提示条按钮（battle-locked 不拦截）",
-  has("src/original/ui-battle-scene.js", "|| !!battle.romanRagePicker;"));
+  has("src/original/ui-battle-scene.js", "|| !!battle.romanRagePicker"));
 check("B8", "羁绊任务 / 管家手册自动池（角色进 GameData.characters 即纳入）",
   has("src/original/bounty-task-generator.js", "state.chars")
   && has("src/original/butler-manual-progress.js", "GameData?.characters")
@@ -1061,26 +1043,22 @@ if (!REVERT) {
     noRomanFlowCleanup: ["H5"], noRomanKillEdge: ["H4"],
     noBCCleanup: ["H7"],
     noRomanAwakenStop: ["I1"], noRomanBattleStartStop: ["I1"],
-    noRomanChooseRageStop: ["I2"], noNoticeNewDate: ["I3", "I4"],
-    noBgmPrimed: ["J1"], noBgmKeyFor: ["J2"], noBgmClear: ["J3"],
-    noBgmNotice: ["J5", "J6"], noBgmCatalog: ["J5"],
+    noRomanChooseRageStop: ["I2"], noBgmPrimed: ["J1"], noBgmKeyFor: ["J2"], noBgmClear: ["J3"],
     noDeletedArtReceipt: ["K3"], noGameArtsPath: ["A1", "K1", "K2"],
     noHundredEyesResume: ["L1"], noVirtualKillLockedGuard: ["L2"],
     noDeferSchedule: ["L3"], noResumeHook: ["L4"],
-    noNotice400_7: ["L5"], noBgmR4: ["L6"],
+    noBgmR4: ["L6"],
     noDeletedArtBlobMap: ["K4"], noDeletedArtsPath: ["K4"],
     noAssetManifestClean: ["K5"], noResourceCheckerClean: ["K5"],
     noReplacedArtSha: ["M1"], noReplacedArtPixel: ["M2", "N5"],
     noReplacedArtChunk: ["M2", "N5"], noInstituteArtRef: ["M3", "M4"],
-    no401Notice: ["M6"], no401Catalog: ["M6"],
-    noRomanDraw11: ["A2", "N1"], noRomanDrawNotice: ["N3"],
+    noRomanDraw11: ["A2", "N1"],
     noRomanDrawCatalog: ["N4"], noLosslessPixelGuard: ["N5"],
     noSaveCharsRemap: ["O1"], noCompactCharacter: ["O2"],
     noCheckpointRestore: ["O3"], noSaveMigrationCatalog: ["O5"],
     no402DataDesc: ["P1"], no402Rule: ["A4", "C1", "C3", "C4", "P1"],
     no402FullGate: ["C1", "C6", "P2"], no402Recheck: ["C6", "P2"],
-    no402DiscardChain: ["P2"], no402Ui: ["P3"], no402Notice: ["P4"],
-    no402Docs03: ["P5"], no402Settings: ["P6"], no402Agents: ["P7"],
+    no402DiscardChain: ["P2"], no402Ui: ["P3"], no402Docs03: ["P5"], no402Settings: ["P6"], no402Agents: ["P7"],
     no402Diary: ["P7"], no402Catalog: ["P8"], no402Style399: ["P9"],
     no402Legacy: ["P10"],
     no402SplitBundle: ["P11"], no402SplitGuard: ["P12"],

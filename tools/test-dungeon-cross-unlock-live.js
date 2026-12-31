@@ -148,13 +148,18 @@ const resumeAfterReload = async page => {
         bytes: (raw || "").length,
         savedFeats: (saved.butlerFeats || []).length,
         savedTable: saved.dungeonUnlocks || {},
+        missions: (window.GameData?.missions || []).filter(m => m?.kind === "dungeon").map(m => m.id),
         loadedFeats: (loaded?.butlerFeats || []).length,
         machine: list("machine_factory"), underwater: list("underwater_train"),
         orc: list("orc_dungeon"), ruins: list("ruins_sand_city"),
       };
     });
     T("E0 存档落盘且含通关记录", round.bytes > 0 && round.savedFeats >= 4, round);
-    T("E1 难度表按副本分别落盘", Object.keys(round.savedTable).length === 4, round.savedTable);
+    // 727：副本池由 4 扩到 6（新增 tenri_institute / demon_castle），
+    // 分母按 GameData.missions 动态同源，避免历史夹具把新增副本误判为外溢。
+    T("E1 难度表按副本分别落盘", Object.keys(round.savedTable).length === round.missions.length
+      && round.missions.every(id => Array.isArray(round.savedTable[id])),
+      round.savedTable);
     T("E2 读回后机械工厂保持多档", round.machine.length >= 2, round.machine);
     T("E3 读回后水下列车 2 档", round.underwater.join() === "normal,adventure", round.underwater);
     T("E4 读回后兽人/废墟未外溢", round.orc.join() === "normal" && round.ruins.join() === "normal",

@@ -23,6 +23,18 @@ const standalone = Object.freeze([
 const timeouts = Object.freeze({
   // 46 例独立战斗 + 动画收口，单轮远超默认 180s
   "test-726-fate-eye-all-judge-skills-no-hang-live.js": 300,
+  // 三段真实链 + 6 例命运双路径 + 24 次解锁矩阵
+  "test-727-trap-flight-cross-unlock-swarm-slash-live.js": 300,
+  // 50 张虚拟牌同源矩阵 + 14 例 DOM 链 + 10 例敌方状态牌命运双路径回合推进
+  "test-728-virtual-card-pickers-and-enemy-status-fate-eye-live.js": 300,
+  // 92 例独立战斗：18 判定技能 + 5 状态牌 × 敌我 × 双路径
+  "test-728-full-fate-eye-matrix-both-sides-live.js": 900,
+  // 66 例敌方侧消耗入口 + 32 例交牌后消耗/转换
+  "test-729-cross-consume-transfer-ownership-live.js": 300,
+  // 730 真实回合链 + 搬运连点/跨回合
+  "test-730-virtual-dragon-turn-clear-and-carry-once-live.js": 600,
+  // 731 火力压制 8 链 + 虚龙三技能效果
+  "test-731-suppression-and-virtual-dragon-skills-live.js": 300,
   "test-multihit-vs-counter-live.js": 300,
   "test-crazy-bayonet-multihit-live.js": 300,
   "test-phantom-sword-dance-live.js": 240,
@@ -956,6 +968,22 @@ const groups = Object.freeze({
     "check-725-conversion-ownership.js",
     // 726 全量判定类技能/状态牌 × 改判或不发动 × 无卡住推进 + 判定弹窗动画时序
     "test-726-fate-eye-all-judge-skills-no-hang-live.js",
+    // 727 触手陷阱原牌飞牌 / 全副本难度独立 / 齐攻×鬼斩命运双路径
+    "test-727-trap-flight-cross-unlock-swarm-slash-live.js",
+    "check-727-trap-flight-cross-unlock-swarm-slash.js",
+    // 728 渴血杀戮/解答迷惑全量虚拟牌接入原牌效果 + 敌方状态牌命运双路径推进
+    "test-728-virtual-card-pickers-and-enemy-status-fate-eye-live.js",
+    // 728 命运改判/不发动全矩阵：敌我双方 × 判定类技能与状态牌
+    "test-728-full-fate-eye-matrix-both-sides-live.js",
+    // 729 敌我互相消耗 / 交牌后消耗转换归属复查
+    "test-729-cross-consume-transfer-ownership-live.js",
+    "check-729-cross-consume-transfer-ownership.js",
+    // 730 虚龙三技能回合结束清场 / 异次元搬运限一次
+    "test-730-virtual-dragon-turn-clear-and-carry-once-live.js",
+    "check-730-virtual-dragon-turn-clear-and-carry-once.js",
+    // 731 火力压制效果 / 虚龙三技能效果联合复查
+    "test-731-suppression-and-virtual-dragon-skills-live.js",
+    "check-731-suppression-and-virtual-dragon-skills.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",

@@ -127,6 +127,21 @@ window.BattleTurnCompletion = ({
     completeDiscardPhase,
   });
 
+  // 728【敌方状态牌判定 × 命运邪眼】：flushPhaseResume 走 phaseResume +
+  // prepareResume 收口时，resumePrepare 只把 phase 推到 4 写「可以出牌」，
+  // 而正常驱动敌方 AI 的 advanceToInput 循环已在挂起时 return，改判/不发动
+  // 后敌方单位永久卡在出牌阶段。这里补一条与 717 捕获闭包同口径的续跑入口。
+  async function resumeEnemyPlayAfterFateEye(state, onStep) {
+    const battle = state?.battle;
+    if (!battle || battle.locked || battle.phase !== 4 || battle.thinkingUid) return false;
+    const unit = active(battle);
+    if (!unit || unit.side !== "enemy") return false;
+    const ok = await runEnemyPlayPhase(state, unit, onStep, true);
+    if (!ok || state.battle !== battle || battle.locked) return false;
+    await endPlay(state, onStep);
+    return true;
+  }
+
   function toggleKaiichiShareCard(state, cardIndex) {
     return window.HoshinoSkills?.toggleShareCard?.(state, cardIndex) || false;
   }
@@ -138,6 +153,7 @@ window.BattleTurnCompletion = ({
   return {
     finishTurn,
     endPlay,
+    resumeEnemyPlayAfterFateEye,
     resumeEndSpeedAssault,
     confirmDiscard,
     discardCard,

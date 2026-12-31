@@ -218,8 +218,10 @@ const NORMAL = { name: "杀", type: "slash", power: 0, scale: "attack", suit: "�
     d3.mission === "machine_factory", `mission=${d3.mission}`);
 
   // 源码级：三条视觉链的同源判据与既有出牌区过滤一致
-  put("B", "B3 三处过滤都用 CardArt.isSkill 单一判据（与出牌区同源）",
-    ["battle-effect-play.js", "battle-effect-card-plays.js"].every(f => (patched(f).match(/CardArt\?\.isSkill/g) || []).length >= 1)
+  put("B", "B3 三处过滤都用 isSkillCard 同源判据（BattleEffectCardDOM.isSkillFlightCard，与出牌区同源）",
+    ["battle-effect-play.js", "battle-effect-card-plays.js"].every(f =>
+      /const isSkillCard = card =>/.test(patched(f))
+      && /BattleEffectCardDOM\?\.isSkillFlightCard\?\.\(card\)/.test(patched(f)))
     && /isSkillCard\(card\)/.test(raw("ui-battle-trail.js")));
   put("D", "D10 测试战斗不再写死 machine_factory（两处调用均用推断值）",
     !/battleTrack\?\.\("machine_factory"/.test(patched("hall-test-actions.js"))

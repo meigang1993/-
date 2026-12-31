@@ -49,6 +49,17 @@ window.MieryulaSkills = (() => {
     if (!picker || !actor || picker.cardName) return false;
     if (!availableSlashNames(state, actor).includes(name)) return false;
     picker.cardName = name;
+    // 728【全体牌点击选择后无法直接发动】：【流星杀】【大乱杀】【机枪扫杀】等
+    // 群体/无目标杀牌本就不该再要求玩家点一名敌方角色，此前统一走
+    // 「选牌名 → 点敌人」两段，选完全体牌名后提示条仍要点人，像没接上效果。
+    // 这里按原牌模板的 targetless / sweep 判据直接打出，目标取首个存活敌人
+    // 作结算锚点，群体结算链照常打全体；单体牌仍保留点敌方角色环节。
+    const template = window.CardUtils?.fromEntity?.(name);
+    if (template?.targetless || window.CardUtils?.isGroupTargetCard?.(template)) {
+      const anchor = (battle.enemies || []).find(u => alive(u));
+      if (anchor) return useBloodthirstVirtual(state, anchor.uid,
+        { useCard: window.BattleSystem?.useCard });
+    }
     return true;
   }
   // 玩家点敌方角色后真正打出这张虚拟牌；不消耗淫气。

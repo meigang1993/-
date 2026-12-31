@@ -86,7 +86,10 @@ window.BattleActionGuard = (() => {
         releaseIdleWaiters();
         return false;
       }
-      await window.BattleEffects?.whenIdle?.();
+      // 728：挂起态锁界面时动画链 drain 被 locked 阻断，whenIdle 永不 resolve。
+      // 这类点目标处理允许跳过动画链空闲等待，但仍保留 running 互斥、
+      // 换局 generation 与 isCurrent 守卫（见 battle-action-target-bindings.js）。
+      if (!options.skipBattleEffectsIdle) await window.BattleEffects?.whenIdle?.();
       if (queuedGeneration !== queueGeneration
         || (options.isCurrent && !options.isCurrent())) {
         if (queuedGeneration === queueGeneration) queued = Math.max(0, queued - 1);

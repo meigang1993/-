@@ -101,6 +101,7 @@ window.BattleSystem = (() => {
     start: session.start,
     retryAssets: setup.retryAssets,
     endPlay: turnFlow.endPlay,
+    resumeEnemyPlayAfterFateEye: turnFlow.resumeEnemyPlayAfterFateEye,
     discardCard: turnFlow.discardCard,
     confirmDiscard: turnFlow.confirmDiscard,
     toggleMillerShareCard: turnFlow.toggleMillerShareCard,

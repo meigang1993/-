@@ -31,7 +31,7 @@ const INJECTS = {
   noOrigPutChain: f => { f.intercept = f.intercept.replace(/window\.BattleCards\?\.put\?\.\(b, unit, original,\s*"discard", \{ skipAnim: true, skipAfterHandLost: true \}\);/, "unit.discard?.push?.(original);"); },
   noReplacementList: f => { f.intercept = f.intercept.replace("(b._fateEyeReplacementUids ||= []).push(chosen.uid);", "void chosen.uid;"); },
   noDiscardGuard: f => { f.handlersJudgement = f.handlersJudgement.replace("&& !window.EmilFateEyeIntercept?.isReplacement?.(state, evt.card)) evt.discardTo.push(evt.card);", ") evt.discardTo.push(evt.card);"); },
-  noTrapCostPut: f => { f.trap = f.trap.replace("window.BattleCards?.put?.(b, actor, cost, \"discard\", { skipAnim: true });", "actor.discard.push(cost);"); },
+  noTrapCostPut: f => { f.trap = f.trap.replace("window.BattleCards?.put?.(b, actor, cost, \"discard\", { showDiscard: true });", "actor.discard.push(cost);"); },
   noTrapProductPut: f => { f.trap = f.trap.replace("window.BattleCards?.put?.(b, actor, trap, \"discard\", { skipAnim: true });", "actor.discard.push(trap);"); },
   noConvertInherit: f => { f.cardUtils = f.cardUtils.replace("window.CardOwnership?.inheritOwnership?.(costCard)", "void costCard"); },
   noOwnershipFix: f => { f.cards = f.cards.replace("window.CardOwnership?.fix?.(b, landed);", "void landed;"); },
@@ -73,7 +73,7 @@ check("A2 706 修复：原判定牌归堆也走归属守卫（status 的 pick �
   && !has(F.eye, "unit.discard.push(original)")
   && !has(F.intercept, "unit.discard?.push?.(original)"));
 check("A3 触手陷阱：敌方来源代价牌与 convertAs 产物都按归属落堆，产物继承阵营归属",
-  has(F.trap, 'window.BattleCards?.put?.(b, actor, cost, "discard", { skipAnim: true });')
+  has(F.trap, 'window.BattleCards?.put?.(b, actor, cost, "discard", { showDiscard: true });')
   && has(F.trap, "window.CardUtils?.convertAs?.(d.COST_CARD, cost,")
   && has(F.trap, 'window.BattleCards?.put?.(b, actor, trap, "discard", { skipAnim: true });')
   && has(F.cardUtils, "window.CardOwnership?.inheritOwnership?.(costCard)")

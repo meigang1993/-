@@ -54,7 +54,7 @@ const revert = {
   noBundle: () => {
     files.bundle = files.bundle.replace("没有可交给", "没有可额外弃置的响应牌");
   },
-  noNotice: () => { files.notice = files.notice.replace("【396 萌虎跑跑】", "【已撤销】"); },
+  noNotice: () => { files.notice = files.notice.replace("【新角色·埃米尔】", "【已撤销】"); },
   noCatalog: () => {
     files.catalog = files.catalog
       .replace('  "check-396-gerda-run-any-card.js",\n', "")
@@ -97,7 +97,7 @@ T("A04 标明原主，跨阵营牌弃置回原主牌堆",
   g.includes("if (!given.stolenFromUid && !given.originSide) given.stolenFromUid = actor.uid;") && g.includes("given.stolenFromUid"));
 T("A05 待摸牌标记 + 获得手牌钩子 + 状态牌同步 + 失去手牌钩子",
   g.includes("if (battle?.animQueue) given._pendingDraw = true;")
-  && g.includes("window.NoaCharmSkills?.onHandGained?.(state, target);")
+  && g.includes("window.NoaCharmSkills?.onHandGained?.(state, target, actor, [given]);")
   && g.includes("window.BattleCards?.syncStatusCards?.(target);")
   && g.includes("window.BattleCards?.afterHandLost?.(battle, actor);"));
 T("A06 一条 stealCard 跨阵营移牌动画，字段齐备",
@@ -142,8 +142,11 @@ T("A15 英文契约含 396 revision 与交牌链细节",
 T("A16 docs/03 与 deepseek 重建稿同步改口径",
   files.doc03.includes("伤害来源需交给你任意1张手牌") && files.doc03.includes("396 修订")
   && files.rebuild.includes("交给她任意 1 张手牌"));
-T("A17 公告当期条目含【新角色·埃米尔】且仍 149 行",
-  (files.notice.match(/title: "/g) || []).length === 1 && files.notice.replace(/\n$/, "").split("\n").length === 5);
+T("A17 公告 691 重写后单期单条 4 新角色条目（13 行、含【新角色·埃米尔】）",
+  (files.notice.match(/title: "/g) || []).length === 1
+  && (files.notice.match(/【新角色·/g) || []).length === 4
+  && files.notice.includes("【新角色·埃米尔】")
+  && files.notice.replace(/\n$/, "").split("\n").length === 13);
 T("A18 QA 目录登记两个 396 脚本",
   files.catalog.includes('"check-396-gerda-run-any-card.js"')
   && files.catalog.includes('"test-396-gerda-run-live.js"'));

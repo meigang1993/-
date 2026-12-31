@@ -39,10 +39,13 @@ window.EmilFateEyeTiming = (() => {
       }
       if (state.battle !== b || b[DEFER] !== token) return;
       const next = show(b);
+      // 727：判定链已经在动画播完前收口（玩家已确认/不发动）时，暂存的
+      // 下一张预览不再需要，必须丢弃；早前无条件 hold 回去会让
+      // _fateEyeNextJudge 永久残留，影响下次触发时的判定弹窗显示。
       if (next && b.fateEyePrompt && !b.judgement?.fateEyePending) {
         // 替换演出事件刚播完时弹窗还指向它，直接接管为下一张预览态。
         b.judgement = next;
-      } else if (next) hold(b, next);  // 已在展示别的预览则保留
+      } else if (next && b.fateEyePrompt) hold(b, next);  // 已在展示别的预览则保留
       if (typeof render === "function") render();
     };
     Promise.resolve(run()).catch(() => {});

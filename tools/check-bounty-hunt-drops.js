@@ -13,7 +13,31 @@ const { installGlobals, loadRuntime } = require("./skill-coverage-fixtures");
 installGlobals();
 loadRuntime();
 ["dungeon-map.js", "dungeon-enemies.js", "data-future-dungeons.js",
-  "data-ruins-content.js", "data-ruins-sand-city.js", "bounty-rewards.js", "relics.js"]
+  "data-ruins-content.js", "data-ruins-sand-city.js", "bounty-rewards.js",
+  // 729：魔王城敌人/掉落牌/掉落饰品数据源此前漏在夹具装配清单外；
+  // relics.js 必须留在最后，它会展开 GameDataRelics 的 special 快照，
+  // 与 publish-bundles.json 的 startup-app 装配顺序同口径。
+  "data-tenri-institute-enemies.js", "data-tenri-institute.js",
+  // 研究所 4 组掉落内容：卡走 TenriContentRegistry 注册进 GameDataCards，
+  // 饰品由 data-future-relics.js 合入 GameDataFutureRelics，relics.js 末尾展开快照。
+  "data-tenri-jamin-content.js", "data-tenri-pakiki-content.js",
+  "data-tenri-eva-content.js", "data-tenri-ghoul-content.js",
+  // data-future-relics.js 在 loadRuntime 里先于这些 content 求值，彼时全局为空；
+  // 按既有「relics.js 末尾重新求值」纪律，装配完 4 组内容后重新展开一次。
+  "data-future-relics.js",
+  // 729：魔王城（第 6 个正式副本）数据源此前漏在夹具装配清单外，
+  // data-world.js 在 loadRuntime 里先展开 enemies（当时全局尚未装配），
+  // 故按 data-world.js:133 同口径手动重建 demon_castle 池 + 各固定组合 Group。
+  "data-demon-castle-enemies.js", "data-demon-castle-elite.js", "data-demon-castle-boss.js",
+  "data-demon-castle-besta.js", "data-demon-castle-mavica.js",
+  "data-demon-castle-kasim.js", "data-demon-castle-guy.js",
+  "data-demon-castle-cards.js", "data-demon-castle-boss-cards.js",
+  "data-demon-castle-besta-cards.js", "data-demon-castle-mavica-cards.js",
+  "data-demon-castle-kasim-cards.js", "data-demon-castle-guy-cards.js",
+  "data-demon-castle-relics.js", "data-demon-castle-boss-relics.js",
+  "data-demon-castle-besta-relics.js", "data-demon-castle-mavica-relics.js",
+  "data-demon-castle-kasim-relics.js", "data-demon-castle-guy-relics.js",
+  "relics.js"]
   .forEach(f => vm.runInThisContext(fs.readFileSync(`./src/original/${f}`, "utf8"), { filename: f }));
 
 for (const m of (window.GameDataFutureDungeons || [])) {
@@ -24,6 +48,12 @@ Object.assign(GameData.enemies, window.GameDataFutureOrcEnemies || {});
 if (window.GameDataRuinsSandCity?.mission && !GameData.missions.some(x => x.id === "ruins_sand_city")) {
   GameData.missions.push(window.GameDataRuinsSandCity.mission);
 }
+if (window.GameDataTenriInstitute?.mission && !GameData.missions.some(x => x.id === "tenri_institute")) {
+  GameData.missions.push(window.GameDataTenriInstitute.mission);
+}
+GameData.enemies.tenri_institute = window.GameDataTenriInstituteEnemies || [];
+GameData.enemies.demon_castle = (window.GameDataDemonCastleEnemies || [])
+  .concat(window.GameDataDemonCastleElite || [], window.GameDataDemonCastleBoss || []);
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = "") => {

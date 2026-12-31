@@ -63,15 +63,16 @@ ck('C1 654 删除所有条目更新内容：归档空、规则章节空、历史
   && !has(f.rules, 'title:'));
 ck('C2 654 新建单期单条条目且只写新副本内容（无检查/测试/验收/护栏说明）',
   (f.recent.match(/title: "/g) || []).length === 1
-  && (f.recent.match(/items: \["/g) || []).length === 1
-  && has(f.recent, '【新角色·达尔格力斯】') && has(f.recent, '精英怪与BOSS')
-  && has(f.recent, '随机出场') && has(f.recent, '悬赏讨伐')
+  && (f.recent.match(/items: \[/g) || []).length === 1
+  && (f.recent.match(/【新角色·/g) || []).length === 4
+  && has(f.recent, '【新角色·达尔格力斯】') && has(f.recent, '【新角色·埃米尔】')
+
   && !/检查|测试|护栏|验收|REVERT|实机|推送|出包|版本戳/.test(f.recent.split('items: [')[1] || ''));
 // D 交付物与版本
 ck('D1 654 两项登记进 catalog 且实机断言在位',
   ['check-654-dungeon-random-and-notice.js', 'test-654-dungeon-elite-boss-random-live.js']
     .every(x => has(f.catalog, `"${x}"`))
-  && has(f.live, "ck('01 6 个副本") && has(f.live, "ck('06 654 公告清空"));
+  && has(f.live, "ck('01 6 个副本") && has(f.live, "ck('06 691 公告删除旧副本条目"));
 const htmlVer = (f.html.match(/20260915-(\d+)/) || [])[1] || '';
 const pkgVer = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || '';
 ck('D2 版本戳两处互校且不低于 654 轮基线 730',

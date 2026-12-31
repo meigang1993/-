@@ -21,8 +21,12 @@ window.EmilTrap = (() => {
     if (window.BattleStatusCards?.has?.(target, "stun")) return false;
     const b = state.battle;
     actor.hand.splice(actor.hand.indexOf(cost), 1);
-    // 代价红牌按归属落堆（敌方来源牌归还敌方堆）
-    window.BattleCards?.put?.(b, actor, cost, "discard", { skipAnim: true });
+    // 727【原牌飞牌动画】：原先静默 skipAnim 入堆，玩家看不到那张红色代价牌
+    // 从手牌飞走，只看到日志与转换产物。改为与同类转换饰品（魅魔钢叉 /
+    // 刺客胶衣 / 无脑冲撞）同源的 showDiscard：put 会推 discardBatch 飞牌事件
+    // 并写 b.played 弃置快照，去向仍由 CardOwnership.destination 判阵营
+    // （敌方来源牌归还敌方堆），归属守恒与出牌区转换产物显示均不动。
+    window.BattleCards?.put?.(b, actor, cost, "discard", { showDiscard: true });
     const trap = window.CardUtils?.convertAs?.(d.COST_CARD, cost,
       { _entityConversion: true, emilTentacleTrap: true, noIntentCost: true });
     if (!trap) return false;

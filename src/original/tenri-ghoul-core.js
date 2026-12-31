@@ -92,6 +92,13 @@ window.TenriGhoulCore = (() => {
     // 与主杀都落地。不能 finally 后立即 activateShare（会当场置锁再吞主杀），
     // 改用 scheduleShare 的 setTimeout(0) 延后到同步结算栈结束再逐个弹出。
     const battle = state.battle;
+    // 727【命运邪眼 × 齐攻】：鬼斩判定先挂起时 locked 会让 resolveCard 吞掉整段
+    // 虚拟杀且不登记续算；改整批登记 ghoulSwarmResume，由 flushPhaseResume 补跑。
+    if (battle.fateEyePrompt) {
+      battle.ghoulSwarmResume = { actorUid: actor.uid, targetUid: target.uid,
+        mateUids: mates.map(u => u.uid), card: base };
+      return;
+    }
     battle._deferSharePrompts = true;
     try {
       for (let i = 0; i < mates.length; i++) {
