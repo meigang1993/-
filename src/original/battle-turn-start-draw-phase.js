@@ -15,6 +15,16 @@ window.BattleTurnStartDrawPhase = ({ draw, turnDrawCount, record }) => {
   }
   function pause(state, unit, repeated) {
     const battle = state.battle;
+    // 732【影舞步 × 多状态牌卡住】：挂起若由 flushPhaseResume 驱动的
+    // 准备阶段续跑链产生（最外层 advanceToInput 循环当时已 return），
+    // advanceToInput 不会来登记 _fateEyeAdvanceResume；等所有状态牌判定
+    // 收口、phaseResume 把 phase 推到 3 后，敌方 AI / 出牌阶段无人驱动，
+    // 回合停在摸牌阶段。这里补登记同一口径的续跑闭包，从本 unit 重入。
+    if (!battle._fateEyeAdvanceResume && !battle._fateEyeTurnResume
+      && !battle._fateEyePrepareResume && !battle._fateEyeEnemyPlayResume
+      && !battle._fateEyeEndPhaseResume)
+      battle._fateEyeAdvanceResume = () =>
+        window.BattleSystem?.advanceToInput?.(state, () => window.render?.(), null, unit);
     return () => {
       delete battle._fateEyePhaseResume;
       if (state.battle === battle && !battle.locked) proceed(state, unit, repeated);

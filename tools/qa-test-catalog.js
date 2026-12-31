@@ -35,6 +35,8 @@ const timeouts = Object.freeze({
   "test-730-virtual-dragon-turn-clear-and-carry-once-live.js": 600,
   // 731 火力压制 8 链 + 虚龙三技能效果
   "test-731-suppression-and-virtual-dragon-skills-live.js": 300,
+  // 732 8 例独立 page：影舞步+3状态牌 / 鬼斩三路径 × 敌我双方 × 逐张弹窗与回合收口
+  "test-732-fate-eye-chain-popups-status-stack-live.js": 300,
   "test-multihit-vs-counter-live.js": 300,
   "test-crazy-bayonet-multihit-live.js": 300,
   "test-phantom-sword-dance-live.js": 240,
@@ -984,6 +986,9 @@ const groups = Object.freeze({
     // 731 火力压制效果 / 虚龙三技能效果联合复查
     "test-731-suppression-and-virtual-dragon-skills-live.js",
     "check-731-suppression-and-virtual-dragon-skills.js",
+    // 732 连续判定弹窗修复 × 敌我双方 × 鬼斩同类排查
+    "test-732-fate-eye-chain-popups-status-stack-live.js",
+    "check-732-chain-popups-both-sides.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",

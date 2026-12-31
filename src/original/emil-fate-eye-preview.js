@@ -37,13 +37,22 @@ window.EmilFateEyePreview = (() => {
   function adoptJudgementEvent(state, mark) {
     const b = state?.battle;
     if (!b?.judgement?.fateEyeSettled) return;
-    const evt = (b.animQueue || []).slice(mark)
-      .find(e => e?.type === "judgement");
+    // 732：mark 可以是事件身份快照（Set，732 起）或旧的数字下标（717/718
+    // 状态牌分支仍传 b.animQueue.length - 1）。队列在 settle 内被同步 drain
+    // 过，纯下标会错位；快照按「本次新入队的判定事件」定位，稳定可靠。
+    const list = b.animQueue || [];
+    const fresh = mark instanceof Set ? list.filter(e => !mark.has(e))
+      : list.slice(typeof mark === "number" ? mark : 0);
+    const evt = fresh.find(e => e?.type === "judgement");
     if (evt) {
       // 719：预览态已翻开过判定牌（牌背翻正面一次），接管态不再翻第二次；
       // UI 据此禁用 judgeBack / judgeFlip，替换演出仍按 698 口径播一次。
       evt.fateEyeRevealed = true;
       b.judgement = evt;
+    } else if (b.judgement?.fateEyeSettled) {
+      // 判定动画已经播完（队列里不再有本次事件）：旧预览不能继续占位，
+      // 否则下一张判定预览被误判为「已在展示别的预览」而永久暂存。
+      b.judgement = null;
     }
   }
   return { previewCard, dismissPreview, adoptJudgementEvent };

@@ -77,10 +77,14 @@ window.EmilFateEyeIntercept = (() => {
     const resume = p.resume;
     let ok;
     try {
-      const mark = b.animQueue?.length || 0;
+      // 732：改用「事件身份快照」而不是数字下标。resume 内 deferRender 的同步
+      // render 会 drain 掉队列前段事件，数字 mark 因此整体前移错位，接管不到
+      // 本次判定事件 —— 旧预览（首次判定牌）常驻、下一张预览永久暂存，
+      // 表现为改判后弹窗不消失、还能继续替换、下一张显示首次判定牌。
+      const seen = new Set(b.animQueue || []);
       ok = resume(state) !== false;
       // 717：本次判定事件已入队，立刻把预览弹窗换成最终判定牌，不留空窗。
-      adoptJudgementEvent(state, mark);
+      adoptJudgementEvent(state, seen);
       // 698：resume 走到下一张判定会再次挂起；只有当前链不再挂起时，
       // 才逐条驱动挂起期间排队的其它判定链，遇到新挂起即停（不覆盖提示）。
       if (!b[d.EYE_PROMPT]) drainPending(state);

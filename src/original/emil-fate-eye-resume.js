@@ -84,7 +84,10 @@ window.EmilFateEyeResume = ({ C }) => {
       delete b._fateEyeAdvanceResume;
       droveAdvance = true;
       adv();
-    } else if (adv && (dedicated || b.phase >= 4)) delete b._fateEyeAdvanceResume;
+    } else if (adv && (dedicated || b.phase >= 4) && !b[d.EYE_PROMPT]) delete b._fateEyeAdvanceResume;
+    // 732：专用闭包驱动期间又挂起新的判定（影舞步/鬼斩 → 多状态牌连续判定），
+    // 上面这条 adv 必须留到「最后一次收口」再驱动：phaseResume 只把 phase
+    // 推到 3，敌方 AI / 出牌阶段否则无人接续，回合停在摸牌阶段。
     // 727【齐攻 × 鬼斩】：群尸齐攻的虚拟杀在判定挂起期整批登记为
     // ghoulSwarmResume（385 口径），而出牌阶段挂起的命运收口不走
     // resumeInterruptedActions，该链无人驱动 → 扩散虚拟杀全丢且残留。
