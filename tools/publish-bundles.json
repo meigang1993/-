@@ -266,6 +266,7 @@
     "battle-status-card-storage.js",
     "emil-fate-eye-resume.js",
     "emil-fate-eye-preview.js",
+    "emil-fate-eye-timing.js",
     "emil-fate-eye-intercept.js",
     "battle-status-card-triggers.js",
     "battle-status-cards.js",

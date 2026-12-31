@@ -152,7 +152,7 @@ window.GameUIHandState = (() => {
     return !!(card?.bloodPact || card?.elranaBag
       || card?.armyOrder || card?.elranaHeal || card?.idolKiss || card?.crazyShooting
       || card?.demonPoker || card?.mariaHonorBlessing || card?.ghoulBreast
-      || card?.dargalisCarry);
+      || card?.dargalisCarry || card?.emilTentacleTrap);  // 726 触手陷阱红牌代价：UI 置灰与逻辑层同源
   }
 
   function selectionReady(battle, actor, card, handChoice, soulNeed) {

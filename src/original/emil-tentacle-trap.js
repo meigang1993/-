@@ -28,6 +28,10 @@ window.EmilTrap = (() => {
     if (!trap) return false;
     c.line(state, actor, "触手陷阱");
     c.record(state, `${actor.name} 发动触手陷阱，将${cost.suit}${cost.name}当做【束缚陷阱】使用。`);
+    // 726：转换产物是「当做【束缚陷阱】使用」的实体牌，必须在公共出牌区显示
+    // 牌面（带「转换自」标签），此前只写日志、出牌区看不到转换牌。
+    // revealPlayed 只写 shownPlayed 快照，不额外入堆，归属守恒不变。
+    window.BattleSystem?.revealPlayed?.(b, trap, { uid: actor.uid });
     const applied = window.BattleStatusCards?.apply?.(state, actor, target, trap);
     if (applied !== false) actor.usedEmilTentacleTrap = true;
     // 产物作为「视为使用」的实体牌，用后按归属落堆（634/635 口径）

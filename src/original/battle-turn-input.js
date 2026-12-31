@@ -32,6 +32,16 @@ window.BattleTurnInput = ({
               window.BattleSystem?.continuePreparedTurn?.(state, unit);
             return advanceToInput(state, onStep, current, unit);
           };
+        // 726【判定阶段同类卡住】：状态牌判定在 continueStartPhase 挂起时只
+        // 登记了 _fateEyePhaseResume，而它恢复后只把 phase 推到 3（摸牌阶段）。
+        // 我方单位随后靠最外层回合推进循环进入出牌阶段，但循环已在挂起时
+        // return，于是改判/不发动后停在 phase 3：「结束出牌」被 endPlay 的
+        // phase!==4 守卫吞掉，回合卡死（敌方路径由 runEnemyPlayPhase 兜住）。
+        // 这里登记最外层续跑闭包，由 flushPhaseResume 在专用闭包跑完后驱动。
+        if (state.battle.fateEyePrompt && !state.battle._fateEyeAdvanceResume
+          && !state.battle._fateEyeEndPhaseResume && !state.battle._fateEyeEnemyPlayResume)
+          state.battle._fateEyeAdvanceResume = () =>
+            advanceToInput(state, onStep, current, unit);
         return;
       }
       await waitEffects();

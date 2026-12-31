@@ -13,6 +13,8 @@ window.UISelectionTip = (() => {
     if (card?.idolKiss) return "选择一张♥红桃手牌，再指定我方其他角色发动偶像之吻；双方满血时不可指定";
     if (card?.crazyShooting) return "选择一张红色手牌，转化为机枪扫杀使用";
     if (card?.pakikiGlove) return "选择一张红色手牌当【淫杀】使用，再指定一名敌方角色；不消耗淫气";
+    // 726：触手陷阱选中技能后点明「红色手牌 →【束缚陷阱】」的转换口径。
+    if (card?.emilTentacleTrap) return "选择一张红色手牌当【束缚陷阱】使用，再指定一名未持眩晕的敌方角色；黑牌不可选";
     if (card?.ghoulBreast) return "选择一张手牌弃置，恢复攻击力+魔力值生命；满血时不会发动";
     if (card?.armyOrder) return `选择2张花色完全相同的手牌当【魔王军入侵】使用；当前已选${(battle.selectedBagIndexes || []).length}张`;
     if (card?.elranaBag) return `选择任意张手牌弃置后摸等量牌；当前已选${(battle.selectedBagIndexes || []).length}张`;

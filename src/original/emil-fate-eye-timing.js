@@ -1,0 +1,52 @@
+// 726【判定弹窗动画时序】：改判产生的「替换判定牌动画」（698 飞入换牌演出）
+// 播完之前，下一张判定（红缨连鬼斩 / 影舞步 / 连续状态牌）的预览弹窗不能
+// 瞬间覆盖它——与 718【怪盗神影手】advanceAfterAnimations 同口径：render 驱动
+// drain 播完整条动画队列 → BattleEffects.whenIdle() → 才让下一张弹窗露面。
+// 纯渲染/时序层：逻辑挂起、改判牌消费、判定结算与回合推进链完全不动。
+// 装配顺序见 tools/publish-bundles.json（battle-rules，先于拦截层/预览层）。
+window.EmilFateEyeTiming = (() => {
+  const NEXT = "_fateEyeNextJudge", DEFER = "_fateEyeJudgeDeferToken";
+  // 判定队列里还有未播完的替换演出（判定动画 handler 播完会清队列并标记 done）。
+  function pendingReplace(battle) {
+    return !!battle && (battle.animQueue || []).some(e => e?.type === "judgement"
+      && e.fateEyeReplace && !e.fateEyeReplaceDone);
+  }
+  // 暂存下一张判定预览态；动画结束后由展示函数取回，弹窗才出现。
+  function hold(battle, card) {
+    if (battle) battle[NEXT] = card;
+  }
+  const show = battle => {
+    const next = battle?.[NEXT];
+    if (next) delete battle[NEXT];
+    return next || null;
+  };
+  // 动画结束后重新 render 一次，让被推迟的预览弹窗显示（token 防重入）。
+  function deferRender(state) {
+    const b = state?.battle;
+    if (!b || !pendingReplace(b)) return false;
+    const token = (b[DEFER] || 0) + 1;
+    b[DEFER] = token;
+    const run = async () => {
+      // 可能同时挂多条判定动画：逐轮等 whenIdle，直到替换演出队列真正播完，
+      // 再消费暂存的预览；过早消费会让下一张弹窗永久丢失（726 实机复现）。
+      for (let i = 0; i < 20 && state.battle === b && b[DEFER] === token; i++) {
+        try {
+          if (typeof render === "function") render();
+          await window.BattleEffects?.whenIdle?.();
+        } catch (_) { /* 动画异常恢复后照常重绘，不留隐藏弹窗 */ }
+        if (!pendingReplace(b)) break;
+        await new Promise(r => setTimeout(r, 25));
+      }
+      if (state.battle !== b || b[DEFER] !== token) return;
+      const next = show(b);
+      if (next && b.fateEyePrompt && !b.judgement?.fateEyePending) {
+        // 替换演出事件刚播完时弹窗还指向它，直接接管为下一张预览态。
+        b.judgement = next;
+      } else if (next) hold(b, next);  // 已在展示别的预览则保留
+      if (typeof render === "function") render();
+    };
+    Promise.resolve(run()).catch(() => {});
+    return true;
+  }
+  return { pendingReplace, hold, show, deferRender };
+})();

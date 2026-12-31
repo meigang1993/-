@@ -217,8 +217,11 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
         red: b._chiyoJudgeCtx?.red, replaced: (b._fateEyeReplacementUids || []).length,
         eyeLogs: (W.state.battleLog || []).map(String).filter(x => /发动命运邪眼/.test(x)).length };
     });
-    ck("S7 改判后下一张判定再次挂起：判定牌弹窗仍显示（不被上一张判定动画覆盖）",
-      C2.prompt && C2.popup === 1 && C2.pending && /待命运邪眼确认/.test(C2.label)
+    // 726 新时序：改判的「替换判定牌动画」播完前，下一张判定弹窗不能瞬间出现；
+    // 逻辑层仍逐张询问（prompt/chiyoCtx），弹窗此时展示上一张替换演出牌面。
+    ck("S7 改判后下一张判定再次挂起：替换动画播完前不出现下一张判定弹窗（726 新时序）",
+      C2.prompt && C2.popup === 1 && !C2.pending && C2.card === "改判红"
+      && /成功|失败/.test(C2.label)
       && C2.chiyoCtx && C2.red === 1 && C2.replaced === 1 && C2.eyeLogs >= 1, C2);
     // 真实驱动已入队的判定动画，验证预览不被清掉
     const C3 = await p.evaluate(async () => {
@@ -227,12 +230,17 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       const evt = b.animQueue.find(e => e.type === "judgement");
       if (evt) { b.animQueue.splice(b.animQueue.indexOf(evt), 1);
         await runner.runEvent(st, evt, () => W.render?.(), () => W.render?.(), () => true); }
+      // 726：动画收口（whenIdle）后被暂存的下一张预览弹窗才露面，与 718 神影手同口径。
+      try { await W.BattleEffects.whenIdle(); } catch (_) {}
+      for (let i = 0; i < 40 && !b.judgement?.fateEyePending; i++) {
+        await W.render?.(); await new Promise(r => setTimeout(r, 25));
+      }
       await W.render?.();
       return { prompt: !!b.fateEyePrompt, pending: !!b.judgement?.fateEyePending,
         popup: document.querySelectorAll(".judgement-popup").length,
         card: document.querySelector(".judgement-popup .card-title b")?.textContent || "" };
     });
-    ck("S8 判定动画真实播放后，命运邪眼预览弹窗仍在（709 预览态保护）",
+    ck("S8 判定动画播完（whenIdle）后，暂存的下一张命运邪眼预览弹窗才出现（726 新时序）",
       C3.prompt && C3.pending && C3.popup === 1 && C3.card.length > 0, C3);
     await p.locator('[data-fate-eye-skip]').click();
     await sleep(1400);

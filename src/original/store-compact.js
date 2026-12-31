@@ -91,7 +91,7 @@ window.GameStoreCompact = (() => {
     "_chiyoJudgeCtx", "_shadowDanceCtx",
     // 709 状态牌判定挂起时暂停的回合开始链续跑闭包（函数引用，绝不落盘）。
     "_fateEyePhaseResume", "_fateEyePrepareResume", "_fateEyeTurnResume", "_fateEyeAttackResumes", "_fateEyeCardFinalizes", // 714 判定挂起期攻击/收尾闭包
-    "_fateEyeEnemyPlayResume", "_fateEyeEnemyPlayCapture", "_chelseaPhantomAdvanceToken", "_fateEyeEndPhaseResume", // 717 出牌阶段挂起续跑/捕获闭包 + 718 神影手动画推进令牌 + 720 结束阶段续跑闭包（函数引用绝不落盘）
+    "_fateEyeEnemyPlayResume", "_fateEyeEnemyPlayCapture", "_chelseaPhantomAdvanceToken", "_fateEyeEndPhaseResume", "_fateEyeAdvanceResume", "_fateEyeJudgeDeferred", "_fateEyeJudgeDeferToken", "_fateEyeNextJudge", // 717~720 闭包 + 726 判定阶段回合推进/动画延迟窗口（绝不落盘）
   ];
   function stripBattleTransientCards(battle) {
     if (!battle || typeof battle !== "object") return battle;
@@ -100,8 +100,8 @@ window.GameStoreCompact = (() => {
     // 708：神影手多选/逐敌选牌挂起态同样在瞬态清单里，落盘清键后也须解锁；
     // 否则读档拿到「挂起键已清、b.locked 仍 true」的灰屏，cleanupPrompts 的
     // hadChelseaDraw 又因键已被清掉求值 false，无法兜底（真实落盘复现）。
-    const eyePrompt = battle.fateEyePrompt;
-    const hadChelseaPrompt = !!battle.chelseaPhantomHand || !!battle.chelseaPhantomChoice;
+    const eyePrompt = battle.fateEyePrompt, hadChelseaPrompt = !!battle.chelseaPhantomHand || !!battle.chelseaPhantomChoice;
+    const hadJudgeDefer = !!battle._fateEyeJudgeDeferred;  // 726：判定动画延迟窗口内落盘也须解锁（695 同口径）
     transientArrayKeys.forEach(key => {
       if (Array.isArray(battle[key])) battle[key] = [];
     });
@@ -112,7 +112,7 @@ window.GameStoreCompact = (() => {
     });
     battle.animQueue = [];
     battle.shownPlayed = [];
-    if (eyePrompt || hadChelseaPrompt) battle.locked = false;
+    if (eyePrompt || hadChelseaPrompt) battle.locked = false; if (hadJudgeDefer) battle.locked = false;  // 726 动画延迟窗口内落盘也解锁
     // 702：挂起态清掉时预览判定弹窗一并撤掉，避免读档后残留「待确认」弹窗。
     if (eyePrompt && battle.judgement?.fateEyePending) battle.judgement = null;
     return battle;

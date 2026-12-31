@@ -12,9 +12,17 @@ window.EmilFateEyePreview = (() => {
     const card = unit.deck?.[unit.deck.length - 1] || { suit: "♠", name: "判定" };
     // 不带判定事件类型标记：这是弹窗预览态，不是 animQueue 判定事件，
     // 329 全量审计据此把「事件产生点」与「预览展示」区分开。
-    b.judgement = { id: window.GameRandom?.id?.("fep") || "fate-eye-preview",
+    const preview = { id: window.GameRandom?.id?.("fep") || "fate-eye-preview",
       skill, suit: card.suit, name: card.name, card,
       uid: unit.uid, success: false, fateEyePending: true };
+    // 726：上一张改判的「替换判定牌动画」还没播完，下一张预览弹窗先暂存，
+    // 动画结束（whenIdle）后再露面，避免弹窗瞬间跳到下一张、演出被打断。
+    const T = window.EmilFateEyeTiming;
+    if (T?.pendingReplace?.(b) && T?.deferRender?.(state)) {
+      T.hold(b, preview);
+      return;
+    }
+    b.judgement = preview;
   }
   // 玩家做出选择（改判 / 不发动 / 放弃 / 落盘清理）后撤掉预览，让动画链
   // 正常展示最终判定牌；只清自己那一份，不误伤正在播放的判定弹窗。

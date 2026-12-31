@@ -21,6 +21,8 @@ const standalone = Object.freeze([
 // 用统一默认值会被 SIGKILL 误杀，退出码 124 的表现与“浏览器崩溃”一模一样。
 // 在此登记的文件由 run-live-suite.js 按文件覆盖 --timeout。
 const timeouts = Object.freeze({
+  // 46 例独立战斗 + 动画收口，单轮远超默认 180s
+  "test-726-fate-eye-all-judge-skills-no-hang-live.js": 300,
   "test-multihit-vs-counter-live.js": 300,
   "test-crazy-bayonet-multihit-live.js": 300,
   "test-phantom-sword-dance-live.js": 240,
@@ -952,6 +954,8 @@ const groups = Object.freeze({
     // 725 全库转换类技能与饰品归属复查
     "test-725-conversion-ownership-live.js",
     "check-725-conversion-ownership.js",
+    // 726 全量判定类技能/状态牌 × 改判或不发动 × 无卡住推进 + 判定弹窗动画时序
+    "test-726-fate-eye-all-judge-skills-no-hang-live.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",

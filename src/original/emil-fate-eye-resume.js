@@ -42,9 +42,10 @@ window.EmilFateEyeResume = ({ C }) => {
     // idleResolvers 上等待（否则永不 resolve、残留到跨局）；交给按钮的
     // finishDrawPhase 重入 finishPrepare 重新收口。
     const prep = b._fateEyePrepareResume;
+    let drovePrep = false;
     if (prep) {
       delete b._fateEyePrepareResume;
-      if (!b[d.EYE_PROMPT] && !b.locked) prep();
+      if (!b[d.EYE_PROMPT] && !b.locked) { drovePrep = true; prep(); }
     }
     // 710：准备阶段技能判定挂起没有上面两个专用闭包时，兜底驱动最外层
     // 回合推进循环（advanceToInput 从当前 unit 重入，不重复 beginTurn）。
@@ -72,12 +73,24 @@ window.EmilFateEyeResume = ({ C }) => {
       delete b._fateEyeEnemyPlayCapture;
       enemyPlay();
     }
+    // 726：状态牌判定挂起时 _fateEyePhaseResume 只把 phase 推到 3（摸牌阶段），
+    // 我方单位没有后续推进者 —— 改判/不发动后停在 phase 3，点「结束出牌」
+    // 被 endPlay 的 phase!==4 守卫吞掉，回合永久卡住。这里在专用闭包都跑完
+    // 且未锁未挂起后，从本 unit 重入最外层回合推进循环（跳过 beginTurn）。
+    let droveAdvance = false;
+    const adv = b._fateEyeAdvanceResume;
+    const dedicated = drovePrep || !!turn || !!endPhase || !!enemyPlay;
+    if (adv && !dedicated && b.phase < 4 && !b[d.EYE_PROMPT] && !b.locked) {
+      delete b._fateEyeAdvanceResume;
+      droveAdvance = true;
+      adv();
+    } else if (adv && (dedicated || b.phase >= 4)) delete b._fateEyeAdvanceResume;
     // 717：判定弹窗若还停在「命运邪眼已确认」软清理态且动画链已无判定事件，
     // 这里兜底撤掉，避免异常路径留下常驻弹窗（正常路径由判定动画接管并清掉）。
     if (b.judgement?.fateEyeSettled && !b[d.EYE_PROMPT]
       && !(b.animQueue || []).some(e => e?.type === "judgement"))
       b.judgement = null;
-    return !!(r || prep || turn || enemyPlay);
+    return !!(r || prep || turn || enemyPlay || droveAdvance);
   }
   return { flushPhaseResume };
 };

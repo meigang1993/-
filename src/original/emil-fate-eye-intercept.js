@@ -18,6 +18,8 @@ window.EmilFateEyeIntercept = (() => {
       || b._fateEyePass) return false;
     const emil = c.emilOf(b);
     if (!emil || !c.visible(emil).length) return false;
+    // 726：判定牌弹窗的「动画结束才能出现下一张」由渲染层门控
+    // （EmilFateEyeTiming.visible），逻辑层仍同步挂起，保证逐张询问口径不变。
     b[d.EYE_PROMPT] = { kind: "chain", unitUid: unit.uid, emilUid: emil.uid,
       skill, resume };
     b.locked = true;
