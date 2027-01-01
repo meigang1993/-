@@ -17,6 +17,10 @@ window.BattleCardPlayabilityCost = (() => {
   const standardSuits = new Set(["♥", "♦", "♠", "♣"]);
   function canSelectHandCost(actor, skillCard, candidate, battle, cardIndex) {
     if (!candidate || candidate._pendingDraw) return false;
+    // 740【所有转换类技能/饰品】：状态牌带虚无属性，不能被当作代价牌
+    // 选中后转产物 / 转交 / 消耗。单一判据放在所有花色/类型分支之前，
+    // 与 ui-hand-view 的 costLocked 同源：选牌态里状态牌一律置灰。
+    if (window.BattleStatusCardRegistry?.isStatus?.(candidate)) return false;
     if (skillCard?.ghoulBreast) return !candidate._skill && !candidate._pakikiHappyToy;
     if (skillCard?.idolKiss) return candidate.suit === "♥";
     if (skillCard?.crazyShooting) return ["♥", "♦"].includes(candidate.suit);

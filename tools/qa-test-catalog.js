@@ -47,6 +47,10 @@ const timeouts = Object.freeze({
   "test-737-hang-card-idle-race-audit-live.js": 600,
   // 738 单页 24 轮真实 DOM 链（3 组 × 8 挂起态，含真实竞态构造）
   "test-738-hang-idle-residual-live.js": 600,
+  // 739 单页 28 轮真实 DOM 链（14 单位 × 改判/不发动，逐单位真实 BattleSetup.create）
+  "test-739-status-stack-universality-live.js": 1500,
+  // 740 单页四项真实 DOM/回合链 + 15 个转换类选牌态 + 对照/对照组
+  "test-740-seal-fate-eye-convert-drag-live.js": 1200,
   "test-multihit-vs-counter-live.js": 300,
   "test-crazy-bayonet-multihit-live.js": 300,
   "test-phantom-sword-dance-live.js": 240,
@@ -1014,6 +1018,12 @@ const groups = Object.freeze({
     // 738 挂起态竞态补漏：血墙排队入口 + 收口任务内部等待（3 组 × 8 挂起态）
     "test-738-hang-idle-residual-live.js",
     "check-738-hang-idle-residual.js",
+    // 739 736 验收通用性：6 副本 × 三档 × 敌我 × 多角色 × 命运双路径
+    "test-739-status-stack-universality-live.js",
+    "check-739-status-stack-universality.js",
+    // 740 封魔×神影手 / 命运邪眼状态牌 / 转换类置灰 / 主动禁拖拽
+    "test-740-seal-fate-eye-convert-drag-live.js",
+    "check-740-seal-fate-eye-convert-drag.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",

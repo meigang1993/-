@@ -17,6 +17,13 @@ window.ChelseaDrawPhase = (() => {
   function queue(state, unit) {
     const b = state?.battle, core = C();
     if (!b || b.locked || !core || !unit || b[KEY] || b.chelseaPhantomHand) return false;
+    // 740【封魔 × 神影手】：封魔判定成功后本回合跳过摸牌阶段（且无法摸牌），
+    // 摸牌阶段根本不存在，自然没有「少摸一半牌换偷牌」的发动/跳过询问。
+    // 此前 queue 不看 skipDrawPhase，照旧 b[KEY] 挂起 + b.locked=true，
+    // 玩家被迫在封魔回合做一次与封魔无关的选择，不点就卡在 phase 3
+    // （表现为「切尔西被封魔无法行动」）；而 proceed 的封魔日志与 draw
+    // 都被这次提前 return 吞掉，settle 又强行 draw 触发「因封魔无法摸牌」。
+    if (unit.skipDrawPhase) return false;
     if (unit.side !== "ally" || state.settings?.autoEnemy) return false;
     if (!core.hasSkill(unit, "怪盗神影手")) return false;
     const token = `${b.turn}:${unit.uid}`;
@@ -40,6 +47,9 @@ window.ChelseaDrawPhase = (() => {
     const b = state?.battle, p = b?.[KEY], core = C();
     if (!p || p.unitUid !== unit?.uid) return false;
     b[KEY] = null;
+    // 740 纵深防御：旧档 / 异常残留的挂起态若落在封魔回合，
+    // 不强行 draw（必被 drawLockedThisTurn 挡下）也不进偷牌多选态。
+    if (unit.skipDrawPhase) { b.locked = false; return true; }
     const activate = !!p.activate;
     unit.chelseaPhantomActive = activate;
     const count = window.BattleSystem?.turnDrawCount?.(unit) ?? 0;

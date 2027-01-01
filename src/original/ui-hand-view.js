@@ -104,7 +104,10 @@ window.GameUIHandView = (() => {
       const rageDiscard = modes.romanRage && !card._pendingDraw
         && rageDiscardSet?.has(index);
       // 700：命运邪眼挂起时给每张可打出的已有手牌加统一标记，供选牌链与护栏识别。
-      const fateEyePickable = modes.fateEye && !card._pendingDraw;
+      // 740：状态牌带虚无属性，不能当改判牌打出 → 与 EmilCore.visible 同源
+      // 过滤，既不标 fate-eye-pickable，也在 disabled 里显式置灰。
+      const isStatusCard = !!window.BattleStatusCardRegistry?.isStatus?.(card);
+      const fateEyePickable = modes.fateEye && !card._pendingDraw && !isStatusCard;
       const extraClass = [rageDiscard ? "rage-discard" : "",
         fateEyePickable ? "fate-eye-pickable" : ""].filter(Boolean).join(" ");
       return U.card(card, false, {
@@ -115,7 +118,8 @@ window.GameUIHandView = (() => {
           && !modes.karunaBubble
           || dimensionLocked || newMoonFull
           || kaiichiFull || shareFull || borrowLocked
-          || modes.discard && !canDiscard || normalLocked || skipLocked,
+          || modes.discard && !canDiscard || normalLocked || skipLocked
+          || modes.fateEye && isStatusCard,
       });
     }).join("");
   }

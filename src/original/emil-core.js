@@ -11,7 +11,11 @@ window.EmilCore = (() => {
     (u.ref === "emil" || u.id === "emil") && u.hp > 0 && has(u, "命运邪眼"));
   const anyEmil = b => (b?.allies || []).find(u =>
     (u.ref === "emil" || u.id === "emil") && u.hp > 0);
-  const visible = u => (u?.hand || []).filter(c => !c?._pendingDraw);
+  // 740：状态牌带虚无属性、不能打出，也就不能作为命运邪眼的改判牌。
+  // 与 ui-hand-view 的 fateEyePickable / disabled 同源；只影响命运邪眼链
+  // 与触手陷阱代价校验，不碰其它模块的手牌可见口径。
+  const visible = u => (u?.hand || []).filter(c => !c?._pendingDraw
+    && !window.BattleStatusCardRegistry?.isStatus?.(c));
   const red = c => ["♥", "♦"].includes(c?.suit);
   const record = (state, text) => window.BattleLog?.add?.(state, text);
   const line = (state, unit, name) => window.BattleLines?.skill?.(state, unit, name);

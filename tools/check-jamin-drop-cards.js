@@ -166,7 +166,8 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
     && /"支援选牌失败", "supportHandoff", cardNode,/.test(bind)
     && /b\.supportCardIndex = b\.supportCardIndex === index \? null : index/.test(bind)
     && /card\.supportChoice\) return render\(\)/.test(sel)
-    && /supportHandoff[\s\S]{0,90}phase !== 4/.test(drag));
+    && /supportHandoff[\s\S]{0,160}phase !== 4/.test(drag)
+    && /\|\| state\.battle\?\.selectedSkillCard/.test(drag));
   check("C", "C4 点队友直接交出（无确定按钮），与半魅魔血/新月之歌同构",
     /if \(await resolveSupportHandoff\(targetUid\) \|\| state\.battle\?\.supportHandoff\) return;/.test(sel)
     && /async function resolveSupportHandoff\(targetUid\)/.test(share)

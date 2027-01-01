@@ -1,7 +1,13 @@
 function bindCardDrag(card) {
   card.onpointerdown = e => {
+    // 740【主动技能/饰品选中期间禁止拖拽】：此前只有 elranaBag / elranaHeal
+    // 两个多选牌类被排除，其余主动技（含饰品主动）点选后仍能拖动手牌；
+    // 拖拽起手会走 BattleSystem.selectCard（clearSelection 清掉 selectedSkillCard），
+    // 松手又可能 cancelSelection，主动选择因此被静默取消。改为选中任何
+    // selectedSkillCard 时一律不启动拖拽，点击选牌 / 点目标 / 确定链完全不变。
     if (state.battle?.locked || state.battle?.newMoonShare || state.battle?.millerShare
       || state.battle?.supportHandoff || state.battle?.noaCharmDiscard
+      || state.battle?.selectedSkillCard
       || state.battle?.phase !== 4 || BattleEffects.animating || state.battle?.selectedSkillCard?.elranaBag || state.battle?.selectedSkillCard?.elranaHeal || card.classList.contains("disabled")) return;
     const start = { x: e.clientX, y: e.clientY }, index = Number(card.dataset.cardIndex); let ghost = null, dragging = false, target = null;
     const move = ev => {

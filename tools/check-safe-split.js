@@ -756,17 +756,23 @@ const EXPECT = {
   // J7 的 inlined 是从当前 costSrc 构造的，若搬运时抄错一个判据，拆分版与
   // 内联版会一起错、逐条仍「一致」，等价对照永远判绿。故必须引入不随 git HEAD
   // 变化的外部基准（HEAD 会随提交前移，不能直接动态读取）。
-  // 384 有意扩展：尸女乳房接入费用卡选牌态，cost 模块新增两处判据。
-  // 基准仍锁死「除这两处外逐字不变」——先把扩展行剔除再与 378 原版比对，
+  // 384 有意扩展：尸女乳房接入费用卡选牌态，cost 模块新增两处判据；
+  // 740 再扩展一处状态牌通用拒绝。基准仍锁死「除这些扩展外逐字不变」——先把扩展行剔除再与 378 原版比对，
   // 任何搬运抄错（含扩展行被改坏）都会打红，不接受整段换基准。
   const GOLDEN_COST_SHA256 = "a5db916b1ff82487e2a389639ff5eb50b2369da9fcdbb0ce3a1f7a1957122c03";
-  const GOLDEN_COST_SHA256_384 = "505cdfaec837fea7200d528e9db9635679c5364e3dc2da4039520391e4a876aa";
+  const GOLDEN_COST_SHA256_384 = "6e37b6efe14e521bd7d86299b4c65907ee58cab69ff1a6379bb7dbf0f6dbf69d";
   const j10Start = costSrc.indexOf("  const needsSingleHand =");
   const j10End = costSrc.indexOf("\n  return { needsSingleHand", j10Start);
   const j10Body = j10Start >= 0 && j10End > j10Start
     ? costSrc.slice(j10Start, j10End) : "";
   const j10Sha = crypto.createHash("sha256").update(j10Body).digest("hex");
-  const j10Canonical = j10Body
+  // 740 有意扩展：状态牌不能作为任何转换类代价牌（单一判据 + 三行注释）。
+  // J11 仍锁死「除 384 两处与 740 一处外逐字不变」，剔除后再与 378 原版比对。
+  const J10_740 = "    // 740【所有转换类技能/饰品】：状态牌带虚无属性，不能被当作代价牌\n"
+    + "    // 选中后转产物 / 转交 / 消耗。单一判据放在所有花色/类型分支之前，\n"
+    + "    // 与 ui-hand-view 的 costLocked 同源：选牌态里状态牌一律置灰。\n"
+    + "    if (window.BattleStatusCardRegistry?.isStatus?.(candidate)) return false;\n";
+  const j10Canonical = j10Body.replace(J10_740, "")
     .replace(" || card?.ghoulBreast);", ");")
     .replace("    if (skillCard?.ghoulBreast) return !candidate._skill && !candidate._pakikiHappyToy;\n", "");
   const j10CanonicalSha = crypto.createHash("sha256").update(j10Canonical).digest("hex");

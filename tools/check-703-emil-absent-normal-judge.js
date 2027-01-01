@@ -39,11 +39,12 @@ if (R) { if (!INJECTS[R]) throw new Error("未知 REVERT=" + R); INJECTS[R](F); 
 const has = (s, x) => s.includes(x);
 let pass = 0; const red = [];
 const check = (name, ok) => { if (ok) pass += 1; else red.push(name.slice(0, name.indexOf(" "))); };
-check("A1 改判者唯一真相源：emilOf 只在存活我方里找带命运邪眼者，visible 过滤待摸牌",
+check("A1 改判者唯一真相源：emilOf 只在存活我方里找带命运邪眼者，visible 过滤待摸牌与状态牌（740 同源）",
   has(F.core, "const emilOf = b => (b?.allies || []).find(u =>")
   && has(F.core, 'u.ref === "emil" || u.id === "emil"')
   && has(F.core, "u.hp > 0 && has(u, \"命运邪眼\")")
-  && has(F.core, "const visible = u => (u?.hand || []).filter(c => !c?._pendingDraw)"));
+  && has(F.core, "const visible = u => (u?.hand || []).filter(c => !c?._pendingDraw")
+  && has(F.core, "!window.BattleStatusCardRegistry?.isStatus?.(c)"));
 check("A2 status/chain 两类挂起点同源：无改判者或无可见手牌即返回 false、不挂起、不预览",
   has(F.intercept, "const emil = c.emilOf(b);")
   && has(F.intercept, "if (!emil || !c.visible(emil).length) return false;")

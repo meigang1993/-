@@ -42,7 +42,9 @@ window.BattleCombatTargeting = (deps, hooks) => {
     // 之后只做两步（选 1 张手牌 → 点队友），不再把支援卡当选中出牌源挂「确定」。
     if (source?.supportChoice) return startSupportHandoff(state, cardIndex);
     if (b.selectedSkillCard?.elranaBag || b.selectedSkillCard?.armyOrder || b.selectedSkillCard?.ailengBet || b.selectedSkillCard?.mariaHonorBlessing || b.selectedSkillCard?.dargalisCarry) { const list = b.selectedBagIndexes || [], i = list.indexOf(cardIndex); if (i >= 0) list.splice(i, 1); else { if (!canSelectHandCost(actor, b.selectedSkillCard, source, b, cardIndex)) return false; b.selectedBagIndexes ||= list; list.push(cardIndex); } if (!b.selectedSkillCard?.dargalisCarry) b.pendingTargetUid = actor.uid; return true; }
-    if (b.selectedSkillCard?.elranaHeal) { b.selectedCardIndex = b.selectedCardIndex === cardIndex ? null : cardIndex; return true; }
+    // 740：与其余转换类选牌态同口径，状态牌等不合法代价牌一律拒绝，
+    // 否则置灰牌被点击后仍会改写 selectedCardIndex（elranaHeal 分支曾漏判）。
+    if (b.selectedSkillCard?.elranaHeal) { const selected = b.selectedCardIndex === cardIndex; if (!selected && !canSelectHandCost(actor, b.selectedSkillCard, source, b, cardIndex)) return false; b.selectedCardIndex = selected ? null : cardIndex; return true; }
     // 386：淫技技师手套把红牌当【淫杀】打敌人，不能像其它费用卡那样默认指向自己；
     // 保留 pendingTargetUid 让玩家再点敌方目标，避免点「确定」时把淫杀打到自己身上。
     // 其它副本 needsHandChoice 刻意不含 pakikiGlove，正是为了不在点牌时自动发动。
