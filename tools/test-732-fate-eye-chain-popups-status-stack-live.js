@@ -242,8 +242,11 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
     ck("S5 改判替换演出期间/刚播完时弹窗先显示改判牌、下一张预览被暂存（726/神影手同口径），敌我双方一致",
       all.filter(x => x.r.picks.some(k => k.pick !== null && k.pick !== "不发动")).every(x =>
         x.r.picks.every(k => k.pick === null || k.pick === "不发动"
+          // 改判成停止牌且替换演出已播完时，不会暂存下一张预览（无后续判定）；
+          // 只有「后面还有判定弹窗」才要求演出中或已暂存，避免把正确收口误判为红。
           || (!x.r.during[k.n].pending && x.r.during[k.n].card.startsWith("改判")
-            && (x.r.during[k.n].replace || x.r.during[k.n].next)))),
+            && (x.r.prompts.length <= k.n + 1
+              || x.r.during[k.n].replace || x.r.during[k.n].next)))),
       all.map(x => ({ id: x.id, during: x.r.during.map(d => ({ n: d.n,
         replace: d.replace, pending: d.pending, card: d.card, next: d.next })) })));
 

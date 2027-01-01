@@ -132,7 +132,7 @@ async function skipCadicisResponsibility() {
     || window.WendyCadicisSkills?.responsibilityVisible?.(
       actionState.battle) === false) return;
   if (!window.WendyCadicisSkills?.skipResponsibility?.(actionState)) return;
-  render(); await BattleEffects.whenIdle?.();
+  render(); await BattleActionGuard.whenIdleSafe?.();
   if (window.state !== actionState) return;
   await BattleSystem.continueAfterCadicisResponsibility(actionState, render);
   if (window.state !== actionState) return;
@@ -145,7 +145,7 @@ async function chooseCadicisGive(index) {
     || window.WendyCadicisSkills?.responsibilityVisible?.(
       actionState.battle) === false) return;
   if (!WendyCadicisSkills.resolveResponsibility(actionState, index)) return;
-  render(); await BattleEffects.whenIdle?.();
+  render(); await BattleActionGuard.whenIdleSafe?.();
   if (window.state !== actionState) return;
   if (actionState.battle?.cadicisResponsibility) {
     render(); setTimeout(() => persist({ battleOperation: true }), 0); return;

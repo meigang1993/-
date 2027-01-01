@@ -24,8 +24,7 @@ window.BattleActionHandBindings = (() => {
     if (battle?.fateEyePrompt) {
       return window.BattleActionFateEyePick?.handle?.(state, index, cardNode, render, persist);
     }
-    // 【支援】挂起分牌态：牌已使用离手，手牌区点任意 1 张 = 选要交出的牌，
-    // 不落到猜拳 / 弃牌 / 选中出牌源等既有分支；再点一次取消选择。
+    // 【支援】挂起分牌态：点击任意 1 张 = 选要交出的牌，再点取消；735 与 728 挂起点目标同口径跳过动画链空闲等待。
     if (battle?.supportHandoff) {
       return queuePromptCard(
         "支援选牌失败", "supportHandoff", cardNode,
@@ -37,6 +36,7 @@ window.BattleActionHandBindings = (() => {
           b.supportCardIndex = b.supportCardIndex === index ? null : index;
           render();
         },
+        { skipBattleEffectsIdle: true },
       );
     }
     if (["borrowSlashChoice", "borrowGainChoice"].includes(battle?.handReveal?.mode)) {
@@ -44,7 +44,7 @@ window.BattleActionHandBindings = (() => {
         await BattleSystem.resolveHandReveal(actionState, index, render);
         if (!isCurrent()) return false;
         render();
-        await BattleEffects.whenIdle?.();
+        await BattleActionGuard.whenIdleSafe?.();
         if (!isCurrent()) return false;
         render();
         persist({ battleOperation: true });
@@ -66,16 +66,10 @@ window.BattleActionHandBindings = (() => {
       );
     }
     if (responsibilityVisible(battle)) {
-      const actionState = state;
-      const prompt = battle.cadicisResponsibility;
-      return BattleActionGuard.runWhenIdle(
-        "责任担当处理失败",
+      // 737：并入挂起态排队封装，与其余选牌入口同口径跳过动画链空闲等待。
+      return queuePromptCard(
+        "责任担当处理失败", "cadicisResponsibility", cardNode,
         () => chooseCadicisGive(index),
-        {
-          control: cardNode,
-          isCurrent: () => window.state === actionState
-            && actionState.battle?.cadicisResponsibility === prompt,
-        },
       );
     }
     if (battle?.millerShare) {

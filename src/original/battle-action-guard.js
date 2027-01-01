@@ -74,6 +74,18 @@ window.BattleActionGuard = (() => {
       : Promise.resolve();
   }
 
+  // 738：与 skipBattleEffectsIdle 同口径的动画链空闲等待。挂起态锁界面时
+  // 动画队列可能卡住无人 drain（队列非空但既不 animating 也不 draining），
+  // BattleEffects.whenIdle() 永不 resolve；收口任务内部的等待会让 running
+  // 一直不释放，后续所有点击被互斥吞掉。正常动画播放时 animating/draining
+  // 为真，照常等播完，不改变任何时序语义。
+  async function whenIdleSafe() {
+    const BE = window.BattleEffects, battle = window.state?.battle;
+    if (!BE?.whenIdle) return;
+    if (battle?.animQueue?.length && !BE.animating && !BE.draining) return;
+    await BE.whenIdle();
+  }
+
   function runWhenIdle(label, task, options = {}) {
     const control = options.control || null;
     const queuedGeneration = queueGeneration;
@@ -131,5 +143,5 @@ window.BattleActionGuard = (() => {
     releaseIdleWaiters();
   }
 
-  return { discardQueued, guard, run, runWhenIdle, reset, whenIdle };
+  return { discardQueued, guard, run, runWhenIdle, reset, whenIdle, whenIdleSafe };
 })();

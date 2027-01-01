@@ -1,5 +1,5 @@
 window.BattleActionPromptBindings = (() => {
-  function queuePrompt(event, label, key, task) {
+  function queuePrompt(event, label, key, task, idleOptions = {}) {
     event.preventDefault();
     event.stopPropagation();
     const actionState = state;
@@ -10,6 +10,9 @@ window.BattleActionPromptBindings = (() => {
       control: event.currentTarget,
       isCurrent: () => window.state === actionState
         && actionState.battle === battle && battle[key] === prompt,
+      // 737：挂起态放弃/发动入口默认不等动画链空闲（728/735 同口径）。
+      skipBattleEffectsIdle: true,
+      ...idleOptions,
     });
   }
 
@@ -24,6 +27,8 @@ window.BattleActionPromptBindings = (() => {
     if (!battle?.awaitingBloodWallUid) return false;
     return BattleActionGuard.runWhenIdle(label, task, {
       control: event.currentTarget,
+      // 738：血墙挂起态与其余挂起排队入口同口径跳过动画链空闲等待。
+      skipBattleEffectsIdle: true,
       isCurrent: () => window.state === actionState
         && actionState.battle === battle,
     });
@@ -74,6 +79,8 @@ window.BattleActionPromptBindings = (() => {
       event => queuePrompt(
         event, "支援交牌失败", "supportHandoff",
         () => resolveSupportHandoff(null),
+        // 735：挂起态点「不交」与选手牌/点队友同口径，不等动画链空闲。
+        { skipBattleEffectsIdle: true },
       ),
     );
     // 402【罗曼·血之狂暴】：发动 + 不发动，统一走 queuePrompt 的空闲守卫。

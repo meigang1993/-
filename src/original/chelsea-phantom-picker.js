@@ -12,7 +12,7 @@ window.ChelseaPhantomPicker = (() => {
     if (!victims.length) return false;
     prompt.stage = "pick"; prompt.queue = victims.slice(); prompt.index = -1;
     const core = C(), unit = core?.byUid(b, prompt.unitUid);
-    core?.record(state, `${unit?.name || "切尔西"}选择了${victims.length}名敌方角色，发动怪盗神影手各获得其一张手牌。`);
+    core?.record(state, `${unit?.name || "切尔西"}选择了${victims.length}名敌方角色，发动怪盗神影手各获得其一张手牌，所得【杀】牌不消耗淫气。`);
     const r = advancePick(state, prompt);
     if (r === "opened" && typeof render === "function") render();
     return true;

@@ -37,6 +37,16 @@ const timeouts = Object.freeze({
   "test-731-suppression-and-virtual-dragon-skills-live.js": 300,
   // 732 8 例独立 page：影舞步+3状态牌 / 鬼斩三路径 × 敌我双方 × 逐张弹窗与回合收口
   "test-732-fate-eye-chain-popups-status-stack-live.js": 300,
+  // 734 14 例独立 page：真实希尔德 elite + 5 类状态牌 + 霸王色抗性双分支 × 命运双路径
+  "test-734-hilde-shadow-dance-status-stack-live.js": 1200,
+  // 735 7 例独立 page：真实 DOM 点击 × 竞态/对照/无竞态基线
+  "test-735-support-handoff-idle-race-live.js": 600,
+  // 736 14 例独立 page（真实施加链 × 抗性双分支 × 命运双路径）+ 12 轮支援压力复查
+  "test-736-hilde-applied-statuses-and-support-recheck-live.js": 1200,
+  // 737 单页 24 轮真实 DOM 链（8 挂起态 × 3 组）
+  "test-737-hang-card-idle-race-audit-live.js": 600,
+  // 738 单页 24 轮真实 DOM 链（3 组 × 8 挂起态，含真实竞态构造）
+  "test-738-hang-idle-residual-live.js": 600,
   "test-multihit-vs-counter-live.js": 300,
   "test-crazy-bayonet-multihit-live.js": 300,
   "test-phantom-sword-dance-live.js": 240,
@@ -989,6 +999,21 @@ const groups = Object.freeze({
     // 732 连续判定弹窗修复 × 敌我双方 × 鬼斩同类排查
     "test-732-fate-eye-chain-popups-status-stack-live.js",
     "check-732-chain-popups-both-sides.js",
+    // 734 希尔德影舞步 × 5 类判定状态牌 × 霸王色抗性 × 命运改判/不发动 + 神影手免淫气文案
+    "test-734-hilde-shadow-dance-status-stack-live.js",
+    "check-734-hilde-shadow-dance-and-phantom-text.js",
+    // 735 支援挂起态「选牌 / 不交」竞态复现与修复 + 728 点目标修复对照
+    "test-735-support-handoff-idle-race-live.js",
+    "check-735-support-handoff-idle-race.js",
+    // 736 希尔德被放入多个每种判定状态牌 × 命运双路径 + 735 支援竞态修复压力复查
+    "test-736-hilde-applied-statuses-and-support-recheck-live.js",
+    "check-736-applied-statuses-and-support-recheck.js",
+    // 737 其它类似卡牌挂起态竞态普查：8 类 × 修复/对照竞态/对照无竞态
+    "test-737-hang-card-idle-race-audit-live.js",
+    "check-737-hang-card-idle-race-audit.js",
+    // 738 挂起态竞态补漏：血墙排队入口 + 收口任务内部等待（3 组 × 8 挂起态）
+    "test-738-hang-idle-residual-live.js",
+    "check-738-hang-idle-residual.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",

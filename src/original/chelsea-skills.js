@@ -95,7 +95,7 @@ window.ChelseaSkills = (() => {
         toUid: unit.uid, toSide: unit.side, count: 1, cards: [card] });
       window.BattleCards?.afterHandLost?.(b, victim);
       afterGainCard(state, unit, victim, card);
-      core.record(state, `${unit.name}的怪盗神影手获得${victim.name}一张手牌（${card.name}）。`);
+      core.record(state, `${unit.name}的怪盗神影手获得${victim.name}一张手牌（${card.name}）。${isSlashCard(card) ? "所得【杀】牌不消耗淫气。" : ""}`);
     }
     prompt.picks += 1;
     prompt.targetUid = null;

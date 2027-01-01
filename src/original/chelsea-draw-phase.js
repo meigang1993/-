@@ -54,7 +54,7 @@ window.ChelseaDrawPhase = (() => {
       stage: "select", queue: [], index: -1 };
     b.locked = true;   // 多选 / 选手牌期间不得使用手牌
     core?.line(state, unit, "怪盗神影手");
-    core?.record(state, `${unit.name}发动怪盗神影手，少摸一半牌（本回合摸${count}张），请选择1至4名敌方角色，各获得其一张手牌。`);
+    core?.record(state, `${unit.name}发动怪盗神影手，少摸一半牌（本回合摸${count}张），请选择1至4名敌方角色，各获得其一张手牌，所得【杀】牌不消耗淫气。`);
     return true;
   }
   return { KEY, TOKEN, queue, decide, settle, victims };

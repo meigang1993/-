@@ -169,10 +169,20 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         return { A0, M, E };
       };
       const logs = () => (st.log || []).map(x => String(x.text || x)).join(" | ");
-      const idleProbe = () => Promise.race([
-        W.BattleEffects.whenIdle().then(() => true),
-        new Promise(r => setTimeout(() => r(false), 600)),
-      ]);
+      // 738 后 waitEffects 走 whenIdleSafe：交互先落地、动画由后续 render 驱动，
+      // 单次 600ms 快照可能拍在 drain 刚起步的时点；按真实链口径轮询到收口。
+      const idleProbe = async () => {
+        for (let i = 0; i < 60; i++) {
+          const ok = await Promise.race([
+            W.BattleEffects.whenIdle().then(() => true),
+            new Promise(r => setTimeout(() => r(false), 40)),
+          ]);
+          if (ok) return true;
+          W.render?.();
+          await new Promise(r => setTimeout(r, 20));
+        }
+        return false;
+      };
       const rounds = [];
       for (let n = 0; n < 8; n++) {
         const krow = n % 2 === 1;

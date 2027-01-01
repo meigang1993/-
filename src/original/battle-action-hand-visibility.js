@@ -29,7 +29,7 @@ window.BattleActionHandVisibility = (() => {
     return renderedUid && renderedUid === String(expectedHandOwner(battle));
   }
 
-  function queuePromptCard(label, key, cardNode, task) {
+  function queuePromptCard(label, key, cardNode, task, idleOptions = {}) {
     const actionState = state;
     const battle = actionState.battle;
     const prompt = battle?.[key];
@@ -38,6 +38,9 @@ window.BattleActionHandVisibility = (() => {
       control: cardNode,
       isCurrent: () => window.state === actionState
         && actionState.battle === battle && battle[key] === prompt,
+      // 737：与 728/735 同口径，挂起态排队入口默认不等动画链空闲。
+      skipBattleEffectsIdle: true,
+      ...idleOptions,
     });
   }
 

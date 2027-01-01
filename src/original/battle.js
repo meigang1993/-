@@ -3,7 +3,10 @@ window.BattleSystem = (() => {
   let combat = null;
   let turnFlow = null;
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const waitEffects = async () => { await window.BattleEffects?.whenIdle?.(); };
+  const waitEffects = async () => {
+    const safe = window.BattleActionGuard?.whenIdleSafe;
+    if (safe) await safe(); else await window.BattleEffects?.whenIdle?.();
+  };
   const isCurrentState = state => !window.state || window.state === state;
   const reactionPending = battle => !!(
     window.BattleReactionQueue?.pending?.(battle)

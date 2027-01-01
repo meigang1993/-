@@ -4,7 +4,7 @@ window.GameUIHandControls = ({ selectionTip }) => {
   function renderControls(context, U) {
     const { battle, actor, modes, picks, needDiscard, pickedCard, picked, ready, disabled } = context;
     if (battle.chelseaPhantomChoice) {
-      return `<span class="discard-prompt">怪盗神影手（摸牌阶段）：发动则少摸一半牌，随后指定1至4名敌方各获得其一张手牌；跳过则摸正常牌数。</span><button data-chelsea-phantom-use="1">发动</button><button class="ghost" data-chelsea-phantom-skip="1">跳过（不发动，正常摸牌）</button>`;
+      return `<span class="discard-prompt">怪盗神影手（摸牌阶段）：发动则少摸一半牌，随后指定1至4名敌方各获得其一张手牌，所得【杀】牌不消耗淫气；跳过则摸正常牌数。</span><button data-chelsea-phantom-use="1">发动</button><button class="ghost" data-chelsea-phantom-skip="1">跳过（不发动，正常摸牌）</button>`;
     }
     // 700【命运邪眼】：不弹遮罩弹窗，判定牌生效前直接在埃米尔的手牌区点一张
     // 已有手牌打出替换之；提示条只负责说明与「不发动」，与次元转移 / 神影手
@@ -28,7 +28,7 @@ window.GameUIHandControls = ({ selectionTip }) => {
       const chosen = (p.victims || []).map(uid =>
         battle.allies.concat(battle.enemies).find(u => u.uid === uid)?.name || uid);
       const tip = chosen.length ? `已选 ${chosen.length}/4 名：${U.esc(chosen.join("、"))}；点已选敌人可取消` : "点击敌方角色选择目标";
-      return `<span class="discard-prompt">怪盗神影手：${tip}；选择1至4名敌方角色后统一发动，各获得其一张手牌。</span><button data-chelsea-phantom-confirm="1" ${chosen.length ? "" : "disabled"}>选择/确定（发动）</button><button class="ghost" data-chelsea-phantom-done="1">放弃</button>`;
+      return `<span class="discard-prompt">怪盗神影手：${tip}；选择1至4名敌方角色后统一发动，各获得其一张手牌，所得【杀】牌不消耗淫气。</span><button data-chelsea-phantom-confirm="1" ${chosen.length ? "" : "disabled"}>选择/确定（发动）</button><button class="ghost" data-chelsea-phantom-done="1">放弃</button>`;
     }
     if (modes.borrowChoice) {
       const useSlash = battle.handReveal.mode === "borrowSlashChoice";
