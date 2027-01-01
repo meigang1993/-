@@ -3,7 +3,6 @@ window.BattleCombatAttackFlow = (api, values) => {
     deps, specials, pushFloat, checkDefeat, checkEnd,
     hasNoIntentCost, triggerWhiteLolita, deferDamageTail,
   } = api;
-
   function resolve(state, actor, target, card) {
     // 每次攻击结算前无条件清空上一次护驾的转移目标与段数：
     // 原清理点在 spendIntent 内，而它仅在「非虚拟杀牌」时执行，
@@ -48,18 +47,18 @@ window.BattleCombatAttackFlow = (api, values) => {
       return;
     }
     if (deps.isKillCard(card) && !card.virtual) spendIntent(state, actor, card);
+    // 742：虚拟杀不进 spendIntent，导致 fixedRepeats 未初始化、hitTarget 只打 1 段（卡面「连续2次」不符）；
+    // 同 initRepeats 继承模板次数，逐段闭环沿用 captureHitContinuation（疯狂刺刀/实体双重打杀同口径）。
+    else if (deps.isKillCard(card) && card.virtual) initRepeats(card);
     values.applyBerserkGrowth(state, actor, card);
     if (deps.isKillCard(card)
       && !prepareSlash(state, actor, target, card)) return;
     base = values.cardPower(card);
     const clashOk =
       card.clash ? specials.resolveClash(state, actor, target) : true;
-    // 714【命运邪眼 × 杀牌前置判定】：铁甲红怒 / 红缨连鬼斩等判定链的挂起
-    // 发生在 prepareSlash 内，b.locked 会让攻击流程在这里直接 return，而 698
-    // 的续跑闭包只重跑「本张判定」——本次【杀】的伤害、封闪、连击整段丢失，
-    // 改判与不发动都表现为「杀牌无效」。把剩余结算包成闭包登记到战斗级瞬态
-    // 队列，由 flushPhaseResume 在判定全部收口后补跑（闭包只读 card 上由判定
-    // 结算写好的标记，不重跑 spendIntent / prepareSlash 等前置）。
+    // 714【命运邪眼 × 杀牌前置判定】：prepareSlash 内挂起会让攻击流程 return，
+    // 本次【杀】的伤害/封闪/连击整段丢失。剩余结算包成闭包登记到瞬态队列，
+    // 由 flushPhaseResume 收口后补跑（只读 card 标记，不重跑 spendIntent / prepareSlash）。
     const tail = () => settleAttack(state, actor, target, card, base, attacks, clashOk);
     if (state.battle?.fateEyePrompt) {
       (state.battle._fateEyeAttackResumes ||= []).push(tail);
@@ -101,6 +100,7 @@ window.BattleCombatAttackFlow = (api, values) => {
     checkDefeat(state);
   }
 
+  function initRepeats(card) { card.gatlingRepeats = card.gatlingRepeats || card.fixedRepeats || 1; }
   function spendIntent(state, actor, card) {
     const noIntent = hasNoIntentCost(actor, card);
     // 690：神影手追加效果是一次性资格 —— 本次实体杀结算免费后即从名单消费，
@@ -115,7 +115,7 @@ window.BattleCombatAttackFlow = (api, values) => {
     // 每张牌结算前清空上一张牌的护驾转移目标，避免残留影响本次攻击。
     state.battle.opheliaGuardRedirectUid = null;
     state.battle.opheliaGuardRepeats = 0;
-    card.gatlingRepeats = card.gatlingRepeats || card.fixedRepeats || 1;
+    initRepeats(card);
     // 595：每张牌结算前清掉上一次出牌的艾恩链断续锚点（一次出牌只叠 1 枚标记）。
     delete state.battle.einPlayFlags;
     state.battle.combo += card.gatlingRepeats;

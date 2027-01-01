@@ -26,7 +26,7 @@ const INJECTS = {
   noVisibleFilter: f => rep(f, "emil-core.js",
     "    && !window.BattleStatusCardRegistry?.isStatus?.(c));", ");"),
   noCostStatus: f => rep(f, "battle-card-playability-cost.js",
-    "    if (window.BattleStatusCardRegistry?.isStatus?.(candidate)) return false;\n", ""),
+    "    if (CONVERSION_COST_FLAGS.some(flag => skillCard?.[flag])\n      && window.BattleStatusCardRegistry?.isStatus?.(candidate)) return false;\n", ""),
   noFateEyeGrey: f => rep(f, "ui-hand-view.js",
     "      const fateEyePickable = modes.fateEye && !card._pendingDraw && !isStatusCard;",
     "      const fateEyePickable = modes.fateEye && !card._pendingDraw;"),
@@ -42,7 +42,8 @@ const INJECTS = {
   noS2: f => rep(f, "test-740-seal-fate-eye-convert-drag-live.js",
     'ck("S2 命运邪眼挂起', 'void 0; ck("X2'),
   noS3: f => rep(f, "test-740-seal-fate-eye-convert-drag-live.js",
-    'ck("S3 15 个转换类', 'void 0; ck("X3'),
+    'const CONVERSION_FLAGS = ["succubusFork", "assassinLatex", "demonPoker",',
+    'const CONVERSION_FLAGS = ["__x", "assassinLatex", "demonPoker",'),
   noS3Flags: f => rep(f, "test-740-seal-fate-eye-convert-drag-live.js",
     '"emilTentacleTrap", "elranaBag", "armyOrder", "ailengBet",', '"elranaBag", "armyOrder", "ailengBet",'),
   noS4: f => rep(f, "test-740-seal-fate-eye-convert-drag-live.js",
@@ -72,12 +73,14 @@ const FLAGS = ["bloodPact", "idolKiss", "crazyShooting", "demonPoker",
   "succubusFork", "assassinLatex", "elranaHeal", "pakikiGlove", "ghoulBreast",
   "emilTentacleTrap", "elranaBag", "armyOrder", "ailengBet",
   "mariaHonorBlessing", "dargalisCarry"];
-check("A1 740 实机为真实四项矩阵：封魔×神影手修复/对照、命运邪眼状态牌置灰、15 个转换类选牌态、主动禁拖拽及对照、S1~S5 断言齐全",
+check("A1 740 实机为真实四项矩阵：封魔×神影手修复/对照、命运邪眼状态牌置灰、6 转换类 + 6 恢复的非转换类 + 3 花色型选牌态、主动禁拖拽及对照、S1~S5 断言齐全",
   ['ck("S1 修复组', 'ck("S1 对照组', 'ck("S2 命运邪眼挂起', 'ck("S2 状态牌不能当改判牌',
-    'ck("S3 15 个转换类', 'ck("S3 置灰只针对状态牌', 'ck("S4 点主动技能',
+    'ck("S3 6 个真转换类', 'ck("S3 741 恢复 6 个非转换类', 'ck("S3 3 个花色型', 'ck("S3 置灰只针对状态牌', 'ck("S4 点主动技能',
     'ck("S4 未选中主动', 'ck("S5 全程零 JS 错误'].every(x => has(L, x))
   && FLAGS.every(f => has(L, '"' + f + '"'))
   && has(L, '"emilTentacleTrap", "elranaBag", "armyOrder", "ailengBet",')
+  && has(L, 'const CONVERSION_FLAGS = ["succubusFork", "assassinLatex", "demonPoker",')
+  && has(L, 'const RESTORED_FLAGS = ["bloodPact", "elranaHeal", "elranaBag", "ailengBet",')
   && has(L, "window.BattleStatusCards.apply(st,")
   && has(L, "window.EmilFateEye.offer(window.state, B, status")
   && has(L, "window.BattleSystem.canSelectHandCost(E, b.selectedSkillCard, stun, b, si)")
@@ -87,12 +90,12 @@ check("A1 740 实机为真实四项矩阵：封魔×神影手修复/对照、命
   { flags: FLAGS.filter(f => !has(L, '"' + f + '"')),
     s1: has(L, 'ck("S1 修复组'), s3: has(L, 'ck("S3 15 个转换类'),
     s4: has(L, 'ck("S4 点主动技能'), s5: has(L, 'ck("S5 全程零 JS 错误') });
-check("A2 产品源码 6 文件 8 处锚点：封魔跳过摸牌不询问 + settle 纵深、命运邪眼可见牌排状态牌、转换代价单一判据、UI 置灰、主动禁拖拽、elranaHeal 补判",
+check("A2 产品源码 6 文件 8 处锚点：封魔跳过摸牌不询问 + settle 纵深、命运邪眼可见牌排状态牌、741 转换代价收窄判据、UI 置灰、主动禁拖拽、elranaHeal 补判",
   has(S("chelsea-draw-phase.js"), "    if (unit.skipDrawPhase) return false;")
   && has(S("chelsea-draw-phase.js"), "if (unit.skipDrawPhase) { b.locked = false; return true; }")
   && has(S("emil-core.js"), "!window.BattleStatusCardRegistry?.isStatus?.(c)")
   && has(S("battle-card-playability-cost.js"),
-    "if (window.BattleStatusCardRegistry?.isStatus?.(candidate)) return false;")
+    "if (CONVERSION_COST_FLAGS.some(flag => skillCard?.[flag])")
   && has(S("ui-hand-view.js"),
     "const fateEyePickable = modes.fateEye && !card._pendingDraw && !isStatusCard;")
   && has(S("ui-hand-view.js"), "|| modes.fateEye && isStatusCard,")
@@ -103,7 +106,7 @@ check("A2 产品源码 6 文件 8 处锚点：封魔跳过摸牌不询问 + sett
   { seal: has(S("chelsea-draw-phase.js"), "    if (unit.skipDrawPhase) return false;"),
     settle: has(S("chelsea-draw-phase.js"), "if (unit.skipDrawPhase) { b.locked = false; return true; }"),
     visible: has(S("emil-core.js"), "!window.BattleStatusCardRegistry?.isStatus?.(c)"),
-    cost: has(S("battle-card-playability-cost.js"), "if (window.BattleStatusCardRegistry?.isStatus?.(candidate)) return false;"),
+    cost: has(S("battle-card-playability-cost.js"), "if (CONVERSION_COST_FLAGS.some(flag => skillCard?.[flag])"),
     grey: has(S("ui-hand-view.js"), "const fateEyePickable = modes.fateEye && !card._pendingDraw && !isStatusCard;"),
     disabled: has(S("ui-hand-view.js"), "|| modes.fateEye && isStatusCard,"),
     drag: has(S("battle-drag-actions.js"), "|| state.battle?.selectedSkillCard\n"),

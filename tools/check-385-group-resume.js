@@ -106,24 +106,34 @@ check("B5 群尸齐攻挂起续算：core 写标记 / 聚合转发 / 续算入�
   && /"ghoulSwarmResume"/.test(files.validation)
   && /"ghoulSwarmResume"/.test(files.compact));
 
-// C 安全拆分双基准（384 + 740 扩展 + 剔除后仍与 378 原版逐字一致）
+// C 安全拆分双基准（384 + 741 扩展 + 剔除后仍与 378 原版逐字一致）
 {
   const a = files.cost.indexOf("  const needsSingleHand =");
   const b = files.cost.indexOf("\n  return { needsSingleHand", a);
   const body = a >= 0 && b > a ? files.cost.slice(a, b) : "";
   const sha384 = crypto.createHash("sha256").update(body).digest("hex");
-  // 740 有意扩展：状态牌不能作为任何转换类代价牌（单一判据 + 三行注释）。
-  // 基准仍锁死「除 384 两处与 740 一处外逐字不变」，剔除后再与 378 原版比对。
-  const CANON_740 = "    // 740【所有转换类技能/饰品】：状态牌带虚无属性，不能被当作代价牌\n"
-    + "    // 选中后转产物 / 转交 / 消耗。单一判据放在所有花色/类型分支之前，\n"
-    + "    // 与 ui-hand-view 的 costLocked 同源：选牌态里状态牌一律置灰。\n"
-    + "    if (window.BattleStatusCardRegistry?.isStatus?.(candidate)) return false;\n";
-  const canonical = body.replace(CANON_740, "")
+  // 741 有意扩展：仅转换类选牌态拒绝状态牌代价（常量 + 早退两处）。
+  // 基准仍锁死「除 384 两处与 741 两处外逐字不变」，剔除后再与 378 原版比对；
+  // 740 曾把拒绝放在所有选牌态之前，误伤弃置/交牌类，741 收窄到此清单。
+  const CANON_741_HEAD = [
+    "  // 741【仅转换类技能/饰品】：状态牌带虚无属性，不能作为 convertAs 产物的\n",
+    "  // 代价牌（魅魔钢叉 / 刺客胶衣 / 鬼王扑克 / 疯狂射击 / 淫技技师手套 /\n",
+    "  // 触手陷阱）。740 曾把这句加在所有选牌态之前，误伤弃置 / 交牌 / 置入\n",
+    "  // 消耗堆类（热血契约、回春之手、计算下注、异次元搬运、尸女乳房等）——\n",
+    "  // 状态牌本就是合法手牌，723/729 的归属链也覆盖它们，不该被一并拒掉。\n",
+    "  const CONVERSION_COST_FLAGS = [\"succubusFork\", \"assassinLatex\", \"demonPoker\",\n",
+    "    \"crazyShooting\", \"pakikiGlove\", \"emilTentacleTrap\"];\n",
+  ].join("");
+  const CANON_741_BODY = [
+    "    if (CONVERSION_COST_FLAGS.some(flag => skillCard?.[flag])\n",
+    "      && window.BattleStatusCardRegistry?.isStatus?.(candidate)) return false;\n",
+  ].join("");
+  const canonical = body.replace(CANON_741_HEAD, "").replace(CANON_741_BODY, "")
     .replace(" || card?.ghoulBreast);", ");")
     .replace("    if (skillCard?.ghoulBreast) return !candidate._skill && !candidate._pakikiHappyToy;\n", "");
   const sha378 = crypto.createHash("sha256").update(canonical).digest("hex");
   check("C1 cost 模块 384 扩展体 SHA256 与剔除扩展后的 378 原版 SHA256 双基准",
-    sha384 === "6e37b6efe14e521bd7d86299b4c65907ee58cab69ff1a6379bb7dbf0f6dbf69d"
+    sha384 === "795dfcf761bb1d0870a7eac626b6a60eea183fade0ec406691cf4b60731eaeac"
     && sha378 === "a5db916b1ff82487e2a389639ff5eb50b2369da9fcdbb0ce3a1f7a1957122c03",
     { sha384, sha378 });
 }

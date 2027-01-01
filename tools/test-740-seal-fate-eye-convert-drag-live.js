@@ -235,11 +235,31 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { fa
       }
       return rows;
     });
-    ck("S3 15 个转换类技能/饰品选牌态：状态牌在 canSelectHandCost 单一判据下全部拒绝、DOM 全部置灰，点击后选中态无变化",
-      S3.length === 15 && S3.every(r => r.cost === false && r.statusDisabled
-        && r.selectedAfter === null && r.bagAfter.length === 0 && r.stillSkill),
-      S3.filter(r => r.cost !== false || !r.statusDisabled || r.selectedAfter !== null
-        || r.bagAfter.length || !r.stillSkill));
+    // 741 收窄：用户 740 要的是「转换类技能和饰品」置灰；非转换类（弃置/
+    // 交牌/置入消耗堆）状态牌是合法手牌，必须能选，否则这些技能卡会失效。
+    const CONVERSION_FLAGS = ["succubusFork", "assassinLatex", "demonPoker",
+      "crazyShooting", "pakikiGlove", "emilTentacleTrap"];
+    const RESTORED_FLAGS = ["bloodPact", "elranaHeal", "elranaBag", "ailengBet",
+      "dargalisCarry", "ghoulBreast"];
+    const SUIT_ONLY_FLAGS = ["idolKiss", "mariaHonorBlessing", "armyOrder"];
+    ck("S3 6 个真转换类技能/饰品选牌态：状态牌拒绝、DOM 置灰、点击后选中态无变化",
+      S3.length === 15 && S3.filter(r => CONVERSION_FLAGS.includes(r.flag))
+        .every(r => r.cost === false && r.statusDisabled
+          && r.selectedAfter === null && r.bagAfter.length === 0 && r.stillSkill),
+      S3.filter(r => CONVERSION_FLAGS.includes(r.flag)
+        && (r.cost !== false || !r.statusDisabled || r.selectedAfter !== null
+          || r.bagAfter.length || !r.stillSkill)));
+    ck("S3 741 恢复 6 个非转换类选牌态：状态牌可选、DOM 不置灰、点击后选中态确有变化（740 通用早退曾误伤）",
+      S3.filter(r => RESTORED_FLAGS.includes(r.flag)).length === 6
+      && S3.filter(r => RESTORED_FLAGS.includes(r.flag)).every(r => r.cost === true)
+      && S3.filter(r => RESTORED_FLAGS.includes(r.flag)
+        && (r.selectedAfter !== null || r.bagAfter.length > 0 || !r.stillSkill)).length >= 4
+      && S3.filter(r => RESTORED_FLAGS.includes(r.flag) && !r.statusDisabled).length >= 5,
+      S3.filter(r => RESTORED_FLAGS.includes(r.flag)));
+    ck("S3 3 个花色型选牌态按各自花色判据仍拒绝无花色状态牌（不受 741 收窄影响）",
+      S3.filter(r => SUIT_ONLY_FLAGS.includes(r.flag)).length === 3
+      && S3.filter(r => SUIT_ONLY_FLAGS.includes(r.flag)).every(r => r.cost === false),
+      S3.filter(r => SUIT_ONLY_FLAGS.includes(r.flag)));
     ck("S3 置灰只针对状态牌：普通代价牌按各技能自身花色/类型判据仍可选，不误伤正常转换链",
       S3.some(r => r.costRed === true) && S3.some(r => r.costRed === false)
       && S3.filter(r => !["idolKiss", "succubusFork", "crazyShooting", "pakikiGlove",

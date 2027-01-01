@@ -15,12 +15,17 @@ window.BattleCardPlayabilityCost = (() => {
   const needsHandChoice = card => needsSingleHand(card) || !!card?.elranaBag || card?.armyOrder
     || card?.ailengBet || !!card?.mariaHonorBlessing || !!card?.dargalisCarry;
   const standardSuits = new Set(["♥", "♦", "♠", "♣"]);
+  // 741【仅转换类技能/饰品】：状态牌带虚无属性，不能作为 convertAs 产物的
+  // 代价牌（魅魔钢叉 / 刺客胶衣 / 鬼王扑克 / 疯狂射击 / 淫技技师手套 /
+  // 触手陷阱）。740 曾把这句加在所有选牌态之前，误伤弃置 / 交牌 / 置入
+  // 消耗堆类（热血契约、回春之手、计算下注、异次元搬运、尸女乳房等）——
+  // 状态牌本就是合法手牌，723/729 的归属链也覆盖它们，不该被一并拒掉。
+  const CONVERSION_COST_FLAGS = ["succubusFork", "assassinLatex", "demonPoker",
+    "crazyShooting", "pakikiGlove", "emilTentacleTrap"];
   function canSelectHandCost(actor, skillCard, candidate, battle, cardIndex) {
     if (!candidate || candidate._pendingDraw) return false;
-    // 740【所有转换类技能/饰品】：状态牌带虚无属性，不能被当作代价牌
-    // 选中后转产物 / 转交 / 消耗。单一判据放在所有花色/类型分支之前，
-    // 与 ui-hand-view 的 costLocked 同源：选牌态里状态牌一律置灰。
-    if (window.BattleStatusCardRegistry?.isStatus?.(candidate)) return false;
+    if (CONVERSION_COST_FLAGS.some(flag => skillCard?.[flag])
+      && window.BattleStatusCardRegistry?.isStatus?.(candidate)) return false;
     if (skillCard?.ghoulBreast) return !candidate._skill && !candidate._pakikiHappyToy;
     if (skillCard?.idolKiss) return candidate.suit === "♥";
     if (skillCard?.crazyShooting) return ["♥", "♦"].includes(candidate.suit);

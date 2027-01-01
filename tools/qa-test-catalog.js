@@ -51,6 +51,12 @@ const timeouts = Object.freeze({
   "test-739-status-stack-universality-live.js": 1500,
   // 740 单页四项真实 DOM/回合链 + 15 个转换类选牌态 + 对照/对照组
   "test-740-seal-fate-eye-convert-drag-live.js": 1200,
+  // 741 单页 72 张卡牌 useCard 全量 + 15 选牌态矩阵 + 6 技能 UI 置灰对照
+  "test-741-card-effects-scope-live.js": 1200,
+  // 742 单页 28 张杀牌名 × 实体/虚拟段数矩阵 + 渴血杀戮 DOM 链 + 疯狂刺刀对照
+  "test-742-virtual-slash-repeat-counts-live.js": 1200,
+  // 743 单页 33 生成器 + 28 虚拟杀 + 22 临时战术 × 实体原牌统一基准
+  "test-743-virtual-temp-card-effects-live.js": 1800,
   "test-multihit-vs-counter-live.js": 300,
   "test-crazy-bayonet-multihit-live.js": 300,
   "test-phantom-sword-dance-live.js": 240,
@@ -1024,6 +1030,15 @@ const groups = Object.freeze({
     // 740 封魔×神影手 / 命运邪眼状态牌 / 转换类置灰 / 主动禁拖拽
     "test-740-seal-fate-eye-convert-drag-live.js",
     "check-740-seal-fate-eye-convert-drag.js",
+    // 741 全卡牌实际效果 + 转换类选牌态收窄（740 通用早退误伤弃置/交牌类）
+    "test-741-card-effects-scope-live.js",
+    "check-741-card-effects-scope.js",
+    // 742 效果/描述一致性：渴血杀戮 × 双重打杀虚拟杀牌次数
+    "test-742-virtual-slash-repeat-counts-live.js",
+    "check-742-virtual-slash-repeat-counts.js",
+    // 743 全部虚拟牌/临时牌类技能与饰品生成物 × 原牌效果一致性
+    "test-743-virtual-temp-card-effects-live.js",
+    "check-743-virtual-temp-card-effects.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",
