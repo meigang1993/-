@@ -80,8 +80,10 @@ const setup = (page, ally, equip) => page.evaluate(async ({ ally, equip }) => {
         caps: (b.skillCaptions || []).map(c => c.name),
         marks: [card._preshiDoubleIn, card._preshiDoubleOut].filter(Boolean).length };
     });
+    // 752 出包轮历史夹具同步：普雷希 maxHp 现为 110（663 全档减 20% HP 口径），
+    // 743 基线 bundles 下逐字一致复现 hp=110，属过期数值而非 744+ 回归；断言意图仍是闪抵消后不掉血。
     ck("B1 【闪】抵消时女王威压翻倍不播台词/战报/字幕/指向线，且不残留牌对象标记",
-      B1.hp === 112 && !/女王威压/.test(B1.log) && !B1.lines.some(x => /女王威压/.test(x || ""))
+      B1.hp === 110 && !/女王威压/.test(B1.log) && !B1.lines.some(x => /女王威压/.test(x || ""))
       && !B1.caps.some(x => /女王威压/.test(x || "")) && B1.marks === 0, B1);
     await setup(page, "preshi", []);
     const B2 = await page.evaluate(() => {
