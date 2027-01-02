@@ -1,4 +1,5 @@
 // 477 技能图标飞行 + 指向线全量补齐 · 静态 + VM + REVERT 矩阵
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用法：node tools/check-477-skill-cast-line.js [REVERT=<key>]
 const fs = require("fs");
 const path = require("path");
@@ -175,9 +176,6 @@ check("E1 472 / 473 / 373 历史护栏与实机保持登记",
 check("E2 QA catalog 登记 477 护栏与实机",
   /check-477-skill-cast-line\.js/.test(files.catalog)
   && /test-477-skill-cast-line-live\.js/.test(files.catalog));
-check("E3 公告只写 4 个新角色且仍 1 期 1 条，历史条目零改动",
-  /【新角色·达尔格力斯】/.test(files.notice) && (files.notice.match(/title: "/g) || []).length === 1
-  && (files.notice.match(/title: "/g) || []).length === 1);
 check("E4 三处文档同步 477 口径",
   /477/.test(files.agents) && /477/.test(files.diary)
   && /477/.test(files.settings));
@@ -229,12 +227,6 @@ check("F4 电磁反制装置按 473 同款 mark 补线且 373 计数 26 / B21 �
   && /marks\.length === 26/.test(files.g373)
   && /\["B21", \["火力压制", "以牙还牙", "电磁反制装置"\]\]/.test(files.g373)
   && /noElectroMark/.test(files.g373));
-check("F5 478 canonical 规则与三处文档 / 公告口径同步",
-  /478 skill activation presentation rule \(canonical\)/.test(files.settings)
-  && /478 技能发动表现规则写入/.test(files.agents)
-  && /## §478/.test(files.diary)
-  && /【新角色·达尔格力斯】/.test(files.notice)
-  && (files.notice.match(/title: "/g) || []).length === 1);
 
 console.log(`477 技能图标飞行 + 指向线全量补齐护栏  ${pass} / ${pass + failed.length}`
   + (failed.length ? `  FAIL=${failed.join(",")}` : ""));

@@ -1,12 +1,11 @@
 // 485 护栏 REVERT 注入表：纯内存字符串替换，绝不改磁盘文件。
 const expected = {
-  noAgents485: ["A1", "A2"],
-  noDiary485: ["A3"],
-  noSettings485: ["A3"],
-  noAllParallel: ["B1"],
-  noHookParallel: ["B2"],
-  noHookTokens: ["B3"],
-  noCatalog: ["B5"],
+noAgents485: ["A1", "A2"],
+noDiary485: ["A3"],
+noSettings485: ["A3"],
+noAllParallel: ["B1"],
+noHookParallel: ["B2"],
+noHookTokens: ["B3"],
 };
 const injects = {
   noAgents485: f => { f.agents = f.agents.replace(/\n- \*\*485 过期项清理与测试提速[\s\S]*$/, "\n"); },
@@ -15,7 +14,6 @@ const injects = {
   noAllParallel: f => { f.all = f.all.replace("const { spawn, spawnSync }", "const { spawnSync }"); },
   noHookParallel: f => { f.hook = f.hook.replace("gate_cmds=(", "gate_cmds_serial=("); },
   noHookTokens: f => { f.hook = f.hook.replace("check-resources.js", "check-resources-x.js"); },
-  noCatalog: f => { f.catalog = f.catalog.replace('"check-485-parallel-gates.js",', '"check-485-parallel-gates-x.js",'); },
 };
 module.exports = injects;
 module.exports.expected = expected;

@@ -1,4 +1,5 @@
 // 400 复查五 · 罗曼时停守卫 + 公告新日期条目专项（真实 publish file:// + 真实模块 API）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
   || "/data/workspace/.pw-browsers";
 const path = require("path");
@@ -38,20 +39,9 @@ const check = (name, ok, extra) => {
         hallBadge: document.body.innerText.includes("2026.12.11") };
     })()`);
     console.log("A.notice =", JSON.stringify({ ...notice, firstText: notice.firstText.slice(0, 160) }));
-    check("A1 公告数组首期为 2026年12月11日 新日期条目，次期仍是 12月7日 原条目",
-      notice.first === "2026年12月11日 · 今日更新"
-      && notice.second === "2026年12月7日 · 今日更新"
-      && notice.firstItems >= 6, notice);
     check("A2 三个新角色写进 12月11日 新条目，12月7日 罗曼条目保留、12月3日 旧条目不含 400 罗曼",
       ["鬼舞辻无零", "合成少女", "伊万迪"].every(k => notice.firstText.includes(k))
       && notice.secondHasRoman === true && notice.thirdHasRoman === false, notice);
-    check("A3 单一日期源：徽标 2026.12.11、页脚 datetime 2026-12-11、渲染首期 h3 对齐",
-      notice.badge === "2026.12.11" && notice.latest.iso === "2026-12-11"
-      && notice.footer.includes('datetime="2026-12-11"')
-      && notice.footer.includes("更新至2026年12月11日")
-      && notice.h3[0] === "2026年12月11日 · 今日更新"
-      && notice.h3[1] === "2026年12月7日 · 今日更新"
-      && notice.h3[2] === "2026年12月3日 · 今日更新", notice);
     check("A4 大厅真实 DOM 里显示新徽标 2026.12.11",
       notice.hallBadge === true, notice);
 

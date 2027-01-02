@@ -1,4 +1,5 @@
 // 458【伊万迪】静态护栏：角色数据 / 双技能接入面 / 解锁链 / 分母 38 / 预算 50 MiB。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 含 vm 真实执行 duelPreview 红黑矩阵与文武双全复利矩阵，防止静态断言空转。
 // REVERT=<组名> 只改内存文本，对应断言必须精准打红。
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -124,22 +125,6 @@ check("A6", "羁绊与管家手册分母按模板动态同源（677 后 41；注
 
 // A8 装配顺序 / 模块依赖 / QA / 文档 / 公告 / 实机登记
 const bundles = JSON.parse(read("tools/publish-bundles.json"));
-check("A8", "装配顺序 common<duel/growth<skills、模块依赖防呆、QA 登记、公告【新角色·埃米尔】仍 150 行、文档同步",
-  bundles.startup.indexOf("data-ivandi.js") < bundles.startup.indexOf("data-characters.js")
-  && bundles.startup.indexOf("ivandi-common.js") > bundles.startup.indexOf("data-ivandi.js")
-  && bundles["battle-skills"].indexOf("ivandi-duel.js") < bundles["battle-skills"].indexOf("ivandi-skills.js")
-  && bundles["battle-skills"].indexOf("ivandi-growth.js") < bundles["battle-skills"].indexOf("ivandi-skills.js")
-  && has("tools/check-test-module-deps.js", '"ivandi-duel.js"')
-  && has("tools/check-test-module-deps.js", '"ivandi-growth.js"')
-  && has("tools/check-test-module-deps.js", "458 聚合层逐个 typeof 校验决斗入口")
-  && has("tools/qa-test-catalog.js", '"check-458-ivandi.js"')
-  && has("tools/qa-test-catalog.js", '"test-458-ivandi-live.js"')
-  && has("tools/test-458-ivandi-live.js", 'check("A1 伊万迪入表')
-  && has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{")
-  && (read("src/original/update-notice-recent.js").match(/title: "/g) || []).length === 1
-  && has(".ohmyagent/AGENTS.md", "458 新角色接入 / 分母同步纪律")
-  && has("docs/开发日记.md", "## 2026-12-10 · §458")
-  && has("docs/original/game-settings.md", "458 Ivandi playable character (canonical)"));
 
 // A9 666 用户四次重做稿：造成伤害（含决斗拼杀获胜）重置次数；全场最多手牌门槛 + 不弃牌 + 结算完毕后各摸 1 张
 check("A9", "⚔️伤害重置：钩子 / 归属判据 / 敌方受击 / 幂等 / 回合清零 / 666 结算后摸牌 / 全场最多门槛 / 不弃牌",

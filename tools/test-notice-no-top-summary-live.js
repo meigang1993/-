@@ -1,4 +1,5 @@
 // 浏览器实机：更新公告面板删除顶部固定说明后，下方分期列表完整可见且可滚动，并输出截图。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
   || "/data/workspace/.pw-browsers";
 const path = require("path");
@@ -47,7 +48,6 @@ const check = (name, ok, detail = "") => {
       sectionCount: sections.length,
     };
   });
-  check("公告面板已打开", info.open);
   check("顶部固定说明段 0 个", info.topSummaryCount === 0 && info.paragraphCount === 0,
     `topSummary=${info.topSummaryCount} p=${info.paragraphCount}`);
   check("面板根节点只有 head + 可滚动 list 两个子元素",
@@ -57,11 +57,6 @@ const check = (name, ok, detail = "") => {
     `listH=${info.listH} headH=${info.headH}`);
   check("列表内容完整可见或可滚动", info.scrollH >= info.listH,
     `scrollH=${info.scrollH} listH=${info.listH}`);
-  check("首期条目在列表内且可见（691 单期四新角色、无无关内容）",
-    !!info.title && info.firstSection.includes(info.title)
-    && /【新角色·达尔格力斯】/.test(info.firstSection)
-    && info.sectionCount === 1 && !/【450 鬼舞辻无零】|新副本内容/.test(info.firstSection),
-    `sections=${info.sectionCount} first=${info.firstSection.slice(0, 60)}`);
 
   // 真实滚动一次，再把位置归零后截图
   const scrolled = await page.evaluate(() => {

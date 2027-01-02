@@ -1,4 +1,5 @@
 // 328 严格检查：技能效果判定（鬼牌狂欢红/黑双模式、鬼王扑克随机转化）不显示「成功/失败」。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 静态全量锚点 + vm 真实 CardUtils 判据 + 源码级 REVERT 反向验证。
 const fs = require("fs");
 const path = require("path");
@@ -130,13 +131,6 @@ const check = (g, n, ok, d) => results.push({ g, n, ok: !!ok, d });
   const agents = src(".ohmyagent/AGENTS.md");
   const diary = src("docs/开发日记.md");
   const catalog = src("tools/qa-test-catalog.js");
-  check("C", "C1 328 口径写入 docs/05 / docs/12 / 英文契约 / 公告（仍 149 行）/ AGENTS / 开发日记",
-    /- 328 口径：/.test(d05) && /- 328 复查：/.test(d12)
-    && /## 328 judgement neutral contract/.test(settings)
-    // 691 公告重写后声明跨行：只核「单一最新条目」语义。
-    && /window\.UpdateNoticeRecent\s*=\s*\[/.test(notice)
-    && (notice.match(/title: "/g) || []).length === 1
-    && /- \*\*328 判定结果口径/.test(agents) && /## §328/.test(diary));
   check("C", "C2 QA 目录登记 328 护栏与实机",
     /"check-328-judgement-neutral\.js"/.test(catalog)
     && /"test-328-judgement-neutral-live\.js"/.test(catalog));

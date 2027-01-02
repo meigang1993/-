@@ -1,4 +1,5 @@
 // 角色强化系统契约检查：面板 / 结算链路 / 属性幂等 / 存档往返 / 装配登记。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 新口径：每次花 5000 莉莉丝元只提升玩家指定的一项属性（四项分别累计）。
 // REVERT=cost|bonus|compact|ui|scope|grant|stat|cap|legacy 为源码级反向验证。
 const fs = require("fs");
@@ -299,10 +300,6 @@ const pick = s => ({ maxHp: s.maxHp, attack: s.attack, magic: s.magic, speed: s.
     src("app-modal-actions.js").includes("[data-enhance-char]")
     && src("hall-enhance-actions.js").includes('ServerCore.call("enhanceChar"'));
   T("E4 关系校验加载强化模块", text("tools/validate-relations.js").includes('"character-enhance.js"'));
-  T("E5 公告写入强化系统与新口径",
-    src("update-notice-recent.js").includes("【角色强化】系统")
-    && src("update-notice-recent.js").includes("只提升玩家选择的一项属性")
-    && src("update-notice-recent.js").includes("删除「立绘」页签"));
   T("E6 样式表含四列强化面板规则",
     text("publish/info-victory.css").includes(".enhance-action:disabled")
     && text("publish/info-victory.css").includes("button.enhance-tab")

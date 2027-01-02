@@ -1,4 +1,5 @@
 // 397 【兽女王之命】· 静态契约 + VM 行为验证 + REVERT 反向验证
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用法：node tools/check-397-queen-decree.js
 //   REVERT=noSkillText|noLine|noPrompt|noPromptGuard|noGuardCleanup|noSkip|
 //          noTargetUI|noSkipPhase|noEndHook|noGrant|noSaveKeys|noSync|
@@ -137,10 +138,6 @@ check("A9", "nextRoundUnit 一次性优先取，不改 roundOrder / roundIndex",
 check("A10", "存档稳定点与跨存档压缩都登记 4 个一次性标记",
   ["awaitingQueenDecreeUid", "queenDecree", "queenDecreeSkipUid", "queenDecreeExtraUid"]
     .every(k => files.saveKeys.includes(`"${k}"`) && files.compact.includes(`"${k}"`)));
-check("A11", "公告与三份设定文档同步",
-  (files.notice.match(/title: "/g) || []).length === 1
-  && files.settings.includes("兽女王之命 (397)")
-  && files.doc03.includes("1. 兽女王之命（触发）"));
 check("A12", "QA 目录登记静态与实机脚本",
   files.catalog.includes('"check-397-queen-decree.js"')
   && files.catalog.includes('"test-397-queen-decree-live.js"'));

@@ -3,7 +3,8 @@ window.CadicisSkillUtils = (() => {
   const alive = unit => unit && unit.hp > 0;
   const isKill = card => card?.type === "slash"
     || /杀(?:（[^）]*）)?$/.test(card?.name || "");
-  const isSingleKill = card => isKill(card)
+  // 749：随机杀（魔之连杀）独立目标域，既非单体也非全体，不落入单体杀专属技能。
+  const isSingleKill = card => isKill(card) && !card.randomTarget
     && !card.sweep && !card.targetless && !card.allTargets && !card.aoeLineShown;
   const stat = (unit, key) => (unit.stats?.[key] || 0)
     + (key === "attack" ? (unit.tempAttack || 0)

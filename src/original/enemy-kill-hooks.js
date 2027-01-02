@@ -64,7 +64,7 @@ window.EnemyKillHooks = ({ black, hasSkill, drawJudge }) => {
   function monaSlash(state, actor, target, card) {
     if (actor.ai !== "mona_eagle_captain" || target?.side !== "ally"
       || card.sweep || card.targetless || card.allTargets || card.aoeLineShown
-      || card.monaPiercingSweep) return;
+      || card.randomTarget || card.monaPiercingSweep) return;
     card.twoDodgesRequired = true;
     if (!card.holy) card._tempHoly = true;
     card.holy = true;

@@ -1,4 +1,5 @@
 // 317 帕琦琦饰品 × 其他饰品冲突 + 英雄级严格检查（源码 vm 运行 + 静态契约 + REVERT 矩阵）。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 触发背景：英雄级（hell）精英携带自身掉落饰品，帕琦琦固定同时带【淫技技师手套】
 // 与【快乐玩具】；玩家侧两件饰品也可装到任意角色与其它饰品共存。
 const fs = require("fs");
@@ -335,10 +336,6 @@ catch (e) { vmErr = String(e); }
   const diary = src("docs/开发日记.md");
   const catalog = src("tools/qa-test-catalog.js");
 // 664：删除过期时点快照断言 G1（公告/计数/版本戳旧轮次口径，654 后已失效）
-  check("G", "G2 公告仍 149 行、版本戳 >=317（数值比较，兼容 320+）",
-    (notice.match(/title: "/g) || []).length === 1
-    && (Number((src("publish/index.html")
-      .match(/content="\d{8}-(\d+)"/) || [])[1] || 0) >= 317));
 }
 
 // ---------------- H 318 真实 useCard 链路回归：限一次守卫必须拿到 battle ----------------

@@ -51,7 +51,7 @@ check("A1 605 逐段口径与交牌链：allowKill 挂牌面 _gerdaRunPaid（603
   && has(f.gerda, 'if (!given.stolenFromUid && !given.originSide) given.stolenFromUid = actor.uid;')
   && has(f.gerda, "given._pendingDraw = true")
   && has(f.gerda, '"stealCard", fromUid: actor.uid')
-  && has(f.damageResolution, "window.GerdaSkills?.allowKill?.(state, actor, target, card) === false")
+  && has(f.damageResolution, "window.GerdaSkills?.allowKill?.(state, window.NonokaLokiSkills?.sourceActor?.(state.battle, actor, card) || actor, target, card) === false")
   && has(f.cleanup, '"_gerdaRunPaid"'));
 check("A2 四条断续续跑链都以 {...card} 展开、每段牌面独立判据（不共享缓存）：captureHitContinuation / damageAction / BattleDodgeResume.queue / manual-hit-resume / demonInvasionResume",
   has(f.queue, "card: { ...card, ...(battle.einPlayFlags || {}) }")

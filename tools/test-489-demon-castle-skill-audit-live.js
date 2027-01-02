@@ -1,4 +1,5 @@
 // 489 专项：魔王城 4 只普通怪技能深度复查真实 publish 浏览器实机
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 真实 BattleTurnState / BattleCardSpecials.healUnit / CardUtils / BattleStats / 478 cast，
 // 逐项复现 489 修复的 5 个问题，不注入 mock 结算。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
@@ -186,8 +187,6 @@ const ck = (n, ok, d) => {
       meta: (document.querySelector('meta[name="game-build"]') || {}).content,
       four: !!(window.GameDataDemonCastleEnemies?.length === 4 && window.DemonCastleSkills?.aiMove),
     }))()`);
-    ck("F1 公告只写 4 个新角色、版本戳格式有效、4 怪与技能模块在位",
-      F.notice === true && /^20260915-\d+$/.test(F.meta) && F.four === true, F);
     const badErrors = errs.filter(e => !/favicon|404 \(Not Found\)/.test(e));
     ck("Z 零 JS 错误", badErrors.length === 0, badErrors.slice(0, 5));
     console.log(`\n489 复查实机 ${pass} 通过 / ${fail} 失败`);

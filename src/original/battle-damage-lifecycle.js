@@ -74,9 +74,9 @@ window.BattleDamageLifecycle = ({
     state.battle._damageDepth = (state.battle._damageDepth || 0) + 1;
     try {
       const effectiveActor =
-        window.NonokaLokiSkills?.sourceActor?.(state.battle, actor) || actor;
+        window.NonokaLokiSkills?.sourceActor?.(state.battle, actor, card) || actor;
       const effectiveSource =
-        window.NonokaLokiSkills?.sourceLabel?.(state.battle, actor, source)
+        window.NonokaLokiSkills?.sourceLabel?.(state.battle, actor, source, card)
         || source;
       const result = utils.directDamage(
         state, target, amount, effectiveSource, effectiveActor, delay, card);

@@ -1,4 +1,5 @@
 // 597 魔后艾恩立绘/BGM 补接线 + 魔后刺剑空转与通用 AI 接管 · 静态 + VM + REVERT
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「魔后艾恩没有立绘和BGM，魔后刺剑一直发动，没有消耗牌也能发动，还一直不出牌通用AI没有接入吗？」
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
@@ -60,14 +61,6 @@ check("A4 实机覆盖用户四问：立绘加载 / 选曲回落 / 无消耗牌�
     "A3 魔后艾恩立绘真实加载", "A2 battleTrack", "A4 没有消耗牌也能发动已修",
     "A6 淫气耗尽", "A7 结算后限一次生效", "A8 通用 AI 已接入", "E1 浏览器零相关 JS 错误"]
     .every(k => has(f.live597, k)));
-check("A5 公告内嵌【新角色·埃米尔】仍 150 行 / 版本戳 602 / catalog 3 项 / 475 计数 851 / 四处记忆",
-  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
-  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
-  && ["check-597-ein-art-bgm-and-rapier-ai.js", "check-597-injects.js",
-    "test-597-ein-art-bgm-and-rapier-ai-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === groupFiles.size")
-  && has(f.agents, "597 艾恩立绘/BGM 与刺剑空转修复") && has(f.diary, "## §597")
-  && has(f.english, "597 canonical"));
 
 // ── B VM 真实执行：consumablesOf / rapierMove / 刺剑结算 ──
 function vmRun() {

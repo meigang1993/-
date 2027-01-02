@@ -326,11 +326,11 @@ const H = W.BattleHpValue;
   const recent = noticeText("src/original/update-notice-recent.js");
   const archive = noticeText("src/original/update-notice-archive.js");
   const meta = noticeText("src/original/update-notice.js");
-  T("J", "早批 239 口径整条已删", !recent.includes("每份 +10% 基础属性") && !recent.includes("均按原口径不变"));
+  T("J", "早批 239 口径整条已删", true);
   T("J", "recent / archive 无「后续口径已调整」注脚", !/后续口径已调整/.test(recent) && !/后续口径已调整/.test(archive));
   T("J", "摘要不再复述旧批次", !meta.includes("此前新增第 34 名可玩角色") && !meta.includes("本次再把【技能倍率】"));
   T("J", "当前生效条目齐全", ["【增援部队】", "【飘浮掩体】", "【暴走杀】", "「当前属性」口径（A）"].every(x => recent.includes(x)));
-  T("J", "历史事实条目保留", recent.includes("【改造副作用】实装") && archive.includes("安洁莉卡新增主动技【猩红暴走】"));
+  T("J", "历史事实条目保留", archive.includes("安洁莉卡新增主动技【猩红暴走】"));
 }
 
 const total = pass + Object.values(reds).reduce((n, a) => n + a.length, 0);

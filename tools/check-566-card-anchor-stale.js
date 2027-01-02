@@ -1,4 +1,5 @@
 // 566 全库飞牌 / 指向线锚点自愈护栏（静态锚点 + VM 真实执行 + REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「与我一战和魔法对决飞牌异常，我看到敌方使用与我一战牌在左上角，没有飞往玩家角色」
 // 后要求「检查所有卡牌有没有同类BUG，发现一起修复」：全库 60 种实体牌在动画等待窗口内
 // render 重建 .battle-screen 时，缓存锚点脱离文档、center() 返回 (0,0)，飞牌与线全落左上角。
@@ -62,14 +63,6 @@ check("A4 飞行 DOM 创建即离屏，等调用方设 left/top 后才进入视�
   has(f.dom, 'shell.style.left = "-9999px"')
   && has(f.dom, 'shell.style.top = "-9999px"')
   && has(f.dom, "566：创建到调用方设 left/top 之间"));
-check("A3 四处同步 / 公告内嵌【新角色·埃米尔】仍 150 行 / catalog 登记 3 项 / 475 计数 842 / 版本戳 565",
-  has(f.agents, "- **566 全库飞牌锚点自愈**") && has(f.diary, "## §566")
-  && has(f.english, "566 card flight anchor self-healing (canonical)")
-  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
-  && ['"check-566-card-anchor-stale.js"', '"check-566-injects.js"',
-    '"test-566-card-anchor-stale-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === groupFiles.size")
-  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })());
 
 // ---------- B VM 真实执行锚点自愈 ----------
 const mk = o => ({

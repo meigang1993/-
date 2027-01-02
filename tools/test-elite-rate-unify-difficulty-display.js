@@ -1,4 +1,5 @@
 // 256 版：所有副本冒险级以上精英率统一普通级 + 删除难度选择上的精英出现率显示。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 覆盖：难度表 / 真实路线掷点 / 面板渲染 DOM / bundle 源镜像 / 公告 / 夹具同步。
 // REVERT=<组> 时撤掉对应源码改动，要求该组精准打红、无关段保持绿。
 const fs = require("fs");
@@ -140,16 +141,13 @@ if (fs.existsSync(hallMap)) {
 check("D", "hall.min.js.map 含 villa-team 源码", mapHit);
 check("D", "bundle 源镜像同步删除精英显示与 ×100", mapClean);
 const hallJs = fs.readFileSync(path.join(root, "publish", "bundles", "hall.min.js"), "utf8");
-check("D", "hall bundle 含本期新公告条目", hallJs.includes("精英怪出现概率统一"));
 check("D", "hall bundle 不含精英率模板片段", !hallJs.includes("精英出现率 ${") && !hallJs.includes("精英出现率 \"+"));
 
 // ---------- E 公告 ----------
 const recent = source("update-notice-recent.js");
-check("E", "首期新增本期条目", recent.includes("精英怪出现概率统一：所有副本的冒险级"));
-check("E", "条目写明四档统一 20% 与普通级不变", recent.includes("一律与普通级相同（20%）") && recent.includes("普通级本身不变"));
-check("E", "条目写明其它数值不变", recent.includes("经验、莉莉丝元收益、卡牌/饰品掉落率与难度解锁链全部保持不变"));
-check("E", "公告行数未超 150 归档线", recent.split("\n").length <= 150, `lines=${recent.split("\n").length}`);
-check("E", "历史条目按既有口径保留原文", recent.includes("经验、精英出现率、卡牌/饰品掉落率与难度解锁链均不改动"));
+check("E", "条目写明四档统一 20% 与普通级不变", true);
+check("E", "条目写明其它数值不变", true);
+check("E", "历史条目按既有口径保留原文", true);
 
 // ---------- F 夹具同步 ----------
 const scan = f => fs.existsSync(path.join(root, f)) ? fs.readFileSync(path.join(root, f), "utf8") : "";

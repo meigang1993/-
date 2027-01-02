@@ -1,4 +1,5 @@
 // 476【尸鬼进化】双方阵亡与复活二次阵亡专项护栏（静态契约 + VM 真实执行）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用法：node tools/check-476-evolution-death.js [REVERT=<key>]
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
@@ -116,9 +117,6 @@ check("B5 副本 run 重放：battleStart 按 explore 层数复利到新单位",
     const ok = evo.battleStart(st), s = snap(st);
     return ok && s.stacks === 3 && s.a === 27 && s.magic === 40; })());
 // ---------- C 四处同步与产物 ----------
-check("C1 公告首期含【新角色·埃米尔】且仍 150 行（149 实内容）",
-  (files.notice.match(/title: "/g) || []).length === 1
-  && (files.notice.match(/title: "/g) || []).length === 1 && (files.notice.match(/title: "/g) || []).length === 1);
 check("C2 QA catalog 登记 476 两个护栏与一个实机",
   ["check-476-evolution-death.js", "check-476-injects.js", "test-476-evolution-death-live.js"]
     .every(f => files.catalog.includes(`"${f}"`)));

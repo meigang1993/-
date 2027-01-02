@@ -1,4 +1,5 @@
 // 598 英雄级艾恩真实战斗验收 + 专属 AI target 契约 · 静态 + VM + REVERT
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「实机测试英雄级艾恩，看技能实际效果。记住这次教训」。
 // 教训：596/597 的专项实机都只直调 aiMove / 注入式结算，从未走真实
 // BattleAI.choose + BattleAutoEnemy 循环；真实链以 !move.target 作为停止信号，
@@ -64,14 +65,6 @@ check("A3 598 实机走真实链：BattleAutoEnemy 端到端 + 真实 choose/use
   && has(f.live598, "9 × 192")
   && !has(f.live598, "W.DemonCastleBossAI.aiMove(st, en"));
 // 664：删除过期时点快照断言 A4（公告/计数/版本戳旧轮次口径，654 后已失效）
-check("A5 公告内嵌【新角色·埃米尔】仍 150 行 / 版本戳 608 / catalog 3 项 / 475 计数 854 / 四处记忆",
-  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
-  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
-  && ["check-598-heroic-ein-real-battle.js", "check-598-injects.js",
-    "test-598-heroic-ein-real-battle-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === groupFiles.size")
-  && has(f.agents, "598 英雄级艾恩真实战斗验收") && has(f.diary, "## §598")
-  && has(f.english, "598 canonical"));
 
 // ── B VM 真实执行 ──
 function vmRun() {

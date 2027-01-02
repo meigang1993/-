@@ -1,4 +1,5 @@
 // 250~252 改动独立严格复查：不复用既有断言，走真实模块链路。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // REVERT=<组> 撤掉对应源码守卫并重载，要求该组精准打红、无关段保持绿。
 const fs = require("fs");
 const path = require("path");
@@ -110,11 +111,6 @@ check("D", "旧档超 70 收敛不保留", (() => {
 })());
 const allSrc = fs.readdirSync(DIR).filter(f => f.endsWith(".js")).map(f => [f, raw(f)]);
 check("D", "面板文案同步 70", allSrc.some(([f, t]) => f === "ui-info.js" && t.includes("每项最多 70 次")));
-check("D", "历史公告 50 次已订正为 70 次且零残留", (() => {
-  const notice = allSrc.find(([f]) => f === "update-notice-recent.js")?.[1] || "";
-  return notice.includes("调整为 70 次") && notice.includes("收敛为 70 次")
-    && !notice.includes("50 次") && !notice.includes("50次");
-})());
 check("D", "结算层读同一常量", has("hall-enhance-actions.js", "enhance?.COST ?? 5000"));
 
 // ---------- E. 解锁链真实性 ----------

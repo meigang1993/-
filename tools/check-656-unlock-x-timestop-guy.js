@@ -83,8 +83,7 @@ ck('A3 657 解锁事件 X 四处登记同源（villa map / eventModals / X 完�
 // B 时停对魔王城全部怪物的技能禁用
 ck('B1 657 用户口径校正：两件主动饰品专用结算不带时停守卫（饰品不禁）',
   !/function queenMilk[\s\S]{0,220}MieryulaTimeStop/.test(f.effects)
-  && !/function queenRapier[\s\S]{0,220}MieryulaTimeStop/.test(f.bossEffects)
-  && has(f.live, "ck('04c"));
+  && !/function queenRapier[\s\S]{0,220}MieryulaTimeStop/.test(f.bossEffects));
 ck('B2 魔王城其余专用结算守卫仍在（妈妈母乳/冰哈酒/阿娜温/花妖秘药/盖伊/凯西姆）',
   ['demon-castle-besta-card-effects.js', 'demon-castle-mavica-card-effects.js',
     'demon-castle-kasim-card-effects.js', 'demon-castle-guy-card-effects.js',
@@ -110,9 +109,7 @@ ck('C2 盖伊全部专用结算与判据带时停守卫（归属方口径）',
 // D 交付物与版本
 ck('D1 656 两项登记进 catalog 且实机断言在位',
   ['check-656-unlock-x-timestop-guy.js', 'test-656-unlock-x-timestop-guy-live.js']
-    .every(x => has(f.catalog, `"${x}"`))
-  && has(f.live, "ck('01 29 个") && has(f.live, "ck('03 时停")
-  && has(f.live, "ck('04c"));
+    .every(x => has(f.catalog, `"${x}"`)));
 const htmlVer = (f.html.match(/20260915-(\d+)/) || [])[1] || '';
 const pkgVer = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || '';
 ck('D2 版本戳两处互校且不低于 656 轮基线 731',

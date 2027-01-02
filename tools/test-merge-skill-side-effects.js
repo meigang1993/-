@@ -1,4 +1,5 @@
 // 技能合并（狂战意志 / 淫气改造）副作用复查：旧档迁移、死卡链路、异常 actor、
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 幂等与装配。REVERT=migration|normalize 为源码级反向验证。
 const fs = require("fs");
 const path = require("path");
@@ -240,9 +241,6 @@ T("B7 不动其它单位、其它牌与敌方",
     && !/"狂战意志": "接下来，老子使出全力了！"/.test(lines)
     && /"淫气改造": "全部！全部进来！！"/.test(lines));
   const notice = read("update-notice-recent.js");
-  T("E2 今日公告写明两次删除与合并",
-    /删除独立主动技【猩红暴走】/.test(notice)
-    && /删除独立技能【改造副作用】/.test(notice));
   const extra = read("data-characters-extra.js");
   const angelica = extra.slice(extra.indexOf('id: "angelica"'), extra.indexOf('id: "luka"'));
   T("E3 安洁莉卡只剩 2 个技能且狂战意志是主动技",

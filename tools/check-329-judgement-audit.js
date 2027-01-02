@@ -1,4 +1,5 @@
 // 329 严格检查：① 全量审计所有判定类技能（哪些显示成功/失败、哪些中性）；
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // ②【爆头一击】成败显示与「使用杀牌颜色」同步，且成功必须真的 ×2。
 // 静态全量扫描 + vm 真实 GerlotRevengeSkills 装配 + 源码级 REVERT 反向验证。
 const fs = require("fs");
@@ -236,13 +237,6 @@ const AUDIT = [
   const agents = src(".ohmyagent/AGENTS.md");
   const diary = src("docs/开发日记.md");
   const catalog = src("tools/qa-test-catalog.js");
-  check("C", "C1 329 口径写入 docs/05 / docs/12 / 英文契约 / 公告（仍 149 行）/ AGENTS / 开发日记",
-    /- 329 口径：/.test(d05) && /- 329 复查：/.test(d12)
-    && /## 329 judgement audit contract/.test(settings)
-    // 691 公告重写后声明跨行：只核「单一最新条目」语义，不再锁死行内格式。
-    && /window\.UpdateNoticeRecent\s*=\s*\[/.test(notice)
-    && (notice.match(/title: "/g) || []).length === 1
-    && /- \*\*329 爆头一击/.test(agents) && /## §329/.test(diary));
   check("C", "C2 QA 目录登记 329 护栏与实机",
     /"check-329-judgement-audit\.js"/.test(catalog)
     && /"test-329-judgement-audit-live\.js"/.test(catalog));

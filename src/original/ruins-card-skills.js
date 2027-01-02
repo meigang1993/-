@@ -52,42 +52,73 @@ window.RuinsCardSkills = (() => {
     }
   }
 
-  // 魔之连杀：根据使用者的【杀】牌数量，额外随机指定目标
+  // 747：魔之连杀的 X（使用者【杀】牌数）是「攻击次数」，每次各自随机指定
+  // 一名存活敌方（主目标除外），可重复指定同一目标，不被存活敌人数截断。
+  // 连锁载荷带 _chainExtra，虚拟【魔之连杀】同走本函数（chainBySlash 由 clean 继承）。
+  // 748：X 必须在 resolveDamage 之前快照到 card._chainTimes（由 battle-damage.js 调用）。
+  // 主目标受击技能（血刺黑判弃牌等）会先改手牌，按改后手牌算会把 3 次吃成 1 次；
+  // _chainTimes 属一次性标记，clean / clearPlayFlags 均已登记清除。
+  function snapshotChainTimes(actor, card) {
+    if (!card || card._chainExtra || card._chainTimes !== undefined) return;
+    if (!flagOn(card, "chainBySlash")) return;
+    card._chainTimes = slashCountWithPlayed(actor, card);
+  }
+
   function chainExtraTargets(state, actor, target, card, damage) {
     if (!card || card._chainExtra) return;
     if (!flagOn(card, "chainBySlash")) return;
     if (typeof damage !== "function" || !actor) return;
     if (card._chainDone) return;
     card._chainDone = true;
-    const extra = slashCountWithPlayed(actor, card);
-    if (extra <= 0) return;
-    const pool = foesOf(state, actor).filter(unit => unit !== target);
-    if (!pool.length) return;
+    const times = card._chainTimes ?? slashCountWithPlayed(actor, card);
+    if (times <= 0) return;
     const amount = stat(actor, "magic");
+    const candidates = () => foesOf(state, actor).filter(unit => unit !== target && unit.hp > 0);
     const picks = [];
-    while (picks.length < extra && picks.length < pool.length) {
-      const pick = sample(state, pool.filter(unit => !picks.includes(unit)));
+    for (let i = 0; i < times; i += 1) {
+      const pool = candidates();
+      if (!pool.length) break;
+      const pick = sample(state, pool);
       if (!pick) break;
-      picks.push(pick);
+      picks.push(pick);  // 不去重：每一击独立随机指定，可重复打同一目标
     }
     if (!picks.length) return;
     window.BattleLines?.skill?.(state, actor, "魔之连杀");
-    log(state, `${actor.name} 的魔之连杀触发，根据【杀】牌数额外随机指定${picks.length}个目标。`);
+    log(state, `${actor.name} 的魔之连杀触发，根据【杀】牌数额外随机指定目标攻击${picks.length}次。`);
+    // 748：额外攻击按虚拟牌口径（452 来源清单 / 组合进攻 2 段虚拟杀同源）。
+    // 旧载荷 _skill:true 且不带 virtual，被 isEntityCard / isEntityOrVirtualCard 双否，
+    // 心血之咒 / 半魅魔血 / 血刺 / 电磁反制 / 人鱼悲歌对 X 次额外攻击整段静默。
+    // 改 virtual 后受击类技能放行、745「虚拟牌不替换来源」不变、不引锁魂镰刀；
+    // _entitySourceCard 指向原牌，供按原牌判据的技能 / 存档清理溯源。
     const chainCard = () => ({
       name: "魔之连杀", type: "slash", scale: "magic", attackType: "magic",
-      magicDamage: true, _chainExtra: true, _skill: true,
+      magicDamage: true, virtual: true, randomTarget: true, _chainExtra: true,
+      _entitySourceCard: card,
     });
-    // 额外目标必须逐个结算并感知 locked：任一目标触发受击类弹窗（如半魅魔血交牌）
+    // 额外攻击必须逐次结算并感知 locked：任一击触发受击类弹窗（如半魅魔血交牌）
     // 会置 battle.locked，而伤害入口在 locked 时直接 return {hpLoss:0}，
-    // 裸 forEach 会把剩余目标整段吞掉——与疯狂刺刀 / 幻影剑舞曾出现的丢段同源。
-    // 命中后若已锁定，把剩余目标排入反应队列，解锁后由 flush 继续结算。
+    // 裸 forEach 会把剩余次数整段吞掉——与疯狂刺刀 / 幻影剑舞曾出现的丢段同源。
+    // 命中后若已锁定，把剩余次数排入反应队列，解锁后由 flush 继续结算。
     for (let i = 0; i < picks.length; i += 1) {
-      const pick = picks[i];
-      if (!pick || pick.hp <= 0) continue;
+      // 前几击打死本次指定的目标时，改随机指定其他存活目标，攻击次数不丢。
+      let pick = picks[i];
+      if (!pick || pick.hp <= 0) {
+        const pool = candidates();
+        pick = pool.length ? sample(state, pool) : null;
+      }
+      if (!pick || pick.hp <= 0) break;
       // 关键：锁定检查必须在伤害之前。主目标受击弹窗会先置 locked，
-      // 本函数正是在那之后被调用的，若先打再查，第一个目标就被吞掉了。
+      // 本函数正是在那之后被调用的，若先打再查，第一击就被吞掉了。
       if (state.battle?.locked) {
-        const rest = picks.slice(i).filter(unit => unit && unit.hp > 0);
+        const rest = [];
+        for (let j = i; j < picks.length; j += 1) {
+          let unit = picks[j];
+          if (!unit || unit.hp <= 0) {
+            const p = candidates();  // 续跑也按次数随机指定，死亡目标改指其他存活者
+            unit = p.length ? sample(state, p) : null;
+          }
+          if (unit && unit.hp > 0) rest.push(unit);
+        }
         if (rest.length && window.BattleReactionQueue?.enqueue) {
           window.BattleReactionQueue.enqueue(state, rest.map(unit =>
             window.BattleReactionQueue.damageAction(
@@ -137,7 +168,7 @@ window.RuinsCardSkills = (() => {
   // 魔之连杀：连锁只认「这张牌指定了目标」，不认主目标是否真的掉了生命值。
   // 此前挂在 afterDamage（命中后才跑）上，主目标一旦被【闪】抵消、被守护，
   // 或结算瞬间战斗已锁定，afterDamage 根本不会执行 → 额外目标全部不结算，
-  // 与描述「根据你【杀】牌数量，额外随机指定等量目标」不符。
+  // 与描述「根据你【杀】牌数量，额外随机指定目标攻击等量次数」不符。
   // 现改为在伤害出口统一触发：命中 / 被闪 / 被守护 / 被锁定都会连锁。
   // 唯一例外是 killInvalidated——本次【杀】压根不成立，不连锁。
   function chainAfterResolution(state, actor, target, card, damage, result) {
@@ -146,7 +177,7 @@ window.RuinsCardSkills = (() => {
   }
 
   return {
-    beforeResponseCheck, chainExtraTargets, chainAfterResolution,
+    beforeResponseCheck, snapshotChainTimes, chainExtraTargets, chainAfterResolution,
     applyVulnerable, stealAfterHit,
     modifyIncomingDamage, clearVulnerable,
   };

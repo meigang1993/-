@@ -1,4 +1,5 @@
 // 【麻痹毒子弹】（攻击型无人机）描述 / 实现 / 真实结算 严格检查
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 运行：node tools/test-paralysis-poison-bullet-strict.js
 //       REVERT=desc|docs|notice|dup|sweep|attr node ... （源码级反向验证）
 const fs = require("fs");
@@ -146,8 +147,6 @@ T("A", "A4 docs/12 与卡面同口径", /毒属性伤害/.test(doc12) && /1层�
   && !/不额外改变伤害属性/.test(doc12));
 T("A", "A5 设计稿原本就是毒属性+毒标记+麻痹（权威口径）",
   /造成毒属性伤害，施加毒标记/.test(design) && /生成一张麻痹状态牌/.test(design));
-T("A", "A6 公告首期写入本次订正", /【麻痹毒子弹】（攻击型无人机）描述与实际效果订正/.test(notice));
-T("A", "A6b 公告首期写入 265 第一回合漏毒修复", /第一回合毒标记漏发修复/.test(notice));
 T("A", "A7 startup 产物已同步新卡面", startup.includes("改为毒属性伤害；造成伤害后，目标获得1层【毒】"));
 
 // ---------- B 实现（源码级） ----------

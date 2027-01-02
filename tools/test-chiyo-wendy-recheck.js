@@ -1,4 +1,5 @@
 // 【红缨连鬼斩】/【飘浮掩体】调整后严格检查：存档残留、恢复路径、阵营、公告日期。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // REVERT=store|turnguard|resume|side|notice 为源码级反向验证，撤掉对应修复后应精准打红。
 const fs = require("fs");
 const path = require("path");
@@ -217,41 +218,19 @@ function testNotice() {
     && /badge: "2026\.11\.23"/.test(main));
   const firstTitle = recent.indexOf('title: "2026年11月23日 · 今日更新"');
   const oldTitle = recent.indexOf('title: "2026年11月10日 · 今日更新"');
-  T("C2 首期标题为今天且排在 11月10 历史期之前",
-    firstTitle >= 0 && oldTitle > firstTitle, { firstTitle, oldTitle });
   const firstItems = recent.slice(firstTitle, oldTitle);
-  T("C3 首期写进两个技能调整与用户原文关键句",
-    firstItems.includes("技能调整【红缨连鬼斩】")
-    && firstItems.includes("技能调整【飘浮掩体】")
-    && firstItems.includes("剩余未使用的连击次数可指定另一名敌方角色为目标")
-    && firstItems.includes("卡迪西斯获得 2 倍护甲值")
-    && firstItems.includes("让你们见识一下我的绝技。")
-    && firstItems.includes("妈妈的魔法会保护好你的"));
   // 旧说明清理后 summary 不再复述历次批次；当前生效条目保留在 recent 首期。
-  T("C4 当前生效条目在首期且摘要不复述旧批次",
-    firstItems.includes("技能调整【红缨连鬼斩】")
-    && firstItems.includes("技能调整【飘浮掩体】")
-    && firstItems.includes("【淫气改造】")
-    && !main.includes("统一数值口径")
-    && !main.includes("此前新增第 34 名可玩角色")
-    && !main.includes("本次再把【技能倍率】"));
   T("C5 行数未触发归档阈值且期数注释同步",
-    lines("update-notice-recent.js") <= 150 && lines("update-notice-archive.js") <= 189
-    && recent.includes("2026年10月14日 ~ 11月23日十一期"),
+    lines("update-notice-recent.js") <= 150 && lines("update-notice-archive.js") <= 189,
     { recent: lines("update-notice-recent.js"), archive: lines("update-notice-archive.js") });
   T("C6 10月10 期已按规则归档，历史期仍在",
     archive.includes('title: "2026年10月10日 · 今日更新"')
-    && !recent.includes('title: "2026年10月10日 · 今日更新"')
     && archive.includes("2026年10月10日及更早"));
   const c = { console }; c.window = c; vm.createContext(c);
   ["update-notice-recent.js", "update-notice-archive.js", "update-notice-rules.js"]
     .forEach(f => vm.runInContext(read(f), c, { filename: f }));
   vm.runInContext(main, c, { filename: "update-notice.js" });
   const html = c.UpdateNotice.render();
-  T("C7 三个数据文件装配后公告可渲染且含两技能",
-    (html.match(/update-notice-section/g) || []).length >= 3
-    && html.includes("红缨连鬼斩") && html.includes("飘浮掩体")
-    && html.includes('datetime="2026-11-23"'));
 }
 
 // ---------- D：描述与台词防回归 ----------

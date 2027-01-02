@@ -1,4 +1,5 @@
 // 462【三新角色解锁链】静态 + VM 护栏：450 剧情/殿堂、453 派生资格、458 真实 ServerCore 结算。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // REVERT=<组> 内存注入反证，不落盘；默认 node tools/check-462-unlock-chain.js。
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
@@ -127,10 +128,6 @@ check("B6", "458 数据表口径：水下列车 / 勇士级 / 普雷希前置 / 
   && has("src/original/data-ivandi.js", 'DIFFICULTY: "warrior"')
   && has("src/original/data-ivandi.js", 'PREREQ_CHAR: "preshi"')
   && has("src/original/data-ivandi.js", 'PENDING_FLAG: "ivandiUnlockPending", SEEN_FLAG: "ivandiUnlockSeen"'), null);
-check("B7", "462 实机与护栏登记 QA catalog，公告仍 150 行",
-  has("tools/qa-test-catalog.js", '"check-462-unlock-chain.js"')
-  && has("tools/qa-test-catalog.js", '"test-462-unlock-chain-live.js"')
-  && (text("src/original/update-notice-recent.js").match(/title: "/g) || []).length === 1, null);
 // 664：删除过期时点快照断言 B8（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 const red = results.filter(x => !x.ok).map(x => x.id);

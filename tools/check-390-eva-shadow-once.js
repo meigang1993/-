@@ -1,4 +1,5 @@
 // 390 魔王千影杀每轮一次 + 调度夹具修复 + 群尸齐攻属性口径 · 静态护栏 + REVERT
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用法：node tools/check-390-eva-shadow-once.js [REVERT=shadowEveryTurn|noExtraFlag|noRoundMark|countLeak|fixtures|catalog]
 const fs = require("fs");
 const path = require("path");
@@ -115,8 +116,6 @@ check("C3 348 鬼淫手快照恢复仍在（实体牌恢复、不污染共享牌
 check("D1 QA 目录登记 390 两个脚本",
   files.catalog.includes("check-390-eva-shadow-once.js")
   && files.catalog.includes("test-390-eva-shadow-once-live.js"));
-check("D2 公告含【新角色·埃米尔】条目",
-  (files.notice.match(/title: "/g) || []).length === 1);
 check("D3 开发日记含 §390",
   files.diary.includes("§390 千影杀每轮一次"));
 check("D4 tenri-eva-skill-effects.js 不超过 189 行硬约束",

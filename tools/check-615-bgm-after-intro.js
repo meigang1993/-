@@ -1,4 +1,5 @@
 // 615 专项：进战斗加载界面不播 BGM，精英/BOSS 对话与战前特殊对话结束后才放行。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「进入战斗时，加载界面会错误播放BGM，调整BGM时机，精英和BOSS对话完后才播放BGM包括特殊对话」。
 // 静态契约 + VM 真实执行 bgm.js 状态机 + REVERT 行为级反向矩阵；浏览器全链由
 // test-615-bgm-after-intro-live.js 覆盖（真实 BattleSystem.start / BattleLines.intro）。
@@ -94,10 +95,6 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
   check("A", "A5 400 复查六纪律不变：battleLoading 仍返回预置战斗曲、绝不回 villa",
     /if \(state\?\.view === "battleLoading"\) \{\s*return primedBattle \|\| current \|\| state\.battle\?\.bgmOverride/.test(bgm));
 // 664：删除过期时点快照断言 A6（公告/计数/版本戳旧轮次口径，654 后已失效）
-  check("A", "A7 公告内嵌【新角色·埃米尔】仍 150 行口径、三处记忆同步 615 长期纪律",
-    (notice.match(/title: "/g) || []).length === 1 && (notice.match(/title: "/g) || []).length === 1
-    && agents.includes("615 进战斗 BGM 时机") && diary.includes("## §615")
-    && english.includes("615 canon"));
   check("A", "A8 render 键含 introSfxPending，对话放行后 update 必然被触发",
     /battle\?\.introSfxPending \? 1 : 0/.test(render));
 }

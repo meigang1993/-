@@ -1,4 +1,5 @@
 // 392 群尸齐攻虚报战报 / 技能载荷误触发 · 静态护栏 + REVERT
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用法：node tools/check-392-ghoul-swarm-audit.js [REVERT=noSkillExclude|noMainAliveGuard|noResumeAliveGuard|catalog|notice]
 const fs = require("fs");
 const path = require("path");
@@ -103,8 +104,6 @@ check("C6 385 挂点 resumeInterruptedActions → resumeGhoulSwarm 保留",
 check("D1 QA 目录登记 392 两个脚本",
   files.catalog.includes("check-392-ghoul-swarm-audit.js")
   && files.catalog.includes("test-392-ghoul-swarm-live.js"));
-check("D2 公告含【新角色·埃米尔】条目",
-  (files.notice.match(/title: "/g) || []).length === 1);
 check("D3 开发日记含 §392",
   files.diary.includes("§392 群尸齐攻"));
 check("D4 AGENTS 含 392 纪律",

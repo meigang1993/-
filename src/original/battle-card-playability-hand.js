@@ -22,7 +22,7 @@ window.BattleCardPlayabilityHand = (() => {
       .some(item => item.type === "consume" && !item._pendingDraw)) return true;
     if (card.armyOrder && !window.BakarSkills?.armyOrderIndexes?.(actor).length) return true;
     if (card.bestaEndSlash && !actor.hand.some(item => !item._pendingDraw && ["♠", "♣"].includes(item.suit))) return true;
-    if (card.idolKiss && !actor.hand.some(item => item.suit === "♥" && !item._pendingDraw)) return true;
+    if (card.idolKiss && !actor.hand.some(item => !item._pendingDraw && !window.BattleStatusCardRegistry?.isStatus?.(item))) return true;
     // 【支援】：除自身外至少要还有 1 张可见手牌能交出去，否则整张牌置灰。
     if (card.supportChoice && (actor.hand || []).filter(item => !item._pendingDraw).length < 2) return true;
     // 331【快乐梦境】：必须凑齐 4 种不同花色的手牌才能弃置。花色不足时整张

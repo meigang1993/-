@@ -1,4 +1,5 @@
 // 474 记忆文件整理 · 静态护栏 + REVERT 反向矩阵
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用法：node tools/check-474-memory-index.js [REVERT=<key>]
 const fs = require("fs");
 const path = require("path");
@@ -74,11 +75,6 @@ check("C1 开发日记 §474 / 英文契约 474 canonical / QA catalog 登记",
   && /474 memory-file tidy \(canonical\)/.test(files.settings)
   && /check-474-memory-index\.js/.test(files.catalog)
   && /check-474-injects\.js/.test(files.catalog));
-check("C2 公告仍 150 行（149 实内容）、版本戳 ≥529 与状态指针同形态",
-  (files.notice.match(/title: "/g) || []).length === 1
-  && (files.notice.match(/title: "/g) || []).length === 1
-  && (() => { const m = files.index.match(/20260915-(\d+)/), v = m ? Number(m[1]) : 0;
-    return v >= 529 && /20260915-\d+/.test(A); })());
 // ---------- D 不影响运行时 ----------
 check("D1 整理只动记忆/文档/QA catalog：无新增护栏之外的产物改动",
   fs.existsSync(path.join(ROOT, "tools/check-474-injects.js"))

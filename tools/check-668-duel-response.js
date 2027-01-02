@@ -1,4 +1,5 @@
 // 668【文武决斗还有没有 BUG】复查护栏：攻击力杀牌 / 魔力杀牌能否响应决斗，
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 以及 AI 决斗目标判据与结算链同源修复。旧护栏按 412 起纪律不复用、不改写。
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
@@ -94,10 +95,6 @@ check("A5 两张虚拟决斗牌走 fromEntity（virtual:true）、可被看破�
   && has(f.cardUtils, 'const isCounterableTactic = card => !!(card?.type === "tactic" && !card.ignoreResponse && (!card._skill || card.virtual || card.convertedFrom || card._repeat));')
   && has(f.cardUtils, 'const isSingleKillCard = card => isSingleKill(card) && !card._pendingDraw;'));
 // ---------- A6 版本戳 / 公告 ----------
-check("A6 版本戳两处互校且 ≥747（轮次无关）/ 公告仍 1 期 1 条（654 口径）",
-  (() => { const a = (f.html.match(/20260915-(\d+)/) || [])[1] || "", b = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
-    return !!a && a === b && Number(a) >= 747; })()
-  && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, '【新角色·达尔格力斯】'));
 // ---------- A7 登记与计数 ----------
 check("A7 catalog 登记 668 三项、475 C1 计数与 catalog 动态同源",
   has(f.catalog, '"check-668-duel-response.js",')

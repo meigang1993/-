@@ -180,7 +180,6 @@ check("A6 catalog 675 三项 / 475 计数同源 / 版本戳两处互校 / 公告
   && (() => { const a = (f.html.match(/20260915-(\d+)/) || [])[1] || "",
     b = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
     return !!a && a === b && Number(a) >= 752; })()
-  && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "【新角色·达尔格力斯】")
   && [f.bestaSkills, f.bestaEffects, f.bestaAI, f.noa]
     .every(x => x.split(/\r?\n/).length <= 189));
 

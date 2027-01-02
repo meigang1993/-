@@ -54,6 +54,7 @@ window.BattleTurnState = (() => {
     // 677 三角色本回合态随回合开始清零；dargalisBackpackBonus 是整场成长，不清。
     unit.virtualDragonChainName = null; unit.virtualDragonChainTurn = null;
     b.chelseaPhantomSlashUids = [];  // 689 神影手免淫气名单随回合开始清零
+    b.newMoonFreeSlash = [];  // 746 新月之歌交出的杀牌免淫气名单随回合开始清零
     unit.virtualDragonSlashDamage = 0; unit.raptorPrincessActive = false;
     unit.chelseaPhantomActive = false; unit.usedEmilTentacleTrap = false;
     unit.usedDargalisCarry = false;  // 687 出牌阶段限一次，随回合开始清零。

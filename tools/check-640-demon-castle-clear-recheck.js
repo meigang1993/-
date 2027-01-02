@@ -1,4 +1,5 @@
 // 640 魔王城正常通关复查护栏（静态 + VM 真实执行 + REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「检查魔王城是否正常通关」：639 开放态下 18 层通关链完整——出征守卫放行、
 // 三型节点自有池、逐节点结算、BOSS 通关、结算层/存档恢复/渲染层 devLocked 守卫不再拒绝
 // 魔王城 run、首次击败四大将普雷希自动重新解锁、金币经验与难度链入账。
@@ -70,15 +71,6 @@ check("A3 节点与结算链：三型节点自有池 / 领主双组合 / complet
   && has(f.settle, 'if (id === "four_general_preshi") window.DemonCastlePreshiLock?.unlockAfterElite?.(core, text => notices.push(text));')
   && has(f.actions, 'if (id === "four_general_preshi") window.DemonCastlePreshiLock?.unlockAfterElite?.(state);')
   && has(f.dr, "confirmReward") && has(f.actions, "queueDungeonCompletion"));
-check("A4 四处同步：公告 640 / AGENTS 640 / 开发日记 §640 / 英文契约 / catalog 3 项 / 475 计数 949 / 版本戳",
-  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
-  && has(f.agents, "640 魔王城正常通关复查") && has(f.diary, "## §640 魔王城正常通关复查")
-  && has(f.english, "640 demon castle clear recheck")
-  && ["check-640-demon-castle-clear-recheck.js", "check-640-injects.js",
-    "test-640-demon-castle-clear-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === groupFiles.size")
-  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
-  && has(f.live, "640 魔王城正常通关复查实机"));
 
 // ---------- B VM 真实执行：真实 mission + 出征 + 存档恢复 + 三型节点 + 锁链 ----------
 function vmRun() {

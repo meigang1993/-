@@ -105,7 +105,7 @@ window.BattleCombatAttackFlow = (api, values) => {
     const noIntent = hasNoIntentCost(actor, card);
     // 690：神影手追加效果是一次性资格 —— 本次实体杀结算免费后即从名单消费，
     // 牌已入堆离手，之后任何人（含敌方）摸到都不再免淫气。
-    if (noIntent) window.ChelseaSkills?.releasePhantomSlash?.(state?.battle, card);
+    if (noIntent) { window.ChelseaSkills?.releasePhantomSlash?.(state?.battle, card); window.NonokaNewMoonSkills?.releaseFreeSlash?.(state?.battle, card); }
     // 本就不消耗淫气的杀牌不应白白吃掉狂战标记：先判定免费，再尝试抵扣。
     const ragePaid = noIntent ? false
       : (!stopped(actor) && !!window.AngelicaLukaSkills?.beforeIntentCost?.(state, actor, card));
@@ -173,7 +173,7 @@ window.BattleCombatAttackFlow = (api, values) => {
       state, actor, target, card, deps);
     if (!actorStopped) window.ElranaAceNanaliSkills?.beforeKillTargeted?.(
       state, actor, target, card, deps);
-    if (window.CardUtils?.isSingleTargetCard?.(card)) {
+    if (window.CardUtils?.isSingleTargetCard?.(card) || window.CardUtils?.isRandomTargetCard?.(card)) {  // 749：随机杀也指定了目标，通用钩子照常；单体/全体专属技能由内部判据自行避开
       window.EnemySkills?.beforeKillTargeted(state, actor, target, card);
     } else {
       window.EnemySkills?.beforeKillUsed?.(state, actor, card);

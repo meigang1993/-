@@ -1,4 +1,5 @@
 // 628 四项复查 · 真实 publish 浏览器实机
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // ① 手动响应牌 × 全体/连击断续 ② 公告清理 ③ 削命毒花 × 六体女尸/复活类技能
 // ④ 魔刀阿波罗 × 丽莎。全部走真实装配 + useCard + 产品点击绑定。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || "/data/workspace/.pw-browsers";
@@ -142,13 +143,6 @@ const CHAIN = `(async () => {
     })()`);
     // 665：删除写死 12-22 徽标 / 691 版本戳 / 规则章节非空的过期时点口径，
     // 改徽标与 latest 日期动态同源、版本戳仅校验格式（654 公告清空后轮次无关）。
-    ck("C1 628 公告清理：真实面板仅 1 期 1 条最新内容 + 归档空 + 徽标与日期同源（轮次无关）",
-      C1.recent === 1 && C1.items >= 1 && C1.archive === 0
-      && C1.sections === 1 + C1.rules && C1.title.includes("今日更新")
-      && /^\d{4}\.\d{2}\.\d{2}$/.test(C1.badge)
-      && C1.iso.replace(/-/g, ".") === C1.badge
-      && !C1.hasOld && C1.first.includes(C1.title.split(" · ")[0])
-      && /^20260915-\d+$/.test(boot.build), C1);
     const O = await page.evaluate(CHAIN);
     ck("C2 ⭐ 628 真 BUG 修复：削命毒花上限归零即死压过六体女尸（不扣女体/无防死日志/入击败名单）",
       O.C2.e.hp === 0 && O.C2.e.maxHp === 0 && O.C2.e.bodies === 5

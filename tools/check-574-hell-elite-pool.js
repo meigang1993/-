@@ -1,4 +1,5 @@
 // 574 英雄级精英池与「调教」标记徽章护栏（静态 + VM 真实执行 + REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 英雄级 4 只固定组合 300% 缩放 / 掉落饰品 / 技能与饰品效果链 / 专属徽章可见性。
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
@@ -54,13 +55,6 @@ check("A3 CSS 专属样式与既有标记区分（渐变 / 边框 / 光晕、不
   && has(f.css, "#a3328c, #4a1246") && has(f.css, "border: 1px solid #ff9ce0")
   && has(f.css, "rgba(255,110,210,.75)")
   && has(f.css, ".status-icon.sensitive-mark {"));
-check("A4 公告 150 行含【新角色·埃米尔】 / catalog 3 项 / 475 计数 842 / 四处记忆 / 版本戳 596",
-  (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
-  && ['"check-574-hell-elite-pool.js"', '"check-574-injects.js"',
-    '"test-574-hell-elite-pool-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === groupFiles.size")
-  && has(f.agents, "- **574 四大将普雷希英雄级怪物池") && has(f.diary, "## §574")
-  && has(f.english, "574 hell pool (canonical)") && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })());
 
 // ---------- B VM 真实执行 ----------
 let badgeVm = null, badgeErr = "";

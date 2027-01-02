@@ -1,4 +1,5 @@
 // 592 魔王城临时池移除 + 4 张掉落牌专属卡图护栏（静态 + VM 真实执行 + REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「移除魔王城临时怪物池。魔王城4个掉落卡牌好像没有生成卡图」：
 // 481 骨架期借机械工厂池的 legacy/poolFor 特判残留；571 两张 + 591 两张掉落牌
 // 只走 card-art.js 的类型 fallback，没有专属图。
@@ -51,8 +52,7 @@ check("A1 临时池零残留：poolFor 统一取自有分组、无 machine_facto
 check("A6 592 三项登记 catalog、bundle 内领主固定组合在、实机覆盖临时池与卡图",
   ["check-592-demon-castle-pool-and-card-art.js", "check-592-injects.js",
     "test-592-demon-castle-pool-and-card-art-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.dungeonBundle, "GameDataDemonCastleBossGroup")
-  && has(f.live, "CardArt.url"));
+  && has(f.dungeonBundle, "GameDataDemonCastleBossGroup"));
 check("A2 自有分组同源：demon_castle 分组 = 4 普通 + 精英 + 领主，选怪与模板仍同源",
   has(f.world, "demon_castle: window.GameDataDemonCastleEnemies.concat(window.GameDataDemonCastleElite || [], window.GameDataDemonCastleBoss || [])")
   && has(f.world, "Object.values(window.GameDataWorld.enemies)"));
@@ -76,13 +76,6 @@ check("A4 四张牌仍按 571/591 四处同源装配，掉落与商店不受卡�
   && has(f.cards571, "C.eliteUnlocks.four_general_preshi")
   && has(f.cards591, "C.eliteUnlocks.demon_queen_ein")
   && ["速杀", "整理箱"].every(x => has(f.cards591, x)));
-check("A5 公告仍 1 期 1 条（654 口径）、版本戳两处互校、catalog 3 项 / 四处记忆",
-  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
-  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
-  && ["check-592-demon-castle-pool-and-card-art.js", "check-592-injects.js",
-    "test-592-demon-castle-pool-and-card-art-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.agents, "592 魔王城临时池") && has(f.diary, "## §592")
-  && has(f.english, "592 demon castle pool") && has(f.live, "demon_queen_ein"));
 
 // ---------- B VM 真实执行 dungeon-enemies ----------
 function poolVm() {

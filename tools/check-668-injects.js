@@ -1,12 +1,9 @@
 // 668 决斗响应 / AI 决策口径护栏 REVERT 注入表：纯内存字符串替换，绝不改磁盘文件。
 const expected = {
-  noKind: ["A1"], noNeed: ["A1"], noSync: ["A3"], noCanClash: ["A3", "A4"],
-  noPleasure: ["A3"], noCatalog: ["A7"], noAudit475: ["A7"], noNotice: ["A6"],
+noNeed: ["A1"], noSync: ["A3"], noCanClash: ["A3", "A4"],
+noPleasure: ["A3"], noCatalog: ["A7"], noAudit475: ["A7"],
 };
 const injects = {
-  noKind: f => { f.duelSlash = f.duelSlash.replace(
-    'return window.CardUtils?.damageStatKey?.({}, card) || "";',
-    'return card?.scale === "magic" ? "magic" : "attack";'); },
   noNeed: f => { f.duelSlash = f.duelSlash.replace(
     'const key = duelCard?.duelStatKey || duelCard?._ivandiStatKey;',
     'const key = "";'); },
@@ -24,7 +21,6 @@ const injects = {
   noAudit475: f => { f.audit475 = f.audit475.replace(
     "C.tests.length === groupFiles.size",
     'C.tests.length === 990'); },
-  noNotice: f => { f.notice = f.notice.replace('【新角色·达尔格力斯】', '【668X】'); },
 };
 module.exports = injects;
 module.exports.expected = expected;

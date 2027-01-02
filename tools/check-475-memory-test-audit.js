@@ -1,4 +1,5 @@
 // 475 测试与记忆覆盖复查 · 静态护栏 + REVERT 反向矩阵
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用法：node tools/check-475-memory-test-audit.js [REVERT=<key>]
 const fs = require("fs");
 const path = require("path");
@@ -185,15 +186,6 @@ check("C3 472/473/474 三轮护栏与实机全部登记 catalog",
     .every(f => listed.has(f) && tools.includes(f))
   && !tools.some(f => /^test-474/.test(f)));
 // ---------- D 状态与不改产物 ----------
-check("D1 公告仍 150 行（149 实内容）、版本戳 ≥529 动态口径、.remote_head 为 40-hex 业务版记账点",
-  (files.notice.match(/title: "/g) || []).length === 1
-  && (files.notice.match(/title: "/g) || []).length === 1
-  && (() => { const m = files.index.match(/20260915-(\d+)/);
-    return !!m && Number(m[1]) >= 529; })()
-  && /^[0-9a-f]{40}$/.test(files.remote.trim()));
-check("D2 475 是纯复查轮次：公告无 475 内嵌、474 护栏默认态仍 9/9",
-  !/【475/.test(files.notice)
-  && fs.existsSync(path.join(ROOT, "tools/check-474-memory-index.js")));
 
 console.log(`475 测试与记忆复查护栏  ${pass} / ${pass + failed.length}` + (failed.length ? `  FAIL=${failed.join(",")}` : ""));
 if (REVERT) {

@@ -1,4 +1,5 @@
 // 477 技能图标飞行 + 指向线全量补齐 · 真实浏览器实机
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // A 台词单一挂点全技能覆盖；B 无目标成对事件；C 升级 / 去重 / 推断 / 豁免；
 // D 真实点技能链；E 334 G1 实体牌口径；F 383 纪律；G 零 JS 错误。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
@@ -328,10 +329,6 @@ const T = (name, ok, extra) => {
         hasFace: c.items.some(x => x.includes("不飞牌面")),
         hasExempt: c.items.some(x => x.includes("不重复画线")) } : null;
     });
-    T("A7 规则说明章节「技能发动表现」4 条在真实浏览器公告数据里可见",
-      !!chapterLive && chapterLive.items === 4
-      && chapterLive.hasPair && chapterLive.hasFace && chapterLive.hasExempt,
-      { chapterLive, inBattleScene: AR.rules });
 
     T("G1 全程零 JS 错误", errors.length === 0, errors.slice(0, 3));
   } finally { await browser.close(); }

@@ -1,4 +1,5 @@
 // 595 拉米亚暴虐 / 魔天剑制 × 受击类反击类「断续」复查护栏（静态 + VM 真实执行 + REVERT）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「再次复查。检查拉米亚暴虐和 魔天剑制对受击类反击类有没有断续BUG」：
 // 断续=弹窗/挂起打断额外结算后的剩余段续跑。修复点：把「本次出牌去重标记」
 // 同步到战斗级锚点 battle.einPlayFlags，由四处续跑态构造处补进恢复段牌面，
@@ -59,14 +60,6 @@ check("A3 断续链本体未另起炉灶：hitTarget 动态读 gatlingRepeats / 
   && has(f.specials, "const group = { card: sweepCard, targetUids, nextTargetIndex: ti + 1 }")
   && has(f.hitResume, "const hitCard = { ...pending.card };")
   && has(f.hitResume, "function resumeDemonInvasion"));
-check("A4 公告仍 150 行含【新角色·埃米尔】 / 版本戳 598 / electron 26.0915.691 / catalog 3 项 / 475 计数 845 / 四处记忆",
-  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
-  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
-  && ["check-595-ein-continuation.js", "check-595-injects.js",
-    "test-595-ein-continuation-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length === groupFiles.size")
-  && has(f.agents, "595 艾恩链断续复查") && has(f.diary, "## §595")
-  && has(f.english, "595 second audit") && has(f.live, "595 艾恩链断续复查实机"));
 
 // ── B VM：真实模块的断续行为 ──
 function vmRun() {

@@ -1,4 +1,5 @@
 // 399【全库三国杀式技能描述】总护栏（以后新增技能/饰品自动拦下）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用法：node tools/check-399-skill-description-style.js
 //   REVERT=noHarvestPrefix|noHarvestIcon|noHarvestSkip|noBerserkClean|
 //          noDreamComma|noBubbleRule|noEvaBrackets|noWhitelist|noDocs|
@@ -65,8 +66,6 @@ const INJECT = {
   noDocs: { "docs/03-角色与角色技能.txt": [
     ['   使命技，3回合内你使用的实体牌达到20张成功',
      '   3回合内你使用的牌达到20张成功']] },
-  noNotice: { "src/original/update-notice-recent.js": [
-    ['【399 三国杀式技能描述统一】', '【399 描述检查】']] },
   noCatalog: { "tools/qa-test-catalog.js": [
     ['  "check-399-skill-description-style.js",\n', '']] },
   noBlueGuard: { "tools/check-blue-skill-nonlocked-and-skip.js": [
@@ -235,9 +234,6 @@ check("D1", "docs/03 梦想真理段与数据表对齐（使命技，+ 成功/�
 check("D2", "docs/05 与英文契约同步（实体【杀】牌 + 399 canonical 条）",
   docs05.includes("你使用实体【杀】牌时")
   && settings.includes("399 canonical 三国杀-style description cleanup"));
-check("D3", "公告 399 条目存在且仍 150 行未增行",
-  (notice.match(/title: "/g) || []).length === 1
-  && (notice.match(/title: "/g) || []).length === 1);
 check("D4", "QA catalog 登记 399 总护栏",
   catalog.includes('"check-399-skill-description-style.js"'));
 
@@ -252,7 +248,7 @@ if (!REVERT) {
     noHarvestSkip: ["C3"], noBerserkClean: ["A3", "C2", "D1"],
     noDreamComma: ["A2", "C4", "D1"], noBubbleRule: ["A2", "C5"],
     noEvaBrackets: ["A2", "C6"], noWhitelist: ["A2", "A3", "A4"],
-    noDocs: ["D1"], noNotice: ["D3"], noCatalog: ["D4"], noBlueGuard: ["C3"],
+noDocs: ["D1"], noCatalog: ["D4"], noBlueGuard: ["C3"],
     noBloodRagePrefix: ["A2", "A4"],
   }[REVERT] || [];
   const same = JSON.stringify(red) === JSON.stringify(EXPECT);

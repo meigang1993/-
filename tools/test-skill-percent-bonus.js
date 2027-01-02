@@ -1,4 +1,5 @@
 // 严格检查：所有 N% 统一按「当前属性」口径（A）+ 四项本轮改动。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 口径 A：stats.*（含角色强化/装备/绿帽等已写回的固定加成）+ temp* 中除本技能自身贡献外
 // 的部分；多个百分比来源以同一快照线性相加、不链式累乘；单份四舍五入且至少 1 点。
 // 四项改动：增援部队满血复活 / 飘浮掩体改温蒂结束阶段 / 暴走杀改 +10%（本场战斗线性） /
@@ -127,12 +128,6 @@ T("D", "三张回血牌写施术者当前最大生命", ["你当前最大生命�
 T("D", "热血契约写当前攻击力", has("data-characters-core.js", "按当前攻击力四舍五入"));
 T("D", "榨取写当前魔力", has("data-characters-core.js", "按发动时的当前魔力加算"));
 T("D", "回血技能写当前最大生命", has("data-characters-extra.js", "按你当前最大生命值10%计算之和"));
-T("D", "公告：增援满血", has("update-notice-recent.js", "【增援部队】（装甲运输车）复活口径调整"));
-T("D", "公告：温蒂结束阶段", has("update-notice-recent.js", "【飘浮掩体】（温蒂）触发阶段调整"));
-T("D", "公告：暴走 10%", has("update-notice-recent.js", "【暴走杀】成长改为百分比"));
-T("D", "公告：当前属性 A 与回血统一", has("update-notice-recent.js", "全部属性百分比统一为「当前属性」口径（A）"));
-T("D", "公告日期仍为 11-23", has("update-notice.js", 'iso: "2026-11-23"') && has("update-notice-recent.js", "2026年11月23日 · 今日更新"));
-T("D", "公告 recent 未超 150 行", raw("update-notice-recent.js").split("\n").length <= 150);
 T("D", "设定文档暴走口径同步", fs.readFileSync(path.join(__dirname, "..", "docs", "original", "game-settings.md"), "utf8").includes("按首次发动时的当前攻击力+10%"));
 T("D", "设定文档增援满血同步", ["05-怪物与怪物技能与饰品.txt", "12-新副本素材-废墟沙城.txt"].every(f => fs.readFileSync(path.join(__dirname, "..", "docs", f), "utf8").includes("满血复活")));
 T("D", "卡牌文档口径同步", fs.readFileSync(path.join(__dirname, "..", "docs", "04-卡牌.txt"), "utf8").includes("你当前最大生命值的30%"));

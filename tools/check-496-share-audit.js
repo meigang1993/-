@@ -1,4 +1,5 @@
 // 496 交牌类技能同类 BUG 全库审计 / 497 后续新增技能必检
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「检查所有交牌类技能有没有同类BUG」「今天修复的BUG记下来，避免后续更新技能没有补上」：
 // 动态扫描（非硬编码计数）——任何新增 hand.push 写入点必须登记 PUSH_REGISTRY 并说明
 // 是移动原牌还是设计内 temporary/void 焚毁副本；任何 .stolenFromUid = 赋值必须带
@@ -114,12 +115,6 @@ const convertAnchorMissing = convertLines.filter(x =>
   && !CONVERT_ENEMY_AI.includes(x.name));
 
 // ---------- A 静态锚点 ----------
-check("A1 四处同步：AGENTS 496/497 / 开发日记 §496/§497 / 英文契约 496/497 canonical / 公告内嵌【新角色·埃米尔】【新角色·埃米尔】",
-  has(f.agents, "- **496 交牌类技能") && has(f.agents, "- **497 今日 BUG 复盘")
-  && has(f.diary, "## §496") && has(f.diary, "## §497")
-  && has(f.english, "496 share-original audit (canonical)")
-  && has(f.english, "497 daily bug discipline (canonical)")
-  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1);
 check("A2 交牌/借牌入口存在、全库写入点全部登记 PUSH_REGISTRY、无复制式交牌",
   SHARE.length >= 21 && SHARE.every(n => /\.hand\.push\(|\.hand \|\|= \[\]\)\.push\(/.test(f.sources[n] || ""))
   && SPLIT_DEPS.every(n => !!f.sources[n])

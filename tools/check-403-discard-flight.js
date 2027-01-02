@@ -1,4 +1,5 @@
 // 403【所有弃牌飞入出牌区】静态 + 源码级反向护栏。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用法：node tools/check-403-discard-flight.js  /  REVERT=<组名> node ...
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "..");
@@ -28,8 +29,6 @@ const INJECT = {
   noOverlayNotDisabled: { "publish/battle-overlays.css": [[
     '.battle-locked.hand-sharing > .hand-panel button:not(:disabled) { opacity: 1; }',
     '.battle-locked.hand-sharing > .hand-panel button { opacity: 1; }']] },
-  noNotice403: { "src/original/update-notice-recent.js": [[
-    '【403 所有弃牌飞入出牌区】', '【403 描述】']] },
   noCatalog403: { "tools/qa-test-catalog.js": [[
     '  "test-403-discard-flight-live.js",\n', '']] },
   noDiary403: { "docs/开发日记.md": [[
@@ -153,9 +152,6 @@ check("F1", "403 实机落盘 + 关键断言齐备",
 check("F2", "QA catalog 登记 403 护栏与实机",
   has("tools/qa-test-catalog.js", '"test-403-discard-flight-live.js"')
   && has("tools/qa-test-catalog.js", '"check-403-discard-flight.js"'));
-check("F3", "公告首期追加【新角色·埃米尔】且仍 150 行",
-  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{")
-  && (src("src/original/update-notice-recent.js").match(/title: "/g) || []).length === 1);
 check("F4", "AGENTS / 开发日记 / 英文契约同步 403",
   has(".ohmyagent/AGENTS.md", "403 · 所有弃牌飞入出牌区")
   && has("docs/开发日记.md", "§403（所有弃牌飞入出牌区")
@@ -172,7 +168,6 @@ if (!REVERT) {
     noBatchInPutMany: ["B1", "B2"],
     noBubbleShow: ["C2", "C16"], noReinforceShow: ["C3"],
     noCssDisabled: ["E1"], noOverlayNotDisabled: ["E1"],
-    noNotice403: ["F3"], noCatalog403: ["F2"],
     noDiary403: ["F4"], noAgents403: ["F4"], noSettings403: ["F4"],
     noLive403: ["F1"], no404ShortLabel: ["E3"],
   }[REVERT] || [];

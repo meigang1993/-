@@ -1,4 +1,5 @@
 // 452 护栏：⭐【尸鬼术血刺】连击 / 全体攻击断续修复 + 全库实体牌判据回正。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // REVERT=<组名> 只改内存文本，对应断言必须精准打红（反向验证）。
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "..");
@@ -12,7 +13,6 @@ const INJECT = {
   noThornSafeDiscard: { "src/original/muzan-blood-thorn.js": [['cards.map(c.safeDiscard),', 'cards,']] },
   noThornSyncMagic: { "src/original/muzan-blood-thorn.js": [['        c.syncMagic(state, actor);\n', '']] },
   no452Spec: { "tools/qa-test-catalog.js": [['  "test-452-blood-thorn-chain-live.js",\n', '']] },
-  no452Notice: { "src/original/update-notice-recent.js": [['【452 血刺连击/全体/全库来源复查】', '【452X】']] },
   no452Agents: { ".ohmyagent/AGENTS.md": [['452 血刺连击', '452X 血刺']] },
   no452Diary: { "docs/开发日记.md": [['## 2026-12-10 · §452（血刺连击', '## 2026-12-10 · 已移除（血刺连击']] },
   no452Contract: { "docs/original/game-settings.md": [['452 follow-up 7', '452X follow-up']] },
@@ -88,9 +88,6 @@ check("D3", "实机 actorDead 断言用真实 hits() 计数，未被硬编码绕
   live.includes("res.actorDead = { judges: hits(), reds: redHits(), per, locked: b.locked }"));
 
 // ── E. 文档同步 ──
-check("E1", "公告【新角色·埃米尔】当期条目（仍 150 行）",
-  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{")
-  && (read("src/original/update-notice-recent.js").match(/title: "/g) || []).length === 1);
 check("E2", "AGENTS 追加 452 两条纪律",
   has(".ohmyagent/AGENTS.md", "452 血刺连击")
   && has(".ohmyagent/AGENTS.md", "_repeat"));
@@ -107,7 +104,7 @@ setImmediate(() => {
     noRepeatExemption: ["A1"], noActorDeadGuard: ["B1"], noActorDeadVar: ["B1"],
     noRedDeadLog: ["B2"], noEntityVirtualGate: ["C1"],
     noThornSafeDiscard: ["C2"], noThornSyncMagic: ["C2"],
-    no452Spec: ["D1"], no452Notice: ["E1"], no452Agents: ["E2"],
+no452Spec: ["D1"], no452Agents: ["E2"],
     no452Diary: ["E3"], no452Contract: ["E4"],
     no452LiveActorDead: ["D3"],
   }[REVERT] || [];

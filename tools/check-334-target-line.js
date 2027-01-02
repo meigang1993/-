@@ -1,4 +1,5 @@
 // 334 严格检查：所有指定目标的技能 / 虚拟牌技能发动时都有目标线。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 覆盖 3 条此前完全无线的路径：①技能牌被 BattleEffectPlay.playCard 的
 // isSkillCard 直接 return commit() 跳过；②敌方 AI 自动发动技能没有选目标过程；
 // ③【梦穴突袭】虚拟【淫杀】在 334 时走 directDamage、不经过 queueAttackAnim；
@@ -146,14 +147,6 @@ const check = (g, n, ok, d) => results.push({ g, n, ok: !!ok, d });
     && /\(api\.useVirtualKill \|\| window\.BattleSystem\?\.useVirtualKill\)\?\./.test(raw("src/original/tenri-pakiki-combat.js"))
     && /\.\.\.pleasureCard\("淫杀"\), \.\.\.card,/.test(raw("src/original/tenri-pakiki-cards.js"))
     && /function useVirtualKill\(state, actor, target, card\)/.test(combat));
-  check("A", "A6 334 口径写入公告（仍 149 行）/ docs / 英文契约 / AGENTS / 开发日记 / QA 目录",
-    (notice.match(/title: "/g) || []).length === 1 && notice.includes("window.UpdateNoticeRecent = [{") && (notice.match(/title: "/g) || []).length === 1
-    && /- 334 口径：/.test(d05) && /- 334 复查：/.test(d12)
-    && /## 334 target-line contract/.test(settings)
-    && /- \*\*334 发动目标线/.test(agents) && /## §334/.test(diary)
-    && /"check-334-target-line\.js"/.test(catalog)
-    && /"test-334-target-line-live\.js"/.test(catalog)
-    && fs.existsSync(path.join(ROOT, "tools/test-334-target-line-live.js")));
   check("A", "A7 覆盖审计临时诊断脚本已清理，结论由正式 334 实机承接",
     !fs.existsSync(path.join(ROOT, "tools/_diag_334_coverage.js"))
     && !fs.existsSync(path.join(ROOT, "tools/_diag_334_flight.js"))

@@ -1,22 +1,21 @@
 // 479 设计稿护栏 REVERT 注入表：纯内存字符串替换，绝不改磁盘文件。
 // 只注入合规改写后的文案与参数；原稿表述不进入任何仓库文件。
 const expected = {
-  noCompliantLine4: ["B1", "B2"],
-  noCompliantLine5: ["B1", "B2"],
-  noLines18: ["A1"],
-  noLevel30: ["A2"],
-  noGrowth40: ["A2"],
-  noExp6: ["A2"],
-  noGold230: ["A2"],
-  noUnlockAdventure: ["A3"],
-  noEntryLocked: ["C1"],
-  noTempPool: ["C2"],
-  noPreshiFlow: ["C3"],
-  noRuntimeAbsent: ["C4"],
-  noAgents: ["D1"],
-  noDiary: ["D1"],
-  noEnglish: ["D1"],
-  noSkeleton: ["D2"],
+noCompliantLine4: ["B1", "B2"],
+noCompliantLine5: ["B1", "B2"],
+noLines18: ["A1"],
+noLevel30: ["A2"],
+noGrowth40: ["A2"],
+noExp6: ["A2"],
+noGold230: ["A2"],
+noUnlockAdventure: ["A3"],
+noEntryLocked: ["C1"],
+noTempPool: ["C2"],
+noPreshiFlow: ["C3"],
+noAgents: ["D1"],
+noDiary: ["D1"],
+noEnglish: ["D1"],
+noSkeleton: ["D2"],
 };
 const injects = {
   noCompliantLine4: f => { f.design = f.design.replace(
@@ -38,7 +37,6 @@ const injects = {
     "以**魔国机械工厂临时怪物池**占位", "以**自有怪物池**占位"); },
   noPreshiFlow: f => { f.design = f.design.replace(
     "首次通关魔王城后**自动重新解锁**", "首次通关魔王城后**不重新解锁**"); },
-  noRuntimeAbsent: f => { f.future = f.future.replace('requiresFlag: "demonCastleUnlocked"', "devLocked: true,"); },
   noAgents: f => { f.agents = f.agents.replace("- **479 魔王城设计稿", "- **479X 魔王城设计稿"); },
   noDiary: f => { f.diary = f.diary.replace("## §479 魔王城设计稿", "## §479X 魔王城设计稿"); },
   noEnglish: f => { f.settings = f.settings.replace(

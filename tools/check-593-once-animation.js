@@ -1,4 +1,5 @@
 // 593 整理箱弃牌/摸牌与母乳生成动画「一次性」护栏（静态 + VM 真实执行 + REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「整理箱弃牌和摸牌动画是不是一次性，修一下，魅魔女王母乳生成动画不是一次性」：
 // 整理箱旧实现逐张 put(skipAnim) 连弃牌轨迹都没有；母乳 581 修成 2 条 gainCards
 // 事件逐张连播。本轮各收成一条整批事件（stagger:0），整批同时起飞、一次落位。
@@ -50,13 +51,6 @@ check("A2 母乳一条 gainCards 带全部 cards 且 stagger:0、落位钩子清
   && has(f.motion, "(event.cards || []).forEach(card => { delete card._pendingDraw; });")
   && has(f.transfers, "onArrive: () => syncIncomingHand(event)")
   && has(f.runner, 'event.type === "gainCards"'));
-check("A3 公告内嵌【新角色·埃米尔】仍 150 行、版本戳 596 / electron 26.0915.691 / catalog 3 项 / 四处记忆",
-  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
-  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
-  && ["check-593-once-animation.js", "check-593-injects.js",
-    "test-593-once-animation-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.agents, "593 一次性") && has(f.diary, "## §593")
-  && has(f.english, "593 once") && has(f.live, "gainCards"));
 
 // ---------- VM 真实执行两个 effects 模块，数动画事件 ----------
 function onceVm() {

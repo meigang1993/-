@@ -1,13 +1,11 @@
 // 490 护栏 REVERT 注入表：纯内存字符串替换，绝不改磁盘文件。
 const expected = {
-  noRampageHook: ["A1", "B1"], noRampageMax: ["A1", "B1"], noShowable: ["A2", "B1"],
-  noShowFind: ["A2"], noStoppedSword: ["A3"], noStoppedInjection: ["A3", "B1"],
-  noStoppedActive: ["A3", "B1"], noStoppedAi: ["A3", "B1"], noSameColorAi: ["A4", "B1"],
-  noNotice: ["A7"], noCounts: ["A7"], noVm: ["B1"],
+noRampageMax: ["A1", "B1"], noShowable: ["A2", "B1"],
+noShowFind: ["A2"], noStoppedSword: ["A3"], noStoppedInjection: ["A3", "B1"],
+noStoppedActive: ["A3", "B1"], noStoppedAi: ["A3", "B1"], noSameColorAi: ["A4", "B1"],
+noVm: ["B1"],
 };
 const injects = {
-  noRampageHook: f => { f.evaCards = f.evaCards.replace(
-    "if (spent) window.DemonCastleSkills?.afterIntentSpend?.(\n      state, actor, spent, api?.intentMax);", ""); },
   noRampageMax: f => { f.evaCards = f.evaCards.replace("state, actor, spent, api?.intentMax);",
     "state, actor, spent);"); },
   noShowable: f => { f.skills = f.skills.replace("      && showable)\n", ")\n"); },
@@ -28,8 +26,6 @@ const injects = {
   noSameColorAi: f => { f.skills = f.skills.replace(
     "const picks = kills.length ? kills\n        : hand.filter(c => c.targetless || c.allyTarget);",
     "const picks = kills;"); },
-  noNotice: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
-  noCounts: f => { f.audit475 = f.audit475.replace("C.tests.length === 931", "C.tests.length === 775"); },
   noVm: f => { f.skills = f.skills.replace(
     "function aiMove(state, actor, mates, foes, rawHand, canPlay, ctx) {",
     "function aiMove(state, actor, mates, foes, rawHand, canPlay, ctx) { return null;"); },

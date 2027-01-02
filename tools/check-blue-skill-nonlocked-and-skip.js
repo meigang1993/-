@@ -23,8 +23,6 @@ const INJECT = {
     ['data-cadicis-responsibility-skip="1"', 'data-cadicis-responsibility-XX="1"']] },
   panel: { "src/original/battle-response-ui.js": [
     ['data-counter-trigger-skip="1"', 'data-counter-trigger-XX="1"']] },
-  notice: { "src/original/update-notice-recent.js": [
-    ['全库 19 个🔵技能公开描述统一补齐', '全库 19 个🔵技能公开描述未补齐']] },
   guard: { "src/original/ui-hand.js": [
     ['data-ophelia-guard-skip="1"', 'data-ophelia-guard-XX="1"']] },
   relic: { "src/original/data-relics.js": [
@@ -182,7 +180,7 @@ if (!REVERT) {
   if (red.length) process.exit(1);
 } else {
   const EXPECT = {
-    prefix: ["A2"], skip: ["B1"], panel: ["B2"], notice: ["D1"],
+prefix: ["A2"], skip: ["B1"], panel: ["B2"],
     guard: ["B1", "B5"], relic: ["A4"], lock: ["A4", "A6"], panelBack: ["A7"],
   }[REVERT] || [];
   const same = JSON.stringify(red) === JSON.stringify(EXPECT);

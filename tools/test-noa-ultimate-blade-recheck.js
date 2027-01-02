@@ -1,4 +1,5 @@
 // 【终极刀魔】独立复查：不复用 test-noa-ultimate-blade.js 的 mock，
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 直接加载真实 CardUtils / ChiyoChainSkills / StoreRepairs / StoreCompact /
 // BattleTurnState / BattleSaveCheckpointValidation，验证：
 //   A 真实杀牌判据与 X 计数口径（实体杀 vs 技能生成的虚拟杀）
@@ -358,9 +359,6 @@ const ownVirtual = () => ({
   T("G9 角色表与卡面写明实体单体【杀】牌数",
     (chars.match(/已使用的实体单体【杀】牌数/g) || []).length === 2
     && /已用实体单体【杀】牌数/.test(chars));
-  T("G10 公告写明两条口径（转换杀计入、派生杀窄标记+饰品照常触发）",
-    /只数实体单体【杀】/.test(notice) && /_skipPlayedSlashFlag/.test(notice)
-    && /照常触发/.test(notice) && /_entityConversion/.test(notice));
   T("G11 技能战报写明新口径", /已使用\$\{times\}张实体单体【杀】/.test(own));
   T("G12 AI 只认实体单体杀", /isEntitySingleKill\?\.\(item\)/.test(ai));
   T("G13 连鬼斩虚拟杀同口径（窄标记）",

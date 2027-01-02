@@ -11,7 +11,7 @@ window.CharacterSkillAccess = (() => {
     { flags: ["mannyArmory"], name: "次元军火库", target: "self" },
     { flags: ["millerSlot"], name: "贪玩老虎机", target: "self" },
     { flags: ["mimicVoice"], name: "模仿之音", target: "other", prepare: "awaitingMimicUid" },
-    { flags: ["idolKiss"], name: "偶像之吻", target: "friendlyOther", cost: "heart" },
+    { flags: ["idolKiss"], name: "偶像之吻", target: "friendlyOther", cost: "anyNonStatus" },
     { flags: ["speedAssault"], name: "神速之袭", target: "enemy", prepare: "awaitingSpeedAssaultUid" },
     { flags: ["wendyTutor"], name: "解答迷惑", target: "self" },
     { flags: ["crazyShooting"], name: "疯狂射击", target: "self", cost: "red" },
@@ -98,6 +98,7 @@ window.CharacterSkillAccess = (() => {
     const cost = selectedCard(battle, actor, card);
     if (!cost || cost._pendingDraw) return false;
     if (kind === "heart") return cost.suit === "♥";
+    if (kind === "anyNonStatus") return !window.BattleStatusCardRegistry?.isStatus?.(cost);
     if (kind === "red") return cost.suit === "♥" || cost.suit === "♦";
     if (kind === "attack") {
       return window.CardUtils?.isKillCard?.(cost) || cost.type === "tactic";

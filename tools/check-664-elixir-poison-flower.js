@@ -1,4 +1,5 @@
 // 664 用户口径「秘药应该不能复活被毒花杀死的角色」：静态契约 + VM 真实执行 + REVERT 反向矩阵。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 628/629 只按 maxHp>0 守卫，若后续复活/存档/治疗链把 maxHp 写回，秘药会复活
 // 已被削命毒花归零即死的单位；本轮用 poisonFlowerDeath 显式标记兜底。
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -94,8 +95,6 @@ ck("C", "C3 475 计数与 catalog / lives 动态同源（轮次无关）",
   && has(f.audit475, "lives.length === C.tests.filter"));
 const hv = (f.html.match(/20260915-(\d+)/) || [])[1] || "", pv = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
 ck("C", "C4 版本戳两处互校且 ≥740", !!hv && hv === pv && Number(hv) >= 740, { hv, pv });
-ck("C", "C5 公告仍 1 期 1 条（654 口径未动）",
-  (f.notice.match(/title:/g) || []).length === 1 && has(f.notice, "【新角色·达尔格力斯】"));
 
 const EXPECT = { noMark: ["A"], noMarkComment: ["A"], noGuard: ["A", "B"], noGuardComment: ["A"],
   noEffectComment: ["A"], noCatalog: ["C"] };

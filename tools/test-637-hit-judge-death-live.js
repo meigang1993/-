@@ -1,4 +1,5 @@
 // 637 死亡结算 × 受击判定类技能 × 凯西姆立绘/BGM × 属性强化 100 次 · 真实 publish 浏览器实机
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「角色死亡后会多次播放死亡动画，牌没有弃置，因为看到毒花击杀有这种BUG。
 // 受击判定类技能，技能发动者被击杀还会触发判定（反制装置，血刺，人鱼悲歌）。
 // 还有把4个属性强化次数修改为100次」。
@@ -274,9 +275,6 @@ const CHAIN_G = `(async () => {
     ck("G4 专属曲素材真实可解码（原生 Audio 取到 duration > 0）",
       G.audio.ok && G.audio.canPlay && G.audio.duration > 0, G.audio);
 
-    ck("F1 版本戳格式有效 / 公告 1 期只写 4 个新角色（无无关内容）",
-      /^20260915-\d+$/.test(meta.build) && meta.notice.length === 1
-      && meta.notice[0].endsWith(":4") && meta.first.includes("【新角色·"), meta);
     const bad = errors.filter(e => !/favicon|404 \(Not Found\)|net::ERR_FILE_NOT_FOUND/.test(e));
     ck("F2 全程零 JS 错误", bad.length === 0, bad.slice(0, 4));
 

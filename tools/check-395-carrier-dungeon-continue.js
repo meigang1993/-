@@ -1,4 +1,5 @@
 // 395 装甲运输车副本胜利卡关 · 静态护栏 + REVERT 反向验证
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用法：node tools/check-395-carrier-dungeon-continue.js [REVERT=noSyncCall|noSyncImpl|noRevivalGuard|noBundle|catalog|notice|diary|agents|settings]
 const fs = require("fs");
 const path = require("path");
@@ -100,8 +101,6 @@ T("11 QA 目录登记 395 护栏与实机脚本",
   ["check-395-carrier-dungeon-continue.js",
     "test-395-carrier-dungeon-continue-live.js"]
     .every(f => files.catalog.includes('"' + f + '"')));
-T("12 公告含【新角色·埃米尔】且仍为 149 行",
-  (files.notice.match(/title: "/g) || []).length === 1 && (files.notice.match(/title: "/g) || []).length === 1);
 // 665：删除过期时点快照断言 13（公告旧内容口径，654 后已失效）
 T("14 开发日记含 §395", files.diary.includes("## 2026-12-06 · §395"));
 T("15 AGENTS 含 395 纪律", files.agents.includes("- 395："));

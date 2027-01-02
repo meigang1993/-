@@ -1,4 +1,5 @@
 // 620 四大将玛薇卡落地护栏（静态 + VM 真实模块 + REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 覆盖：数据表/怪物池位置、技能/卡牌/饰品/台词/六模块装配、素材与卡图、
 // 讨伐与管家手册同源、九处框架挂点、公告/catalog/记忆、真实结算 VM。
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -152,13 +153,6 @@ check("A7 VM 真实模块：数据表/卡牌/饰品装配与技能函数可用",
       && r.cards === 8 && r.codex === 2 && r.drops.join() === "风杀,花妖秘药"
       && r.relics.length === 2 && r.api && r.ai;
   })());
-check("A8 三句技能台词与登场台词写入台词表、公告内嵌【新角色·埃米尔】仍 150 行、三处记忆同步",
-  has(f.lines, "four_general_mavica:") && has(f.lines, "中了吾的毒，活不了多久，嘿嘿。")
-  && has(f.lines, "飞叶快刀威力，汝可否承受？")
-  && has(f.lines, "吾之身体，能吸收任何药草。")
-  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
-  && has(f.agents, "620 四大将玛薇卡") && has(f.diary, "## §620")
-  && has(f.english, "620 canon"));
 check("A9 catalog 与 475 计数夹具登记本轮两项",
   has(f.catalog, '"check-620-mavica.js"') && has(f.catalog, '"test-620-mavica-live.js"'));
 

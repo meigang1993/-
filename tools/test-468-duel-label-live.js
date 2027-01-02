@@ -1,4 +1,5 @@
 // 468 文武决斗描述标签实机：真实 file:// 启动 publish，检查角色技能页数据、
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 技能卡卡面、公告 DOM 渲染与 hall 产物均无「非锁定技」误标签，零 JS 错误。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
   || "/data/workspace/.pw-browsers";
@@ -55,13 +56,6 @@ const check = (name, ok, extra) => {
     check("A3 ⭐【文武双全】仍「锁定技，」且机制关键词在位",
       A.secondIcon === "⭐" && /^锁定技，/.test(A.secondText || "")
       && /\+20%（可叠加）/.test(A.secondText || ""));
-    check("A4 公告首期 11 条含【628 四项复查 / 公告清理】且无「⚔️【文武决斗】非锁定技」",
-      A.firstItems === 11 && (A.firstText.match(/title: "/g) || []).length === 1
-      && !A.firstText.includes("⚔️【文武决斗】非锁定技")
-      && !/⚔️【文武决斗】非锁定技/.test(A.firstText), { n: A.firstItems });
-    check("A5 真实 DOM 公告首期 11 项、468 文本可见、无误标签",
-      A.domItems === 11 && (A.domFirst.match(/title: "/g) || []).length === 1
-      && !A.domFirst.includes("⚔️【文武决斗】非锁定技"));
     check("Z 全程零 JS 错误", errors.length === 0, errors.slice(0, 3));
   } finally { await browser.close(); }
   const red = T.filter(x => !x.ok);

@@ -1,4 +1,5 @@
 // 全部属性取整严格检查：34 名可玩角色 + 全部 36 名怪物，覆盖基值、30 级成长表（631 口径）、
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 0~20 级插值结果、角色强化加成、四副本五难度缩放与升级/重算路径。
 // REVERT 为源码级反向验证：把改动撤回后必须精准报红，确认断言不是空转。
 const fs = require("fs");
@@ -227,9 +228,6 @@ T("F5 怪物数据文件无小数基础属性",
   ["data-machine-factory-enemies.js", "data-underwater-train-enemies.js",
     "data-ruins-sand-city-enemies.js", "data-future-enemies.js"]
     .every(f => !/(hp|attack|magic|speed)\s*:\s*\d+\.\d+/.test(src(f))));
-T("F6 公告写明全部属性取整",
-  codeOf("update-notice-recent.js").includes("属性口径调整：34 名可玩角色")
-  && codeOf("update-notice-recent.js").includes("全部角色与怪物属性统一四舍五入取整"));
 
 // ---------- G. 升级重算后仍为整数且加成不丢 ----------
 const gChar = {

@@ -1,4 +1,5 @@
 // 637 死亡结算 × 受击判定类技能 × 属性强化 100 次 · 静态护栏 + VM + REVERT 反向矩阵
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「角色死亡后会多次播放死亡动画，牌没有弃置，因为看到毒花击杀有这种BUG。
 // 受击判定类技能，技能发动者被击杀还会触发判定（反制装置，血刺，人鱼悲歌）。
 // 还有把4个属性强化次数修改为100次」。
@@ -113,22 +114,6 @@ check("A5 4 项属性强化 100 次：MAX_LEVEL / cleanLevel / 面板提示 / Se
   && has(f.localChar, "if (levels[key] >= enhance.MAX_LEVEL) return outcomes.rejected;")
   && has(f.store, "window.CharacterEnhance?.normalize?.(c)"));
 
-check("A6 同步口径：版本戳 701 / 公告 637 一期一条 / catalog 953 / 475 计数 / 三处记忆 / 实机 / 189 行",
-  (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
-  && has(f.recent, "window.UpdateNoticeRecent = [{")
-  && has(f.recent, "window.UpdateNoticeRecent = [{")
-  && has(f.catalog, '"check-637-hit-judge-death.js",')
-  && has(f.catalog, '"check-637-injects.js",')
-  && has(f.catalog, '"test-637-hit-judge-death-live.js",')
-  && has(f.audit475, "C.tests.length === groupFiles.size")
-  && has(f.agents, "637 死亡结算 × 受击判定复查")
-  && has(f.diary, "## §637")
-  && has(f.english, "637 death settlement")
-  && has(f.live, "637 死亡结算 × 受击判定 × 凯西姆素材 × 强化 100 次真实浏览器实机")
-  && has(f.live, 'ck("A3 弃牌与死亡动画同步收口')
-  && has(f.live, 'ck("E1 4 项属性强化上限 100 次')
-  && has(f.lineCount, "const HARD = 189;")
-  && has(f.bundles, '"battle-counterattack-rules.js"'));
 
 const crypto = require("crypto");
 const assetSha = rel => crypto.createHash("sha256")
@@ -145,11 +130,7 @@ check("A7 637 凯西姆立绘/BGM 逐字节接入：数据表 art/bgm、文件�
   && has(f.kasimData, 'bgm: "./assets/new-bgm/four-general-kasim.331b9390.ogg"')
   && has(f.kasimData, "637 立绘与 BGM 取自 482/487 魔王城素材合集")
   && has(f.budget, '"assets/new-bgm/four-general-kasim.331b9390.ogg"')
-  && has(f.bgmPlayable, '"four-general-kasim.331b9390.ogg"')
-  && has(f.live, 'ck("G1 数据表已接入凯西姆立绘与专属曲')
-  && has(f.live, 'ck("G2 真实战斗装配')
-  && has(f.live, 'ck("G3 战斗单位卡渲染真实立绘')
-  && has(f.live, 'ck("G4 专属曲素材真实可解码'),
+  && has(f.bgmPlayable, '"four-general-kasim.331b9390.ogg"'),
   { artOk, bgmOk });
 
 console.log(`\n637 死亡结算 × 受击判定 × 凯西姆素材 × 强化 100 次护栏  ${pass} / ${pass + red.length}`

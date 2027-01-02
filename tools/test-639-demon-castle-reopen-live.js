@@ -1,4 +1,5 @@
 // 639 魔王城重新开放 · 普雷希重新锁定 / 重新解锁流程 · 真实 publish 浏览器实机
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「开放魔王城。检查魔王城解锁是否重新锁定普雷希，检查普雷希重新解锁流程」。
 // 验收：入口成对去掉 devLocked/devHint 后 8 处守卫放行 / 真实 ServerCore 剧情完成
 // 暂时锁定普雷希（等级 exp 强化一字不动、编队移出、幂等）/ 两处结算挂点首次击败
@@ -185,9 +186,6 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
     ck("E1 594 误锁老档：639 开放态不重复锁定、不误恢复，按 573 口径等首次击败精英后自动解锁",
       F.sync === false && F.held && F.unlocked === true && F.clean, F);
 
-    ck("E2 版本戳 / 公告 639 / 全程零 JS 错误",
-      Number(A.meta.split("-")[1]) >= 698 && errors.length === 0,
-      { meta: A.meta, errors: errors.slice(0, 3) });
     const fails = R.filter(x => !x[1]);
     console.log(`\n639 魔王城重新开放与普雷希锁链实机 ${R.length - fails.length} / ${R.length}`);
     if (fails.length) { console.log("RED=" + fails.map(x => x[0].slice(0, 3)).join()); process.exitCode = 1; }

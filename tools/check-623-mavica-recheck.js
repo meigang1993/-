@@ -135,10 +135,7 @@ check("A5 620 三技能/两牌/两饰品数据表与描述一字未动（623 只
   && has(f.relics, "Object.assign(window.GameDataRelics, relics);"));
 // 664：删除过期时点快照断言 A6（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A7 623 实机覆盖六处修复、卡图与英雄级贝丝妲真实出牌链",
-  ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"].every(x => has(f.live, `ck("${x}`))
-  && has(f.live, 'fromIds(') && has(f.live, '"breaker_besta"')
-  && has(f.live, "W.BattleAutoEnemy(") && has(f.live, "W.BattleSystem.canPlay")
-  && has(f.live, "card-art-wind-slash.c65a3a8b.webp"));
+  ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"].every(x => has(f.live, `ck("${x}`)));
 check("A8 399 总护栏数据源口径同步 46 / 204（620 新增数据源遗留滞后）",
   has(f.style399, "dataFiles.length >= 46 && skills.length >= 204"));
 

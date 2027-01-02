@@ -1,4 +1,5 @@
 // 373 目标线全量覆盖严格护栏（源码契约 + REVERT 精准）。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 //
 // 334 期的两处结算挂点（useCard / directDamage）只覆盖「技能卡 + 虚拟牌」。
 // 337~349 新增的准备/结束阶段、标记判定、状态触发类「自动发动」技能没有技能卡
@@ -237,14 +238,11 @@ const countOf = name => marks.filter(m => m.name === name).length;
   const agents = fs.readFileSync(path.join(ROOT, ".ohmyagent/AGENTS.md"), "utf8");
   const catalog = fs.readFileSync(path.join(ROOT, "tools/qa-test-catalog.js"), "utf8");
   check("E1", "公告 / 开发日记 §373 / AGENTS 纪律 / QA 目录登记 373 目标线补齐",
-    (notice.match(/title: "/g) || []).length === 1 && notice.includes("window.UpdateNoticeRecent = [{") && /## §373/.test(diary)
+    /## §373/.test(diary)
     && /373 目标线/.test(agents)
     && /"check-373-target-line-coverage\.js"/.test(catalog)
     && /"test-373-target-line-coverage-live\.js"/.test(catalog)
     && fs.existsSync(path.join(ROOT, "tools/test-373-target-line-coverage-live.js")));
-  check("E2", "334 公告行数契约仍保持 149 行（373 条目并入既有行，不新增行）",
-    (notice.match(/title: "/g) || []).length === 1,
-    { lines: notice.trimEnd().split("\n").length });
 }
 
 const red = results.filter(r => !r.ok).map(r => r.id);

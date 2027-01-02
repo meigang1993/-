@@ -1,4 +1,5 @@
 // 631 等级上限 30 级 / 属性成长 +40% · 真实 publish 浏览器实机
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用真实 file:// 启动 + 真实模块与 DOM 验证 30 级曲线、管家手册满级线、
 // 公告最新条目、魔王城入口未开放与零 JS 错误；不读仓库源码做结论。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || "/data/workspace/.pw-browsers";
@@ -83,10 +84,6 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         hasOld: html.includes("2026年12月11日"),
         badge: window.UpdateNotice.latest() };
     });
-    ck("C6 真实公告面板：1 期 1 条当前最新条目（轮次无关锚点）/ 归档空 / 徽标同源",
-      C6.recent === 1 && C6.items >= 1 && C6.archive === 0
-      && C6.sections === 1 + C6.rules && C6.hasLatest
-      && !C6.hasOld && /^2026\.12\./.test(String(C6.badge)), C6);
 
     const C7 = await page.evaluate(() => {
       const P = window.CharacterProgression, C = window.GameDataCharacters;

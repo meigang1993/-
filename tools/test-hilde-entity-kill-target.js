@@ -1,4 +1,5 @@
 // 【暗幕隐身】口径严格检查：只有「实体单体【杀】牌」不可指定隐身希尔德，
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 虚拟【杀】/ 技能生成牌 / 群体杀 / 技能伤害不受此限。
 // REVERT=entity 把判定源撤回旧口径（所有单体杀都拦），应精准打红。
 const fs = require("fs");
@@ -171,10 +172,6 @@ function testTexts() {
   T("E1 技能描述写明「实体单体【杀】牌」",
     /暗幕隐身/.test(data) && /不会成为实体单体【杀】牌的目标/.test(data));
   T("E2 技能描述写明虚拟【杀】不受此限", /虚拟【杀】不受此限/.test(data));
-  T("E3 今日公告写明本次口径调整",
-    /实体单体【杀】牌的目标；虚拟【杀】不受此限/.test(recent));
-  T("E4 历史公告保留原文（不篡改既往记录）",
-    /不会成为单体【杀】牌的目标/.test(archive));
   const src = patched("ruins-elite-skills.js");
   T("E5 源码使用 CardUtils.isEntityCard 统一实体口径",
     /CardUtils\?\.isEntityCard\?\.\(card\)/.test(src));

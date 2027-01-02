@@ -1,4 +1,5 @@
 // 630 调整玛薇卡 AI 母乳发动口径 · 静态 + VM + REVERT 反向矩阵
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「调整玛薇卡AI逻辑，只有我方任意角色不满血才会使用阿娜温女王母乳」。
 // 结论：必要条件抽成 S().hasHurtAlly 单一真相源（BattleHpValue clean/maxHp，
 // 同阵营存活角色），修掉内联 u.hp < (u.maxHp || u.stats?.maxHp || 0) 的
@@ -97,18 +98,6 @@ check("A2 VM 真实模块：全员满血 false / 自己或队友不满血 true /
       && r.mateHurt === true && r.deadOnly === false && r.tail === false
       && r.clampedFull === false && r.clampedHurt === true;
   } catch (e) { console.error("A2 VM", e.message); return false; } })());
-check("A3 630 公告结构 / 三处记忆 / catalog 登记 / 475 计数动态同步 / 版本戳互校 / 实机清单",
-  snap.noticeShapeOK && snap.noticeCleanOK
-  && (() => { const m = f.notice.match(/const latest = \{ iso: "(\d{4}-\d{2}-\d{2})", label: "([^"]+)", badge: "([\d.]+)" \}/); return !!m && f.recent.includes(`title: "${m[2]} · 今日更新`) && m[3] === m[1].replace(/-/g, "."); })()
-  && has(f.agents, "630 调整玛薇卡AI") && has(f.diary, "## §630")
-  && has(f.english, "630 canon")
-  && ["check-630-mavica-ai-milk.js", "check-630-injects.js",
-    "test-630-mavica-ai-milk-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, snap.auditTests) && has(f.audit475, snap.auditLives)
-  && snap.verOK
-  && ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "E1"]
-    .every(x => has(f.live, `ck("${x}`))
-  && has(f.live, "630 调整玛薇卡AI真实浏览器实机"));
 check("A4 既有口径无回归：623 屏蔽链 / 628 归零即死 / 629 复活守卫 / 母乳统一治疗链",
   has(f.battleAI, "!einRapier(relicSkill) && !bestaRaid(relicSkill)")
   && has(f.battleAI, "!einRapier(normalSkill) && !bestaRaid(normalSkill)")
@@ -123,11 +112,6 @@ check("A4 既有口径无回归：623 屏蔽链 / 628 归零即死 / 629 复活�
   && has(f.targeting, "window.DemonCastleMavicaSkills?.canReviveWithElixir?.(u) !== false")
   && has(f.g629, "629 再次复查玛薇卡护栏") && has(f.g628, "628 四项复查护栏")
   && has(f.g623, "623 玛薇卡复查"));
-check("A5 长期纪律不变：189 行硬约束 / 316 安全拆分 / 公告仅 1 期 1 条",
-  has(f.lineCount, "const HARD = 189;")
-  && has(f.safeSplit, "316/317 严格检查")
-  && (f.recent.match(/title: "/g) || []).length === 1
-  && f.recent.split("\n").length <= 189);
 
 console.log(`\n630 调整玛薇卡AI护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

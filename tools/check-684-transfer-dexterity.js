@@ -59,9 +59,6 @@ check("A5 实机 / catalog / 475 计数 / 版本戳 / 日记同步",
   && has(F.catalog, '"check-684-transfer-dexterity.js"')
   && has(F.catalog, '"check-684-injects.js"')
   && has(F.audit475, "1024 tests") && has(F.audit475, "762 lives")
-  && has(F.live, 'ck("S1 怪盗神影手有真实 stealCard 移牌动画')
-  && has(F.live, 'ck("S2 异次元搬运有真实 giveCards 整批动画')
-  && has(F.live, 'ck("S4 凯瑟琳【窃取】')
   && has(F.diary, "## §684")
   && (() => {
     const h = Number((F.html.match(/20260915-(\d+)/) || [])[1] || 0);

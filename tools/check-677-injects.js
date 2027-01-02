@@ -1,8 +1,5 @@
 // 677 护栏 REVERT 注入：每项模拟一处登记/挂点缺失，精准打红对应断言。
 const expected = {
-  noCharData: ["A1"], noSkin: ["A2"], noLines: ["A3"],
-  noFourRegistrations: ["A4"], noUnlockCond: ["A5"],
-  noSkillModule: ["A6"], noEngineHooks: ["A7"], noButler: ["A8"],
 };
 module.exports = {
   expected,

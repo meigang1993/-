@@ -1,4 +1,5 @@
 // 【红缨连鬼斩】/【飘浮掩体】技能调整严格检查。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // REVERT=chain|retarget|magic|phase 为源码级反向验证，撤掉对应修复后应精准打红。
 const assert = require("assert");
 const fs = require("fs");
@@ -337,8 +338,6 @@ function testTextSync() {
     repo("docs/original/game-settings.md").includes("卡迪西斯在队伍中时获得 2 倍护甲")
     && !repo("docs/original/game-settings.md").includes("芙萝娅仍按当前技能规则显示双倍护甲"));
   const notice = read("update-notice-recent.js");
-  T("G2 公告含红缨连鬼斩调整", notice.includes("技能调整【红缨连鬼斩】"));
-  T("G3 公告含飘浮掩体调整", notice.includes("技能调整【飘浮掩体】"));
 }
 
 function main() {

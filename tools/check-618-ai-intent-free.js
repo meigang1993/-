@@ -1,4 +1,5 @@
 // 618 专项：通用 AI 免淫气识别护栏（用户「检查通用AI知不知道免淫气效果和有免淫气卡牌」）。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 结论：通用 AI 知道免淫气效果（5 类形态全选出）与免淫气卡牌（冰哈酒 86 分先手），
 // 但查出并修掉 1 处决策真 BUG：冰哈酒评分只读 actor.hand 的 type/noIntentCost，
 // 与 canPlay 单一真相源漂移，且无收益给 24 分会在 fallbackTactic 抢在 ensureSlash
@@ -109,10 +110,6 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
     && /unit\.iceHaNoIntent = false;/.test(turn)
     && !/iceHaLiquor/.test(ai));
 // 664：删除过期时点快照断言 A6（公告/计数/版本戳旧轮次口径，654 后已失效）
-  check("A", "A7 公告内嵌【新角色·埃米尔】仍 150 行、三处记忆同步 618 修复结论",
-    (notice.match(/title: "/g) || []).length === 1 && (notice.match(/title: "/g) || []).length === 1
-    && agents.includes("618 通用 AI 免淫气识别") && diary.includes("## §618")
-    && english.includes("618 canon"));
 }
 
 // ---------- B VM 真实执行评分矩阵 ----------

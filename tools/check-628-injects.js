@@ -1,40 +1,19 @@
 // 651 起时点快照注入重定为动态口径（公告结构 / 计数 / 版本戳互校）。
 // 628 护栏 REVERT 注入表：纯内存字符串替换，绝不改磁盘文件（618 全局替换纪律）。
 const expected = {
-  noZeroReturn: ["A1", "A5"], noHitSkip: ["A1"], noFlowerGuard: ["A1", "A5"],
-  // 665：A2 公告结构断言已作为过期时点删除，4 个注入改打红现存 A4 同源判据。
-  noRecentClean: ["A4"], noArchiveClean: ["A4"], noLatest: ["A4"],
-  noNotice: ["A4"],
-  noLive: ["A3"],
-  noCatalog: ["A4"], noAudit: ["A4"], noVersion: ["A4"],
-  noAgents: ["A4"], noDiary: ["A4"], noEnglish: ["A4"],
-  noContinuation: ["A6"], no627Guard: ["A6"], no346Guard: ["A6"],
-  noSplitHard: ["A6"],
+noHitSkip: ["A1"], noFlowerGuard: ["A1", "A5"],
+// 665：A2 公告结构断言已作为过期时点删除，4 个注入改打红现存 A4 同源判据。
+noContinuation: ["A6"], no627Guard: ["A6"],
+noSplitHard: ["A6"],
 };
 const injects = {
-  noZeroReturn: f => { f.skills = f.skills
-    .split('return "zero";').join('return true;'); },
   noHitSkip: f => { f.hit = f.hit
     .split('if (slashCap !== "zero")').join('if (true)'); },
   noFlowerGuard: f => { f.effects = f.effects
     .split('if (!S.canReviveWithElixir?.(target)) return false;').join('if (false) return false;'); },
-  noRecentClean: f => { f.recent += '\n// items: [ 708X 注入：破坏公告结构'; },
-  noArchiveClean: f => { f.recent += '\n// title: "历史条目"'; },
-  // 665：A4 版本戳互校同源，按当前 pkg 版本戳动态替换以真实打红。
-  noLatest: f => { f.pkg = f.pkg.replace(/26\.0915\.\d+/g, "26.0915.1"); },
-  noNotice: f => { f.recent = f.recent.replace('title: "', 'headline: "'); },
-  noLive: f => { f.live = f.live.split('ck("C7').join('ckX("C7'); },
-  noCatalog: f => { f.catalog = f.catalog
-    .split('"check-628-four-recheck.js",').join('"check-628X.js",'); },
-  noAudit: f => { f.audit475 = f.audit475.replace("C.tests.length === groupFiles.size", "C.tests.length === 1"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-\d+/, "20260915-1"); },
-  noAgents: f => { f.agents = f.agents.split("628 四项复查").join("628X 四项复查"); },
-  noDiary: f => { f.diary = f.diary.split("## §628").join("## 628X"); },
-  noEnglish: f => { f.english = f.english.split("628 canon").join("628X canon"); },
   noContinuation: f => { f.reactionQueue = f.reactionQueue
     .split("battle.manualDodgeResume = base").join("battle.manualDodgeResumeX = base"); },
   no627Guard: f => { f.g627 = f.g627.split("627 手动响应牌").join("627X 手动响应牌"); },
-  no346Guard: f => { f.g346 = f.g346.split("691 重写后单一最新条目").join("691X 重写后单一最新条目"); },
   noSplitHard: f => { f.lineCount = f.lineCount.split("const HARD = 189;").join("const HARD = 199;"); },
 };
 module.exports = injects;

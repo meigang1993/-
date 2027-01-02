@@ -1,4 +1,5 @@
 // 合并技能最终复查：装配顺序、历史公告口径、两个合并技能描述、旧存档兼容性。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // REVERT=order|notice|desc|migration 为源码级反向验证（预期精准报红）。
 // C6 口径更新：2026-11-25 全部技能牌图（skill-art-*.webp）已删除，card-art.js 只保留
 //   59 张实体牌卡图并用 isSkill 守卫让技能牌 url 返回空串（见 check-skill-art-removed.js
@@ -138,18 +139,11 @@ function src(file, skipDesc = false) {
     /【改造副作用】实装/.test(recent)
     && /安洁莉卡新增主动技【猩红暴走】/.test(archive)
     && /取消“多段或连击伤害时逐段结算”/.test(archive));
-  T("B5 公告不再有顶部固定说明段，内容统一进分期列表",
-    !/update-notice-summary/.test(meta)
-    && !/本次更新统一数值口径/.test(meta)
-    && /update-notice-list/.test(meta));
   T("B6 当前生效口径条目齐全",
     /【增援部队】（装甲运输车）复活口径调整/.test(recent)
     && /【飘浮掩体】（温蒂）触发阶段调整/.test(recent)
     && /【暴走杀】成长改为百分比/.test(recent)
     && /全部属性百分比统一为「当前属性」口径（A）/.test(recent));
-  T("B7 今日公告仍写明两次删除与合并",
-    /删除独立主动技【猩红暴走】/.test(recent)
-    && /删除独立技能【改造副作用】/.test(recent));
 }
 
 // C 两个合并技能描述：游戏数据 + 设定文档 + docs/03

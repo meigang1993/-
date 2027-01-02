@@ -1,4 +1,5 @@
 // 451 护栏：开场台词链（准备杀戮吞台词 BUG）+ ↑【尸鬼进化】全副本矩阵。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // REVERT=<组名> 只改内存文本，对应断言必须精准打红（反向验证）。
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "..");
@@ -80,11 +81,6 @@ check("D2", "两套 451 专项实机 + QA catalog 登记",
   && has("tools/qa-test-catalog.js", "test-451-dungeon-growth-matrix-live.js")
   && fs.existsSync(path.join(ROOT, "tools/test-451-battle-intro-lines-live.js"))
   && fs.existsSync(path.join(ROOT, "tools/test-451-dungeon-growth-matrix-live.js")));
-check("D3", "公告 / AGENTS / 开发日记 / 英文契约同步 451",
-  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{")
-  && has(".ohmyagent/AGENTS.md", "开场台词")
-  && has("docs/开发日记.md", "§451")
-  && has("docs/original/game-settings.md", "follow-up 6"));
 
 // ── E. 尸鬼进化：所有副本生效 + 测试战斗不写 explore ──
 const evo = read("src/original/muzan-evolution.js");

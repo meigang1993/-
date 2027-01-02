@@ -100,6 +100,7 @@ const ck = (n, ok, d) => { if (ok) { pass++; console.log("OK " + n); } else { re
         "crazyShooting", "pakikiGlove", "emilTentacleTrap"];
       const RESTORED = ["bloodPact", "elranaHeal", "elranaBag", "ailengBet",
         "dargalisCarry", "ghoulBreast"];
+      // 744 后 idolKiss 由「仅♥」改为任意牌（状态牌除外），状态牌仍不可选，故仍在本组。
       const SUIT_ONLY = ["idolKiss", "mariaHonorBlessing", "armyOrder"];
       const { A: A2 } = await fresh();
       const status = statusOf("slime");

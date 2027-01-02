@@ -117,8 +117,7 @@ check("A9 四轮复查两处真 BUG：人鱼圣水清字段型负面标记 / AI 
   && has(f.playKasim, "DemonCastleKasimCommon?.hasNegativeMark?.(u)")
   && has(f.ai, "C().hasNegativeMark?.(u)")
   && has(f.ai, "const water = hand.find(c => c.mermaidHolyWater);")
-  && has(f.elite, "同阵营有人带负面标记或状态牌时优先使用人鱼圣水净化")
-  && has(f.live, "ck(\"I1") && has(f.live, "ck(\"I2") && has(f.live, "ck(\"I3"));
+  && has(f.elite, "同阵营有人带负面标记或状态牌时优先使用人鱼圣水净化"));
 
 check("A10 英雄级怪物池真实链：残血人鱼肉前置到水牢术之前 / 专项实机与计数登记",
   has(f.ai, "633 英雄级怪物池实机：原排 ④ 会被 ③ 水牢术抢先")

@@ -1,4 +1,5 @@
 // 635 convertAs 转换产物归属继承 · 静态护栏 + REVERT 反向矩阵
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「convertAs 新建产物类补上，可能偷到的不是自己队伍的卡牌被转换，
 // 牌库可能永久失去或增加」。结论：634 只修了就地改写类，convertAs 新建产物
 // 仍不继承代价牌归属，偷来的敌方牌被转换后产物按使用者阵营入我方堆，
@@ -83,30 +84,7 @@ check("A4 634 口径无回归：landed / put 同源 / 战报同源 / 634 实机 
   && has(f.live634, "ck(\"A8 convertAs 新建产物 635 起继承归属")
   && has(f.guard634, "window.CardOwnership?.inheritOwnership?.(costCard)"));
 
-check("A5 635 公告结构 / 三处记忆 / catalog 登记 / 475 计数动态同步 / 版本戳互校 / 实机清单",
-  snap.noticeShapeOK && snap.noticeCleanOK
-  && ["check-635-convert-ownership.js", "check-635-injects.js",
-    "test-635-convert-ownership-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, snap.auditTests) && has(f.audit475, snap.auditLives)
-  && has(f.audit475, "635 卡牌归属续查：登记 3 项")
-  && snap.verOK
-  && has(f.codeload, "公告 1 期 1 条最新内容（hall bundle）")
-  && has(f.agents, "635 卡牌归属续查") && has(f.diary, "## §635")
-  && has(f.english, "635 canon")
-  && ["A1", "A2", "A3", "B6 无脑冲撞产物真正入堆",
-    "B7 终焉鬼影斩产物继承", "C 牌库守恒总账", "D 我方原生牌", "E1"]
-    .every(x => has(f.live, `ck("${x}`))
-  && has(f.live, "const skills = [")
-  && ["淫技技师手套", "疯狂射击", "鬼王扑克", "魅魔钢叉", "刺客胶衣", "无脑冲撞"]
-    .every(x => has(f.live, x))
-  && has(f.live, "635 convertAs 产物归属继承真实浏览器实机")
-  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })() && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })());
 
-check("A6 既有纪律无回归：189 行安全拆分 / 628 公告清理 / 633 与 634 护栏在位",
-  has(f.lineCount, "const HARD = 189;")
-  && has(f.recent, "window.UpdateNoticeRecent = [{")
-  && fs.existsSync(path.join(ROOT, "tools/check-633-kasim.js"))
-  && fs.existsSync(path.join(ROOT, "tools/check-634-card-ownership.js")));
 
 console.log(`\n635 convertAs 产物归属继承复查护栏  ${pass} / ${pass + red.length}`
   + (red.length ? `  RED=[${red.join(",")}]` : ""));

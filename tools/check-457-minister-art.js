@@ -30,8 +30,6 @@ const INJECT = {
     ['succubus-minister-portrait.ab29aaa3.webp', OLD_WEBP.split("/").pop()]] },
   noRef2: { "src/original/villa-family-events.js": [
     ['succubus-minister-portrait.ab29aaa3.webp', OLD_WEBP.split("/").pop()]] },
-  noNotice457: { "src/original/update-notice-recent.js": [
-    ['【457 女大臣立绘替换】', '【457X 女大臣立绘替换】']] },
   noAgents457: { ".ohmyagent/AGENTS.md": [
     ['457 上传立绘「拉取 + 替换 + 删除原图」纪律', '457X 上传立绘纪律']] },
   noDiary457: { "docs/开发日记.md": [
@@ -169,7 +167,6 @@ setImmediate(() => {
     noManifest: ["A1"], noOldPngSha: ["A1"], noOldWebpBlob: ["A1"],
     noNewBlob: ["A2"], noPixelSha: ["A2"],
     noRef1: ["A3"], noRef2: ["A3"],
-    noNotice457: ["A4"], noAgents457: ["A5"], noDiary457: ["A5"],
     noContract457: ["A5"], noBudget457: ["A7"],
     noCatalog: ["A6"], noLiveCases: ["A6"],
   }[REVERT] || [];

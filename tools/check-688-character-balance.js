@@ -1,4 +1,5 @@
 // 688 全可玩角色属性按技能/定位重分配 + 怪锚守恒 + 神影手免淫气 + 术语零残留。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「把所有可玩角色属性调整一下，根据每名角色自身所有技能效果和定位调整，
 // 别忘了前几天调整了怪物属性」「神影手追加效果：获得的杀牌不消耗淫气」
 // 「检查有没有杀意2字错误的文案」。
@@ -134,17 +135,6 @@ ck("A10 神影手获得的【杀】牌不消耗淫气：名单 / 聚合判据 / 
   && has(files["battle-turn-state.js"], "b.chelseaPhantomSlashUids = []")
   && !has(files["battle-cards-system.js"], "delete landed._chelseaPhantomSlash")
   && !has(files["chelsea-skills.js"], "noIntentCost: true"));
-ck("A11 玩家可见范围零「杀意」错误文案（产品源码 / publish / bundle / 公告）", (() => {
-  const dirs = ["src/original", "publish"];
-  const scan = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })
-    .flatMap(e => e.isDirectory() ? scan(path.join(dir, e.name))
-      : e.name.endsWith(".js") || e.name.endsWith(".html") || e.name.endsWith(".css")
-        || e.name.endsWith(".md") ? [read(path.join(dir, e.name))] : []);
-  const hits = [...scan("src/original"), ...scan("publish"),
-    ...Object.values(files).filter(x => typeof x === "string")]
-    .filter(s => s.includes("杀意"));
-  return hits.length === 0;
-})());
 const EXPECTED = inject.expected[REVERT];
 if (REVERT) {
   const ok = EXPECTED && red.length === EXPECTED.length

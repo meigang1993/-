@@ -1,4 +1,5 @@
 // 571 魔王城精英怪四大将普雷希护栏（静态 + VM 真实执行 + REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户稿落地 + 「欲就是淫」长期口径 + 管家手册 / 讨伐任务同步 + 防行数（<190）。
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
@@ -75,15 +76,6 @@ check("A6 管家手册 / 讨伐任务链路：分组末尾追加精英、eliteUn
   && has(f.dungeon, "window.GameDataDemonCastleEliteGroup, window.GameDataDemonCastleMavicaGroup,")
   && has(f.elite, "window.GameDataDemonCastleEliteGroup =")
   && has(f.relics, 'enemy: "four_general_preshi"'));
-check("A7 六处挂点与台词/公告/catalog/四处记忆同步",
-  has(f.combat, "queenTraining || card.pleasureDuel || card.pleasureParty || card.queenMilk")
-  && has(f.hooks, "afterTrainingDamage") && has(f.hooks, "whipAfterDamage")
-  && has(f.ai, "DemonCastleEliteSkills?.aiMove")
-  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
-  && has(f.catalog, '"check-571-demon-castle-elite.js"')
-  && has(f.catalog, '"test-571-demon-castle-elite-live.js"')
-  && ["571 魔王城精英怪", "§571", "571 elite (canonical)"].every((x, i) =>
-    has([f.agents, f.diary, f.english][i], x)));
 
 // B VM 真实执行（数据表 + 卡牌装配 + 饰品合入 + 技能模块）
 let box = null, err = "";

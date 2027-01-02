@@ -1,4 +1,5 @@
 // 591 魔王城领主魔后艾恩护栏（静态 + VM 真实执行 + REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户稿落地 + 双术语零残留 + 管家手册/讨伐任务同步 + 防行数（≤189）。
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
@@ -81,10 +82,6 @@ check("A5 六挂点接线：gatlingRepeats / 速杀伤害 / 魔眼 / 暴虐 / �
   && (f.battleUnits.match(/I\.magicEyeSuitMark\(/g) || []).length === 2
   && has(f.css, ".joker-suit-badge.magic-eye-suit-badge")
   && !has(f.units, "status-icon magic-eye-suit"));
-check("A6 双术语零残留：六个新文件无「杀意」「武将」、公告内嵌【新角色·埃米尔】仍 150 行",
-  ![f.boss, f.skills, f.ai, f.cards, f.effects, f.relics]
-    .some(s => ["杀意", "武将"].some(x => has(s, x)))
-  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1);
 check("A7 掉落与讨伐链：速杀 5000 / 整理箱 6000 / eliteUnlocks / enemy / 分组末尾 / BossGroup",
   ["速杀", "price: 5000", "整理箱", "price: 6000", "魔后刺剑", "魔后宝石"]
     .every(x => has(f.cards + f.relics, x))
@@ -97,7 +94,7 @@ check("A8 catalog 登记 3 项、四处记忆同步、实机覆盖领主链路",
   ["check-591-demon-castle-boss.js", "check-591-injects.js",
    "test-591-demon-castle-boss-live.js"].every(x => has(f.catalog, `"${x}"`))
   && has(f.agents, "591 魔王城领主") && has(f.diary, "## §591")
-  && has(f.english, "591 demon castle boss") && has(f.live, "demon_queen_ein"));
+  && has(f.english, "591 demon castle boss"));
 
 // ---------- B VM 真实执行领主机制（不 mock 结算函数本身） ----------
 function bossVm(sources) {

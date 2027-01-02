@@ -1,4 +1,5 @@
 // 【狂战意志】合并【猩红暴走】复查：主动/被动台词边界、一次性发动、旧存档兼容、
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 摸牌反馈与回血数值、遗留断言收尾。REVERT=line|legacy|once 为源码级反向验证。
 const fs = require("fs");
 const path = require("path");
@@ -58,8 +59,6 @@ T("A6 角色表为主动技且描述含合并效果",
   && /出牌阶段限一次，你可以弃置所有“狂战”标记/.test(src("data-characters-extra.js")));
 T("A7 handleSpecialCard 只认 berserkWill", /if \(card\?\.berserkWill\) return berserkWill/.test(skills)
   && !/card\?\.crimsonRampage/.test(skills));
-T("A8 今日公告仍写明合并口径",
-  /删除独立主动技【猩红暴走】/.test(src("update-notice-recent.js")));
 
 // ── B 行为：真实模块装配 ────────────────────────────────────────────────────
 const fx = [];

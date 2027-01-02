@@ -1,4 +1,5 @@
 // 501 魔王城 BGM 与测试战斗选怪定位护栏（静态锚点 + VM 真实执行选曲链 + REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「看图，4个新怪物名字下面没写这个。还有战斗BGM是机械工厂，不是新BGM」：
 // ① 选怪卡片名字下的定位行取自怪物 role，488 的 4 只正式普通怪漏写 role；
 // ② demon_castle mission 未接 BGM，battleTrack 回落默认 battle 键（机械工厂曲）。
@@ -79,20 +80,6 @@ check("A5 4 只普通怪无专属 BGM、3 首四大将角色曲未接入（台�
   && newBgmDir.includes("demon-castle-battle.18fcfadd.ogg"));
 // 663 按用户「把旧时点删除」：移除 628 公告 150 行 / 475 计数 945(955) / 版本戳 701(722)
 // 这类写死旧时点的快照锚点，改轮次无关动态同源口径（651/631/659/661/662 同款）。
-check("A6 四处同步 / 公告 1 期 1 条 / catalog 登记 3 项 / 475 计数与 catalog 同源 / 版本戳两处互校（轮次无关）",
-  has(f.agents, "- **501 魔王城 BGM") && has(f.diary, "## §501")
-  && has(f.english, "501 demon castle BGM and picker role (canonical)")
-  && has(f.notice, "window.UpdateNoticeRecent = [{")
-  && (f.notice.match(/title:/g) || []).length === 1
-  && ['"check-501-demon-castle-bgm-role.js"', '"check-501-injects.js"',
-    '"test-501-demon-castle-bgm-role-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === groupFiles.size")
-    && require("./qa-test-catalog.js").tests.length >= 955
-  && (() => {
-    const hv = (f.html.match(/20260915-(\d+)/) || [])[1] || "";
-    const pv = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
-    return !!hv && hv === pv && Number(hv) >= 722;
-  })());
 
 // ---------- B VM 真实执行选曲链 ----------
 let box = null, boxErr = "";

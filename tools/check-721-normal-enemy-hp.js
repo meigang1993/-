@@ -30,9 +30,11 @@ const OLD = {
   terror_slime: 88, shark_pirate_crew: 88, shark_pirate_raider: 104, shark_pirate_submarine: 144,
 };
 const NEW = Object.fromEntries(Object.entries(OLD).map(([k, v]) => [k, Math.round(v * 0.8)]));
-// 角色模板与成长表 SHA256 前 16 位基线（721 之前形态，禁止本轮触碰可玩角色）。
+// 角色模板与成长表 SHA256 前 16 位基线（721 形态；744 偶像之吻 / 745 模仿之音 /
+// 746 新月之歌描述口径改动后仅 data-characters-core.js 同步；749 魔刀阿波罗括号描述
+// 删除后 data-characters-extra.js 同步，其余可玩角色模板仍一字不动）。
 const CHAR_SHA = {
-  "data-characters-core.js": "50616b3db0e36333", "data-characters-extra.js": "08aebc08a6c17db2",
+  "data-characters-core.js": "564c786f4288ac20", "data-characters-extra.js": "84ed776fe79aea30",
   "data-chelsea.js": "7d1a5c294446fbf9", "data-dargalis.js": "4cedadf6a5826ad7",
   "data-emil.js": "f7df5134bec736f3", "data-fused-girl.js": "6ed869d253656f63",
   "data-future-characters.js": "ac6ebad121913d4e", "data-ivandi.js": "3c6880c900ddbec3",

@@ -183,9 +183,10 @@ for (const [name, re, file] of aiRespects) {
   // 先装配登记表层（但不装 skill-once-per-turn.js），才能走到
   // oncePerTurnRegistry() 内部那条「缺登记表」显式抛错。
   vm.runInContext(read("battle-playability-registries.js"), sandbox);
-  // 317 把 blockedByHand 拆到独立模块，装配夹具必须一并加载，
-  // 否则先撞上「未装配」抛错，测不到真正要验的「缺登记表」抛错。
+  // 317 把 blockedByHand / 378 把费用卡选牌判据各自拆到独立模块，装配夹具
+  // 必须同序一并加载，否则先撞上「未装配」抛错，测不到真正要验的「缺登记表」抛错。
   vm.runInContext(read("battle-card-playability-hand.js"), sandbox);
+  vm.runInContext(read("battle-card-playability-cost.js"), sandbox);
   vm.runInContext(read("battle-card-playability.js"), sandbox);
   const actor = { side: "ally", hp: 100, ref: "nanali", hand: [{ name: "杀" }] };
   const battle = { allies: [actor], enemies: [], phase: 1 };

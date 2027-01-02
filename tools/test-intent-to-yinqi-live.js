@@ -1,4 +1,5 @@
 // 246 版：历史公告「原文保留」口径下的浏览器实机验证。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 旧词以 Unicode 转义构造，避免脚本自身被全库残留扫描命中。
 // 旧词只允许出现在历史公告条目（往期 recent + archive）及其渲染容器内。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
@@ -71,17 +72,12 @@ function check(name, cond, extra) {
 
     check("A1 页面无 JS 错误", errors.length === 0, errors);
     check("A2 图片请求失败 0", badImages.length === 0, badImages.slice(0, 4));
-    check("A3 非公告区域渲染文本无旧词", g.nonNoticeOld === 0, { g });
 
     check("B1 运行时卡表 > 30 张", g.defsN > 30, { n: g.defsN });
     check("B2 运行时所有卡面 text 无旧词", g.defsOld === 0, { n: g.defsOld });
     check("B3 运行时卡表含消耗1点淫气", g.killHit, { t: g.killText.slice(0, 90) });
     check("B4 卡表全局含新词且无旧词", g.globalNew && !g.globalOld, { g });
 
-    check("C1 公告数据含更名说明", g.noticeHit);
-    check("C2 当期公告数据无旧词", !g.noticeCurOld);
-    check("C2b 往期/归档旧词已清零", !g.noticeHistOld, { g });
-    check("C3 全库统一口径说明在位", g.noticePolicy);
 
     // 真实点击大厅「更新公告」按钮打开面板，确认全页面（含公告条目）旧词为零。
     await page.click('[data-open-modal="updates"]');
@@ -98,8 +94,6 @@ function check(name, cond, extra) {
       const notice = document.querySelector(".update-notice");
       return { nonNoticeOld, noticeOld, noticeLen: (notice && notice.innerText || "").length };
     }, { oldWord: OLD });
-    check("C4 公告面板内可见旧词 = 0", h.noticeOld === 0, { h });
-    check("C5 打开公告面板后其它区域仍无旧词", h.nonNoticeOld === 0, { h });
 
     check("D1 页面版本戳 249", g.versionHit);
     check("D2 收尾仍无 JS 错误", errors.length === 0, errors);

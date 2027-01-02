@@ -1,4 +1,5 @@
 // 管家手册接入检查：满级线跟随成长模块（631 起 30 级）+ 338 起 5 个正式副本全部纳入
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 //（研究所入口已开放；devLocked 过滤守卫保留，作为未来占位副本的反向护栏）。
 // REVERT=<组> 时撤掉对应源码守卫并重载，要求该组精准打红、无关段保持绿。
 const fs = require("fs");
@@ -140,8 +141,6 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/publish-bundl
 check("E", "成长模块先于手册模块装配",
   manifest.startup.includes("character-progression.js")
   && manifest.hall.includes("butler-manual-progress.js"));
-check("E", "公告写明管家手册接入口径",
-  source("update-notice-recent.js").includes("【管家手册】接入新等级上限与副本占位"));
 check("E", "QA 目录已登记本检查",
   fs.readFileSync(path.join(ROOT, "tools/qa-test-catalog.js"), "utf8")
     .includes("test-butler-manual-tenri-integration.js"));

@@ -6,8 +6,10 @@
 // 立绘与 BGM 取自 482/487 素材合集，原样接入 publish/assets/。
 window.GameDataDemonCastleElite = [
   // 663 角色行按自身技能写：「淫杀连击」来自饰品【魅魔女王母乳】生成 2 张虚无【淫杀】，
-  // 不是普雷希的技能；此处改用【女王威压】【女王调教】两个自身技能名。
-  { id: "four_general_preshi", name: "四大将普雷希", type: "elite", role: "女王威压与女王调教",
+  // 不是普雷希的技能；663 曾改用两个自身技能名。745 用户口径：名字下方应写技能效果而非
+  // 技能名字，参考其他怪物 role（弃牌补淫气 / 同色不可响应 / 暴虐连击与魔眼夺牌），
+  // 改为「手牌压制与杀牌追击」——女王威压的手牌压制 + 女王调教的实体【杀】追击。
+  { id: "four_general_preshi", name: "四大将普雷希", type: "elite", role: "手牌压制与杀牌追击",
     gender: "female", face: "普", ref: "preshi", ai: "four_general_preshi",
     art: "./assets/demon-castle-enemies/four-general-preshi.362cfd40.webp",
     bgm: "./assets/new-bgm/four-general-preshi.ffee1de4.ogg",

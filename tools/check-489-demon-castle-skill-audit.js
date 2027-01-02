@@ -1,4 +1,5 @@
 // 489 魔王城 4 只普通怪技能深度复查 · 静态契约 + VM 真实执行护栏（含 REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「检查4个怪物技能有没有BUG」：查出并修掉 5 处问题，本护栏逐项锁死修复口径。
 // 用法：node tools/check-489-demon-castle-skill-audit.js [REVERT=<key>]
 const fs = require("fs");
@@ -88,17 +89,6 @@ check("A6 4 技能本体与 488 挂点零回归（数据表 / 6 挂点 / 限一�
   && has(f.once, '["demonCastleSwordHeart", "usedSwordHeart"]')
   && has(f.once, '["demonCastleInjection", "usedInjection"]')
   && (f.skills.match(/window\.BattleLines\?\.skill\?\./g) || []).length === 1);
-check("A7 公告首期内嵌【新角色·埃米尔】仍 150 行、四处同步、catalog 3 项、475 计数 842、版本戳 596",
-  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
-  && has(f.agents, "489 魔王城 4 只普通怪技能复查") && has(f.diary, "§489")
-  && has(f.english, "489 demon castle skill audit")
-  && ['"check-489-demon-castle-skill-audit.js"', '"check-489-injects.js"',
-    '"test-489-demon-castle-skill-audit-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === groupFiles.size")
-  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })()
-  && has(f.guard488, "489")
-  && has(f.guard481, "481")
-  && has(f.guard486, "486"));
 
 // ---------- B VM 真实执行：修复后的技能模块 + 回合状态 ----------
 let vmOk = true, vmDetail = "";

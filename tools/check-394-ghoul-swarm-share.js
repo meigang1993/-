@@ -1,4 +1,5 @@
 // 394 群尸齐攻 × 半魅魔血 主杀被吞 · 静态护栏 + REVERT 反向验证
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用法：node tools/check-394-ghoul-swarm-share.js [REVERT=noDeferMain|noDeferResume|noSchedule|eagerActivate|catalog|notice|diary|agents|settings]
 const fs = require("fs");
 const path = require("path");
@@ -110,8 +111,6 @@ T("12 385 续算入口仍接 resumeGhoulSwarm",
 T("13 QA 目录登记 394 护栏与实机脚本",
   ["check-394-ghoul-swarm-share.js", "test-394-ghoul-swarm-share-live.js"]
     .every(f => files.catalog.includes('"' + f + '"')));
-T("14 公告含【新角色·埃米尔】且仍为 149 行",
-  (files.notice.match(/title: "/g) || []).length === 1 && (files.notice.match(/title: "/g) || []).length === 1);
 // 665：删除过期时点快照断言 15（公告旧内容口径，654 后已失效）
 T("16 开发日记含 §394", files.diary.includes("## 2026-12-06 · §394"));
 T("17 AGENTS 含 394 纪律", files.agents.includes("- 394："));

@@ -17,6 +17,9 @@ window.BattleDamage = (deps, ctx) => {
   // afterDamage 不跑，挂在里面会让额外目标整段不结算（详见 ruins-card-skills 注释）。
   const resolveDamageWithChain =
     (state, target, amount, source, actor, card, baseAmount) => {
+      // 748：主目标受击类技能可能先改手牌（血刺黑判弃牌等），X 必须在
+      // resolveDamage 之前按「指定目标时」的【杀】牌数快照，否则连锁次数被吃掉。
+      window.RuinsCardSkills?.snapshotChainTimes?.(actor, card);
       const out = resolution.resolveDamage(
         state, target, amount, source, actor, card);
       window.RuinsCardSkills?.chainAfterResolution?.(

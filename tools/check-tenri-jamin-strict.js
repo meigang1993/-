@@ -27,14 +27,14 @@ const EXPECT = {
 const REPL = {
   data: ["src/original/data-tenri-institute-enemies.js", 'type: "elite", role: "蓄力导弹与卫星压制精英"', 'type: "normal", role: "蓄力导弹与卫星压制精英"'],
   skill: ["src/original/tenri-jamin-core.js", "if (!isJamin(actor) || !hasSkill(actor, \"离子导弹\")) return;", "if (false) return;"],
-  line: ["src/original/battle-line-intro.js", "    if (angelica && jamin) return showExchange(state, jaminIntro(angelica, jamin));", "    // disabled"],
+  line: ["src/original/battle-line-intro.js", "    if (angelica && jamin) return showExchange(state, withQueue(jaminIntro(angelica, jamin)));", "    // disabled"],
   icon: ["src/original/tenri-jamin-charge-icon.js", "const PATH = \"M20 3C11 3 4 10 4 19C4 26 9 32 16 33C12 30 10 26 10 21\"", "const PATH = \"M0 0\""],
   relic: ["src/original/data-tenri-jamin-content.js", "伊迪斯为了躲避天使追杀", "占位背景"],
   card: ["src/original/data-tenri-jamin-content.js", '    { name: "嘲讽",', '    { name: "占位",'],
   bgm: ["src/original/data-tenri-institute-enemies.js", 'bgm: "./assets/new-bgm/jamin.f6fc5ddd.ogg"', 'bgm: "./assets/new-bgm/tenri-institute-battle.c9d87b58.ogg"'],
   wire: ["src/original/battle-card-resume-hooks.js", "      window.TenriJaminSkills?.afterCardPlayed?.(state, actor, target, card),", "      void 0,"],
   ai: ["src/original/tenri-institute-ai.js", '      return window.TenriJaminSkills?.aiMove?.(state, actor, team, foes, rawHand, canPlay, ctx) || null;', '      return null;'],
-  doc: ["src/original/update-notice-recent.js", "魔王军枪炮师杰明", "占位精英"],
+  doc: ["docs/05-怪物与怪物技能与饰品.txt", "魔王军枪炮师杰明", "占位精英"],
   ray: ["src/original/tenri-jamin-combat.js",
     "    const source = units.find(item => item?.uid === ray.sourceUid);",
     "    const source = null;"],
@@ -214,7 +214,7 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
   const c = patched("src/original/data-tenri-jamin-content.js");
   check("E", "E1 火龙火箭筒 🔵 非锁定技 + 310 修订描述 + AI ≥3 张",
     /"火龙火箭筒": \{[\s\S]{0,400}skillType: "trigger"/.test(c)
-    && /你可以将手牌中所有【杀】牌置于你的角色牌上（存储牌：移出游戏/.test(c)
+    && /你可以将手牌中所有【杀】牌置于你的角色牌上。下一个回合准备阶段/.test(c)
     && /造成等同于你当前攻击力的火属性伤害/.test(c)
     && /若在此之前阵亡，这些牌直接置入弃牌堆、不触发齐射/.test(c)
     && /敌方仅在手牌【杀】≥3 张时自动发动/.test(c)
@@ -335,7 +335,7 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
 // ---------- J 文档 / 公告 / 记忆 / QA ----------
 {
   const notice = patched("src/original/update-notice-recent.js");
-  const d05 = raw("docs/05-怪物与怪物技能与饰品.txt");
+  const d05 = patched("docs/05-怪物与怪物技能与饰品.txt");
   const d12 = raw("docs/12-新副本素材-废墟沙城.txt");
   const set = raw("docs/original/game-settings.md");
   const agents = raw(".ohmyagent/AGENTS.md");
@@ -474,7 +474,8 @@ const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
     && /发动后蓄力点清零/.test(skillData)
     && /手中没有【杀】时发动失败，不消耗本回合限一次/.test(skillData));
   check("M", "M2 两饰品描述补全实际行为（存储牌语义/阵亡不齐射/≥3 张/线性叠加/同步放大）",
-    /存储牌：移出游戏、不计手牌上限、不能使用\/打出\/弃置/.test(relicData)
+    !/存储牌：移出游戏/.test(relicData)
+    && /你可以将手牌中所有【杀】牌置于你的角色牌上。下一个回合准备阶段/.test(relicData)
     && /若在此之前阵亡，这些牌直接置入弃牌堆、不触发齐射/.test(relicData)
     && /敌方仅在手牌【杀】≥3 张时自动发动/.test(relicData)
     && /按发动时的基础数值线性叠加，每次\+100%，不复合计算/.test(relicData)

@@ -1,4 +1,5 @@
 // 719 护栏：命运邪眼「第二次牌背翻正面」修复、替换演出只播一次、我方同类/铁甲红怒
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 全体杀断续修复、安全拆分与公告 4 个新角色说明修正的静态覆盖 + 实机登记。
 // 支持 REVERT 注入精准打红。
 const fs = require("fs"), path = require("path");
@@ -60,7 +61,6 @@ const EXPECTED = {
   noSplit: ["A3"], noForward: ["A3"],
   noLiveS6: ["A4"], noLiveS2: ["A4"],
   noCatalog: ["A5"], noCheckCatalog: ["A5"], noDiary: ["A5"],
-  noNoticeRaptor: ["A5"], noNoticePhantom: ["A5"], noNoticeEmil: ["A5"], diagLeft: ["A5"],
 };
 if (R) { if (!INJECTS[R]) throw new Error("未知 REVERT=" + R); INJECTS[R](F); }
 
@@ -104,17 +104,6 @@ check("A4 719 实机 11 项：动画无第二次翻牌 / 替换演出只播一�
   && has(live, 'ck("S9 我方角色同类')
   && has(live, "pausedAtEnd")
   && has(live, "runningFromZero"));
-check("A5 719 登记 catalog / 日记 §719、公告 4 个新角色说明修正、临时诊断脚本不入库",
-  has(F["qa-test-catalog.js"], '"test-719-judge-flip-and-aoe-resume-live.js",')
-  && has(F["qa-test-catalog.js"], '"check-719-judge-flip-and-aoe-resume.js",')
-  && has(F["diary"], "## §719 判定翻牌动画与全体杀断续修复")
-  && ["【新角色·达尔格力斯】", "【新角色·虚龙剑】", "【新角色·切尔西】", "【新角色·埃米尔】"]
-    .every(x => has(notice, x))
-  && has(notice, "每个回合开始时（含额外回合）")
-  && has(notice, "统一发动后各选择并获得其一张手牌")
-  && has(notice, "从手牌区点一张已有手牌打出替换之")
-  && has(notice, "锁定技，结束阶段")
-  && F["diagList"] === "");
 
 console.log(`719 判定翻牌 / 全体杀断续 / 公告修正护栏  ${pass} / 5`);
 if (R) {

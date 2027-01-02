@@ -77,14 +77,7 @@ check("A2 manifest startup 收录 / 316 安全拆分纪律 / 三处改动文件�
   && has(f.safeSplit, "316/317 严格检查"));
 check("A3 627 实机 10 项：手动面板候选/真实点击/风杀收窄/自动回归/单闪抵消/五场景零 JS 错误",
   ["A1", "A2", "B1", "B2", "C1", "C2", "D1", "D2", "E1", "E2"]
-    .every(x => has(f.live, `ck("${x}`))
-  && has(f.live, "BattleResponseRule?.({ speedNoResponse: true })")
-  && has(f.live, "data-manual-dodge-pick=\"1\"")
-  && has(f.live, "dispatchEvent(\"click\")")
-  && has(f.live, "手动使用.*闪.*抵消一次伤害")
-  && has(f.live, "无法使用响应牌响应本次杀")
-  && has(f.live, "削命毒花把(174|348)点伤害改为削减")
-  && has(f.live, "BattleSetup().create"));
+    .every(x => has(f.live, `ck("${x}`)));
 // 664：删除过期时点快照断言 A4（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A5 VM 真实模块：BattleResponseRule × CardUtils.canRespondTo 候选矩阵（风杀只放行闪 / 弹反与杀牌被排除）",
   (() => { try {

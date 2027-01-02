@@ -1,7 +1,7 @@
 window.GameDataRuinsContent = {
   cards: [
     { name: "拼杀", enemy: "mech_ai_dragon", price: 1200, type: "slash", scale: "attack", clashResponse: true, suits: { "♠": 1, "♥": 1 }, text: "指定一名敌方角色，造成等同于攻击力的伤害；若你的【杀】牌数量多于该角色，此牌不可被响应。使用此牌需消耗1点淫气。" },
-    { name: "魔之连杀", enemy: "mech_ai_dragon", price: 1400, type: "slash", scale: "magic", attackType: "magic", chainBySlash: true, suits: { "♣": 1, "♦": 1 }, text: "指定一名敌方角色，造成等同于魔力值的伤害；根据你【杀】牌数量，额外随机指定等量目标。使用此牌需消耗1点淫气。" },
+    { name: "魔之连杀", enemy: "mech_ai_dragon", price: 1400, type: "slash", scale: "magic", attackType: "magic", chainBySlash: true, randomTarget: true, suits: { "♣": 1, "♦": 1 }, text: "指定一名敌方角色，造成等同于魔力值的伤害；根据你【杀】牌数量，额外随机指定目标攻击等量次数，每次造成等同于魔力值的伤害（每次独立随机，可重复指定同一目标）。使用此牌需消耗1点淫气。" },
     { name: "魅惑术", enemy: "witherer_1312", price: 1200, type: "obstacle", statusKey: "confusion", suits: { "♥": 1, "♦": 1 }, text: "令一名敌方角色生成一张【混乱】状态牌。" },
     { name: "魅杀", enemy: "witherer_1312", price: 1400, type: "slash", scale: "magic", attackType: "magic", vulnerable: true, suits: { "♠": 1, "♣": 1 }, text: "指定一名敌方角色，造成等同于魔力值的魔法伤害，并施加脆弱标记（受到伤害+50%）。使用此牌需消耗1点淫气。" },
     { name: "偷袭", enemy: "hilde", price: 1100, type: "response", ambush: true, suits: { "♠": 1, "♣": 1 }, text: "敌方使用战术牌后，对其造成攻击力物理伤害。" },

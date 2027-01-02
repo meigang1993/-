@@ -1,4 +1,5 @@
 // 407 · 电磁反制装置触发口径回正 专项护栏（静态契约 + 真实 VM 行为 + REVERT 反证）。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 //
 // 口径：由「仅【杀】（实体或虚拟）」改为「受到实体牌或虚拟牌伤害」——
 //   CardUtils.isEntityOrVirtualCard(damageCard)：实体牌（含战术牌/转换牌）与
@@ -64,13 +65,6 @@ check("A1", "源码判据走 CardUtils.isEntityOrVirtualCard，且已不接 306 
 check("A2", "角色评价与【歼灭模式】技能 text 都写明「受到实体牌或虚拟牌伤害后」",
   (SRC.data.match(/受到实体牌或虚拟牌伤害后/g) || []).length === 2
   && !SRC.data.includes("仅由【杀】（实体或虚拟）触发"));
-check("A3", "公告 / AGENTS / 开发日记 / 英文契约四处 407 记忆同步，公告仍 149 行",
-  (SRC.notice.match(/title: "/g) || []).length === 1
-  && SRC.notice.trimEnd().split(/\r?\n/).length === 13
-  && SRC.agents.includes("407 电磁反制装置口径回正")
-  && SRC.agents.includes("- **306 反击类触发口径（历史口径，护栏 C1/C2/C4 依赖）**")
-  && SRC.diary.includes("§407 电磁反制装置")
-  && SRC.settings.includes("407 electro-counter trigger"));
 check("A4", "QA 登记两个新脚本且均已落盘；306 护栏仍专职守住新口径",
   SRC.qa.includes("test-407-electro-counter-live.js")
   && SRC.qa.includes("check-407-electro-counter.js")

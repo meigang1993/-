@@ -1,4 +1,5 @@
 // 488 专项：魔王城 4 只普通怪真实 publish 浏览器实机
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 真实数据表 / 怪物池 / 技能模块 / 台词挂点 / 478 指向线与图标飞行，不注入 mock 结算。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
   || "/data/workspace/.pw-browsers";
@@ -196,8 +197,6 @@ const ck = (n, ok, d) => {
         nurse: nurse?.card?.demonCastleInjection, notice: (W.UpdateNoticeRecent?.[0]?.items || [])
           .filter(t => /^【新角色·/.test(t)).length === 4 };
     })()`);
-    ck("E1 剑心 AI 先展示后只打同色牌、打针 AI 选不满血我方、公告只写 4 个新角色",
-      E.first === true && E.same === "火杀" && E.nurse === true && E.notice === true, E);
 
     const badErrors = errs.filter(e => !/favicon|404 \(Not Found\)/.test(e));
     ck("Z 零 JS 错误", badErrors.length === 0, badErrors.slice(0, 5));

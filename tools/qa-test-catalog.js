@@ -57,6 +57,18 @@ const timeouts = Object.freeze({
   "test-742-virtual-slash-repeat-counts-live.js": 1200,
   // 743 单页 33 生成器 + 28 虚拟杀 + 22 临时战术 × 实体原牌统一基准
   "test-743-virtual-temp-card-effects-live.js": 1800,
+  // 744 诺诺卡技能：模仿之音实体牌补牌 / 偶像之吻任意牌 / 伤害来源类技能矩阵
+  "test-744-nonoka-skills-live.js": 1200,
+  // 745 实体牌伤害来源口径 + 普雷希角色行技能效果
+  "test-745-mimic-entity-damage-source-live.js": 1200,
+  // 746 全怪物 role / 来源归属 / 新月之歌追加效果
+  "test-746-source-owner-and-new-moon-live.js": 1200,
+  // 747 魔之连杀随机指定目标攻击次数 + 虚拟牌 + 卡牌描述
+  "test-747-chain-slash-attack-count-live.js": 1200,
+  // 748 魔之连杀 × 受击类技能 / 诺诺卡 / 判定类受击 × 命运邪眼
+  "test-748-chain-slash-hit-skills-live.js": 1200,
+  // 749 魔之连杀改随机杀：避开单体/全体专属技能 + 魔刀阿波罗括号描述删除
+  "test-749-random-kill-scope-live.js": 1200,
   "test-multihit-vs-counter-live.js": 300,
   "test-crazy-bayonet-multihit-live.js": 300,
   "test-phantom-sword-dance-live.js": 240,
@@ -1039,6 +1051,24 @@ const groups = Object.freeze({
     // 743 全部虚拟牌/临时牌类技能与饰品生成物 × 原牌效果一致性
     "test-743-virtual-temp-card-effects-live.js",
     "check-743-virtual-temp-card-effects.js",
+    // 744 诺诺卡技能 + 模仿之音实体牌口径 + 伤害来源类技能矩阵
+    "test-744-nonoka-skills-live.js",
+    "check-744-nonoka-skills.js",
+    // 745 模仿之音实体牌伤害来源 + 普雷希角色行
+    "test-745-mimic-entity-damage-source-live.js",
+    "check-745-mimic-entity-damage-source.js",
+    // 746 全怪物 role / 伤害来源类技能归属 / 新月之歌免淫气
+    "test-746-source-owner-and-new-moon-live.js",
+    "check-746-source-owner-and-new-moon.js",
+    // 747 魔之连杀攻击次数 / 独立随机指定 / 虚拟牌 / 描述同源
+    "test-747-chain-slash-attack-count-live.js",
+    "check-747-chain-slash-attack-count.js",
+    // 748 连锁载荷归位 / 次数快照 / 受击类技能 / 命运邪眼逐段收口
+    "test-748-chain-slash-hit-skills-live.js",
+    "check-748-chain-slash-hit-skills.js",
+    // 749 随机杀分类 / 括号描述删除
+    "test-749-random-kill-scope-live.js",
+    "check-749-random-kill-scope.js",
     "check-674-charm-rework.js",
     "check-674-injects.js",
     "test-674-charm-rework-live.js",

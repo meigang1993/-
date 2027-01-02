@@ -165,7 +165,6 @@ check("A7", "【大便】占 1 点手牌上限、褐色边框 + 特殊图标、�
 // 664：删除过期时点快照断言 A8（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A9", "全库新内容零「杀意」字样，全部写作「淫气」",
   !NEW_FILES.some(p => text(p).includes("杀意"))
-  && (notice.match(/title: "/g) || []).length === 1
   && cards.includes("淫气上限"), null);
 check("A10", "六体女尸防死回满血、群尸齐攻不递归、尸鬼飞袭台词与登场台词齐备",
   core.includes("unit.hp = maxHp") && core.includes("unit.visualHp = maxHp")

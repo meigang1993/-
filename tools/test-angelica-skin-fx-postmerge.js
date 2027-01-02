@@ -1,4 +1,5 @@
 // 【安洁莉卡·帝血弑天】皮肤特效 · 技能合并后完整复查
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 运行：node tools/test-angelica-skin-fx-postmerge.js
 //       REVERT=sync|mount|fixture|line|css node ... （源码级反向验证）
 const fs = require("fs");
@@ -113,10 +114,6 @@ T("A", "A12 皮肤 CSS 已登记延迟加载且 8 段类名齐全",
 T("A", "A13 FX 导出面完整（无 crimsonRampage 残留）",
   /return \{ active, entry, queueEntry, might, rageGain, rageSpend, rageTrail, berserkWill, sync, cancel \}/.test(fx)
   && !fx.includes("function crimsonRampage"));
-T("A", "A14 公告写明合并后复查结论且未超归档线",
-  recent.includes("【安洁莉卡·帝血弑天】皮肤特效")
-  && recent.includes("没有发现表现层 BUG")
-  && recent.split("\n").length <= 150, recent.split("\n").length);
 
 // ---------- B. 真实 FX 模块调用 ----------
 function mkFxContext() {

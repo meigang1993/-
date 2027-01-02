@@ -1,4 +1,5 @@
 // 450【鬼舞辻无零】解锁流程 / 完成按钮静态 + VM 护栏（含 400 罗曼回归）。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 链路：击败领主 → 回大厅触发 → ADV 逐句 → 结尾按钮 → 点击 → flag/进度 → 孕育殿堂兑换。
 // REVERT=<组名> 只改内存文本，对应断言必须精准打红（反向验证）。
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -356,12 +357,6 @@ check("L7", "报错恢复 preparePromptKeys 认血墙挂起为可恢复提示",
 check("L8", "回合流转 cleanupPrompts 清血墙三键并兜底解锁",
   turnState.includes("hadBloodWall") && turnState.includes("b.awaitingBloodWallUid = null")
   && turnState.includes("b.bloodWallActivatedUid = null"));
-check("L9", "副本 run 持续 + 残留专项实机 19/19、QA/公告/英文契约/AGENTS/日记同步",
-  has("tools/qa-test-catalog.js", "test-450-muzan-run-growth-live.js")
-  && has("tools/test-450-muzan-run-growth-live.js", "整个副本 run")
-  && has("docs/original/game-settings.md", "whole dungeon run")
-  && has(".ohmyagent/AGENTS.md", "整个副本 run")
-  && has("docs/开发日记.md", "§450 复查四"));
 check("L10", "口径：离开副本三处 state.explore=null，技能描述仍写「持续本局游戏」",
   has("src/original/dungeon-run-rewards.js", "state.explore = null")
   && has("src/original/data-muzan.js", "持续本局游戏（离开副本后属性恢复原值）")
@@ -400,12 +395,6 @@ check("M5", "两个按键走 queueWallPrompt → runWhenIdle 排队，不静默�
 check("M6", "402 同款：结算入口再复核当前状态，置灰按钮无法绕过",
   has("src/original/muzan-blood-wall.js", "if (!p.canActivate) { c.log(state")
   && has("src/original/muzan-blood-wall.js", "return false; }"));
-check("M7", "按键专项实机 20/20 + QA / 公告 / AGENTS / 日记 / 英文契约同步",
-  has("tools/qa-test-catalog.js", "test-450-muzan-wall-buttons-live.js")
-  && has("tools/test-450-muzan-wall-buttons-live.js", "由玩家决定发动")
-  && has(".ohmyagent/AGENTS.md", "非锁定技")
-  && has("docs/开发日记.md", "§450 复查五")
-  && has("docs/original/game-settings.md", "follow-up 5"));
 
 // 664：删除过期时点快照断言 I5（公告/计数/版本戳旧轮次口径，654 后已失效）
 

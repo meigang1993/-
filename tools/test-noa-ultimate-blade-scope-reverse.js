@@ -1,4 +1,5 @@
 // 【终极刀魔】两条口径反转复查（不复用其它测试的 mock，直接装配真实模块）：
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 //   口径1：饰品主动技 convertAs 的实体转换杀（_entityConversion，如【魅杀】）
 //          重新计入 X 并消耗预约；其余技能生成的牌仍排除。
 //   口径2：连击/额外结算的派生虚拟杀改用 _skipPlayedSlashFlag 窄标记，
@@ -249,9 +250,6 @@ const convertedSlash = over => entitySlash(Object.assign({
   const own = read("noa-ultimate-blade-skills.js");
   T("D1 计数判据与 CardUtils.isEntityCard 同口径", own.includes(FIXED_GATE));
   const notice = read("update-notice-recent.js");
-  T("D2 公告写明转换杀计入与窄标记+饰品照常触发",
-    /_entityConversion/.test(notice) && /_skipPlayedSlashFlag/.test(notice)
-    && /照常触发/.test(notice));
   const chars = read("data-new-characters.js");
   T("D3 角色表技能描述仍为实体单体【杀】牌数",
     /已使用的实体单体【杀】牌数/.test(chars));

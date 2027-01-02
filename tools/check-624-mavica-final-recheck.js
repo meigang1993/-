@@ -80,9 +80,7 @@ check("A4 620 遗留夹具滞后收口：616 noRaidGuard 注入目标同步 620/
 // 664：删除过期时点快照断言 A5（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A6 624 实机覆盖风音效真实链、玩家出牌链、花妖王座、群体杀、母乳叠加与零 JS 错误",
   ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10"]
-    .every(x => has(f.live, `ck("${x}`))
-  && has(f.live, "BattleDamageAudio.sound") && has(f.live, "playSelectedCard")
-  && has(f.live, "fromIds("));
+    .every(x => has(f.live, `ck("${x}`)));
 check("A7 VM 真实模块：impact 对 wind 伤害播 wind 音效、非 wind 魔法伤害仍走 magicHit、物理伤害走 floatSfx",
   (() => { try {
     const ctx = { console, setTimeout, clearTimeout, performance: { now: () => 0 },

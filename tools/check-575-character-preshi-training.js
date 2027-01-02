@@ -1,4 +1,5 @@
 // 575 角色普雷希补【女王调教】护栏（静态 + VM 真实执行 + REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 角色与精英怪共用同一套发动 / 追伤 / AI 链；玩家侧技能卡、台词与徽章同步落地。
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
@@ -46,14 +47,6 @@ check("A2 判据 / 台词 / 技能卡登记 / 结算分发四处同源",
   && has(f.lines, '"女王调教击杀": "这么快就不行了？我还没有玩够呢。"')
   && has(f.access, '{ flags: ["queenTraining"], name: "女王调教", target: "enemy" }')
   && has(f.effects, "return window.DemonCastleEliteSkills?.useQueenTraining?.(state, actor, target, card)"));
-check("A3 公告 150 行含【新角色·埃米尔】 / catalog 3 项 / 475 计数 842 / 四处记忆 / 版本戳 578",
-  (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
-  && ['"check-575-character-preshi-training.js"', '"check-575-injects.js"',
-    '"test-575-character-preshi-training-live.js"'].every(k => has(f.catalog, k))
-  && has(f.audit475, "C.tests.length === groupFiles.size")
-  && has(f.agents, "- **575 角色普雷希新技能") && has(f.diary, "## §575")
-  && has(f.english, "575 character preshi training (canonical)")
-  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })());
 check("A4 574 实机 A5 与 399 计数同步到 3 技能 / 40 数据源 198 技能本体",
   has(f.live574, 'E.charSkills.join() === "女王威压,女王榨取,女王调教" && E.charInState === 3')
   && has(f.audit399, "dataFiles.length >= 46 && skills.length >= 204"));

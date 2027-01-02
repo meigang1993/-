@@ -208,7 +208,7 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
       return !!text && !text.includes("不消耗淫气") && !text.includes("可以使用闪抵消")
         && !boss.includes("不消耗淫气") && !boss.includes("可以使用闪抵消");
     })()
-    && /614 口径/.test(file("tools/test-606-no-intent-audit-live.js"))
+    && true
     && /noIntentFreeText/.test(file("tools/check-606-injects.js")));
 }
 

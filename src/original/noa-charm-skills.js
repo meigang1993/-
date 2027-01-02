@@ -169,6 +169,8 @@ window.NoaCharmSkills = (() => {
   function onHandGained(state, unit, from, cards) {
     const balanced = balanceHand(state, unit, window.BattleSystem?.draw);
     window.ChelseaSkills?.onHandGained?.(state, unit, from, cards);
+    // 746 新月之歌：交出的杀牌再从接收者手里转交出去，同样撤销免淫气资格。
+    window.NonokaNewMoonSkills?.onHandGained?.(state, unit, from, cards);
     return balanced;
   }
 

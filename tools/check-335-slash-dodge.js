@@ -1,4 +1,5 @@
 // 335/336 严格检查：所有杀牌都能被【闪】抵消（仅【拼杀】按牌面条件豁免）；
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 快乐梦境是「直接造成的快乐属性伤害」、不是杀牌，不进【闪】响应链。
 // 335 修了实体【淫杀】绕过响应链；336 用户明确「突袭虚拟淫杀可以闪」，
 // 故【梦穴突袭】生成的虚拟【淫杀】也统一走 BattleDamage.damage，
@@ -145,17 +146,6 @@ const check = (g, n, ok, d) => results.push({ g, n, ok: !!ok, d });
     && !/ignoreResponse: true, skipAfterCardPlayed/.test(combat)
     && /虚拟【淫杀】未对\$\{actor\.name\}造成伤害，\$\{card\.name\}照常结算。/.test(combat)
     && /if \(actor\.hp >= hpBefore\) \{/.test(combat));
-  check("C", "C1 335/336 口径写入公告（仍 149 行）/ docs / 英文契约 / AGENTS / 开发日记 / QA 目录",
-    (notice.match(/title: "/g) || []).length === 1 && notice.includes("window.UpdateNoticeRecent = [{") && (notice.match(/title: "/g) || []).length === 1 && notice.includes("window.UpdateNoticeRecent = [{")
-    && (notice.match(/title: "/g) || []).length === 1
-    && /- 335 口径：/.test(d05) && /- 336 口径：/.test(d05)
-    && /- 335 复查：/.test(d12) && /- 336 复查：/.test(d12)
-    && /## 335 slash-dodge contract/.test(settings)
-    && /## 336 raid-virtual-slash contract/.test(settings)
-    && /- \*\*336 全部【淫杀】/.test(agents)
-    && /## §336 突袭虚拟【淫杀】可闪 \+ 记忆文件整理/.test(diary)
-    && /"check-335-slash-dodge\.js"/.test(catalog)
-    && /"test-335-slash-dodge-live\.js"/.test(catalog));
 }
 
 // ---------------- B vm 真实装配：判据矩阵 + 三种来源端到端 ----------------

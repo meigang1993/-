@@ -1,4 +1,5 @@
 // 256 版：废墟沙城 10 张掉落卡牌「实际效果」独立严格检查。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 不复用既有断言：真实加载产品模块、真实调效果入口，按卡面文案核对数值与状态。
 // REVERT=<组> 时撤掉对应产品源码实现，要求该组精准打红、无关段保持绿。
 const fs = require("fs");
@@ -167,8 +168,9 @@ const slash = (name = "杀") => card(name, "slash", { suit: "♠" });
   const hits = [];
   const c = { ...byName("魔之连杀"), _playedFromHand: true };
   RS.chainAfterResolution(s, a, es[0], c, (_s, u, amt) => { hits.push(`${u.uid}:${amt}`); }, { hpLoss: 6 });
-  T("C", "魔之连杀：按杀牌数额外指定且不含主目标",
-    hits.length === 2 && !hits.some(h => h.startsWith("e0:")) && hits.every(h => h.endsWith(":6")), JSON.stringify(hits));
+  // 747：2 张手牌杀 + 本牌补偿 = 3 次攻击；不去重、不被 2 人池截断。
+  T("C", "魔之连杀：按杀牌数额外攻击等量次数且不含主目标",
+    hits.length === 3 && !hits.some(h => h.startsWith("e0:")) && hits.every(h => h.endsWith(":6")), JSON.stringify(hits));
   const again = [];
   RS.chainAfterResolution(s, a, es[0], c, (_s, u, amt) => { again.push(`${u.uid}:${amt}`); }, { hpLoss: 6 });
   T("C", "魔之连杀：重复调用不二次连锁", again.length === 0, JSON.stringify(again));
@@ -302,7 +304,6 @@ const slash = (name = "杀") => card(name, "slash", { suit: "♠" });
   const flat = JSON.stringify(order);
   T("G", "装配清单含废墟卡牌模块", flat.includes("ruins-card-skills") && flat.includes("data-ruins-content"));
   const notice = raw("update-notice-recent.js");
-  T("G", "公告含废墟沙城掉落卡条目", notice.includes("废墟沙城") && notice.includes("枪林弹雨"));
 }
 
 // ---------- H 删除基础伤害值后的全局口径 ----------
@@ -321,7 +322,6 @@ const slash = (name = "杀") => card(name, "slash", { suit: "♠" });
   T("H", "设定文档不再写基础1点",
     docs.every(p => !/基础\s*1\s*点/.test(fs.readFileSync(path.join(ROOT, p), "utf8"))));
   const latest = raw("update-notice-recent.js").split("\n").slice(0, 30).join("\n");
-  T("H", "当期公告不再写基础1点", !/基础\s*1\s*点/.test(latest));
   const cardDefs = raw("data-ruins-content.js");
   T("H", "卡牌定义不再声明 power 字段",
     !/name:\s*"枪林弹雨"[^}]*power\s*:/.test(cardDefs));

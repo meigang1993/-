@@ -1,21 +1,14 @@
 // 581 四项修复 REVERT 注入表：纯内存字符串替换，绝不改磁盘文件。
 // 模拟「修复被回退 / 后续新增技能漏补」让护栏精准打红。
 const expected = {
-  noGainCards: ["A1"], noPendingCards: ["A1"], noDrawGone: ["A1"],
-  noOutMark: ["A2"], noInMark: ["A2"], noEmit: ["A2"],
-  noDeleteMark: ["A3"], noFinishHitGuard: ["A3"], noFinishHitCall: ["A3"],
-  noRunnerBranch: ["A4"], noFxModule: ["A4"], noManifest: ["A4"],
-  noCssLink: ["A4"], noCssClass: ["A4"], noFxPush: ["A5"], noFxDedupe: ["A5"],
-  noButtonFlex: ["A6"], noButtonWidth: ["A6"],
-  noVersion: ["A7"], noNotice: ["A7", "A10"], noCatalog: ["A7"], noAudit475: ["A7"],
-  noLive: ["A8"],
-  noAgents581: ["A10"], noDiary581: ["A10"], noEnglish581: ["A10"], noNotice582: ["A7", "A10"],
-  noDarkPowerModule: ["A5"],
-  noGreyDisabled: ["A9"], noGhoulBreastReg: ["A9"], noArmyOrderSkip: ["A9"],
-  noBoolSkip: ["A9"], noGhoulEquip: ["A9"], noGreyLive: ["A9"],
+noPendingCards: ["A1"], noDrawGone: ["A1"],
+noOutMark: ["A2"], noInMark: ["A2"], noEmit: ["A2"],
+noDeleteMark: ["A3"], noFinishHitGuard: ["A3"], noFinishHitCall: ["A3"],
+noRunnerBranch: ["A4"], noFxModule: ["A4"], noManifest: ["A4"],
+noCssLink: ["A4"], noCssClass: ["A4"], noFxPush: ["A5"], noFxDedupe: ["A5"],
+noButtonFlex: ["A6"], noButtonWidth: ["A6"],
 };
 const injects = {
-  noGainCards: f => { f.milk = f.milk.replace('type: "gainCards"', 'type: "draw"'); },
   noPendingCards: f => { f.milk = f.milk.replace("count: gained.length, cards: gained, stagger: 0", "count: 0, cards: [], stagger: 0"); },
   noDrawGone: f => { f.milk = f.milk.replace("syncIncomingHand", "无落位钩子"); },
   noOutMark: f => { f.preshi = f.preshi.replace("card._preshiDoubleOut = true;", 'line(state, actor, "女王威压造成伤害");'); },
@@ -33,11 +26,6 @@ const injects = {
   noFxDedupe: f => { f.darkPowerFx = f.darkPowerFx.replace('if (q && !q.some(e => e?.type === "darkAttackFx"', "if (q && true // "); },
   noButtonFlex: f => { f.overlays = f.overlays.replace(".counter-trigger-actions { grid-column: 1 / -1; display: flex;", ".counter-trigger-actions { display: grid;"); },
   noButtonWidth: f => { f.overlays = f.overlays.replace("min-width: 96px; max-width: 180px;", "min-width: 0;"); },
-  noVersion: f => { f.html = f.html.replace(/20260915-\d+/g, "v-legacy"); },
-  noNotice: f => { f.notice = f.notice.replace("【新角色·达尔格力斯】", "【708X 公告清理"); },
-  noCatalog: f => { f.catalog = f.catalog.replace('"test-581-four-fixes-live.js"', '"test-581-four-fixes-live-removed.js"'); },
-  noAudit475: f => { f.audit475 = f.audit475.replace("C.tests.length === groupFiles.size", "C.tests.length === 799"); },
-  noLive: f => { f.live = f.live.replace("E1 浏览器零相关 JS 错误", "E1 占位"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

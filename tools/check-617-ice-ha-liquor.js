@@ -1,4 +1,5 @@
 // 617 专项：冰哈酒效果复查护栏（用户「检查冰哈酒效果有没有BUG」）。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 结论：无真 BUG、无产品代码改动；本护栏把「免淫气判据同源 / 本回合清理 /
 // 时停守卫 / 三条扣费路径 / 616 后通用 AI 评分链」写成长期回归契约。
 // 静态契约 + VM 真实执行 + REVERT 行为级反向矩阵；真实浏览器链由
@@ -115,10 +116,6 @@ const check = (g, n, ok, d = "") => results.push({ g, n, ok: !!ok, d });
     && /if \(card\.slime\) \{\s*actor\.intent = Math\.max\(0, \(actor\.intent \|\| 0\) - 1\);/.test(src("battle-combat-card-effects.js"))
     && /if \(deps\.isKillCard\(card\) && !card\.virtual\) spendIntent\(state, actor, card\);/.test(src("battle-combat-attack-flow.js")));
 // 664：删除过期时点快照断言 A7（公告/计数/版本戳旧轮次口径，654 后已失效）
-  check("A", "A8 公告内嵌【新角色·埃米尔】仍 150 行、三处记忆同步 617 复查结论",
-    (notice.match(/title: "/g) || []).length === 1 && (notice.match(/title: "/g) || []).length === 1
-    && agents.includes("617 冰哈酒效果复查") && diary.includes("## §617")
-    && english.includes("617 canon"));
 }
 
 // ---------- B VM 真实执行 ----------

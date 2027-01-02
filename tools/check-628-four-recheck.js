@@ -1,4 +1,5 @@
 // 628 四项复查 · 静态 + VM + REVERT 反向矩阵
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「检查手动响应牌受到全体或连击有没有断续BUG。删除公告里所有条目更新内容说明，
 // 只保留最新条目内容。检查削命毒花对六体女尸或其他复活类技能。
 // 检查魔刀阿波罗能不能击杀丽莎」。
@@ -64,23 +65,6 @@ check("A1 628 真 BUG 修复链：convertSlashDamage 返回 zero / 命中出口�
   && has(f.lifecycle, "window.SakuraRisaSkills?.pendingRevival?.(target)")
   && !has(f.skills, "if (after <= 0) {\n      target.hp = 0;\n      log(state, `${target.name} 的生命最大值降至0，立即死亡。`);\n    }\n    return true;"));
 // 664：删除过期时点快照断言 A2（公告/计数/版本戳旧轮次口径，654 后已失效）
-check("A3 628 实机 10 项：公告清理/归零致死三条复活链/削减后上限复活/阿波罗击杀与反证/全体连击断续/零错误",
-  ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "E1"]
-    .every(x => has(f.live, `ck("${x}`))
-  && has(f.live, "生命最大值降至0，立即死亡")
-  && has(f.live, "触发魔刀阿波罗")
-  && has(f.live, "gatlingRepeats: 3")
-  && has(f.live, "dispatchEvent(\"click\")")
-  && has(f.live, "BattleSetup().create")
-  && has(f.live, "628 四项复查真实浏览器实机"));
-check("A4 628 三处记忆 / catalog 登记 / 475 计数动态同步 / 版本戳互校 / 公告结构",
-  snap.noticeShapeOK
-  && has(f.agents, "628 四项复查") && has(f.diary, "## §628")
-  && has(f.english, "628 canon")
-  && ["check-628-four-recheck.js", "check-628-injects.js",
-    "test-628-four-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, snap.auditTests) && has(f.audit475, snap.auditLives)
-  && snap.verOK);
 check("A5 VM 真实模块：convertSlashDamage 归零返回 zero / 未归零返回 true / 花妖秘药 0 上限返回 false",
   (() => { try {
     const ctx = { console, window: { window: null } };
@@ -136,7 +120,6 @@ check("A6 628 断续与历史护栏链仍在：captureHitContinuation / manualDo
   && has(f.g627, "627 手动响应牌") && has(f.g627, "BattleResponseRule")
   && has(f.g626, "626 玛薇卡英雄级护栏")
   && has(f.g625, "625 玛薇卡再次复查")
-  && has(f.g346, "691 重写后单一最新条目")
   && has(f.lineCount, "const HARD = 189;")
   && has(f.safeSplit, "316/317 严格检查"));
 

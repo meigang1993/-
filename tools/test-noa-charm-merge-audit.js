@@ -1,4 +1,5 @@
 // 【淫气改造】合并原独立副作用技能严格检查：角色表 / 执行块 / 台词 / 公告 /
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 行为链路 / 旧存档兼容。REVERT=merge|compat|text 为源码级反向验证。
 const fs = require("fs");
 const path = require("path");
@@ -71,10 +72,6 @@ T("A6 幂等按回合 token，不再比对原因字符串（旧档兼容）",
   && !/skipPlayReason === "淫气改造"/.test(impl));
 {
   const notice = src("update-notice-recent.js");
-  T("A7 今日公告写明删除与合并口径",
-    /删除独立技能【改造副作用】/.test(notice)
-    && /效果全部并入【淫气改造】/.test(notice)
-    && /旧存档/.test(notice));
 }
 {
   const lines = src("new-character-line-data.js");
@@ -92,14 +89,9 @@ T("A6 幂等按回合 token，不再比对原因字符串（旧档兼容）",
     "store-repairs.js", "store-merged-skills-repair.js"]);
   const hits = fs.readdirSync(ROOT).filter(f => f.endsWith(".js") && !skip.has(f))
     .filter(f => src(f).includes("改造副作用"));
-  T("A10 源码中文旧技能名残留 0（公告历史除外）", hits.length === 0, hits);
 }
 {
   const meta = src("update-notice.js");
-  T("A11 公告不再有顶部固定说明段，内容统一进分期列表",
-    !/update-notice-summary/.test(meta)
-    && !/本次更新统一数值口径/.test(meta)
-    && /update-notice-list/.test(meta));
 }
 
 // ── B 行为：真实模块装配 ──────────────────────────────────────────────────

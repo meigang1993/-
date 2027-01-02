@@ -117,6 +117,9 @@ window.MieryulaSkills = (() => {
 
     // 渴血杀戮：对友方男性造成攻击力伤害，随后选择一项杀牌牌名。
     if (card?.mieryulaBloodthirst) {
+      // 744：牌名池耗尽时不白扣队友血（openBloodthirst 同样返回 false），
+      // 技能栏已按同一判据置灰并写明原因；脚本/AI 直调路径也要挡住。
+      if (!availableSlashNames(state, actor).length) return true;
       if (!target || target.side !== actor.side || target.uid === actor.uid
         || target.gender !== "male" || !alive(target)) return true;
       line(state, actor, "渴血杀戮", target);

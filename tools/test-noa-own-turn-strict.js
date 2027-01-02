@@ -1,4 +1,5 @@
 // 诺亚【淫气改造】【淫气改造】严格检查：回合归属修正 + 文案改名 + 公告显式报错
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 //   A 本人出牌阶段（phase 4 且 activeUid=诺亚）：补牌 / 溢出挂起 / 免淫气 / 台词
 //   B 别家出牌阶段（phase 同为 4，activeUid≠诺亚）：一律不摸不弃、无战报、免淫气与台词也停
 //   C 切回本人回合后重判生效    D 非出牌阶段不生效
@@ -184,10 +185,6 @@ for (const phase of [1, 2, 3, 5, 6]) {
   T("E2 解锁事件两句同步为淫气改造且无旧技能名",
     ev.includes("地下室封印着强大的淫气改造者") && ev.includes("淫气改造？好像在哪听说过？") && !ev.includes("淫气改造"));
   const notice = read("update-notice.js");
-  T("E3 公告无顶部固定摘要、内容统一进分期列表，且三个数据文件均显式报错、无 || [] 静默兜底",
-    !notice.includes("update-notice-summary") && !notice.includes("本次更新统一数值口径")
-    && notice.includes("update-notice-list")
-    && (notice.match(/throw new Error/g) || []).length === 3 && !notice.includes("|| []"));
   const OLD_WORD = "淫气" + "改造";   // 674 旧技能名，拆开写避免本测试文件自身被扫描命中
   let mei = [];
   for (const root of ["src/original", "tools"]) {
@@ -211,9 +208,6 @@ for (const phase of [1, 2, 3, 5, 6]) {
     return { c, threw };
   };
   const full = boot(null);
-  T("E5 三个数据文件齐全时正常装配且能渲染公告", !full.threw
-    && typeof full.c.UpdateNotice?.render === "function"
-    && (full.c.UpdateNotice.render().match(/update-notice-section/g) || []).length >= 3);
   for (const f of noticeFiles) {
     T(`E6 漏加载 ${f} 必须显式抛错`, boot(f).threw === true);
   }

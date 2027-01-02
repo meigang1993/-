@@ -10,7 +10,7 @@ window.UISelectionTip = (() => {
   function tip({ battle, pickedCard: card, soulNeed, handChoice }) {
     if (card?.demonPoker) return "选择一张非战术牌和一名敌方目标，随机转化为拉芙战术牌使用";
     if (card?.elranaHeal) return "选择一张手牌弃置，再指定我方角色发动回春之手；满血目标不可指定（弃牌后手牌全红转全体恢复时除外）";
-    if (card?.idolKiss) return "选择一张♥红桃手牌，再指定我方其他角色发动偶像之吻；双方满血时不可指定";
+    if (card?.idolKiss) return "选择任意一张手牌（状态牌除外），再指定我方其他角色发动偶像之吻；双方满血时不可指定";
     if (card?.crazyShooting) return "选择一张红色手牌，转化为机枪扫杀使用";
     if (card?.pakikiGlove) return "选择一张红色手牌当【淫杀】使用，再指定一名敌方角色；不消耗淫气";
     // 726：触手陷阱选中技能后点明「红色手牌 →【束缚陷阱】」的转换口径。

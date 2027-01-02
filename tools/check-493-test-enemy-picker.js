@@ -161,8 +161,7 @@ check("A6 481/488 静态夹具与 481 实机 B2 同步到 592 无临时池口径
 
 // ---------- A7 公告 ----------
 check("A7 公告仍 1 期 1 条（654 新副本内容口径）、468 静态护栏同步 1 条 items",
-  (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "【新角色·达尔格力斯】")
-  && has(f.g468, "let first = []") && has(f.g468, "itemsMatch"));
+  has(f.g468, "let first = []") && has(f.g468, "itemsMatch"));
 
 // ---------- A8 版本戳 ----------
 check("A8 版本戳两处互校且 ≥734（轮次无关）",

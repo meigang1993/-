@@ -8,6 +8,39 @@ window.NonokaNewMoonSkills = (() => {
   // 实体牌判定统一走 CardUtils.isEntityCard（单一来源），与【同频歌姬】【偶像之星】同口径：
   // 技能牌/虚拟牌既不记录花色，也不触发补牌。
   const isEntityCard = card => !!window.CardUtils?.isEntityCard?.(card);
+  // 746 追加效果：以此法交出去的【杀】牌不消耗淫气。与 687/689/690 神影手同范式，
+  // 用战斗级「uid + 持有者」名单，不在牌上留痕、不污染共享牌堆。
+  const isSlashCard = card => !!card
+    && (card.type === "slash" || !!window.CardUtils?.isKillCard?.(card));
+  const freeSlash = battle => battle?.newMoonFreeSlash || [];
+  // 真实牌带 uid；测试夹具 / 旧档快照可能没有，退化按牌对象引用匹配，不依赖牌面留痕。
+  const matchSlash = (entry, card) => !!card
+    && (card.uid ? entry.uid === card.uid : entry.card === card);
+  function releaseFreeSlash(battle, card) {
+    const list = freeSlash(battle);
+    const i = card ? list.findIndex(e => matchSlash(e, card)) : -1;
+    if (i < 0) return false;
+    list.splice(i, 1);
+    return true;
+  }
+  // 聚合判据：只认「登记在名单、仍属于接收者、且还在接收者手里 / 正在结算」的杀牌。
+  // 牌离开接收者手里（入堆 / 转交 / 打出）即由离手挂点清除，别人摸到不会再白嫖。
+  function noIntentCost(actor, card) {
+    const battle = window.state?.battle;
+    return isSlashCard(card)
+      && freeSlash(battle).some(e => e.holderUid === actor?.uid && matchSlash(e, card))
+      && ((actor?.hand || []).includes(card) || !!card?._cardResolutionId);
+  }
+  // 离手挂点（转交）：683 NoaCharmSkills.onHandGained 是「从其他角色获得手牌」的
+  // 唯一转发点；牌从接收者手里再转交出去时立即撤销资格，不抢在 spendIntent 之前。
+  function onHandGained(state, unit, from, cards) {
+    const battle = state?.battle, list = freeSlash(battle);
+    if (!list.length || !from) return;
+    (Array.isArray(cards) ? cards : []).forEach(card => {
+      const entry = list.find(e => e.holderUid === from.uid && matchSlash(e, card));
+      if (entry) releaseFreeSlash(battle, entry.card || { uid: entry.uid });
+    });
+  }
 
   function trackCard(state, actor, card, deps) {
     if (!alive(actor) || !actor.newMoonActive || !card.suit || actor.newMoonSuits?.includes(card.suit)) return;
@@ -54,7 +87,8 @@ window.NonokaNewMoonSkills = (() => {
       if (indexes.length !== picker.count) return false;
       const give = [], fromBefore = handSize(unit), toBefore = handSize(target);
       indexes.forEach(index => { const [card] = unit.hand.splice(index, 1); if (card) give.unshift(card); });
-      give.forEach(card => { card._pendingDraw = true; if (!card.stolenFromUid && !card.originSide) card.stolenFromUid = unit.uid; target.hand.push(card); });
+      give.forEach(card => { card._pendingDraw = true; if (!card.stolenFromUid && !card.originSide) card.stolenFromUid = unit.uid; target.hand.push(card);
+        if (isSlashCard(card)) (battle.newMoonFreeSlash ||= []).push({ uid: card.uid, card, holderUid: target.uid }); });
       if (give.length) window.BattleCards?.syncStatusCards?.(target);
       if (give.length) battle.animQueue?.push({ type: "giveCards", fromUid: unit.uid, fromSide: unit.side, toUid: target.uid, toSide: target.side, count: give.length, cards: give, fromBefore, toBefore });
       if (give.length) window.NoaCharmSkills?.onHandGained?.(window.state, target, unit, give);
@@ -80,5 +114,6 @@ window.NonokaNewMoonSkills = (() => {
     if (state.battle) state.battle.mimicLinks = (state.battle.mimicLinks || []).filter(link => link.ownerUid !== unit.uid);
   }
 
-  return { trackCard, beginTurn, endTurn, resolveShare, toggleCard };
+  return { trackCard, beginTurn, endTurn, resolveShare, toggleCard,
+    noIntentCost, releaseFreeSlash, onHandGained };
 })();

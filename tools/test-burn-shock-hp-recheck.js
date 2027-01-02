@@ -1,4 +1,5 @@
 // 复查 208 版三项更新：燃烧/感电 30%、毒标记 30%、HP 浮点收敛。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 同时覆盖文案同步、旧档降级、装配护栏与夹具修复，带源码级反向验证。
 const assert = require("assert");
 const fs = require("fs");
@@ -103,8 +104,6 @@ function runNormal() {
     T("A7 bundle 内 30% 文案已同步（非仅源码）",
       (bundles.match(/施加者攻击力30%/g) || []).length >= 3
       && bundles.includes("每层“感电”按施加者攻击力30%"));
-    T("A8 历史公告归档不强行改写（保留原文）",
-      !/施加者攻击力30%/.test(SRC("update-notice-archive.js")));
   }
 
   // ── B 燃烧：30% 快照 / 旧档降级 / 不被二次放大 ──

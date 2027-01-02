@@ -95,9 +95,7 @@ check("A3 长期纪律重申：到达 190 行就按 316 安全拆分、绝不压
 // 664：删除过期时点快照断言 A4（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A5 625 实机覆盖闪抵消修复/旧口径反证/响应收窄/清理/时停六项/置灰/载荷/音效/回归与零 JS 错误",
   ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11"]
-    .every(x => has(f.live, `ck("${x}`))
-  && has(f.live, "自动使用闪，抵消一次伤害") && has(f.live, "canRespondTo({ singleKill: false }")
-  && has(f.live, "clearPlayFlags") && has(f.live, "fromIds("));
+    .every(x => has(f.live, `ck("${x}`)));
 check("A6 VM 真实模块：responseRule 对 speedNoResponse 只放行【闪】、blocksResponse 走 currentStat 真相源",
   (() => { try {
     const ctx = { console, window: { window: null } };

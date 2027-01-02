@@ -181,7 +181,6 @@ check("C5", "407：装置由实体/虚拟牌伤害触发、不接杀牌统一判
   !machineCode.includes("isSingleTriggerCard") && !machineCode.includes("isTriggerCard")
   && machineCode.includes("isEntityOrVirtualCard?.(damageCard)")
   && machineData.includes("受到实体牌或虚拟牌伤害后")
-  && (notice.match(/title: "/g) || []).length === 1
   && agents.includes("407 电磁反制装置口径回正")
   && diary.includes("§407 电磁反制装置")
   && settings.includes("407 electro-counter trigger")

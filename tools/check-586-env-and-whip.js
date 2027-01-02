@@ -1,4 +1,5 @@
 // 586 护栏：QA 依赖永久接线 / 女王鞭额外段冲突修复 / 零头小利复查 / 记录链同步
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 const REVERT = process.env.REVERT || "";
@@ -39,9 +40,6 @@ check("A3 女王调教同挂点同口径跳过额外段",
   has(f.elite, "if (card?._extraSlashResolution) return;")
   && has(f.elite, "function afterTrainingDamage"));
 // 664：删除过期时点快照断言 A4（公告/计数/版本戳旧轮次口径，654 后已失效）
-check("A5 公告 150 行且内嵌【新角色·埃米尔】",
-  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
-  && (f.notice.match(/title: "/g) || []).length === 1);
 check("A6 四处记忆同步（AGENTS / 开发日记 §586 / 英文契约）",
   has(f.agents, "586 依赖接线 / 女王鞭冲突 / 零头小利复查")
   && has(f.diary, "## §586 依赖接线 / 女王鞭冲突 / 零头小利复查")

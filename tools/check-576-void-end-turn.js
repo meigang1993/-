@@ -1,4 +1,5 @@
 // 576 虚无属性「回合结束未使用也消耗」护栏（静态 + VM 真实执行 + REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
 const REVERT = process.env.REVERT || "";
@@ -58,10 +59,6 @@ check("A4 battle-flow 装配顺序：battle-void-cards.js 早于 battle-end-phas
     return m.indexOf("battle-void-cards.js") >= 0
       && m.indexOf("battle-void-cards.js") < m.indexOf("battle-end-phase.js");
   } catch { return false; } })());
-check("A5 饰品描述 / 母乳生成 / 离手进消耗堆口径 / 公告内嵌【新角色·埃米尔】仍 150 行",
-  has(f.relics, "回合结束时未使用的虚无牌也会被消耗")
-  && has(f.effects, "void: true, suit:")
-  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1);
 check("A6 同步链：catalog 3 项 / 475 计数 842 / 四处记忆 / 版本戳 579",
   ['"check-576-void-end-turn.js"', '"check-576-injects.js"',
     '"test-576-void-end-turn-live.js"'].every(k => has(f.catalog, k))

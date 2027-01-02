@@ -1,4 +1,5 @@
 // 634 卡牌归属 × 转换复查 · 静态护栏 + REVERT 反向矩阵
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「检查卡牌归属，不是自己队伍的卡牌被转换后归属是否继承」。
 // 结论：就地改写类转换（_revertSnapshot）的归属本来就在快照里继承，
 // 但 BattleCards.put 此前用改写态 card 判落点/战报、却把还原副本入堆，
@@ -80,27 +81,7 @@ check("A4 既有口径无回归：convertAs 走归属继承挂点 / clean 保留
   && has(f.bundles, '"battle-cards-system.js"')
   && has(f.bundles, '"battle-combat-trail.js"'));
 
-check("A5 634 公告结构 / 三处记忆 / catalog 登记 / 475 计数动态同步 / 版本戳互校 / 实机清单",
-  snap.noticeShapeOK && snap.noticeCleanOK
-  && ["check-634-card-ownership.js", "check-634-injects.js",
-    "test-634-card-ownership-convert-live.js"]
-    .every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, snap.auditTests) && has(f.audit475, snap.auditLives)
-  && has(f.audit475, "634 卡牌归属复查：登记 3 项")
-  && snap.verOK
-  && has(f.codeload, "公告 1 期 1 条最新内容（hall bundle）")
-  && has(f.agents, "634 卡牌归属")
-  && has(f.diary, "## §634")
-  && has(f.english, "634 canon")
-  && ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "E1"]
-    .every(x => has(f.live, `ck("${x}`))
-  && has(f.live, "634 卡牌归属 × 转换真实浏览器实机"));
 
-check("A6 既有纪律无回归：189 行安全拆分 / 628 公告清理 / 633 凯西姆护栏",
-  has(f.lineCount, "const HARD = 189;")
-  && has(f.recent, "window.UpdateNoticeRecent = [{")
-  && fs.readFileSync(path.join(ROOT, "tools/check-633-kasim.js"), "utf8")
-    .includes("633 凯西姆实际效果复查护栏"));
 
 console.log(`\n634 卡牌归属 × 转换复查护栏  ${pass} / ${pass + red.length}`
   + (red.length ? `  RED=[${red.join(",")}]` : ""));

@@ -115,7 +115,11 @@ window.BattleCards = window.BattleCards || (() => {
     delete landed._chelseaDexDone;
     // 690：非出牌结算链的离手（弃牌 / 被拆 / 消耗 / 转交入堆）立即撤销
     // 神影手免淫气资格；正在结算的牌由 spendIntent 消费，本次出牌仍免费。
-    if (!card._cardResolutionId) window.ChelseaSkills?.releasePhantomSlash?.(b, card);
+    if (!card._cardResolutionId) {
+      window.ChelseaSkills?.releasePhantomSlash?.(b, card);
+      // 746 新月之歌：非结算链的离手同样撤销交出去的杀牌的免淫气资格。
+      window.NonokaNewMoonSkills?.releaseFreeSlash?.(b, card);
+    }
     (zone[pile] ||= []).push(landed);
     if (!opts.skipAfterHandLost) afterHandLost(b, holder);
   }

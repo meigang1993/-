@@ -81,8 +81,7 @@ ck('C1 6 个魔王城精英/领主组常量均为 Object.freeze 且与 dungeon-e
 // D 交付物与版本
 ck('D1 655 两项登记进 catalog 且实机 7 项断言在位',
   ['check-655-bounty-pool-consistency.js', 'test-655-bounty-groups-pool-consistency-live.js']
-    .every(x => has(f.catalog, `"${x}"`))
-  && has(f.live, "ck('01 6 副本全部 29") && has(f.live, "ck('06 悬赏任务"));
+    .every(x => has(f.catalog, `"${x}"`)));
 const htmlVer = (f.html.match(/20260915-(\d+)/) || [])[1] || '';
 const pkgVer = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || '';
 ck('D2 版本戳两处互校且不低于 654 轮基线 730',

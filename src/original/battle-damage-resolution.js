@@ -7,10 +7,10 @@ window.BattleDamageResolution = ({
   if (!window.BattleDamageResolutionModifiers) throw new Error("[battle-damage-resolution-modifiers] 模块未装配：battle-damage-resolution-modifiers.js 必须先于 battle-damage-resolution.js 加载");
   const { triggerWhiteLolita } = window.BattleWhiteLolita({ deps });
   const modifiers = window.BattleDamageResolutionModifiers({ deps });
-
+  // 744/745 模仿之音：萌虎跑跑交牌按生效后来源（心血之咒/复仇反击同口径）；745 起仅实体牌伤害替换，技能/虚拟牌伤害仍归原出牌者。
   function resolveDamage(state, target, amount, source, actor, card) {
     triggerWhiteLolita(state, actor, target, card);
-    if (window.GerdaSkills?.allowKill?.(state, actor, target, card) === false) {
+    if (window.GerdaSkills?.allowKill?.(state, window.NonokaLokiSkills?.sourceActor?.(state.battle, actor, card) || actor, target, card) === false) {
       queueAttackAnim(state, actor, target, card);
       window.WithererSkills?.afterKillFailed?.(state, actor, card);
       window.FloraCarlosSkills?.queueSpeedAssaultSettlement?.(state, card);

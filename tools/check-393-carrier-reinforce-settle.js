@@ -1,4 +1,5 @@
 // 393 装甲运输车【增援部队】结算卡关 · 静态护栏 + REVERT 反向验证
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用法：node tools/check-393-carrier-reinforce-settle.js [REVERT=noAliveGuard|noSettle|catalog|notice|diary|agents|settings]
 const fs = require("fs");
 const path = require("path");
@@ -88,8 +89,6 @@ T("11 QA 目录登记 393 静态护栏与两个实机脚本",
     "test-393-carrier-reinforce-settle-live.js",
     "test-393-virtual-aoe-halfblood-live.js"]
     .every(f => files.catalog.includes('"' + f + '"')));
-T("12 公告含【新角色·埃米尔】且仍为 149 行（未把旧期挤进归档）",
-  (files.notice.match(/title: "/g) || []).length === 1 && (files.notice.match(/title: "/g) || []).length === 1);
 T("13 开发日记含 §393", files.diary.includes("## 2026-12-06 · §393"));
 T("14 AGENTS 含 393 纪律", files.agents.includes("- 393："));
 T("15 英文契约含 393 carrier reinforce settlement",

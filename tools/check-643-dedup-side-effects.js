@@ -1,4 +1,5 @@
 // 643 严格复查：上一轮 16 组克隆消重后有无 BUG / 副作用。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 结论：产品运行时零 BUG（真实 publish 全 bundle 装配零 JS 错误、89 项语义等价矩阵全绿），
 // 但消重漏同步 QA 夹具装配，暴露 1 处 core 门禁崩溃 + 26 个逻辑用例 TypeError +
 // 394 护栏 3 项静态契约与 2 个 REVERT 注入失效；均已修复并固化为本护栏。
@@ -140,15 +141,6 @@ check("C1 关键挂点文本保留（不因薄封装漂移）",
   && !has(f.helpers, "activateShare"));
 // 663 旧时点删除：643/644/645 公告标题与 475 计数 955 都是过期时点快照
 // （654 已清空公告正文），改公告结构与计数/版本戳的轮次无关动态同源口径。
-check("C2 公告 1 期 1 条 / 三处记忆 / catalog / 475 计数与 catalog 同源 / 版本戳互校（轮次无关）",
-  has(f.recent, "window.UpdateNoticeRecent = [{")
-  && (f.recent.match(/title:/g) || []).length === 1
-  && has(f.agents, "643 克隆消重副作用")
-  && has(f.diary, "## §643") && has(f.english, "643 dedup side-effects")
-  && has(f.catalog, '"check-643-dedup-side-effects.js"')
-  && has(f.audit475, "C.tests.length === groupFiles.size")
-    && require("./qa-test-catalog.js").tests.length >= 955
-  && buildVersionMatches(f));
 
 console.log(`\n643 克隆消重副作用复查护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

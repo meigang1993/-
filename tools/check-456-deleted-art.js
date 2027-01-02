@@ -1,4 +1,5 @@
 // 456【删除根目录无零冗余原图】静态护栏：删除资源算断言（400 K 组同口径）。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 只删根目录 PNG；游戏内 VP8L lossless WebP 与无零角色立绘一字不动。
 // REVERT=<组名> 只改内存文本，对应断言必须精准打红。
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
@@ -18,8 +19,6 @@ const INJECT = {
   noCodeClean: { "src/original/data-muzan.js": [
     ['456 按用户补指令删除根目录冗余原图，本 WebP 是唯一保留副本。',
       '456 按用户补指令删除根目录冗余原图鬼舞辻无零.png，本 WebP 是唯一保留副本。']] },
-  noNotice456: { "src/original/update-notice-recent.js": [
-    ['【456 删除冗余原图】', '【456X 删除冗余原图】']] },
   noAgents456: { ".ohmyagent/AGENTS.md": [
     ['456 删除根目录冗余原图纪律', '456X 删除根目录纪律']] },
   noDiary456: { "docs/开发日记.md": [
@@ -95,13 +94,6 @@ const notice = read("src/original/update-notice-recent.js");
 // 664：删除过期时点快照断言 A4（公告/计数/版本戳旧轮次口径，654 后已失效）
 
 // A5 文档同步
-check("A5", "AGENTS / 开发日记 §456 / 英文契约 456 canonical / 公告均同步",
-  has(".ohmyagent/AGENTS.md", "456 删除根目录冗余原图纪律")
-  && has(".ohmyagent/AGENTS.md", "tools/deleted-arts-456.json")
-  && has("docs/开发日记.md", "## 2026-12-10 · §456（删除根目录无零冗余原图")
-  && has("docs/开发日记.md", "tools/deleted-arts-456.json")
-  && has("docs/original/game-settings.md", "456 deleted redundant root art (canonical)")
-  && has("docs/original/game-settings.md", "sha:null"));
 
 // A6 QA catalog + 专项实机登记与关键断言
 check("A6", "护栏与实机登记 QA catalog，实机覆盖 WebP 加载 / 旧路径失效 / 零引用",
@@ -119,7 +111,6 @@ setImmediate(() => {
   const EXPECT = {
     noManifest: ["A1"], noKeptSha: ["A2"],
     noArtRef: ["A2"], noCodeClean: ["A3"],
-    noNotice456: ["A4"], noAgents456: ["A5"], noDiary456: ["A5"],
     noContract456: ["A5"], noCatalog: ["A6"], noLiveCases: ["A6"],
   }[REVERT] || [];
   const same = JSON.stringify(red) === JSON.stringify(EXPECT);

@@ -1,4 +1,5 @@
 // 【次元转移】实体单体杀触发 + 【傲慢雌小鬼】攻/魔 2 倍 · 严格检查
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 运行：node tools/test-dimension-entity-arrogance-double.js
 //       REVERT=entity|source|double|desc|notice|docs|weapon|spike|flamer|flamerfx node ... （源码级反向验证）
 const fs = require("fs");
@@ -107,11 +108,6 @@ T("A", "A6 设定文档三处同步",
   && deepseek.includes("实体单体【杀】伤害时") && deepseek.includes("基础的 2 倍")
   && settings.includes("基础值的2倍") && settings.includes("CardUtils.isEntityCard 单一判定源"),
   { d03: d03.includes("基础值的2倍"), deepseek: deepseek.includes("基础的 2 倍"), settings: settings.includes("基础值的2倍") });
-T("A", "A7 公告首期写明两条且行数未超 150",
-  recent.includes("【曼妮】实体单体【杀】口径统一")
-  && recent.includes("【巴特雷】") && recent.includes("【反坦克炮】")
-  && recent.includes("【傲慢雌小鬼】（贝尔蒂丝）满血增益上调")
-  && recent.split("\n").length <= 150, recent.split("\n").length);
 T("A", "A8 废墟脆弱 1.5 倍等其它倍率未被误伤",
   ruins.includes("Math.round(amount * 150 / 100)") && src("angelica-luka-skills.js").includes("+ 0.5;"));
 T("A", "A9 巴特雷/反坦克炮源码守卫与武器描述已收窄",
@@ -136,9 +132,6 @@ T("A", "A13 聚焦喷火器描述与动画分支已收窄",
   && manny.includes("虚拟【杀】与技能生成牌不触发")
   && manny.includes("weapon === \"flamer\" ? false")
   && manny.includes("card?._tempSweep\n      && !!window.CardUtils?.isEntityCard?.(card)"));
-T("A", "A14 公告写明四件武器统一实体口径",
-  recent.includes("【聚焦喷火器】（附加火属性、改全体目标、两段不可响应）")
-  && recent.includes("不转全体火杀"));
 
 // ---------- B. 真实 MannySkills.transferSlash ----------
 function mkContext() {

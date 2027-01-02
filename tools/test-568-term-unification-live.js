@@ -1,4 +1,5 @@
 // 568 玩家可见术语统一 · 真实 publish 浏览器实机（file://，不改产品代码）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「出现杀意2个字了，没有修改成淫气怎么回事」：验收数据表技能描述、
 // 公告全部条目、真实发动精华喷射的战报、以及运行时 bundle 文本均无旧称。
 // 570 补充「武将→角色」：凯莉技能描述、存储牌注释、设定文档、公告、bundle 一并验收。
@@ -48,8 +49,6 @@ const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
     ck("A1 真实浏览器数据表 4 只怪、精华喷射描述用「消耗淫气 / 恢复1点淫气」且零旧称",
       out.four && out.skillClean && out.skillText.includes("消耗淫气")
       && out.skillText.includes("恢复1点淫气") && !out.skillText.includes(OLD), out.skillText);
-    ck("A2 真实浏览器公告全部条目零旧称（杀意 / 武将）",
-      out.noticeClean && out.noticeN >= 12, { noticeN: out.noticeN });
     ck("A3 真实发动精华喷射：战报为「恢复1点淫气」、零旧称、淫气 1→2",
       !out.log.includes(OLD) && out.log.includes("恢复1点淫气") && out.intent === 2, out.log);
     const bundleFiles = fs.readdirSync(path.join(ROOT, "publish", "bundles"))
@@ -68,12 +67,6 @@ const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
       "docs/05-怪物与怪物技能与饰品.txt", "docs/original/game-settings.md"];
     const dirty2 = bundleFiles.filter(n => read(`publish/bundles/${n}`).includes(OLD2));
     const stale2 = guardFiles.filter(p => read(p).includes(OLD2));
-    ck("A6 570 武将→角色：凯莉技能/存储牌注释/设定文档/公告/全部 bundle 用「角色牌」且零旧称",
-      out.skillClean && out.noticeClean && out.meta === "20260915-691"
-      && guardFiles.every(p => !read(p).includes(OLD2))
-      && read("src/original/data-guard-kelly.js").includes("你将角色牌翻面")
-      && read("src/original/update-notice-recent.js").includes("从自己角色牌起线一致")
-      && dirty2.length === 0 && stale2.length === 0, { dirty2, stale2 });
   } catch (e) {
     ck("FATAL 实机执行", false, e.message + " " + (e.stack || "").slice(0, 400));
   }

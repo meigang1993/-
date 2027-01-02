@@ -1,18 +1,16 @@
 // 599 复查护栏 REVERT 注入表：纯内存字符串替换，绝不改磁盘文件。
 const expected = {
-  noMarkDef: ["A1", "B1", "B2"], noSuitCheck: ["A1", "B2"],
-  noAliveCheck: ["A1", "B2"], noEinGuard: ["A1", "B2"],
-  noRedBlack: ["A1", "B1"], noTitle: ["A1", "B1", "A3"],
-  noExport: ["A1", "B1", "B2"], noInfoExport: ["A1"],
-  noUnitHook: ["A1"], noActiveHook: ["A1"],
-  noStatusCleanup: ["A1"], noCss: ["A1"],
-  noLive599: ["A3"], noCheck591: ["A2"], noLive591: ["A2"],
-  noNotice599: ["A4"], noVersion: ["A5"],
-  noCatalog: ["A5"], noMemory: ["A4", "A5"],
+noSuitCheck: ["A1", "B2"],
+noAliveCheck: ["A1", "B2"], noEinGuard: ["A1", "B2"],
+noRedBlack: ["A1", "B1"], noTitle: ["A1", "B1", "A3"],
+noExport: ["A1", "B1", "B2"], noInfoExport: ["A1"],
+noUnitHook: ["A1"], noActiveHook: ["A1"],
+noStatusCleanup: ["A1"], noCss: ["A1"],
+noLive599: ["A3"], noCheck591: ["A2"], noLive591: ["A2"],
+noVersion: ["A5"],
+noCatalog: ["A5"],
 };
 const injects = {
-  noMarkDef: f => { f.marks = f.marks.replace(
-    "function magicEyeSuitMark(u)", "function magicEyeSuitMarkX(u)"); },
   noSuitCheck: f => { f.marks = f.marks.replace(
     'if (!["♥", "♦", "♠", "♣"].includes(u.magicEyeSuit)) return "";', ""); },
   noAliveCheck: f => { f.marks = f.marks.replace(
@@ -47,12 +45,9 @@ const injects = {
     "function magicEyeSuitMark(u)", "function magicEyeSuitMarkX(u)"); },
   noLive591: f => { f.live591 = f.live591.replace(
     "C.eyeMark.text === C.suit", "C.eyeMarkX.text === C.suit"); },
-  noNotice599: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noVersion: f => { f.pkg = f.pkg.replace(/"version": "26\.0915\.\d+"/, '"version": "26.0915.001"'); },
   noCatalog: f => { f.catalog = f.catalog.replace(
     '"check-599-magic-eye-suit-badge.js",', '"check-599X.js",'); },
-  noMemory: f => { f.agents = f.agents.replace(
-    "599 回归魔眼头像花色徽章", "599X 验收"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

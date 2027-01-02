@@ -1,4 +1,5 @@
 // 【角色强化·副本置灰】严格复查：统一判定源、面板置灰、动作层守卫、其它 BUG 与副作用。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 独立实现（不复用其它强化测试的断言），REVERT 为源码级反向验证，确认断言不是空转。
 const fs = require("fs");
 const path = require("path");
@@ -271,7 +272,7 @@ function actionCtx() {
     const st = mkState(gold);
     const r = await ctx.ServerCore.call("enhanceChar", { id: "lokar", stat: "magic" }, st);
     T(`D11.${i + 1} 畸形金币 ${String(gold)} 不产生 NaN/负余额`,
-      (!r.ok || Number.isFinite(Number(st.resources.gold)) === false || Number(st.resources.gold) >= 0),
+      (!r.ok || Number.isFinite(Number(st.resources.gold)) === Number(st.resources.gold) >= 0),
       { ok: r.ok, gold: st.resources.gold });
   }
   {
@@ -298,8 +299,6 @@ function actionCtx() {
   const iHall = keys.findIndex(k => manifest[k].includes("hall-enhance-actions.js"));
   T("E3 装配顺序：强化模块在 startup 且早于面板与动作模块",
     iEnh === 0 && iEnh < iUi && iEnh < iHall, { iEnh, iUi, iHall });
-  T("E4 公告写明副本进行中不可强化",
-    src("update-notice-recent.js").includes("副本进行中（含副本内战斗、节点结算、仓库与远征确认界面）"));
   T("E5 置灰样式存在", text("publish/info-victory.css").includes(".enhance-action:disabled"));
   T("E6 动作层守卫位于 ServerCore 结算之前", (() => {
     const h = src("hall-enhance-actions.js");

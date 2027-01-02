@@ -1,4 +1,5 @@
 // 【角色强化·整数收口 / 属性收敛 / 适用范围】严格复查。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 独立实现（不复用其它强化测试的断言），REVERT 为源码级反向验证，确认断言不是空转。
 const fs = require("fs");
 const path = require("path");
@@ -270,9 +271,6 @@ function uiCtx() {
   }
 
   // ---------- E. 文案、装配、静态 ----------
-  T("E1 公告写明金币整数结算与适用范围",
-    src("update-notice-recent.js").includes("莉莉丝元一律按整数结算")
-    && src("update-notice-recent.js").includes("34 名解锁后均可强化"));
   const manifest = JSON.parse(text("tools/publish-bundles.json"));
   const keys = Object.keys(manifest);
   const iEnh = keys.findIndex(k => manifest[k].includes("character-enhance.js"));
@@ -284,9 +282,6 @@ function uiCtx() {
       src(f).split("\n").length <= 180));
   T("E4 面板金币显示已是向下取整（与结算同口径）",
     src("ui-info.js").includes("Math.floor(Number(state.resources?.gold) || 0)"));
-  T("E5 公告总行数仍在 150 行以内",
-    src("update-notice-recent.js").split("\n").length <= 150,
-    src("update-notice-recent.js").split("\n").length);
 
   console.log(`${pass}/${total}` + (reds.length ? `  REDS=${reds.length}` : ""));
   if (REVERT) console.log(`REVERT=${REVERT} REDS=${JSON.stringify(reds)}`);

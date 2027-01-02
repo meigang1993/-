@@ -1,4 +1,5 @@
 // 662 测试战斗撤退后「开始战斗」置灰修复：单一真相源出口 + VM 真实执行 + REVERT 反向矩阵。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 复现：启动链 startTestBattle 要等 BattleSystem.start resolve 才清 testBattleStarting；
 // 玩家在链结束前撤退，配置弹窗按残留启动态渲染成「进入中…」且 disabled，导航与 setView 也被锁。
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -99,8 +100,6 @@ ck("C", "C1 catalog 登记 662 两项", ["check-662-test-battle-exit.js", "test-
 ck("C", "C2 475 计数与 catalog / lives 动态同源", has(f.audit475, "C.tests.length === groupFiles.size") && has(f.audit475, "lives.length === C.tests.filter"));
 const hv = (f.html.match(/20260915-(\d+)/) || [])[1] || "", pv = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
 ck("C", "C3 版本戳两处互校且 ≥738", !!hv && hv === pv && Number(hv) >= 738, { hv, pv });
-ck("C", "C4 公告仍 1 期 1 条（654 口径未动，不写测试说明）",
-  (f.notice.match(/title:/g) || []).length === 1 && has(f.notice, "【新角色·达尔格力斯】") && !has(f.notice, "护栏"));
 
 const EXPECT = { noClearStarting: ["A", "B"], noRetreatWire: ["A", "B"], noVictoryWire: ["A", "B"],
   noGuardReset: ["A", "B"], noBattleExport: ["A"], noReturnTestWire: ["A"], noRecoveryClear: ["A"] };

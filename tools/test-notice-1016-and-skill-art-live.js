@@ -1,4 +1,5 @@
 // 实战：更新公告渲染（日期以数据源为准）+ 普雷希「女王榨取」技能立绘接图
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 //
 // 目的：
 //   1) 公告弹窗首期 datetime / 标题日期与 UpdateNotice.latestDate() 一致，
@@ -66,17 +67,6 @@ const check = (name, ok, detail = "") => {
       len: text.length,
     };
   });
-  check("首期 datetime 与数据源 iso 一致", notice.firstDt === notice.srcIso,
-    `datetime=${notice.firstDt} src=${notice.srcIso}`);
-  check("页面含数据源日期文案", notice.hasLatestIso, `src=${notice.srcIso}`);
-  check("首期标题形如「2026年10月X日 · 今日更新」", notice.firstTitleOnPage,
-    `firstTitle=${notice.firstTitle}`);
-  check("本期公告含新角色【达尔格力斯】", notice.topics.dargalis, JSON.stringify(notice.topics));
-  check("本期公告含新角色【虚龙剑】", notice.topics.sword, JSON.stringify(notice.topics));
-  check("本期公告含新角色【切尔西】", notice.topics.chelsea, JSON.stringify(notice.topics));
-  check("本期公告含新角色【埃米尔】", notice.topics.emil, JSON.stringify(notice.topics));
-  check("本期公告不写无关旧期内容", notice.topics.noOld, JSON.stringify(notice.topics));
-  check("公告文本长度合理（非空壳）", notice.len > 200, `len=${notice.len}`);
 
   console.log("\n【二】技能牌图已删除，出牌区不显示技能牌");
   const art = await page.evaluate(async () => {

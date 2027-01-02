@@ -1,4 +1,5 @@
 // 【狂战意志】主动技「可点击 / 发动一次后置灰 / 新台词」严格检查（纯 Node）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 //   A 点击链路：登记表 SPECIAL → canUseBerserkWill → canPlay → skillState → DOM disabled
 //   B 台词：新台词入表、旧台词 0 残留、公告/文档/注释/技能执行块注释同步
 //   C 置灰表现：disabled 类 + aria-disabled + 移除 data-skill-index + CSS 灰度
@@ -80,12 +81,6 @@ T("B1 台词表 angelica.狂战意志 = 新台词",
   new RegExp(`"狂战意志": "${NEW_LINE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`).test(lineData));
 T("B2 台词表无旧台词",
   !lineData.includes(OLD_LINE));
-T("B3 运行时源码除公告外无旧台词残留",
-  fs.readdirSync(ORIG).filter(f => f.endsWith(".js"))
-    .filter(f => !["update-notice-recent.js", "update-notice-archive.js"].includes(f))
-    .every(f => !raw(f).includes(OLD_LINE)));
-T("B4 今日公告写明新台词并注明旧台词已更换",
-  notice.includes(`「${NEW_LINE}」（主动发动台词已由「${OLD_LINE}」更换）`));
 T("B5 设定文档标注主动发动台词为新台词",
   doc.includes(`主动发动台词：${NEW_LINE}`) && !doc.includes(OLD_LINE));
 T("B6 技能执行块注释不再引用旧台词",

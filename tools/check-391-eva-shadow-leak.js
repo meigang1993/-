@@ -1,4 +1,5 @@
 // 391 魔王千影杀跨回合残留 / 技能载荷误计 · 静态护栏 + REVERT
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用法：node tools/check-391-eva-shadow-leak.js [REVERT=noBeginClear|skillPayload|noEndClear|keepRoundMark|catalog]
 const fs = require("fs");
 const path = require("path");
@@ -90,8 +91,6 @@ check("C5 _evaCounted 仍随出牌收尾清除（同牌重洗可再计数）",
 check("D1 QA 目录登记 391 两个脚本",
   files.catalog.includes("check-391-eva-shadow-leak.js")
   && files.catalog.includes("test-391-eva-shadow-leak-live.js"));
-check("D2 公告含【新角色·埃米尔】条目",
-  (files.notice.match(/title: "/g) || []).length === 1);
 check("D3 开发日记含 §391",
   files.diary.includes("§391 千影杀残留"));
 check("D4 AGENTS 含 391 纪律",

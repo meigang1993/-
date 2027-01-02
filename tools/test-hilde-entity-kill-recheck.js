@@ -1,4 +1,5 @@
 // 【暗幕隐身】改「实体单体杀不可指定」后的独立复查：真实牌形态、UI/逻辑一致性、
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 入口防护、存档排除、文案与装配顺序。REVERT=entity|ui|guard|text 做源码级反向验证。
 const fs = require("fs");
 const path = require("path");
@@ -237,12 +238,8 @@ function testStatic() {
   const recent = patched("update-notice-recent.js");
   const data = fs.readdirSync(ROOT).filter(f => f.startsWith("data-") && f.endsWith(".js"))
     .map(f => patched(f)).join("\n");
-  T("C9 今日公告写明新口径",
-    /实体单体【杀】牌的目标；虚拟【杀】不受此限/.test(recent));
   T("C10 技能描述写明新口径",
     /暗幕隐身/.test(data) && /不会成为实体单体【杀】牌的目标/.test(data));
-  T("C11 近期公告无旧口径残留（历史归档除外）",
-    !/不会成为单体【杀】牌的目标/.test(recent));
 }
 
 testShapes();

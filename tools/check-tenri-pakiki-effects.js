@@ -1,4 +1,5 @@
 // 314/315 帕琦琦三技能 / 两饰品实际效果严格检查（源码 vm 运行 + 静态契约 + REVERT 矩阵）。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -405,8 +406,6 @@ const mkState = (allies, enemies, extra = {}) => ({ log: [], battle: Object.assi
     /群体/.test(d05) && /离场/.test(d05) && /不是存活的敌方角色/.test(d05));
   const index = src("publish/index.html");
   const m = index.match(/20260915-(\d{3})/);
-  check("F", "F3 版本戳 >=316 且公告仍 149 行",
-    !!m && Number(m[1]) >= 316 && (notice.match(/title: "/g) || []).length === 1);
   check("F", "F4 316 记忆文件含「文件超行数时的安全拆分流程」强制纪律 + 安全拆分护栏已登记",
     /## 文件超行数时的安全拆分流程（316 起强制）/.test(agents)
     && /禁止靠精简注释/.test(agents)

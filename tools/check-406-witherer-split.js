@@ -1,4 +1,5 @@
 // 406 安全拆分专项：ruins-witherer-skills.js 的【百眼魅魔】整块搬出。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 //
 // 三层证据：
 //   A 组  静态装配契约（子模块 / bundle 顺序 / 全局名 / 防呆 / 两级守卫 / 导出面）。
@@ -130,10 +131,6 @@ check("A7", "子模块只定义并导出三个入口，无隐式全局依赖",
 check("A8", "对外导出面 6 项与拆分前逐项一致，同名转发零调用方改动",
   /return \{[^}]*modifyOutgoingDamage, afterDamage, endTurn, resumeHundredEyes,[\s\S]*?aiTacticBonus, aiTacticTarget/.test(SRC.main)
   && /return \{[^}]*modifyOutgoingDamage, afterDamage, endTurn, resumeHundredEyes,[\s\S]*?aiTacticBonus, aiTacticTarget/.test(SRC.golden));
-check("A9", "专项实机 / QA 登记 / 公告 / 文档四处同步",
-  exists("tools/test-406-witherer-split-live.js")
-  && SRC.catalog.includes("test-406-witherer-split-live.js")
-  && (SRC.notice.match(/title: "/g) || []).length === 1);
 
 // ---------------- B 组：VM 等价对照 ----------------
 function makeCtx() {

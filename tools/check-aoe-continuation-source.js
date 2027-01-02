@@ -1,4 +1,5 @@
 // 全体攻击牌/技能 × 受击挂起类技能：源码级续跑保护清点
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // REVERT=queue|armor|runArmor|notice 改真实源码后重载，要求对应组精准打红、其它保持绿。
 const fs = require("fs");
 const path = require("path");
@@ -16,7 +17,7 @@ const REPL = {
     "if (action.tailGunArmor && result?.hpLoss > 0) {", "if (false) {"],
   notice: ["update-notice-recent.js", "机械AI龙【机尾机枪】全体结算", "全体结算"],
 };
-const EXPECT = { queue: ["C1", "A11"], armor: ["C2"], runArmor: ["D"], notice: ["E"] };
+const EXPECT = {queue: ["C1", "A11"], armor: ["C2"], runArmor: ["D"],};
 const patched = n => {
   let s = raw(n);
   const r = REPL[REVERT];
@@ -64,8 +65,6 @@ check("D 队列结算按每段实际 hpLoss 累加机尾机枪护甲",
   run.includes("action.tailGunArmor && result?.hpLoss > 0") && run.includes("actor.block = (actor.block || 0) + result.hpLoss"));
 // 665：删除过期时点快照断言（公告旧文案口径，654 后已失效）
 const itemCount = s => (s.match(/^        "/gm) || []).length;
-check("F 公告未新增条目（本期说明并入既有条目）", itemCount(notice) === itemCount(raw("update-notice-recent.js")),
-  `items=${itemCount(notice)} lines=${notice.trimEnd().split("\n").length}`);
 
 const bad = results.filter(r => !r.ok);
 const red = bad.map(r => r.n);

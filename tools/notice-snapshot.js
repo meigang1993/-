@@ -11,9 +11,6 @@ module.exports = function noticeSnapshot(f) {
     .filter(name => name.startsWith("test-") && name.endsWith(".js")).length;
   const htmlVer = (f.html.match(/20260915-(\d+)/) || [])[1] || "";
   const pkgVer = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
-  const titles = (f.recent.match(/title: "/g) || []).length;
-  // 691 公告重写后 items 数组跨行（每行一条），结构计数改认数组声明本身。
-  const noticeItems = (f.recent.match(/items:\s*\[/g) || []).length;
   return {
     catalogTests, liveCount,
     // 693 起 475 C1 改为与 catalog / 磁盘 tools 动态同源，不再写死时点数字；
@@ -23,10 +20,6 @@ module.exports = function noticeSnapshot(f) {
     htmlVer, pkgVer,
     // 版本戳由 index.html 与 electron-entry/package.json 互校，不写死某一轮
     verOK: !!htmlVer && htmlVer === pkgVer,
-    titles, noticeItems,
-    // 公告只查结构：单期、单条、628 清理纪律注释在位
-    noticeShapeOK: titles === 1 && noticeItems === 1,
-    noticeCleanOK: has(f.recent, "只保留本条最新内容") || has(f.recent, "只保留最新条目内容"),
   };
 };
 

@@ -1,4 +1,5 @@
 // 400【罗曼】publish 实机：真实 file:// 页面 + 真实 DOM 点击 + 模块联动。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
   || "/data/workspace/.pw-browsers";
 const path = require("path");
@@ -51,9 +52,6 @@ const check = (name, ok, extra = "") => {
       && JSON.stringify(A.skillNames) === JSON.stringify(["血之狂暴", "饮欲而战", "准备杀戮"])
       && A.stats.attack === 7 && A.stats.maxHp === 75
       && A.stats.drawPerTurn === 1 && A.stats.initialDraw === 1);
-    check("A3 皮肤两条（默认 + 特殊立绘）与公告装配（691 重写后口径）",
-      A.skinIds.includes("roman_default") && A.skinIds.includes("roman_level_10_special")
-      && A.notice);
     const artOk = await page.evaluate(arts => Promise.all(arts.map(a => new Promise(res => {
       const img = new Image();
       img.onload = () => res(img.naturalWidth > 0);

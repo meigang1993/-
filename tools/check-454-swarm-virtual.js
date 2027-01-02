@@ -1,4 +1,5 @@
 // 454【群尸齐攻 × 虚拟杀技能/饰品】静态护栏。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 扩散虚拟杀必须是「技能生成牌」：关出牌后钩子链 / 不计 MVP / 不污染出杀判据；
 // 橘千樱判定入口排除扩散杀；受击类与「使用杀牌」类饰品口径不变。
 // REVERT=<组名> 只改内存文本，对应断言必须精准打红。
@@ -20,7 +21,6 @@ const INJECT = {
   noClean: { "src/original/battle-card-cleanup.js": [['delete card._ghoulSwarmVirtual;\n', '']] },
   noCatalog: { "tools/qa-test-catalog.js": [['  "check-454-swarm-virtual.js",\n', '']] },
   noLiveReg: { "tools/qa-test-catalog.js": [['  "test-454-swarm-virtual-interactions-live.js",\n', '']] },
-  noNotice: { "src/original/update-notice-recent.js": [['【454 群尸齐攻', '【454X 群尸齐攻']] },
   noDocs03: { "docs/03-角色与角色技能.txt": [['【454 群尸齐攻·虚拟杀载荷口径】', '【454X 群尸齐攻】']] },
   noContract: { "docs/original/game-settings.md": [['454 ghoul swarm virtual kill payload', '454X ghoul swarm virtual kill payload']] },
   noAgents: { ".ohmyagent/AGENTS.md": [['454 群尸齐攻虚拟杀载荷纪律', '454X 群尸齐攻纪律']] },
@@ -94,9 +94,6 @@ check("C4", "扩散标记仍随出牌收尾清理，不进弃牌堆复活",
   has("src/original/battle-card-cleanup.js", "delete card._ghoulSwarmVirtual;"));
 
 // D. 实机与文档同步
-check("D1", "公告首期【新角色·埃米尔】新条目、仍 150 行",
-  has("src/original/update-notice-recent.js", "window.UpdateNoticeRecent = [{")
-  && (read("src/original/update-notice-recent.js").match(/title: "/g) || []).length === 1);
 // 664：删除过期时点快照断言 D2（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("D3", "专项实机覆盖 ally / BOSS / 续算 / 时停 / 红桃 / 怀表手炮 / 受击类矩阵",
   ["out.b = compact(play({ mateRef: \"chiyo\", mateSkills: CHIYO }));",
@@ -115,7 +112,6 @@ setImmediate(() => {
     noChiyoGuard: ["B1"], noChiyoSelfGuard: ["B1"],
     noBossShared: ["C3"], noBundleOrder: ["C3"], noClean: ["C4"],
     noCatalog: ["D2"], noLiveReg: ["D2"],
-    noNotice: ["D1"], noDocs03: ["D2"], noContract: ["D2"],
     noAgents: ["D2"], noDiary: ["D2"], noLiveCases: ["D3"],
   }[REVERT] || [];
   const same = JSON.stringify(red) === JSON.stringify(EXPECT);

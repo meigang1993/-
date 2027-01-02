@@ -98,6 +98,19 @@ window.UICommonSkillModel = () => {
       if (preview && !preview.canActivate)
         return { usable: false, reason: preview.reason };
     }
+    // 744【渴血杀戮】置灰原因具体化：无存活我方男性 / 本回合牌名用尽 /
+    // 时停技能失效分别写明，别让玩家只看到笼统的「条件不足」（404/458 纪律）。
+    if (card.mieryulaBloodthirst) {
+      const males = (battle?.allies || []).some(unit => unit.uid !== actor?.uid
+        && unit.hp > 0 && unit.gender === "male");
+      if (!males) return { usable: false, reason: "需要一名存活的我方男性角色作为目标" };
+      if (window.MieryulaSkills?.availableSlashNames
+        && window.BattleCommonHelpers?.uniqueCardPool
+        && !window.MieryulaSkills.availableSlashNames(window.state, actor).length)
+        return { usable: false, reason: "本回合所有杀牌牌名均已使用" };
+      if (window.MieryulaTimeStop?.isSkillDisabled?.(actor))
+        return { usable: false, reason: "时停期间技能失效" };
+    }
     if (!window.BattleSystem?.canPlay?.(actor, card, battle)) {
       // 458 / 404 纪律：文武决斗「限一次」置灰写明重置条件，别让玩家只看到
       // 笼统的「条件不足」却不知道造成伤害后还能再发动。

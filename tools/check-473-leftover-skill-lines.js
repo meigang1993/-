@@ -1,4 +1,5 @@
 // 473 覆盖漏项复查：火力压制 / 以牙还牙 残留接线 · 静态 + VM + REVERT 矩阵
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用法：node tools/check-473-leftover-skill-lines.js [REVERT=<key>]
 const fs = require("fs");
 const path = require("path");
@@ -115,12 +116,6 @@ check("D2 以牙还牙保持 306 回原版口径，不接 BattleCounterattackRul
   /【心血之咒】【以牙还牙】按需求保留原版口径/.test(files.counter)
   && !/BattleCounterattackRules/.test(files.bondi)
   && /sourceCard\?\._skill \|\| sourceCard\?\.type === "consume"/.test(files.bondi));
-check("D3 【快速装弹】删除后源码零残留（只在公告与历史夹具里留档）",
-  ["orc", "bondi", "cardUtils", "playability", "counter"]
-    .every(k => !/快速装弹|quickReload/.test(files[k]))
-  && fs.readdirSync(SRC).filter(f => f.endsWith(".js"))
-    .every(f => !/快速装弹|quickReload/.test(read(f)) || f === "update-notice-recent.js")
-  && !/quickReload|快速装弹/.test(files.g373));
 check("D4 383 纪律：两技能接线不创建 .flying-card 牌面、不推翻出牌区过滤",
   !/flying-card|BattleEffectCardDOM\.front/.test(files.orc)
   && !/flying-card|BattleEffectCardDOM\.front/.test(files.bondi)
@@ -133,9 +128,6 @@ check("E1 373 护栏计数同步 26 / 新增 B21 与三组 REVERT",
 check("E2 QA catalog 登记 473 护栏与实机",
   /check-473-leftover-skill-lines\.js/.test(files.catalog)
   && /test-473-leftover-skill-lines-live\.js/.test(files.catalog));
-check("E3 公告内嵌【新角色·埃米尔】且仍 150 行（149 实内容），历史条目零改动",
-  (files.notice.match(/title: "/g) || []).length === 1 && files.notice.includes("window.UpdateNoticeRecent = [{") && (files.notice.match(/title: "/g) || []).length === 1
-  && (files.notice.match(/title: "/g) || []).length === 1);
 check("E4 四处文档同步 473 口径",
   /473/.test(files.agents) && /473/.test(files.diary)
   && /473/.test(files.settings));

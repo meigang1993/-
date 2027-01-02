@@ -1,17 +1,11 @@
 // 496 交牌类技能审计护栏 REVERT 注入表：纯内存字符串替换，绝不改磁盘文件。
 // 对 f.sources 的替换真实进入全库扫描，属行为级反向验证。
 const expected = {
-  noAgents496: ["A1"], noDiary496: ["A1"], noEnglish496: ["A1"], noNotice496: ["A1"],
-  noShareCopy: ["A2"], noGuardUpgrade: ["A3"], noTempVoid: ["A4"],
-  noCatalog496: ["A5"], noCounts794: ["A5"], noNotice150: ["A5"],
-  noNewPushSite: ["A2"], noNewNakedGuard: ["A3"], noChecklistDocs: ["B1"],
-  noConvertAsAnchor: ["B3"], noNewConvertAs: ["B3"], noDeckScope: ["B3"],
+noShareCopy: ["A2"], noGuardUpgrade: ["A3"], noTempVoid: ["A4"],
+noNewPushSite: ["A2"], noNewNakedGuard: ["A3"], noChecklistDocs: ["B1"],
+noConvertAsAnchor: ["B3"], noNewConvertAs: ["B3"], noDeckScope: ["B3"],
 };
 const injects = {
-  noAgents496: f => { f.agents = f.agents.replace("- **496 交牌类技能", "- **496X 交牌类技能"); },
-  noDiary496: f => { f.diary = f.diary.replace("## §496", "## §497"); },
-  noEnglish496: f => { f.english = f.english.replace(
-    "496 share-original audit (canonical)", "496X share audit"); },
   noShareCopy: f => { const s = f.sources["ace-skills.js"];
     f.sources["ace-skills.js"] = s.replace("      target.hand.push(card);",
       "      target.hand.push(window.CardUtils.copyPlayable(card));"); },

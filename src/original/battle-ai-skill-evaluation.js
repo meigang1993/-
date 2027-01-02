@@ -28,7 +28,8 @@ window.BattleAISkillEvaluation = (() => {
     }
     if (card.bertisWhip || card.aceContribution) return partner ? 55 : 0;
     if (card.idolKiss) {
-      return actor.hand.some(item => item.suit === "♥" && !item._pendingDraw)
+      return actor.hand.some(item => !item._pendingDraw
+        && !window.BattleStatusCardRegistry?.isStatus?.(item))
         && (hpPct(actor) < HEAL_THRESHOLD || otherLow) ? 55 : 0;
     }
     if (card.elranaHeal) {
@@ -103,7 +104,8 @@ window.BattleAISkillEvaluation = (() => {
 
   function skillCost(actor, card) {
     const hand = actor.hand.filter(item => !item._pendingDraw);
-    if (card.idolKiss) return costCard(hand, card, item => item.suit === "♥");
+    if (card.idolKiss) return costCard(hand, card,
+      item => !window.BattleStatusCardRegistry?.isStatus?.(item));
     if (card.elranaHeal || card.bloodPact) {
       return costCard(hand, card);
     }

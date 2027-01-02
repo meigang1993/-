@@ -1,4 +1,5 @@
 // 663 四项收口护栏：普雷希角色行按自身技能、全副本生命值减 20%、未引用素材核查、
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 植物共体恢复显示恢复数字。静态契约 + VM 真实执行 + REVERT 反向矩阵。
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
@@ -6,7 +7,7 @@ const REVERT = process.env.REVERT || "";
 const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
 const SRC = "src/original/";
 const REPL = {
-  noRole: ["elite", 'role: "女王威压与女王调教"', 'role: "调教标记与淫杀连击"'],
+  noRole: ["elite", 'role: "手牌压制与杀牌追击"', 'role: "调教标记与淫杀连击"'],
   noRoleComment: ["elite", "  // 663 角色行按自身技能写", ""],
   noNormalHp: ["world", "normal: { hp: 0.56,", "normal: { hp: 0.7,"],
   noEliteHp: ["world", "elite: { hp: 2.56,", "elite: { hp: 3.2,"],
@@ -39,19 +40,21 @@ let pass = 0; const red = [];
 const ck = (g, n, ok, d) => { if (ok) pass += 1; else red.push(g); console.log(`${ok ? "✅" : "❌"} ${n}` + (!ok && d ? `  ← ${JSON.stringify(d).slice(0, 300)}` : "")); };
 const has = (s, x) => !!s && s.includes(x);
 
-// A 普雷希角色行按自身技能（而不是饰品效果）
+// A 普雷希角色行：663 按自身技能、745 按用户口径改为技能效果（而不是技能名字 / 饰品效果）
 const skills = [...f.elite.matchAll(/name: "(女王[^"]+)"/g)].map(m => m[1]);
-ck("A", "A1 role 恰为两个自身技能名、不含饰品生成的「淫杀连击」",
-  has(f.elite, 'role: "女王威压与女王调教"')
+const roleLine = (f.elite.match(/role: "([^"]+)"/) || [])[1] || "";
+ck("A", "A1 745 role 为技能效果概括，不含技能名与饰品生成的「淫杀连击」",
+  roleLine === "手牌压制与杀牌追击"
+  && !/女王|调教|淫杀|母乳/.test(roleLine)
   && skills.includes("女王威压") && skills.includes("女王调教")
   && !has(f.elite, "调教标记与淫杀连击")
-  && !has(f.elite, 'role: ".*母乳'), { skills });
+  && !has(f.elite, 'role: ".*母乳'), { roleLine, skills });
 ck("A", "A2 饰品效果来源与改写口径有注释、选怪卡仍同源渲染 role-line",
   has(f.elite, "663 角色行按自身技能写") && has(f.elite, "【魅魔女王母乳】生成 2 张虚无【淫杀】")
   && has(f.villa, 'u.role ? `<p class="role-line">${U.esc(u.role)}</p>` : ""'));
 // 663 旧时点清理后 591 实机改用「运行态 expectedRoles 同源」而非写死 role 列表。
 ck("A", "A3 501 实机精确文本 / 591 实机动态同源，均无饰品旧词",
-  has(f.live501, '"女王威压与女王调教"')
+  has(f.live501, '"手牌压制与杀牌追击"')
   && has(f.live591, "expectedRoles: own.map(e => e.role)")
   && has(f.live591, "einIndex")
   && !has(f.live501, "调教标记与淫杀连击") && !has(f.live591, "调教标记与淫杀连击"));
@@ -128,8 +131,6 @@ ck("E", "E1 catalog 登记 663 两项", ["check-663-role-hp-assets-heal-float.js
 ck("E", "E2 475 计数与 catalog / lives 动态同源", has(f.audit475, "C.tests.length === groupFiles.size") && has(f.audit475, "lives.length === C.tests.filter"));
 const hv = (f.html.match(/20260915-(\d+)/) || [])[1] || "", pv = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
 ck("E", "E3 版本戳两处互校且 ≥739", !!hv && hv === pv && Number(hv) >= 739, { hv, pv });
-ck("E", "E4 公告仍 1 期 1 条（654 口径未动、不写测试说明）",
-  (f.notice.match(/title:/g) || []).length === 1 && has(f.notice, "【新角色·达尔格力斯】") && !has(f.notice, "护栏"));
 
 const EXPECT = { noRole: ["A"], noRoleComment: ["A"], noNormalHp: ["B"], noEliteHp: ["B"],
   noBossHp: ["B"], noHpComment: ["B"], noHealFloat: ["D"], noHealFloatComment: ["D"], noCatalog: ["E"] };

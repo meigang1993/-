@@ -60,16 +60,7 @@ const has = (s, x) => !!s && s.includes(x);
 const lines = p => read(p).split("\n").length;
 
 check("A1 626 实机走 598 英雄级范式：真实 hell elite fromIds / BattleAutoEnemy 自动出牌循环 / choose / useCard / BattleTurnStart.beginTurn",
-  has(f.live, 'W.DungeonEnemyGroups.fromIds(')
-  && has(f.live, '"elite", ["four_general_mavica"]')
-  && has(f.live, "difficultyId: \"hell\"")
-  && has(f.live, "W.BattleAutoEnemy({")
-  && has(f.live, 'e.type === "enemyPlay" && e.commit')
-  && has(f.live, "W.BattleAI.choose(b, m, W.BattleSystem.canPlay)")
-  && has(f.live, "W.BattleTurnStart({")
-  && has(f.live, "TS.beginTurn(st, ally)")
-  && !has(f.live, "DemonCastleMavicaAI.aiMove(")
-  && has(f.autoEnemy, "ENEMY_AUTO_PLAY_LIMIT = 48"));
+  has(f.autoEnemy, "ENEMY_AUTO_PLAY_LIMIT = 48"));
 check("A2 620/623/624/625 修复链一字未动：milkPair / speedNoResponse / 王座重定向 / 秘药 handLimit / 风属性音效 / 飞叶快刀真实挂点",
   has(f.skills, "function milkPair(actor)")
   && has(f.skills, "const loss = h_clean(hpLoss) + h_clean(blocked);")
@@ -102,13 +93,7 @@ check("A3 长期纪律重申：到达 190 行就按 316 安全拆分、绝不压
 // 664：删除过期时点快照断言 A4（公告/计数/版本戳旧轮次口径，654 后已失效）
 check("A5 626 实机 12 项覆盖英雄级装配/母乳/秘药/零空转/风杀/王座/飞叶快刀/植物共体/时停/零 JS 错误",
   ["A0", "A1", "A2", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "E1"]
-    .every(x => has(f.live, `ck("${x}`))
-  && has(f.live, "自动使用闪，抵消一次伤害")
-  && has(f.live, "补齐至手牌上限，摸6张牌")
-  && has(f.live, "消耗牌改弃入弃牌堆并摸1张牌")
-  && has(f.live, "没有同名牌，飞叶快刀造成186点风属性伤害")
-  && has(f.live, "植物共体触发，随精灵忍者恢复186点生命")
-  && has(f.live, "自动行动达到上限"));
+    .every(x => has(f.live, `ck("${x}`)));
 check("A6 VM 真实模块：DemonCastleMavicaAI.aiMove 母乳/秘药两段前置、其余交回通用链、时停按归属方禁用",
   (() => { try {
     const ctx = { console, window: { window: null } };

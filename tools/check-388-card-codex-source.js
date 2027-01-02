@@ -1,4 +1,5 @@
 // 388 卡牌图鉴「来源」文案 · 静态护栏 + REVERT 反向矩阵
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用法：node tools/check-388-card-codex-source.js [REVERT=ruinsMap|ruinsLookup|fishName|catalog]
 const fs = require("fs");
 const path = require("path");
@@ -116,8 +117,6 @@ check("C3 data-cards.js 的 cardSources 全为「副本·中文怪物名」或�
 check("D1 QA 目录登记 388 两个脚本",
   files.catalog.includes("check-388-card-codex-source.js")
   && files.catalog.includes("test-388-card-codex-source-live.js"));
-check("D2 公告含【新角色·埃米尔】条目",
-  (files.notice.match(/title: "/g) || []).length === 1);
 check("D3 开发日记含 §388 卡牌图鉴来源",
   files.diary.includes("§388 卡牌图鉴来源"));
 check("D4 两个改动源文件不超过 189 行硬约束",

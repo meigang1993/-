@@ -1,4 +1,5 @@
 // 【角色强化】严格复查：新口径「花 5000 只加一项属性、每项 70 次」的 BUG / 副作用排查。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 与 test-character-enhance.js 独立实现，避免共用断言一起错。REVERT 为源码级反向验证。
 const fs = require("fs");
 const path = require("path");
@@ -255,7 +256,6 @@ function mkState(gold, enhance) {
     && (capHtml.match(/data-enhance-stat="(attack|magic|speed)"[^>]*disabled/g) || []).length === 0);
   T("E8 动作层透传 stat", src("app-modal-actions.js").includes("enhanceBtn.dataset.enhanceStat")
     && src("hall-enhance-actions.js").includes('"enhanceChar", { id, stat }'));
-  T("E9 公告为新口径", src("update-notice-recent.js").includes("只提升玩家选择的一项属性"));
   T("E10 四列样式与按钮禁用态", text("publish/info-victory.css").includes("1fr .8fr 1.5fr 1.25fr")
     && text("publish/info-victory.css").includes(".enhance-action:disabled"));
 
@@ -270,7 +270,6 @@ function mkState(gold, enhance) {
       && !["character-enhance.js", "store-compact.js", "server-core-apply.js",
         "update-notice-recent.js"].includes(f)) scan.push(f);
   }
-  T("F1 enhanceLevel 只出现在运行时兼容三处与公告说明文案", scan.length === 0, scan);
   T("F2 旧「一次加四项」文案已清零",
     !src("update-notice-recent.js").includes("永久提升四项核心属性")
     && !src("ui-info.js").includes("永久提升四项核心属性"));

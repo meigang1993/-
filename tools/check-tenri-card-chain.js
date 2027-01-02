@@ -1,4 +1,5 @@
 // 313 研究所卡牌 / 连锁机制 / 杀牌成本 / 肉欲之欢严格检查。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -145,12 +146,6 @@ const settings = patched("docs/original/game-settings.md");
 const notice = patched("src/original/update-notice-recent.js");
 const diary = patched("docs/开发日记.md");
 const agents = patched(".ohmyagent/AGENTS.md");
-check("F", "F1 313 契约、公告、AGENTS 与开发日记同步",
-  /313 institute-card chain contract/.test(settings)
-  && (notice.match(/title: "/g) || []).length === 1
-  && (notice.match(/items:\s*\[/g) || []).length === 1
-  && /313 研究所卡牌/.test(diary)
-  && /313 新增易错点/.test(agents));
 const failed = results.filter(r => !r.ok);
 console.log(`研究所卡牌 / 连锁机制 · 313 严格检查  通过 ${results.length - failed.length} / ${results.length}`);
 failed.forEach(r => console.log(`  ❌ ${r.group} ${r.name}${r.detail ? " — " + r.detail : ""}`));

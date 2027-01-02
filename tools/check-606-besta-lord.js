@@ -1,4 +1,5 @@
 // 606 破灭者贝丝妲领主落地护栏（静态 + VM 真实模块 + REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 覆盖：数据表/技能/卡牌/饰品/台词/对话、六模块装配、素材与卡图、
 // 讨伐/管家手册同源、专属 AI、静态挂点、公告/目录/记忆、真实结算 VM。
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -123,7 +124,7 @@ check("A6 主链挂点齐备：AI / 技能卡 / 手牌上限 / 失去手牌 / �
   && has(f.shareFlow, "DemonCastleBestaSkills?.playPhaseStart?.")
   && has(f.manualContinuation, "DemonCastleBestaSkills?.playPhaseStart?.")
   && has(f.preparePrompts, "DemonCastleBestaSkills?.playPhaseStart?.")
-  && has(f.damageHooks, "cardUser, null, blockLoss")
+  && has(f.damageHooks, "owner, null, blockLoss")  // 746 归属方单一真相源
   && has(f.skills, "hpLoss > 0 || blockLoss > 0")
   && has(f.skills, "function afterCardsLanded")
   && has(f.cardMotion, "DemonCastleBestaSkills?.afterCardsLanded?.")
@@ -139,7 +140,6 @@ check("A6 主链挂点齐备：AI / 技能卡 / 手牌上限 / 失去手牌 / �
   && !has(f.skills, "(actor.intent || 0) > 0")
   && has(f.skills, "609 用户稿校正：本技能不消耗淫气")
   && has(f.once, "淫气耗尽不再是置灰理由")
-  && !has(f.notice, "弃置一张黑色牌并消耗1点淫气后弃置")
   // 664 先例：654 公告清理后【631】公告内嵌属过期时点快照，不再作为挂点断言。
   // 610 第四轮：三处真 BUG 修复锚点（归属守卫 / 逐条幂等 / 时停覆盖专用结算）。
   && has(f.skills, "if (!isBesta(unit) || stopped(unit) || visible(unit).length <= 13) return false;")
@@ -159,12 +159,6 @@ check("A6 主链挂点齐备：AI / 技能卡 / 手牌上限 / 失去手牌 / �
   && has(f.effects, '612 用户口径校正：打出手中仅有的一张【闪】也算')
   && has(f.lines, 'breaker_besta: { intro:'));
 // 664：删除过期时点快照断言 A7（公告/计数/版本戳旧轮次口径，654 后已失效）
-check("A8 公告内嵌【新角色·埃米尔】仍 150 行、三处记忆同步 606 长期口径",
-  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
-  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
-  && (f.notice.match(/title: "/g) || []).length === 1
-  && has(f.agents, "606 破灭者贝丝妲") && has(f.diary, "§606")
-  && has(f.english, "606 canonical"));
 
 // ── B. VM：真实模块装配并跑结算链 ──
 const ctx = { console, window: null };

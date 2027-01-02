@@ -5,7 +5,7 @@ window.BattleDamageResolutionModifiers = ({ deps }) => {
   // 计算顺序必须逐条保持：免疫判定在 Math.max(1,...) 之前，否则 0 会被抬成 1。
   function compute(state, target, amount, source, actor, effectiveCard) {
     const effectiveActor =
-      window.NonokaLokiSkills?.sourceActor?.(state.battle, actor) || actor;
+      window.NonokaLokiSkills?.sourceActor?.(state.battle, actor, effectiveCard) || actor;
     // 时停：技能归属方被标记时，其增减伤 / 免疫 / 压制类被动一律失效
     // （主动技另由 canPlay 拦截）。判据按归属方区分，避免误伤非标记方。
     const tsStopped = unit => !!window.MieryulaTimeStop?.isSkillDisabled?.(unit);
@@ -50,7 +50,7 @@ window.BattleDamageResolutionModifiers = ({ deps }) => {
     if (!tsInStopped) amount = window.PreshiSkills?.modifyIncomingDamage?.(
       state, target, amount, effectiveCard) ?? amount;
     source = window.NonokaLokiSkills?.sourceLabel?.(
-      state.battle, actor, source) || source;
+      state.battle, actor, source, effectiveCard) || source;
     if (!tsInStopped) amount = window.RuinsCardSkills?.modifyIncomingDamage?.(
       state, target, amount, effectiveCard) ?? amount;
     // 粉色魅魔装（被动）：红色牌对该角色无效。

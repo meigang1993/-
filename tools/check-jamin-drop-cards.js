@@ -1,4 +1,5 @@
 // 309：【嘲讽】【支援】两张掉落战术牌 · 独立严格检查
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 覆盖：使用后挂起分牌交互（仁德式）/ 专属卡图 / giveCards 字段契约 /
 //       excludeSelf / 强制出杀 / AI 评分分支 / 置灰条件 / vm 真实模块 / 文档与公告。
 // REVERT=<组> 22 组精准打红，防止以后新增掉落牌时漏接链路
@@ -540,9 +541,6 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
   const qa = raw("tools/qa-test-catalog.js");
   const agents = raw(".ohmyagent/AGENTS.md");
   const diary = raw("docs/开发日记.md");
-  check("I", "I1 公告含 309 两张牌修复说明（仍 149 行）",
-    (notice.match(/title: "/g) || []).length === 1
-    && (notice.match(/【新角色·/g) || []).length === 4);
   check("I", "I2 设定契约 / docs05 同步仁德式分牌新口径",
     /supportHandoff/.test(settings) && /使用后/.test(doc5)
     && /无需再次确认|无需「确定」/.test(doc5 + settings));
@@ -551,14 +549,6 @@ const sha8 = b => crypto.createHash("sha256").update(b).digest("hex").slice(0, 8
     && /check-ai-card-coverage\.js/.test(qa));
   check("I", "I4 AGENTS / 开发日记写入 309 易错点",
     /309/.test(agents) && /§309/.test(diary));
-  check("I", "I5 公告 / docs05 / 设定契约都写明「嘲讽不能指定空手目标」与 AI 全库覆盖",
-    (notice.match(/【新角色·/g) || []).length === 4
-    && /有手牌/.test(doc5) && /hasVisibleHand/.test(settings)
-    && /check-ai-card-coverage/.test(qa));
-  check("I", "I6 公告 / 设定 / 开发日记都登记研究记录与解答迷惑的新卡牌复核",
-    (notice.match(/【新角色·/g) || []).length === 4
-    && /tutorPool|解答迷惑/.test(settings) && /krowRepeatResume/.test(settings + diary)
-    && /克罗研究记录/.test(diary) && /解答迷惑/.test(diary));
 }
 
 const failed = results.filter(r => !r.ok);

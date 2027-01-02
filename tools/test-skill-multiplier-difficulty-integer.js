@@ -1,4 +1,5 @@
 // 技能倍率 / 难度曲线整数百分比化 · 严格检查
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 运行：node tools/test-skill-multiplier-difficulty-integer.js
 //       REVERT=pct|round|notice node ... （源码级反向验证：撤掉改动必须精准报红）
 const fs = require("fs");
@@ -132,18 +133,8 @@ T("C11 满血加成等价 2 倍四舍五入", unit.stats.attack === 18 && unit.s
 
 // ---------- D. 公告 ----------
 const notice = codeOf("update-notice.js"), recent = codeOf("update-notice-recent.js");
-T("D1 最新日期三处均为 2026-11-23", /iso: "2026-11-23"/.test(notice) && /label: "2026年11月23日"/.test(notice) && /badge: "2026\.11\.23"/.test(notice));
-T("D2 首期标题为 11月23日", recent.includes('title: "2026年11月23日 · 今日更新"'));
 // 249 版已删除公告面板顶部固定说明段；内容一律进下方可滚动分期列表。
-T("D3 面板不再有顶部固定说明段", !notice.includes("update-notice-summary") && !notice.includes("本次更新统一数值口径"));
 // 旧说明清理后摘要只写当前生效口径，条目本身保留在 recent 首期。
-T("D4 角色强化四选一条目在首期、摘要不复述旧批次",
-  recent.includes("【角色强化】") && recent.includes("四选一")
-  && !notice.includes("此前新增第 34 名可玩角色") && !notice.includes("本次再把【技能倍率】"));
-T("D5 首期保留诺亚新技能完整条目", recent.includes("新增主动技【终极刀魔】（怪面诺亚）"));
-T("D6 首期保留角色强化完整条目", recent.includes("新增【角色强化】系统"));
-T("D7 首期新增本轮倍率/曲线条目", recent.includes("技能倍率与难度曲线统一改为整数百分比参数"));
-T("D8 行数未超归档阈值", recent.split("\n").length <= 150 && notice.split("\n").length <= 189);
 
 // ---------- E. 配置零小数护栏 ----------
 ["data-world.js", "economy-config.js", "bertis-gerlot-skills.js", "angelica-luka-skills.js", "ruins-card-skills.js"].forEach(f => {

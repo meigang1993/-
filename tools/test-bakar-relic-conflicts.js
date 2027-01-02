@@ -56,11 +56,18 @@ window.RelicSystem.hasEquipped = (_state, unit, name) => (unit?.battleRelics || 
 
   assert.strictEqual(lukaHooks, 1, "Army Order must run after-card character hooks once");
   assert.strictEqual(actor.hand.includes(wolf), true, "Army Order invasion must trigger Luka's tactic recovery");
-  assert.strictEqual(state.log.filter(text => text.includes("模仿的卢卡行动")).length, 1,
-    "Army Order must count as one Mimic Voice card action");
+  // 744 用户口径：模仿之音只在「使用或打出 1 张实体牌」后补牌。军令状生成的是
+  // 虚拟【魔王军入侵】（generatedBySkill），不再计入补牌；实体牌对照组仍应 +1。
+  assert.strictEqual(state.log.filter(text => text.includes("模仿的卢卡行动")).length, 0,
+    "Army Order's virtual invasion must not count as a Mimic Voice entity-card action");
   assert.strictEqual("skipAfterCardPlayed" in order, false, "Army Order runtime flags must be cleaned");
   assert.deepStrictEqual(actor.discard.map(item => item.name).sort(), ["看破", "闪"].sort());
   assert.strictEqual(target.hp, 29, "Army Order must still resolve its virtual Demon Invasion");
+  // 实体牌对照组放在既有断言之后，避免额外实体牌改变弃牌堆快照。
+  const logsBeforeEntity = state.log.length;
+  combat.useCard(state, actor, target, card("杀（普攻）", { type: "slash", suit: "♠" }));
+  assert.strictEqual(state.log.slice(logsBeforeEntity).filter(text => text.includes("模仿的卢卡行动")).length, 1,
+    "Using one entity card must still trigger Mimic Voice once");
 }
 
 {

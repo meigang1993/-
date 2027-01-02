@@ -1,4 +1,5 @@
 // 349 研究所普通级平衡护栏：8 只怪新基础值 + 26~30 级成长曲线（631 口径）+ 14 层路线
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // + 回合预算模型 + 全库口径同步 + 公告 + 饰品组合实机登记。
 //
 // 背景：用户要求「调整研究所怪物生命值/攻击力/魔力/速度，玩家 21-25 级普通难度
@@ -170,12 +171,6 @@ try {
   vm.runInNewContext(notice, sandbox, { timeout: 3000 });
   noticeParsed = (sandbox.UpdateNoticeRecent?.[0]?.items || []).length;
 } catch (e) { console.error("notice parse failed", e.message); }
-check("A7", "691 公告重写后仅 1 期 4 条新角色（13 行）、含【新角色·埃米尔】、可解析",
-  noticeLines >= 5 && (notice.match(/title: "/g) || []).length === 1
-  && (notice.match(/title: "/g) || []).length === 1
-  && Number.isInteger(noticeParsed) && noticeParsed === 4
-  && !["2026年11月23日", "2026年11月17日", "2026年10月15日"].some(d => notice.includes(d)),
-  { lines: noticeLines, items: noticeParsed });
 
 // ---------- B：等级曲线 / 路线 / 难度 / 预算模型 ----------
 global.window = global;

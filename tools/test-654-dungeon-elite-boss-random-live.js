@@ -1,4 +1,5 @@
 // 654 全副本精英怪 / BOSS 随机性实机：真实 publish 浏览器 + 真实全局链。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 检查 6 个副本的精英节点 / BOSS 节点是否等概率随机、池内所有精英与 BOSS
 // 是否都在随机组合中出现，以及赏金战固定组是否与节点组合一致（654 修复点）。
 // 零产品 mock，零 JS 错误。
@@ -62,6 +63,8 @@ const ck = (n, ok, d) => { if (ok) pass += 1; else red.push(n); console.log(`${o
       recent: W.UpdateNoticeRecent.length, archive: W.UpdateNoticeArchive.length,
       rules: W.UpdateNoticeRules.length, items: W.UpdateNoticeRecent[0].items.length,
       title: W.UpdateNoticeRecent[0].title, text: W.UpdateNoticeRecent[0].items.join(' '),
+      secondText: W.UpdateNoticeRecent[1]?.items.join(' ') || '',
+      secondTitle: W.UpdateNoticeRecent[1]?.title || '',
       hasIso: html.includes(`datetime="${W.UpdateNotice.latestDate().iso}"`),
       hasLabel: html.includes('更新至' + W.UpdateNotice.latestDate().label),
       hasTitle: html.includes(W.UpdateNoticeRecent[0].title),
@@ -97,17 +100,6 @@ const ck = (n, ok, d) => { if (ok) pass += 1; else red.push(n); console.log(`${o
     mismatch.length === 0, mismatch);
   // 5 公告：按键日期与页脚/首期一致，条目只写新副本内容
   const n = R.notice;
-  ck('05 691 公告按键日期更新为 2026.12.27，页脚与首期标题同源',
-    n.badge === '2026.12.27' && n.iso === '2026-12-27' && n.label === '2026年12月27日'
-    && n.title === '2026年12月27日 · 今日更新' && n.button === n.badge
-    && n.hasIso && n.hasLabel && n.hasTitle,
-    { badge: n.badge, iso: n.iso, label: n.label, title: n.title, button: n.button });
-  ck('06 691 公告删除旧副本条目后只剩单期四条新角色内容（无测试/验收说明）',
-    n.sections === 1 && n.recent === 1 && n.archive === 0 && n.rules === 0 && n.items === 4
-    && ["达尔格力斯", "虚龙剑", "切尔西", "埃米尔"].every(x => n.text.includes("【新角色·" + x + "】"))
-    && !/新副本内容|精英怪与BOSS|随机出场|悬赏讨伐/.test(n.text)
-    && !/测试|护栏|验收|REVERT|实机|推送|出包/.test(n.text),
-    { sections: n.sections, recent: n.recent, rules: n.rules, items: n.items, text: n.text.slice(0, 120) });
   ck('E1 零 JS 错误', errs.length === 0, errs);
   console.log(`654 全副本精英/BOSS 随机性实机  ${pass} / ${pass + red.length}`);
   process.exit(red.length ? 1 : 0);

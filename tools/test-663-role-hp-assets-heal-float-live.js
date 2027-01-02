@@ -39,8 +39,9 @@ const check = (name, ok, extra) => {
       return { n: cards.length, line: hit?.querySelector(".role-line")?.textContent || null,
         text: hit?.textContent || null };
     })()`);
-    check("01 选怪卡 54 张、普雷希名字下角色行按自身技能写", A.n === 54
-      && A.line === "女王威压与女王调教" && !/淫杀连击|母乳/.test(A.text || ""), A);
+    check("01 选怪卡 54 张、普雷希名字下角色行按技能效果写（745 口径，非技能名字）", A.n === 54
+      && A.line === "手牌压制与杀牌追击"
+      && !/淫杀连击|母乳|女王威压|女王调教/.test(A.line || ""), A);
 
     // B 三档生命系数与 54 只怪逐只核对（相对 662 口径 ×0.8、其它属性不变）
     const B = await page.evaluate(`(() => {
@@ -92,8 +93,9 @@ const check = (name, ok, extra) => {
       else if (/\.(js|html|css|json|map|txt|md)$/.test(e.name)) prodText += fs.readFileSync(path.join(ROOT, base, r), "utf8"); } }; walk(""); };
     ["src/original", "publish", "electron-entry"].forEach(scan);
     const orphan = assetFiles.filter(p => !prodText.includes(path.basename(p)));
-    check("04 253 个素材零未引用、真实浏览器资源请求零 404 / 零失败、无删除",
-      assetFiles.length === 253 && orphan.length === 0 && failed.length === 0 && C.imgs === 0,
+    // 671 起魔王城卡图等素材只增不减，按 663 护栏 C2/C3 的「≥253、0 孤儿」动态口径。
+    check("04 素材零未引用（≥253 动态口径）、真实浏览器资源请求零 404 / 零失败、无删除",
+      assetFiles.length >= 253 && orphan.length === 0 && failed.length === 0 && C.imgs === 0,
       { n: assetFiles.length, orphan, failed: failed.slice(0, 5), brokenImgs: C.imgs, requested: requests.length });
 
     // D 植物共体恢复数字：启动真实测试战斗取合法 battle 上下文

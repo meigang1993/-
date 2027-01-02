@@ -1,4 +1,5 @@
 // 316 通用「安全拆分」检查：文件超 189 行硬约束后拆分，必须逐项验证装配安全。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 触发场景：任何把函数从 A 模块移到 B 模块、或新建子模块以降低行数的改动。
 // 纯 Node + vm，不依赖浏览器；REVERT 环境变量用于反向矩阵验证每条断言都精准。
 const fs = require("fs");
@@ -292,10 +293,6 @@ const EXPECT = {
     && /禁止靠精简注释|禁止用删注释/.test(agents)
     && /check-safe-split\.js/.test(agents));
 // 664：删除过期时点快照断言 E2（公告/计数/版本戳旧轮次口径，654 后已失效）
-  check("E", "E3 公告仍 149 行、版本戳 >=317（数值比较，兼容 320+）",
-    (notice.match(/title: "/g) || []).length === 1
-    && (Number((src("publish/index.html")
-      .match(/content="\d{8}-(\d+)"/) || [])[1] || 0) >= 317));
 }
 
 // ---------------- H 317 实际拆分副作用专项：battle-card-playability.js ----------------
@@ -585,8 +582,8 @@ const EXPECT = {
       "  if (false)", 1);
   // 搬运时把某个花色判据抄错（结构完全不变）：J7 内联同源仍会判绿，J10 必须打红。
   if (REVERT === "costBodyDrift")
-    costSrc = costSrc.replace('if (skillCard?.idolKiss) return candidate.suit === "♥";',
-      'if (skillCard?.idolKiss) return candidate.suit === "♦";', 1);
+    costSrc = costSrc.replace('if (skillCard?.idolKiss) return !window.BattleStatusCardRegistry?.isStatus?.(candidate);',
+      'if (skillCard?.idolKiss) return false;', 1);
 
   check("J", "J1 拆出函数签名 (actor, skillCard, candidate, battle, cardIndex) 逐字一致",
     /function canSelectHandCost\(actor, skillCard, candidate, battle, cardIndex\)/.test(costSrc));
@@ -760,7 +757,9 @@ const EXPECT = {
   // 741 再收窄为仅转换类选牌态拒绝（两处）。基准仍锁死「除这些扩展外逐字不变」——先把扩展行剔除再与 378 原版比对，
   // 任何搬运抄错（含扩展行被改坏）都会打红，不接受整段换基准。
   const GOLDEN_COST_SHA256 = "a5db916b1ff82487e2a389639ff5eb50b2369da9fcdbb0ce3a1f7a1957122c03";
-  const GOLDEN_COST_SHA256_384 = "795dfcf761bb1d0870a7eac626b6a60eea183fade0ec406691cf4b60731eaeac";
+  // 744 偶像之吻改为「任意牌（排除状态牌）」，cost 函数体出现第 3 处有意扩展，
+  // 384 扩展体基准随之更新；剔除逻辑见下方 J10_744_HEAD（仍与 378 原版逐字一致）。
+  const GOLDEN_COST_SHA256_384 = "d611ba83a39ca27c2353edf0ace9f2baaf3d1c6beb67ded8398ae20459b77069";
   const j10Start = costSrc.indexOf("  const needsSingleHand =");
   const j10End = costSrc.indexOf("\n  return { needsSingleHand", j10Start);
   const j10Body = j10Start >= 0 && j10End > j10Start
@@ -782,7 +781,15 @@ const EXPECT = {
     "    if (CONVERSION_COST_FLAGS.some(flag => skillCard?.[flag])\n",
     "      && window.BattleStatusCardRegistry?.isStatus?.(candidate)) return false;\n",
   ].join("");
+  // 744 有意扩展：偶像之吻由「仅♥」放宽为「任意牌，排除状态牌」（注释 + 判据两行）。
+  // J11 锁死「除 384/741/744 三组扩展外逐字不变」：把 744 两行还原成 378 的♥判据。
+  const J10_744_HEAD = [
+    "    // 744 偶像之吻：任意一张牌作代价，仅排除状态牌（与结算层同一真相源）。\n",
+    "    if (skillCard?.idolKiss) return !window.BattleStatusCardRegistry?.isStatus?.(candidate);\n",
+  ].join("");
+  const J10_744_HEART = '    if (skillCard?.idolKiss) return candidate.suit === "♥";\n';
   const j10Canonical = j10Body.replace(J10_741_HEAD, "").replace(J10_741_BODY, "")
+    .replace(J10_744_HEAD, J10_744_HEART)
     .replace(" || card?.ghoulBreast);", ");")
     .replace("    if (skillCard?.ghoulBreast) return !candidate._skill && !candidate._pakikiHappyToy;\n", "");
   const j10CanonicalSha = crypto.createHash("sha256").update(j10Canonical).digest("hex");

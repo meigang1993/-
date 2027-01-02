@@ -1,4 +1,5 @@
 // 639 魔王城重新开放 · 普雷希重新锁定 / 重新解锁链复查护栏（静态 + VM 真实执行 + REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「开放魔王城。检查魔王城解锁是否重新锁定普雷希，检查普雷希重新解锁流程」：
 // 成对去掉 mission 的 devLocked / devHint（338 研究所开放同款口径），573 锁链复活；
 // 剧情完成（服务端 unlockEvent + 客户端 complete + 老档迁移）暂时锁定普雷希，
@@ -73,13 +74,6 @@ check("A3 重新解锁流程：两处结算挂点认 four_general_preshi、unloc
   && has(f.lock, "delete state.flags[LOCK_FLAG];")
   && has(f.lock, "if (notify) notify(TEXT); else state.log?.unshift?.(TEXT);")
   && has(f.lock, "首次击败四大将普雷希：普雷希重新解锁，之前等级与属性强化全部保留。"));
-check("A4 四处同步：公告 639 / AGENTS 639 / 开发日记 §639 / 英文契约 / catalog 3 项 / 475 计数 / 版本戳",
-  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
-  && has(f.agents, "639 魔王城重新开放") && has(f.diary, "## §639 魔王城重新开放")
-  && has(f.english, "639 demon castle reopen")
-  && ["check-639-demon-castle-reopen.js", "check-639-injects.js",
-    "test-639-demon-castle-reopen-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, "C.tests.length ===") && has(f.live, "unlockAfterElite"));
 
 // ---------- B VM 真实执行：真实 data-future-dungeons + demon-castle-preshi-lock ----------
 function vmRun() {

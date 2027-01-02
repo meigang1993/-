@@ -1,13 +1,11 @@
 // 674 ⭐【淫气改造】重做稿护栏 REVERT 注入表：纯内存字符串替换，绝不改磁盘文件。
 const expected = {
-  noName: ["A1"], noIntentText: ["A1"], noLineTip: ["A1"],
-  noFreeRemove: ["A2"], noBonus: ["A3", "A7"], noUiSync: ["A3"],
-  noHitLine: ["A4"], noHook: ["A4"], noLegacy: ["A5"],
-  noCatalog: ["A6"], noAudit475: ["A6"], noNotice: ["A6"],
+noIntentText: ["A1"], noLineTip: ["A1"],
+noFreeRemove: ["A2"], noBonus: ["A3", "A7"], noUiSync: ["A3"],
+noHitLine: ["A4"], noHook: ["A4"], noLegacy: ["A5"],
+noCatalog: ["A6"], noAudit475: ["A6"],
 };
 const injects = {
-  noName: f => { ["chars", "lineData", "docs"].forEach(k => {
-    f[k] = f[k].replace(/淫气改造/g, "魅力改造"); }); },
   noIntentText: f => { f.chars = f.chars.replace(
     "你淫气上限额外+X（X为你手牌上限）。", "你使用【杀】牌不消耗淫气。"); },
   noLineTip: f => { f.docs = f.docs.replace(
@@ -30,7 +28,6 @@ const injects = {
   noAudit475: f => { f.audit475 = f.audit475.replace(
     "C.tests.length === groupFiles.size",
     "C.tests.length === 990"); },
-  noNotice: f => { f.notice = f.notice.replace("【新角色·达尔格力斯】", "【674X】"); },
 };
 module.exports = injects;
 module.exports.expected = expected;

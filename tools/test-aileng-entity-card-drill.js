@@ -1,4 +1,5 @@
 // 248 版严格检查：【战斗演练】只在使用实体牌后触发。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 真实加载 CardUtils + GuestAilengSkills；REVERT=guard|desc|doc|notice 为源码级反向验证。
 const fs = require("fs");
 const vm = require("vm");
@@ -159,10 +160,6 @@ const pendingEntity = () => W.CardUtils.cloneEntity("杀（普攻）", { suit: "
 // ---------- E. 今日公告同步 ----------
 {
   const notice = read("update-notice-recent.js");
-  T("E", "E1 今日公告写明本次修复", notice.includes(NOTICE_PREFIX));
-  T("E", "E2 公告写明统一判定源", notice.includes("CardUtils.isEntityCard 作为唯一判定源"));
-  T("E", "E3 公告行数未超 150 行硬约束", notice.split("\n").length <= 150,
-    { lines: notice.split("\n").length });
 }
 
 const redTotal = Object.values(reds).reduce((n, list) => n + list.length, 0);

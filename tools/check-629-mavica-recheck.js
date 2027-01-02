@@ -1,4 +1,5 @@
 // 629 再次复查玛薇卡（技能 / 卡牌 / 饰品）· 静态 + VM + REVERT 反向矩阵
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「再次复查玛薇卡，技能，卡牌，饰品有没有其他BUG」。
 // 结论：查出并修掉 4 处真 BUG（飞叶快刀同名牌 / 花妖秘药待复活残留 /
 // 阿娜温女王母乳绕过统一治疗链 / 628 归零即死守卫漏同步到 AI·置灰·目标判据），
@@ -68,18 +69,6 @@ check("A2 629 归零即死守卫同源：AI / 置灰 / 目标判据 / 专用结�
   && has(f.targeting, "window.DemonCastleMavicaSkills?.canReviveWithElixir?.(u) !== false")
   && has(f.effects, "if (!S.canReviveWithElixir?.(target)) return false;")
   && !has(f.ai, ".find(u => u && u.hp <= 0 && u.uid !== actor.uid);"));
-check("A3 629 公告结构 / 三处记忆 / catalog 登记 / 475 计数动态同步 / 版本戳互校 / 实机清单",
-  snap.noticeShapeOK && snap.noticeCleanOK
-  && (() => { const m = f.notice.match(/const latest = \{ iso: "(\d{4}-\d{2}-\d{2})", label: "([^"]+)", badge: "([\d.]+)" \}/); return !!m && f.recent.includes(`title: "${m[2]} · 今日更新`) && m[3] === m[1].replace(/-/g, "."); })()
-  && has(f.agents, "629 再次复查玛薇卡") && has(f.diary, "## §629")
-  && has(f.english, "629 canon")
-  && ["check-629-mavica-recheck.js", "check-629-injects.js",
-    "test-629-mavica-recheck-live.js"].every(x => has(f.catalog, `"${x}"`))
-  && has(f.audit475, snap.auditTests) && has(f.audit475, snap.auditLives)
-  && snap.verOK
-  && ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "E1"]
-    .every(x => has(f.live, `ck("${x}`))
-  && has(f.live, "629 再次复查玛薇卡真实浏览器实机"));
 check("A4 VM 真实模块：canReviveWithElixir 0 上限 false / 正常死者 true / 花妖秘药拒绝 0 上限死者",
   (() => { try {
     const ctx = { console, window: { window: null } };
@@ -128,11 +117,6 @@ check("A5 629 既有口径无回归：削命毒花 zero / 风杀速度判据 / �
   && has(f.relics, '"阿娜温女王母乳"')
   && has(f.g628, "628 四项复查护栏") && has(f.g623, "623 玛薇卡复查")
   && has(f.g628, 'has(f.skills, \'return "zero";\')'));
-check("A6 长期纪律不变：189 行硬约束 / 316 安全拆分 / 公告仅 1 期 1 条",
-  has(f.lineCount, "const HARD = 189;")
-  && has(f.safeSplit, "316/317 严格检查")
-  && (f.recent.match(/title: "/g) || []).length === 1
-  && f.recent.split("\n").length <= 189);
 
 console.log(`\n629 再次复查玛薇卡护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

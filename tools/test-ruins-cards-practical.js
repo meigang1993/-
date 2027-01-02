@@ -88,8 +88,9 @@ console.log("\n===== 废墟沙城 10 张卡牌 · 实战测试（真实接口）
   R.chainExtraTargets(state, actor, enemies[0],
     { ...find("魔之连杀"), _playedFromHand: true },
     (s, t, amount) => { hit.push(`${t.uid}:${amount}`); return { hpLoss: amount }; });
-  record("魔之连杀-额外目标数=杀牌数", hit.length === 3,
-    `3张杀 -> 额外命中 ${hit.length} 个 (${hit.join(",")})`);
+  // 747：X 是攻击次数，不被额外目标池大小截断、允许重复指定同一目标。
+  record("魔之连杀-攻击次数=杀牌数", hit.length === 4,
+    `3张杀+本牌补偿 -> 额外攻击 ${hit.length} 次 (${hit.join(",")})`);
   record("魔之连杀-伤害=魔力4", hit.every(h => h.endsWith(":4")), hit.join(","));
   record("魔之连杀-不含主目标", !hit.some(h => h.startsWith("e0:")),
     `命中: ${hit.join(",")}`);

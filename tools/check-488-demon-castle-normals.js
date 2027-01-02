@@ -1,4 +1,5 @@
 // 488 魔王城 4 只普通怪 · 静态契约 + VM 真实执行护栏（含 REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 489 复查后夹具同步：挂点传 deps.intentMax、替身术走 CardUtils 单一判据、
 // 打针走 BattleCardSpecials.healUnit 统一治疗链；数据表与机制口径一字未改。
 // 用法：node tools/check-488-demon-castle-normals.js [REVERT=<key>]
@@ -113,12 +114,6 @@ check("A6 592 临时池移除：普通节点用正式池、573 精英与 591 领
   && has(f.enemies, "four_general_preshi: window.GameDataDemonCastleEliteGroup")
   && !f.enemies.includes("enemies.demon_castle ="));
 // 665：删除过期时点快照断言 A7（历史护栏双向同步口径，引用的旧护栏已失效）
-check("A9 公告首期内嵌【新角色·埃米尔】且仍 150 行、四处同步与 catalog 登记",
-  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
-  && has(f.agents, "488 魔王城 4 只普通怪") && has(f.diary, "§488")
-  && has(f.english, "488 demon castle")
-  && has(f.catalog, '"check-488-demon-castle-normals.js"')
-  && (() => { const h = (f.html.match(/20260915-(\d+)/) || [])[1] || ""; const p = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ""; return !!h && h === p; })());
 
 // ---------- B VM 真实执行技能模块 ----------
 let vmOk = true, vmDetail = "";

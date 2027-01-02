@@ -1,7 +1,7 @@
 window.CardUtils = (() => {
   const cardTypes = Object.freeze(["slash", "response", "tactic", "consume", "obstacle"]);
   let entityIndex = null;
-  const runtimeKeys = new Set(["_pendingDraw", "_countAsPlayed", "_playedFromHand", "_playedFlightDone", "_playedTargetUid", "_playedDamageSkipped", "_slashTextShown", "_attackAnimQueued", "_attackAnimDamagePending", "_extraSlashResolution", "_extraSlashTextQueued", "_targetUids", "_costCard", "_tempBiteKillBase", "_tempIgnoreResponse", "_tempIgnoreBlock", "_tempHoly", "_tempFire", "_tempSweep", "_edisSwordExtra", "_whiteLolitaTargetUids", "lastHpLoss", "totalHpLoss", "headshotDone", "headshotQueued", "headshotMultiplier", "chargeMultiplier", "gatlingRepeats", "targetUids", "nextTargetIndex", "mannyDouble", "greenGatlingQueue", "lockSuitApplied", "lockSuitResponse", "shockHandCannonDouble", "withererSpeedResponse", "withererBerserkUse", "withererBerserkKill", "bakarTalentSkip", "skipMvpCardCount", "_lukaChecked", "battleCourageDone"]);
+  const runtimeKeys = new Set(["_pendingDraw", "_countAsPlayed", "_playedFromHand", "_playedFlightDone", "_playedTargetUid", "_playedDamageSkipped", "_slashTextShown", "_attackAnimQueued", "_attackAnimDamagePending", "_extraSlashResolution", "_extraSlashTextQueued", "_targetUids", "_costCard", "_tempBiteKillBase", "_tempIgnoreResponse", "_tempIgnoreBlock", "_tempHoly", "_tempFire", "_tempSweep", "_edisSwordExtra", "_whiteLolitaTargetUids", "lastHpLoss", "totalHpLoss", "headshotDone", "headshotQueued", "headshotMultiplier", "chargeMultiplier", "gatlingRepeats", "targetUids", "nextTargetIndex", "mannyDouble", "greenGatlingQueue", "lockSuitApplied", "lockSuitResponse", "shockHandCannonDouble", "withererSpeedResponse", "withererBerserkUse", "withererBerserkKill", "bakarTalentSkip", "skipMvpCardCount", "_lukaChecked", "battleCourageDone", "_chainTimes"]);
   function clean(card, extra = {}) {
     const out = {};
     Object.keys(card || {}).forEach(k => { if (!runtimeKeys.has(k) && !k.startsWith("_")) out[k] = card[k]; });
@@ -46,9 +46,10 @@ window.CardUtils = (() => {
     return { ...snapshot };
   }
   const isKillCard = card => card?.type === "slash" || /杀(?:（[^）]*）)?$/.test(card?.name || "");
-  const isGroupTargetCard = card => !!(card?.sweep || card?.allTargets || card?.aoeLineShown);
-  const isSingleTargetCard = card => !!card && !card.targetless && !isGroupTargetCard(card);
-  const targetScope = card => isGroupTargetCard(card) ? "group" : isSingleTargetCard(card) ? "single" : "none";
+  const isRandomTargetCard = card => !!card?.randomTarget;  // 749：随机杀独立目标域，单体/全体专属技能由此整族避开
+  const isGroupTargetCard = card => !isRandomTargetCard(card) && !!(card?.sweep || card?.allTargets || card?.aoeLineShown);
+  const isSingleTargetCard = card => !!card && !card.targetless && !isRandomTargetCard(card) && !isGroupTargetCard(card);
+  const targetScope = card => isRandomTargetCard(card) ? "random" : isGroupTargetCard(card) ? "group" : isSingleTargetCard(card) ? "single" : "none";
   const isGroupKillCard = card => isKillCard(card) && isGroupTargetCard(card);
   const isSingleKill = card => isKillCard(card) && isSingleTargetCard(card);
   const isPhysicalSingleKill = (actor, card) => isSingleKill(card)
@@ -176,9 +177,8 @@ window.CardUtils = (() => {
     return card?.scale === "speed" ? "speed" : card?.scale === "magic" ? "magic" : card?.scale === "attack" || slash ? "attack" : "magic";
   }
   return {
-    cardTypes, cloneEntity, fromEntity, convertAs, copyPlayable, clean, revertConverted,
-    revertConvertedCopy,
-    isKillCard, isEntityKillCard, isEntityCard, isEntityOrVirtualCard, isGroupTargetCard, isSingleTargetCard,
+    cardTypes, cloneEntity, fromEntity, convertAs, copyPlayable, clean, revertConverted, revertConvertedCopy,
+    isKillCard, isEntityKillCard, isEntityCard, isEntityOrVirtualCard, isGroupTargetCard, isSingleTargetCard, isRandomTargetCard,
     targetScope, isGroupKillCard, isSingleKill, isPhysicalSingleKill,
     isEntitySingleKill, isPlainSlash, isSoulScytheTriggerCard,
     isSingleKillCard, isCounterableTactic, canRespondTo, generatedSource,

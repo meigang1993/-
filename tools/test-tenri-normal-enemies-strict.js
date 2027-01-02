@@ -1,4 +1,5 @@
 // 天日国鹰7研究所 · 4 只普通怪严格检查（真实模块链路）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 覆盖：数据表 / 随机池 1~4 + 同怪 4 次 ABCD / 四个被动技能 / 接线断言 / 公告与立绘
 // REVERT=<组> 撤掉对应源码守卫并重载，要求该组精准打红、无关段保持绿。
 const fs = require("fs");
@@ -252,8 +253,6 @@ check("G", "G9 bundle 清单含 7 个研究所模块 + 4 个杰明模块 + 数�
     "tenri-institute-skills.js", "data-tenri-jamin-content.js",
     "tenri-jamin-core.js", "tenri-jamin-combat.js",
     "tenri-jamin-charge-icon.js", "tenri-jamin-skills.js"].every(f => all.includes(f)));
-check("G", "G10 公告写入本期怪物设计",
-  patched("update-notice-recent.js").includes("【天日国鹰7研究所】怪物设计落地（4 只普通怪）"));
 // 全库统一「淫气」；用户稿中的出牌资源旧称已在落库时归一（含精英技能文案）。
 const OLD_TERM = ["杀", "意"].join("");
 check("G", "G11 新增文案无资源旧称字面", !(patched("data-tenri-institute-enemies.js")

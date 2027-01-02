@@ -27,7 +27,8 @@ window.BattleCardPlayabilityCost = (() => {
     if (CONVERSION_COST_FLAGS.some(flag => skillCard?.[flag])
       && window.BattleStatusCardRegistry?.isStatus?.(candidate)) return false;
     if (skillCard?.ghoulBreast) return !candidate._skill && !candidate._pakikiHappyToy;
-    if (skillCard?.idolKiss) return candidate.suit === "♥";
+    // 744 偶像之吻：任意一张牌作代价，仅排除状态牌（与结算层同一真相源）。
+    if (skillCard?.idolKiss) return !window.BattleStatusCardRegistry?.isStatus?.(candidate);
     if (skillCard?.crazyShooting) return ["♥", "♦"].includes(candidate.suit);
     if (skillCard?.succubusFork) return candidate.suit === "♥";
     if (skillCard?.assassinLatex) return candidate.suit === "♠" || candidate.suit === "♣";

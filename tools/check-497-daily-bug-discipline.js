@@ -1,4 +1,5 @@
 // 497 今日 BUG 复盘护栏：把 495/496/497 三个真 BUG 的修复判据固化为回归锚点，
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 并锁死"后续新增技能必检清单"的四处同步与 catalog 登记。
 // 用法：node tools/check-497-daily-bug-discipline.js [REVERT=<key>]
 const fs = require("fs");
@@ -37,11 +38,6 @@ const check = (name, ok, detail) => {
 };
 const has = (s, x) => !!s && s.includes(x);
 
-check("A1 四处同步：AGENTS 497 / 开发日记 §497 / 英文契约 497 canonical / 公告内嵌【新角色·埃米尔】",
-  has(f.agents, "- **497 今日 BUG 复盘")
-  && has(f.diary, "## §497")
-  && has(f.english, "497 daily bug discipline (canonical)")
-  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1);
 check("A2 三个 BUG 判据都写进 AGENTS 497 条目（转换生牌 / 读档洗白 / _repeat 空挂起）",
   has(f.agents, "转换手牌生牌 BUG") && has(f.agents, "读档后归属洗白 BUG")
   && has(f.agents, "_repeat 空挂起副作用") && has(f.agents, "never duplicate")
@@ -72,8 +68,7 @@ check("A8 498 再次复查锚点：pileOf 含 deck、AGENTS 498 条目与英文�
   && has(f.src, "498：deck 也必须查")
   && has(f.agents, "- **498 再次复查")
   && has(f.diary, "## §498")
-  && has(f.english, "498 recheck (canonical)")
-  && has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1);
+  && has(f.english, "498 recheck (canonical)"));
 check("A7 今日两轮产物内无旧口径残留：全库无裸 stolenFromUid 守卫、战斗演练无复制兜底",
   !/!([A-Za-z_$][\w$]*)\.stolenFromUid\) \1\.stolenFromUid =/.test(
     fs.readdirSync(path.join(ROOT, "src", "original"))

@@ -3,7 +3,7 @@ window.BattleDamageHit = ({
 }) => {
   function hitWithoutDodge(state, actor, target, amount, source, card) {
     const effectiveActor =
-      window.NonokaLokiSkills?.sourceActor?.(state.battle, actor) || actor;
+      window.NonokaLokiSkills?.sourceActor?.(state.battle, actor, card) || actor;
     // 488 精灵忍者【替身术】：即将受到实体牌或虚拟牌伤害时弃牌防止此伤害。
     if (window.DemonCastleSkills?.preventIncomingDamage?.(state, target, card, actor))
       return { dodged: false, hpLoss: 0 };

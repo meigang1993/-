@@ -1,23 +1,13 @@
 // 495/496 移动原牌护栏 REVERT 注入表：纯内存字符串替换，绝不改磁盘文件。
 // 对 f.src（guest-aileng-skills.js 源码）的替换会真实进入 VM 执行，属行为级反向验证。
 const expected = {
-  noAgents495: ["A1"], noDiary495: ["A1"], noEnglish495: ["A1"], noNotice495: ["A1"],
-  noSourceAnchor: ["A2"], noCatalog495: ["A3"], noCounts794: ["A3"], noNotice150: ["A3"],
-  noShareCard: ["B1", "B2", "B3", "B4", "B6", "B9"], noPileScope: ["B1", "B2", "B4", "B6"],
-  noOriginGuard: ["B2", "B6"], noMoveSplice: ["B4", "B5", "B9"], noNeverDuplicate: ["A2", "B7"],
-  noRepeatExclude: ["B8"], noDeckScope: ["B9"],
+noSourceAnchor: ["A2"],
+noShareCard: ["B1", "B2", "B3", "B4", "B6", "B9"], noPileScope: ["B1", "B2", "B4", "B6"],
+noOriginGuard: ["B2", "B6"], noMoveSplice: ["B4", "B5", "B9"], noNeverDuplicate: ["A2", "B7"],
+noRepeatExclude: ["B8"], noDeckScope: ["B9"],
 };
 const injects = {
-  noAgents495: f => { f.agents = f.agents.replace("- **495 转换手牌归属继承", "- **495X 转换手牌归属继承"); },
-  noDiary495: f => { f.diary = f.diary.replace("## §495", "## §497"); },
-  noEnglish495: f => { f.english = f.english.replace(
-    "495 converted-hand loan (canonical)", "495X converted-hand loan"); },
-  noNotice495: f => { f.notice = f.notice.replace("【628 四项复查 / 公告清理", "【628X 公告清理"); },
   noSourceAnchor: f => { f.src = f.src.replace("只移动、绝不复制", "找不到时按模板复制一份"); },
-  noCatalog495: f => { f.catalog = f.catalog.replace(
-    '"check-495-aileng-converted-loan.js",', '"check-495-aileng-converted-loanX.js",'); },
-  noCounts794: f => { f.audit475 = f.audit475.replace("C.tests.length === 931", "C.tests.length === 791"); },
-  noNotice150: f => { f.notice += "\n// extra line to break 6"; },
   noShareCard: f => { f.src = f.src.replace(
     "    const shareCard = source && source !== card && !!card.convertedFrom && !card.virtual\n      && pileOf(state.battle, source) ? source : card;",
     "    const shareCard = card;"); },

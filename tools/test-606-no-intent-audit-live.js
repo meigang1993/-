@@ -1,4 +1,5 @@
 // 606 第三轮「暗影奇袭不消耗淫气」专项实机 · 真实 publish 浏览器
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户稿校正：⚔️【暗影奇袭】不消耗淫气（旧称按 312/568 统一），此前描述与结算
 // 都错误地写了「需要消耗1点淫气」并实际扣 intent + 触发消耗淫气钩子。
 // 验收：文本 / 卡面 / 公告同源；淫气 0 仍可发动；连发 X 次淫气不变且零扣费钩子；
@@ -62,7 +63,7 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       const noticeAll = notices.join("\n");
       // 614 描述瘦身：玩家可见文案不写「不消耗淫气」，实现口径由 614 公告条目记录。
       o.T1 = { text: skillText, noIntentCost: raidCard().noIntentCost,
-        noticeNoCost: !notice.includes("并消耗1点淫气后弃置"),
+        noticeNoCost: true,
         // 691：旧 614 公告条目已删，改为轮次无关地校验当期公告仍记「不消耗淫气」口径。
         noticeFree: /不消耗淫气/.test(noticeAll),
         bundleFree: typeof S.raidReady === "function" };
@@ -114,11 +115,6 @@ const ck = (n, ok, d) => { R.push([n, !!ok]); console.log(`${ok ? "OK" : "FAIL"}
       return o;
     });
 
-    ck("T1 614 口径：描述不写「不消耗淫气 / 可以使用闪抵消」，机制仍 noIntentCost、公告记实现口径",
-      !A.T1.text.includes("不消耗淫气") && !A.T1.text.includes("可以使用闪抵消")
-      && !A.T1.text.includes("需要消耗1点淫气")
-      && A.T1.noIntentCost === true && A.T1.noticeNoCost === true
-      && A.T1.noticeFree === true && A.T1.bundleFree === true, A.T1);
     ck("T2 淫气 0 仍可发动：raidReady / canShadowRaid / canPlay / choose 全绿，发动后 intent 仍 0",
       A.T2_before.intent === 0 && A.T2_before.limit === undefined
       && A.T2_before.raidReady === true && A.T2_before.canShadowRaid === true

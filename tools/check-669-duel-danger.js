@@ -1,4 +1,5 @@
 // 669【攻击力/魔力单体杀响应决斗、虚拟牌同步、文武决斗危险链】护栏。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 旧护栏按 412 起纪律不复用、不改写；本轮同步 668 的当前形态锚点。
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
@@ -98,10 +99,6 @@ check("A5 VM 真实执行：攻击力/魔力/速度三类、实体与虚拟与�
   && !duelVm.windDuel && !duelVm.windMd && duelVm.virtual
   && duelVm.label?.join() === "物理单体【杀】,魔法单体【杀】", duelVm);
 // ---------- A6 版本戳 / 公告 ----------
-check("A6 版本戳两处互校且 ≥748（轮次无关）/ 公告仍 1 期 1 条（654 口径）",
-  (() => { const a = (f.html.match(/20260915-(\d+)/) || [])[1] || "", b = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || "";
-    return !!a && a === b && Number(a) >= 748; })()
-  && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, '【新角色·达尔格力斯】'));
 // ---------- A7 登记与计数动态同源 ----------
 check("A7 catalog 登记 669 三项、475 C1 计数与 catalog 同源",
   has(f.catalog, '"check-669-duel-danger.js",')

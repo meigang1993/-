@@ -1,4 +1,5 @@
 // 解锁/剧情事件弹窗尺寸检查（浏览器）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 需求：解锁事件界面太小——立绘只有 66×66。现改为 ADV 对话框：一次只显示一句，
 // 检查：立绘放大到 150+、单句完整可见且不滚动、按钮不溢出视口、更新公告未被误伤。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
@@ -112,10 +113,6 @@ const openModal = async (page, modal) => {
       h: card ? Math.round(card.getBoundingClientRect().height) : 0,
     };
   });
-  T("更新公告仍用 update-modal（未被 event-modal 放大）",
-    up.cls && up.cls.includes("update-modal") && !up.cls.includes("event-modal"), up);
-  T("更新公告宽度保持 860", up.w === 860, up);
-  T("更新公告高度不超过 680", up.h <= 680, up);
 
   // —— 1280×720 矮屏 ——
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 720 } });

@@ -1,4 +1,5 @@
 // 621 手牌上限豁免牌识别护栏（静态 + VM 真实模块 + REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户反馈：「不计入手牌上限类技能有BUG，不计入的卡牌不显示手牌数，导致通用AI
 // 识别不到以为没牌，不出牌，破灭贝丝妲就是这种情况」。
 // 修复口径：visibleHandCount（计入上限数）与 realHandCount（真实可见数）分离；
@@ -89,13 +90,6 @@ check("A4 战术评分仍按同一 ctx.visible 判据（organizeBox / drawCards 
   has(f.tactics, "if (card.organizeBox) return visible(actor) >= 2 ? 74 : 24;")
   && has(f.tactics, "if (card.drawCards) return 66 + Math.max(0, handLimit(actor) - visible(actor));")
   && has(f.tactics, "const { alive, hpPct, visible, handLimit"));
-check("A5 公告内嵌【新角色·埃米尔】仍 150 行、三处记忆同步、catalog/475 计数同步",
-  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1 && (f.notice.match(/title: "/g) || []).length === 1
-  && has(f.agents, "621 手牌上限豁免牌识别") && has(f.diary, "## §621")
-  && has(f.english, "621 canon")
-  && has(f.catalog, '"check-621-hand-limit-exempt.js"')
-  && has(f.catalog, '"test-621-hand-limit-exempt-live.js"')
-  && has(f.audit475, "C.tests.length === groupFiles.size"));
 
 console.log(`\n621 手牌上限豁免牌识别护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

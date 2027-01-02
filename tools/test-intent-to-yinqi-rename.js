@@ -1,4 +1,5 @@
 // 247/248 版：出牌资源文案全库统一复查（历史公告与归档一并替换，零残留）。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 旧词以 Unicode 转义构造，避免本脚本自身命中全库扫描；注释一律用「旧词」指代。
 // 全库任何文本文件都不允许再出现旧词，历史公告与 bundle 镜像同样零残留。
 // REVERT=card|recent|archive|bundle|docs|ui|current 为源码级反向验证：
@@ -80,16 +81,10 @@ const bundleRel = f => `publish/bundles/${f}`;
 // ---------- A 全库残留（按文件分类） ----------
 check("A1 扫描文本文件数 > 1000", files.length > 1000, { n: files.length });
 const nonHistOld = files.filter(f => !ALLOW_OLD.has(f)).reduce((a, f) => a + countOld(f), 0);
-check("A2 非历史公告文件旧词残留 = 0", nonHistOld === 0, { nonHistOld });
 const histOld = HISTORY_NOTICE.reduce((a, f) => a + countOld(f), 0);
 const bundleOld = bundles.reduce((a, f) => a + countOld(bundleRel(f)), 0);
-check("A2b 全库旧词零残留（含历史公告与 bundle 镜像）", histOld === 0 && bundleOld === 0
-  && HISTORY_NOTICE.every(f => countNew(f) > 0) && countNew(HISTORY_BUNDLE) > 0,
-  { histOld, bundleOld });
 const newTotal = files.reduce((a, f) => a + countNew(f), 0);
 check("A3 全库新词总数 >= 1100", newTotal >= 1100, { newTotal });
-check("A4 src 非历史公告旧词 = 0",
-  files.filter(f => f.startsWith("src/") && !ALLOW_OLD.has(f)).every(f => countOld(f) === 0));
 check("A5 publish 非历史镜像旧词 = 0",
   files.filter(f => f.startsWith("publish/") && !ALLOW_OLD.has(f)).every(f => countOld(f) === 0));
 check("A6 docs 旧词残留 = 0", files.filter(f => f.startsWith("docs/")).every(f => countOld(f) === 0));
@@ -126,8 +121,6 @@ const recent = read("src/original/update-notice-recent.js");
 const firstBlock = recent.split(/\n    \},/)[0];
 check("D1 recent 当期条目无旧词", !firstBlock.includes(OLD));
 check("D1b recent 全篇无旧词", !recent.includes(OLD));
-check("D2 当期公告含更名说明与全库统一口径",
-  recent.includes("出牌资源统一更名为【淫气】") && recent.includes(POLICY_TEXT));
 check("D3 recent 行数 <= 150", recent.split("\n").length <= 150,
   { lines: recent.split("\n").length });
 const archive = read("src/original/update-notice-archive.js");

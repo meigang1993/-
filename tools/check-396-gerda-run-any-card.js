@@ -1,4 +1,5 @@
 // 396 萌虎跑跑「只交给你任意一张牌」· 静态护栏 + REVERT 反向验证
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 605 同步：萌虎跑跑按半魅魔血同款「一次攻击交一张」逐段触发，判据挂本次结算牌面
 // card._gerdaRunPaid（603 的出牌根牌 _entitySourceCard 修复属误判，已撤销）；
 // 496 起跨阵营归属守卫为 !stolenFromUid && !originSide；静态/压缩产物/REVERT 全部对齐当前口径。
@@ -142,11 +143,6 @@ T("A15 英文契约含 396 revision 与交牌链细节",
 T("A16 docs/03 与 deepseek 重建稿同步改口径",
   files.doc03.includes("伤害来源需交给你任意1张手牌") && files.doc03.includes("396 修订")
   && files.rebuild.includes("交给她任意 1 张手牌"));
-T("A17 公告 691 重写后单期单条 4 新角色条目（13 行、含【新角色·埃米尔】）",
-  (files.notice.match(/title: "/g) || []).length === 1
-  && (files.notice.match(/【新角色·/g) || []).length === 4
-  && files.notice.includes("【新角色·埃米尔】")
-  && files.notice.replace(/\n$/, "").split("\n").length === 13);
 T("A18 QA 目录登记两个 396 脚本",
   files.catalog.includes('"check-396-gerda-run-any-card.js"')
   && files.catalog.includes('"test-396-gerda-run-live.js"'));

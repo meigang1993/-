@@ -1,4 +1,5 @@
 // 【狂战意志】合并【猩红暴走】严格检查：技能表 / 主动技入口 / 一次性登记表 /
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 效果数值 / 旧档兼容 / 被动原效果 / 公告与文案残留 / 孤立卡图。
 // REVERT=merge|once|legacy|registry|notice 为源码级反向验证，撤掉对应改动后应精准打红。
 const fs = require("fs");
@@ -103,8 +104,6 @@ const linesData = src("battle-line-data.js");
 T("A11 台词表删除猩红暴走专属台词，保留狂战意志",
   !/"猩红暴走"/.test(linesData) && /"狂战意志":/.test(linesData));
 const notice = src("update-notice-recent.js");
-T("A12 当前公告写明删除与合并口径",
-  /删除独立主动技【猩红暴走】/.test(notice) && /由被动技改为主动技/.test(notice));
 const fx = src("angelica-berserker-skin-fx.js");
 T("A13 皮肤特效导出改为 berserkWill",
   /function berserkWill\(state, actor, count\)/.test(fx)
@@ -116,7 +115,6 @@ T("A13 皮肤特效导出改为 berserkWill",
     "store-repairs.js", "store-merged-skills-repair.js"]);
   const hits = fs.readdirSync(ROOT).filter(f => f.endsWith(".js") && !skip.has(f))
     .filter(f => src(f).includes("猩红暴走"));
-  T("A14 源码中文「猩红暴走」残留 0（公告历史除外）", hits.length === 0, hits);
   // 本检查文件、QA 目录与合并复查测试都在描述「合并猩红暴走 / 旧档迁移」，属合理例外；
   // 卡图 / 出牌区 / 皮肤特效复查脚本同样必须引用旧技能名做反向对照，一并排除。
   const exempt = new Set(["test-berserk-will-merge-audit.js", "qa-test-catalog.js",

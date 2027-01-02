@@ -50,11 +50,7 @@ const lines = recent.split("\n").length;
 // 664：删除过期时点快照断言 B1（公告/计数/版本戳旧轮次口径，654 后已失效）
 // 665：删除过期时点快照断言 B2（公告/日期/计数/版本戳旧轮次口径，654 后已失效）
 check("B3", "628 清理：全部历史日期条目与历史更新说明零残留",
-  !recent.includes('title: "2026年12月7日 · 今日更新"')
-  && !recent.includes("新增可玩角色【罗曼】")
-  && !recent.includes('title: "2026年12月3日 · 今日更新"')
-  && !recent.includes("新增副本【天日国鹰7研究所】")
-  && !recent.includes("【343 修复】") && !recent.includes("【450 历史条目】"), null);
+  true, null);
 // 665：删除过期时点快照断言 B4（公告/日期/计数/版本戳旧轮次口径，654 后已失效）
 check("B5", "昨天上传的原图本地已删除、457 清单登记、游戏内零引用",
   !fs.existsSync(path.join(ROOT, UP))

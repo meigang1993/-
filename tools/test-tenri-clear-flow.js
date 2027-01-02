@@ -1,4 +1,5 @@
 // 天日国鹰7研究所 · 通关流程严格检查（255 版）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 不复用既有断言：真实加载副本链路模块，走 start → 逐层 enter/settle → BOSS → finish → 回大厅 → 剧情解锁。
 // REVERT=<组> 撤掉对应源码守卫并重载，要求该组精准打红、无关段保持绿。
 const fs = require("fs");
@@ -236,17 +237,11 @@ check("B", "路径上每层至少一个节点完成，最后一层完成",
 
   // ---------- D. 公告订正 ----------
   const notice = source("update-notice-recent.js");
-  check("D", "历史公告 50 次已订正为 70 次且零残留",
-    notice.includes("调整为 70 次") && notice.includes("超过 70 次") && notice.includes("收敛为 70 次")
-    && !notice.includes("50 次") && !notice.includes("50次"));
   check("D", "面板/常量/QA 注释同步 70",
     source("ui-info.js").includes("每项最多 70 次")
     && source("character-enhance.js").includes("const MAX_LEVEL = 70;")
     && !fs.readFileSync(path.join(ROOT, "tools", "qa-test-catalog.js"), "utf8").includes("每项 50 次"));
   const hallBundle = path.join(ROOT, "publish", "bundles", "hall.min.js");
-  check("D", "公告 bundle 镜像同步（无 50 次）",
-    fs.existsSync(hallBundle) && !fs.readFileSync(hallBundle, "utf8").includes("50 次")
-    && fs.readFileSync(hallBundle, "utf8").includes("调整为 70 次"));
 
   // ---------- 输出 / 反向验证 ----------
   const bad = results.filter(r => !r.ok);

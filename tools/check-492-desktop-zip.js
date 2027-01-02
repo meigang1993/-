@@ -12,7 +12,7 @@ const D = "/data/workspace/deliveries";
 const REVERT = process.env.REVERT || "";
 const read = f => fs.readFileSync(f, "utf8");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
-const ASAR_SHA = "269f1a041702c728b9979d72b4363ef20d935ee38f77194d8ed26357cec8603e";
+const ASAR_SHA = "93f53d26603e41d186626587b246125aee9f10bfa3f1546cec102d04442f9c3c";
 const f = {
   discipline: read(path.join(OPS, "PACKAGING_DISCIPLINE.md")),
   agents: read(path.join(ROOT, ".ohmyagent/AGENTS.md")),
@@ -22,7 +22,7 @@ const f = {
   audit475: read(path.join(ROOT, "tools/check-475-memory-test-audit.js")),
   guard480: read(path.join(ROOT, "tools/check-480-desktop-split.js")),
   filesList: fs.readdirSync(D).filter(x => fs.statSync(path.join(D, x)).isFile()).sort().join("\n"),
-  asarSha: sha(fs.readFileSync("/data/workspace/deliveries_backup/733-split/app.asar")),
+  asarSha: sha(fs.readFileSync("/data/workspace/deliveries_backup/743-split/app.asar")),
 };
 const INJECTS = require("./check-492-injects.js");
 if (REVERT) {
@@ -99,15 +99,15 @@ if (dz) {
       path.join(D, dz)], { maxBuffer: 80 * 1024 * 1024 }));
   } catch (e) { /* 断言里报红 */ }
 }
-check("B4 桌面版 ZIP 包内单条目 app.asar、解压字节等于 733 原件且 SHA 一致",
+check("B4 桌面版 ZIP 包内单条目 app.asar、解压字节等于 743 原件且 SHA 一致",
   !!dz && dzRow && dzRow[2].length === 1 && dzRow[2][0] === "app.asar"
   && fromZip.length > 0 && sha(fromZip) === f.asarSha && f.asarSha === ASAR_SHA,
   { zip: dz, entries: dzRow && dzRow[2], size: fromZip.length, sha: sha(fromZip) });
 // 576 清理垃圾后的最小备份口径：549-slices / 538 历史备份已移除，
 // 只保留上一版三件 ZIP 与当前版 asar 原件；纪律里的历史留档字符串仍保留。
-check("B5 576 清理后最小备份：旧 725 三件在 deliveries_backup/725/、731 asar 原件在 733-split",
-  fs.readdirSync("/data/workspace/deliveries_backup/725").length === 3
-  && fs.existsSync("/data/workspace/deliveries_backup/733-split/app.asar")
+check("B5 576 清理后最小备份：旧 733 三件在 deliveries_backup/733/、743 asar 原件在 743-split",
+  fs.readdirSync("/data/workspace/deliveries_backup/733").length === 3
+  && fs.existsSync("/data/workspace/deliveries_backup/743-split/app.asar")
   && !fs.existsSync("/data/workspace/deliveries_backup/549-slices")
   && has(DIS, "deliveries_backup/549-slices/"));
 

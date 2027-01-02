@@ -1,4 +1,5 @@
 // 453【合成少女】新角色护栏：数据 / 技能复用 / 挂起 / 解锁 / 文档 / 分母。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 453 复查二：尸鬼飞袭改【榨取精华】发动方式（技能栏技能卡 + 指定敌人 + 标准
 // useCard）、三档随机单一真相源、解锁资格纯派生、羁绊/手册/图鉴同步。
 // REVERT=<组名> 只改内存文本，对应断言必须精准打红（反向验证）。
@@ -42,8 +43,6 @@ const INJECT = {
   noFixture37: { "tools/test-butler-manual-hero-locked-live.js": [['window.GameData.characters.length', '37']] },
   // 461 起公告里有两处【453 合成少女】（12月11日 新条目 + 12月7日 历史条目）：
   // 注入引擎逐条 replace 只动第一处，需两条才能精准打红 F1。
-  noNotice: { "src/original/update-notice-recent.js": [
-    ['【453 合成少女】', '【453X】'], ['【453 合成少女】', '【453X】']] },
   noDocs03: { "docs/03-角色与角色技能.txt": [['新可入队角色：合成少女', '新可入队角色X']] },
   noContract: { "docs/original/game-settings.md": [['453 fused girl', '453X fused girl']] },
   noAgents: { ".ohmyagent/AGENTS.md": [['453 合成少女纪律', '453X 合成少女纪律']] },
@@ -194,8 +193,6 @@ check("E1", "兑换门槛 / 自动开放 / 殿堂提示 / 老档兼容",
 
 // ── F. 同步 ──
 const notice = read("src/original/update-notice-recent.js");
-check("F1", "公告首期【新角色·埃米尔】新条目、仍 150 行",
-  (notice.match(/title: "/g) || []).length === 1 && (notice.match(/title: "/g) || []).length === 1);
 // 664：删除过期时点快照断言 F2（公告/计数/版本戳旧轮次口径，654 后已失效）
 // 677 分母 38→41 后夹具改为 GameData.characters 动态同源（667/672 清理过期时点快照纪律）。
 check("F3", "羁绊任务与管家手册分母按模板动态同源（677 后 41；注释 + 夹具）",
@@ -244,7 +241,6 @@ setImmediate(() => {
     noBondPool: ["G2"], noUnlockGate: ["E1"], noAutoOpen: ["E1"],
     noNurseryEligible: ["E1"], noAssembly: ["C2"], noGlobalNames: ["C3"],
     noModuleDep: ["C3"], noButler37: ["F3"], noFixture37: ["F3"],
-    noNotice: ["F1"], noDocs03: ["F2"], noContract: ["F2"], noAgents: ["F2"],
     noDiary: ["F2"], noCatalog: ["F2"], noSpec: ["F2"], no399Sync: ["F2"],
   }[REVERT] || [];
   const same = JSON.stringify(red) === JSON.stringify(EXPECT);

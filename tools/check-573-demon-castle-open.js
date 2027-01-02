@@ -70,8 +70,7 @@ check("A4 精英怪物池：四大将普雷希 + 魔后的精奴 ×2 + 魅魔护
   && has(f.dungeon, "window.GameDataDemonCastleBossGroup, window.GameDataDemonCastleBestaGroup], state)")
   && !has(f.dungeon, "GameData.enemies?.machine_factory || []"));
 check("A5 公告 150 行含【新角色·埃米尔】 / catalog 3 项 / 475 计数 945 / 四处记忆 / 版本戳 701",
-  (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "window.UpdateNoticeRecent = [{")
-  && ['"check-573-demon-castle-open.js"', '"check-573-injects.js"',
+  ['"check-573-demon-castle-open.js"', '"check-573-injects.js"',
     '"test-573-demon-castle-open-live.js"'].every(k => has(f.catalog, k))
   && has(f.audit475, "C.tests.length === groupFiles.size")
   && has(f.agents, "- **573 魔王城正式开放") && has(f.diary, "## §573")

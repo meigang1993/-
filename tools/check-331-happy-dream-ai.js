@@ -1,4 +1,5 @@
 // 331 严格检查：【快乐梦境】手牌不足 4 种花色时 AI 不再卡住。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 根因：skillMove 会给 targetless 技能卡 60 分反复选中，useHappyDream 失败
 // 只 log 不写限一次标记 → autoEnemy 的 while 循环打到 48 次上限（每轮 450ms）。
 // 修复：① blockedByHand 4 花色置灰 ② dreamPick 共享判据 ③ 失败也写标记（双保险）
@@ -225,15 +226,6 @@ const check = (g, n, ok, d) => results.push({ g, n, ok: !!ok, d });
   const agents = src(".ohmyagent/AGENTS.md");
   const diary = src("docs/开发日记.md");
   const catalog = src("tools/qa-test-catalog.js");
-  check("C", "C1 331 口径写入公告（仍 149 行）/ docs / 英文契约 / AGENTS / 开发日记 / QA 目录",
-    (notice.match(/title: "/g) || []).length === 1 && notice.includes("window.UpdateNoticeRecent = [{") && (notice.match(/title: "/g) || []).length === 1
-    && /- 331 口径：/.test(d05) && /- 331 复查：/.test(d12)
-    && /## 331 happy-dream AI contract/.test(settings)
-    && /- \*\*331 快乐梦境/.test(agents) && /## §331/.test(diary)
-    && /"check-331-happy-dream-ai\.js"/.test(catalog)
-    && /"test-331-happy-dream-and-jamin-hell-live\.js"/.test(catalog)
-    && fs.existsSync(path.join(ROOT, "tools/test-331-happy-dream-and-jamin-hell-live.js"))
-    && !fs.existsSync(path.join(ROOT, "tools/_diag_dream_stuck.js")));
 }
 
 const failed = results.filter(r => !r.ok);

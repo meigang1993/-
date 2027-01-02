@@ -54,9 +54,7 @@ function patched(file) {
       "    /* reverted: no heal-skill gray guard */");
   }
   if (REVERT === "settle" && file === "battle-combat.js") {
-    s = s.replace(`    if (window.BattleHealTargetRules?.isHealSkillCard?.(card)
-      && !window.BattleHealTargetRules.healSkillValue(
-        battleAtStart, actor, card, target)) return false;`,
+    s = s.replace(`    if (window.BattleHealTargetRules?.isHealSkillCard?.(card) && !window.BattleHealTargetRules.healSkillValue(battleAtStart, actor, card, target)) return false;`,
       "    /* reverted: no heal-skill useCard guard */");
   }
   if (REVERT === "elrana" && file === "elrana-healing-skills.js") {
@@ -68,7 +66,7 @@ function patched(file) {
   if (REVERT === "idol" && file === "nonoka-loki-skills.js") {
     s = s.replace(`    if (window.BattleHealTargetRules?.healSkillValue
       && !window.BattleHealTargetRules.healSkillValue(
-        state.battle, actor, { idolKiss: true, _costCard: heart }, target)) return false;`,
+        state.battle, actor, { idolKiss: true, _costCard: cost }, target)) return false;`,
       "    /* reverted: no idol settle guard */");
   }
   if (REVERT === "report") {
@@ -157,7 +155,9 @@ function makeCtx() {
   const ctx = vm.createContext(sb);
   const load = f => vm.runInContext(patched(f), ctx, { filename: f });
   [
-    "heal-target-rules.js", "battle-card-playability.js",
+    // 378 安全拆分后装配清单必须同序带上两个拆出模块，否则主工厂显式抛错。
+    "heal-target-rules.js", "battle-card-playability-cost.js",
+    "battle-card-playability-hand.js", "battle-card-playability.js",
     "battle-combat-targeting.js", "ui-battle-targeting.js",
     "ui-selection-tip.js", "character-skill-access.js",
     "elrana-healing-skills.js", "elrana-ace-nanali-skills.js",

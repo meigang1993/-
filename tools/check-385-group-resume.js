@@ -106,7 +106,7 @@ check("B5 群尸齐攻挂起续算：core 写标记 / 聚合转发 / 续算入�
   && /"ghoulSwarmResume"/.test(files.validation)
   && /"ghoulSwarmResume"/.test(files.compact));
 
-// C 安全拆分双基准（384 + 741 扩展 + 剔除后仍与 378 原版逐字一致）
+// C 安全拆分双基准（384 + 741 + 744 扩展 + 剔除后仍与 378 原版逐字一致）
 {
   const a = files.cost.indexOf("  const needsSingleHand =");
   const b = files.cost.indexOf("\n  return { needsSingleHand", a);
@@ -128,12 +128,19 @@ check("B5 群尸齐攻挂起续算：core 写标记 / 聚合转发 / 续算入�
     "    if (CONVERSION_COST_FLAGS.some(flag => skillCard?.[flag])\n",
     "      && window.BattleStatusCardRegistry?.isStatus?.(candidate)) return false;\n",
   ].join("");
+  // 744 有意扩展：偶像之吻「任意牌（排除状态牌）」两行，剔除时还原成 378 的♥判据。
+  const CANON_744_HEAD = [
+    "    // 744 偶像之吻：任意一张牌作代价，仅排除状态牌（与结算层同一真相源）。\n",
+    "    if (skillCard?.idolKiss) return !window.BattleStatusCardRegistry?.isStatus?.(candidate);\n",
+  ].join("");
+  const CANON_744_HEART = '    if (skillCard?.idolKiss) return candidate.suit === "♥";\n';
   const canonical = body.replace(CANON_741_HEAD, "").replace(CANON_741_BODY, "")
+    .replace(CANON_744_HEAD, CANON_744_HEART)
     .replace(" || card?.ghoulBreast);", ");")
     .replace("    if (skillCard?.ghoulBreast) return !candidate._skill && !candidate._pakikiHappyToy;\n", "");
   const sha378 = crypto.createHash("sha256").update(canonical).digest("hex");
   check("C1 cost 模块 384 扩展体 SHA256 与剔除扩展后的 378 原版 SHA256 双基准",
-    sha384 === "795dfcf761bb1d0870a7eac626b6a60eea183fade0ec406691cf4b60731eaeac"
+    sha384 === "d611ba83a39ca27c2353edf0ace9f2baaf3d1c6beb67ded8398ae20459b77069"
     && sha378 === "a5db916b1ff82487e2a389639ff5eb50b2369da9fcdbb0ce3a1f7a1957122c03",
     { sha384, sha378 });
 }

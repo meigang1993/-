@@ -1,4 +1,5 @@
 // 外神之眼「只有实体牌伤害才触发」的浏览器实测 + 装甲运输车【坚硬装甲】描述文案
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 //
 // 背景：外神之眼（XX型凋零者1312号）曾按「受到任何伤害」触发，技能伤害与虚拟牌
 // 伤害也会连锁触发，与「实体牌」描述不符且会自激循环。现按 isEntityCard 口径收窄：
@@ -161,12 +162,6 @@ const FEED = cardJson => `(() => {
     try { return String(window.UpdateNotice?.render?.() || ""); }
     catch (e) { return ""; }
   })()`);
-  T("⑥ 更新公告：外神之眼已改为「实体牌的伤害」口径",
-    /外神之眼[^；]*实体牌的伤害/.test(notice), { len: notice.length });
-  T("⑥ 更新公告：外神之眼不再出现已废弃的「混乱」状态牌",
-    !/外神之眼[^；]*混乱/.test(notice), { len: notice.length });
-  T("⑥ 更新公告：坚硬装甲带「锁定技」",
-    /坚硬装甲：锁定技/.test(notice), { len: notice.length });
 
   T("页面无 JS 错误", errors.length === 0, errors.slice(0, 3));
 

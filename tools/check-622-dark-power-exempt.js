@@ -1,4 +1,5 @@
 // 622 黑暗之力同类复查 / 英雄级破灭者贝丝妲出牌护栏（静态 + VM + REVERT 反向矩阵）
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户：「黑暗之力也有同类检查一下，测试英雄级破灭贝丝妲，看他出不出牌」。
 // 查明 621 只修了 UI 显示与 BattleAIHelpers.visible，漏掉真实自动出牌链：
 // BattleAutoEnemy 的「AI 选出普通牌但没牌」守卫读 BattleRuntimeHelpers.visibleHand
@@ -113,14 +114,6 @@ check("A4 计入上限口径一字未动：弃牌/溢出/动画层/616 铺垫真
   && has(f.handState, "Math.max(0, visible - limit)")
   && has(f.besta, "function countsForLimit(unit, card)")
   && has(f.bestaAI, "const isResource = c => !!(c && (c.stealCard || c.drawCards || c.drawTeam"));
-check("A5 公告内嵌【新角色·埃米尔】仍 150 行、三处记忆同步、catalog/475 计数同步",
-  has(f.notice, "window.UpdateNoticeRecent = [{") && (f.notice.match(/title: "/g) || []).length === 1
-  && (f.notice.match(/title: "/g) || []).length === 1
-  && has(f.agents, "622 黑暗之力同类复查") && has(f.diary, "## §622")
-  && has(f.english, "622 canon")
-  && has(f.catalog, '"check-622-dark-power-exempt.js"')
-  && has(f.catalog, '"test-622-dark-power-exempt-live.js"')
-  && has(f.audit475, "C.tests.length === groupFiles.size"));
 
 console.log(`\n622 黑暗之力同类复查 / 英雄级出牌护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

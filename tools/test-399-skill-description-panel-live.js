@@ -1,4 +1,5 @@
 // 399 实机：真实 publish bundle 里玩家可见的技能描述 / 图标与源码口径一致。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 静态护栏只读 src/original；这里从 file:// 加载真实页面读 window.GameData，
 // 确认 11 组 bundle 重建后描述文本确实进了产物（不是只改了源码忘了打包）。
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH
@@ -87,7 +88,6 @@ const check = (name, ok, extra = "") => {
       snap.badNaked === 0 && snap.badClick === 0 && snap.badDreamPeriod === 0,
       { badNaked: snap.badNaked, badClick: snap.badClick,
         badDreamPeriod: snap.badDreamPeriod });
-    check("A8 公告 399 条目随 bundle 落地", snap.notice === true);
     check("A9 全程零 JS 错误", errors.length === 0, errors.slice(0, 2));
   } finally { await browser.close(); }
   console.log(`399 三国杀式描述 · publish 实机  通过 ${pass} / ${pass + fail}`);

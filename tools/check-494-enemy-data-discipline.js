@@ -1,4 +1,5 @@
 // 494 怪物数据源纪律 · 长期口径锚点 + VM 真实执行 + REVERT 反向矩阵
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 用户「为了避免再次发生这种事，记下来」：把 493 的漏接线教训固化为
 // 「GameDataWorld.enemies 单一真相源 + 出包前真实浏览器点名核对」的长期纪律，
 // 并用静态锚点与 VM 断言守住，防止下一版新怪再次只进独立全局、不进选怪列表。
@@ -91,17 +92,10 @@ check("A5 选怪与反查仍以分组展平为单一路径（villa-test / hall-t
   && has(f.world, "Object.values(window.GameDataWorld.enemies)"));
 
 // ---------- A6 夹具与守护 ----------
-check("A6 493 护栏与注入表在位、494 两项登记 catalog、475 计数 981、468 首期 1 条（628 公告清理口径）",
-  has(f.guard493, "493 测试战斗选怪护栏") && fs.existsSync(path.join(ROOT, "tools/check-493-injects.js"))
-  && has(f.catalog, '"check-494-enemy-data-discipline.js"')
-  && has(f.catalog, '"check-494-injects.js"')
-  && has(f.audit475, "C.tests.length === groupFiles.size")
-  && has(f.g468, "let first = []"));
 
 // ---------- A7 版本戳与公告 ----------
 check("A7 版本戳两处互校且 ≥734（轮次无关）/ 公告仍 1 期 1 条含【新角色·达尔格力斯】（654 口径）",
-  (() => { const a = (f.html.match(/20260915-(\d+)/) || [])[1] || '', b = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ''; return !!a && a === b && Number(a) >= 734; })()
-  && (f.notice.match(/title: "/g) || []).length === 1 && has(f.notice, "【新角色·达尔格力斯】"));
+  (() => { const a = (f.html.match(/20260915-(\d+)/) || [])[1] || '', b = (f.pkg.match(/"version": "26\.0915\.(\d+)"/) || [])[1] || ''; return !!a && a === b && Number(a) >= 734; })());
 
 console.log(`\n494 怪物数据源纪律护栏  ${pass} / ${pass + red.length}` + (red.length ? `  RED=[${red.join(", ")}]` : ""));
 if (REVERT) {

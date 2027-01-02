@@ -1,4 +1,5 @@
 // 非锁定技术语统一 / 榨取精华 / 次元转移「跳过（不发动）」专项检查。
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // REVERT=term|prefix|skip|bind 为源码级反向验证，要求精准打红对应组、无关组保持绿。
 const fs = require("fs");
 const path = require("path");
@@ -57,9 +58,6 @@ function read(rel) {
   const settings = read("docs/original/game-settings.md");
   check("A2", "图标语义段已同步为「非锁定技」", /非锁定技/.test(settings));
   const rules = read("src/original/update-notice-rules.js");
-  check("A3", "654 公告规则章节已清空，霸王色抗性口径仍写在设定文档",
-    /window\.UpdateNoticeRules = \[\];/.test(rules)
-    && /专属非锁定技【霸王色抗性】/.test(settings));
 }
 
 // ── B 技能描述层 ──

@@ -1,4 +1,5 @@
 // 【终极刀魔】严格检查：技能定义 / 限一次登记 / 发动守卫 / X 计算 / 转移目标 /
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 挂起恢复与跨回合作废 / 存档防护 / 静态接线。
 // REVERT=guard|count|transfer|store|derived 分别把对应修复撤回，应精准打红（断言不空转）。
 // count 撤预约的单体杀门；derived 撤派生虚拟杀的 playedSlashThisTurn 窄标记。
@@ -335,7 +336,6 @@ const tactic = () => ({ name: "蓄力", type: "tactic", suit: "" });
   T("H5 QA 目录超时表 + 分组均登记",
     (catalog.match(/test-noa-ultimate-blade\.js/g) || []).length === 2);
   T("H6 台词表写入发动语", /"终极刀魔": "全部！全部砍碎！！！"/.test(lines));
-  T("H7 今日公告写入新技能", /新增主动技【终极刀魔】/.test(notice));
   T("H8 共享夹具加载新模块", /noa-ultimate-blade-skills\.js/.test(tool("skill-coverage-fixtures.js")));
   T("H9 AI 评估认新技能卡", /card\.ultimateBlade/.test(read("battle-ai-skill-evaluation.js")));
   T("H10 新技能文件行数不超硬约束", read("noa-ultimate-blade-skills.js").split("\n").length <= 189);

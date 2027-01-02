@@ -1,4 +1,5 @@
 // 243/244 版严格复查：【增援部队】复活手牌 BUG 修复 + 摸至手牌上限（纯补给口径）；
+// 751：按用户指令删除公告相关断言（易过期），不再随公告形态同步。
 // 【角色强化】5000 元 / 每项 70 次，旧存档超过 70 次的次数不保留。
 // 真实加载产品源码（BattleSession.draw / BattleCombatDefeat.discardDeadHands / LocalCore 结算链），
 // REVERT=hand|marker|cost|max|desc|relic|old 为源码级反向验证，须精准打红对应段、无关段保持绿。
@@ -253,14 +254,9 @@ const mkCore = (gold, enhance) => ({
   T("E", "E1 技能描述写明弃置手牌并摸至上限",
     skill.includes("弃置其所有手牌并摸至手牌上限") && !skill.includes("你复活已死亡的所有其他角色。"));
   const notice = rel("src/original/update-notice-recent.js");
-  T("E", "E2 公告写明复活手牌修正与 5000/70 次",
-    notice.includes("【增援部队】（装甲运输车）复活后手牌修正")
-    && notice.includes("【角色强化】价格与次数上限调整")
-    && notice.includes("5000 莉莉丝元") && notice.includes("70 次"));
   T("E", "E3 两份 docs 同步",
     ["docs/05-怪物与怪物技能与饰品.txt", "docs/12-新副本素材-废墟沙城.txt"]
       .every(p => rel(p).includes("弃置其所有手牌并摸至手牌上限")));
-  T("E", "E4 公告未超 150 行归档线", notice.split("\n").length <= 150, { lines: notice.split("\n").length });
   T("E", "E5 增援源码未超 180 行硬约束（主+子各自）",
     realLines("ruins-elite-skills.js") <= 180 && realLines("ruins-elite-prepare-skills.js") <= 180,
     { main: realLines("ruins-elite-skills.js"), sub: realLines("ruins-elite-prepare-skills.js") });
@@ -328,9 +324,6 @@ const mkCore = (gold, enhance) => ({
       JSON.stringify(E.levelsOf(mixed)) === JSON.stringify({ maxHp: 70, attack: 51, magic: 50, speed: 0 }),
       E.levelsOf(mixed));
   }
-  T("F", "F8 公告写明纯补给与旧档超限不保留",
-    notice.includes("复活补牌另定为纯补给") && notice.includes("超过 70 次的强化次数不保留")
-    && notice.includes("旧 enhanceLevel 字段不再写回"));
   T("F", "F9 技能描述与两份 docs 写明纯补给",
     skill.includes("补牌为纯补给")
     && ["docs/05-怪物与怪物技能与饰品.txt", "docs/12-新副本素材-废墟沙城.txt"]

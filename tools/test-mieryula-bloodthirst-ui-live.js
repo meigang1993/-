@@ -228,6 +228,48 @@ const readResult = () => `(() => {
   T("D2 已用过的牌名被置灰", popup2.disabled.includes(pick), popup2);
   T("D3 其余牌名仍可选", popup2.enabled.length === info.pool.length - 1, popup2);
 
+  // ── 第五段（744）：置灰原因具体化 + 牌名耗尽不白扣队友血 ──────
+  const grey = await page.evaluate(() => {
+    const st = window.state, b = st.battle, m = b.allies[0], male = b.allies[1];
+    const read = () => {
+      window.render();
+      const el = [...document.querySelectorAll("button.skill")]
+        .find(x => (x.textContent || "").includes("渴血杀戮"));
+      return { title: (el?.getAttribute("title") || "").split("\n").pop(),
+        disabled: (el?.className || "").includes("disabled"), clickable: !!el?.dataset.skillIndex };
+    };
+    b.mieryulaBloodthirstPicker = null; b.locked = false; b.phase = 4;
+    b.activeUid = m.uid; b.selectedSkillCard = null; b.selectedCardIndex = null;
+    m.statuses = []; m.mieryulaBloodthirstUsed = {};
+    male.hp = male.maxHp = 62; male.gender = "male";
+    window.BattleEffects.recover(st);
+    const normal = read();
+    male.hp = 0;
+    const noMale = read();
+    male.hp = 62; m.statuses.push("时停");
+    const stopped = read();
+    m.statuses = [];
+    window.MieryulaSkills.slashPool(st).forEach(c => { m.mieryulaBloodthirstUsed[c.name] = true; });
+    const usedAll = read();
+    let dmg = 0;
+    const before = male.hp;
+    window.MieryulaSkills.handleSpecialCard(st, m, male,
+      { name: "渴血杀戮", type: "tactic", mieryulaBloodthirst: true, _skill: true },
+      {}, { damage: () => { dmg += 1; } });
+    const noPay = dmg === 0 && male.hp === before && !b.mieryulaBloodthirstPicker;
+    m.mieryulaBloodthirstUsed = {};
+    window.render();
+    return { normal, noMale, stopped, usedAll, noPay };
+  });
+  T("F1 正常场景渴血杀戮可发动", grey.normal.title.includes("可发动")
+    && !grey.normal.disabled && grey.normal.clickable, grey.normal);
+  T("F2 无存活我方男性时写明具体原因", grey.noMale.disabled
+    && grey.noMale.title.includes("需要一名存活的我方男性角色"), grey.noMale);
+  T("F3 时停期间写明具体原因", grey.stopped.disabled
+    && grey.stopped.title.includes("时停期间技能失效"), grey.stopped);
+  T("F4 牌名用尽写明具体原因且脚本直调不白扣队友血", grey.usedAll.disabled
+    && grey.usedAll.title.includes("本回合所有杀牌牌名均已使用") && grey.noPay, grey.usedAll);
+
   const bad = relevantErrors(errors);
   T("E1 页面无异常", bad.length === 0, bad.slice(0, 3));
 
